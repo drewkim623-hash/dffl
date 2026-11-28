@@ -10,13 +10,16 @@
  *   2. Exactly TWO teams level: head to head (their games against each other,
  *      ties half); then, if the two share a division, division record — win %
  *      in every division game of the season (ties half); then points for.
- *   3. THREE OR MORE level: combined head to head (each team's win % in games
- *      among the tied teams only; no such games = .500); then points for. If
- *      ALL of them share one division: combined head to head, then division
- *      record, then points for.
- *   4. A step that separates some but not all: the teams it separates are
- *      placed in order and every still-level subgroup starts again at step 2
- *      or 3 (by its own size). A step that separates nobody: next step.
+ *   3. THREE OR MORE level, ALL in one division: combined head to head (each
+ *      team's win % in games among the tied teams only; no such games = .500);
+ *      then division record; then points for.
+ *      THREE OR MORE level, NOT all in one division: straight to points for
+ *      (no combined head to head).
+ *   4. A step that separates some but not all (points for included): the
+ *      teams it separates are placed in order and every still-level subgroup
+ *      starts again at step 2 or 3 (by its own size, re-checking the division
+ *      question for that smaller group). A step that separates nobody: next
+ *      step; points for separating nobody keeps the incoming order.
  * A tie is sized inside the list being ranked (a division, the division
  * winners, the wild-card pool, the whole league).
  *
@@ -59,8 +62,9 @@
     // COMBINED HEAD TO HEAD: team x's win percentage in the games it has played
     // against the OTHER teams of the tied group `g` only — games against teams
     // outside the group don't count, and a tied game is half a win. A team that
-    // has played no one else in the group counts as .500. With exactly two
-    // teams this is plain head to head.
+    // has played no one else in the group counts as .500. Used only for a
+    // group of 3+ that ALL share one division; with exactly two teams this is
+    // plain head to head.
     const h2hPct = (x, g) => {
       let w = 0, n = 0;
       for (const y of g) if (y !== x) { const a = h(x, y), b = h(y, x); w += a; n += a + b; }
@@ -68,25 +72,28 @@
     };
     const sameDiv = g => g.every(x => dOf(x) != null && dOf(x) === dOf(g[0]));
     // Order one group level on wins (g arrives in points-for order). Steps:
-    //   1. combined head to head;
-    //   2. division record — only if EVERY team in g shares one division;
-    //   3. points for (equal points keep the incoming order).
-    // A step that splits g places the pieces in order and re-runs this whole
-    // rule FROM THE START on every piece still holding 2+ teams (two left =
-    // the two-team rule; three or more = combined head to head among just
-    // them, ...). A step that splits nobody hands g to the next step, so it
-    // never loops. `trace`, if given, gets one entry per step taken.
+    //   all in one division (any size): head to head (combined for 3+),
+    //     division record, points for;
+    //   two teams, different divisions: head to head, points for;
+    //   3+ teams, not all in one division: points for only.
+    // A step that splits g (points for included) places the pieces in order
+    // and re-runs this whole rule FROM THE START on every piece still holding
+    // 2+ teams (two left = the two-team rule; three or more = the 3+ rule,
+    // re-checking whether just they share a division). A step that splits
+    // nobody hands g to the next step; points for splitting nobody keeps the
+    // incoming order, so it never loops. `trace`, if given, gets one entry
+    // per step taken.
     const resolve = g => {
       if (g.length < 2) return g.slice();
-      const steps = sameDiv(g) ? ["h2h", "div", "pf"] : ["h2h", "pf"];
+      const steps = sameDiv(g) ? ["h2h", "div", "pf"] : (g.length === 2 ? ["h2h", "pf"] : ["pf"]);
       for (const step of steps) {
         const val = step === "h2h" ? (x => h2hPct(x, g)) : step === "div" ? divPct : (x => PF[x]);
         const v = new Map(g.map(x => [x, val(x)]));
         const keys = [...new Set(v.values())].sort((a, b) => b - a);
         const parts = keys.map(k => g.filter(x => v.get(x) === k));
         if (trace) trace.push({ teams: g.slice(), step, vals: v, parts: parts.map(p => p.slice()), level: keys.length === 1 });
-        if (step === "pf") return parts.flat();
         if (keys.length > 1) return parts.flatMap(resolve);
+        if (step === "pf") return parts.flat();
       }
       return g.slice();
     };
@@ -179,7 +186,7 @@
     return out;
   }
 
-  const RULE_TEXT = "wins (a tie counts half); two teams level: head to head, then — if they share a division — division record, then points for; three or more level: combined head to head among the tied teams (win % in games among them; none played = .500), then — only if all share a division — division record, then points for; when a step separates some teams, each group still level starts the rule over by its own size";
+  const RULE_TEXT = "wins (a tie counts half); two teams level: head to head, then — if they share a division — division record, then points for; three or more level: if all share a division, combined head to head among them (win % in games among them; none played = .500), then division record, then points for — otherwise straight to points for; when a step separates some teams, each group still level starts the rule over by its own size";
 
   globalThis.DFFLTiebreak = { tieOrder, divisionRecord, h2hFromGames, rankStandings, gamesFromMatchups, RULE_TEXT };
 })();
