@@ -2259,8 +2259,9 @@ const ppV4 = await page.evaluate(() => {
   const N = live.teams.length, PT = P.rules.playoffTeams, B = P.rules.byes;
   // Today's seeding, worked out here from the raw records and the shared rule
   // (DFFLTiebreak.tieOrder: wins; two level: head to head, then division record
-  // if they share a division, then points for; three or more: combined head to
-  // head among them, then division record if all share one, then points for), not
+  // if they share a division, then points for; three or more: if all share one
+  // division, combined head to head among them, then division record, then
+  // points for — otherwise straight to points for), not
   // read off the board: each division's winner is the top of its own division,
   // the winners are ordered among themselves, then everyone else in league order.
   const TB = window.DFFLTiebreak, all = live.teams.map((_, i) => i), divOf = i => live.teams[i].div;
@@ -2324,7 +2325,7 @@ if (ppV4.skip) {
     JSON.stringify(ppV4.heroSeeds) === JSON.stringify(Array.from({ length: ppV4.B }, (_, k) => k + 1))
     && JSON.stringify(ppV4.heroRids) === JSON.stringify(ppV4.expectTop), `${ppV4.heroSeeds} / ${ppV4.heroRids}`);
   check("v4: one list row per team, seeds 1..N shown in order", ppV4.rows === ppV4.N && ppV4.seedsShown, `${ppV4.rows} rows`);
-  check("v4: the list order is today's seeding (division winners first, then the league tiebreak: head to head, division record for a same-division pair, points for; 3+ level on combined head to head, division record if all share a division, points for)",
+  check("v4: the list order is today's seeding (division winners first, then the league tiebreak: head to head, division record for a same-division pair, points for; 3+ level all in one division: combined head to head, division record, points for; 3+ level across divisions: points for)",
     JSON.stringify(ppV4.order) === JSON.stringify(ppV4.expect) && ppV4.sameAsPicture && ppV4.sectionsAscend, `${ppV4.order} vs ${ppV4.expect}`);
   check("v4: every Bye % is the sim's seed-1 + seed-2 share, exactly", ppV4.badBye.length === 0 && ppV4.checked >= ppV4.N, ppV4.badBye.join(","));
   check("v4: every Playoff % is the Odds tab's number", ppV4.badPo.length === 0, ppV4.badPo.join(","));
@@ -2637,20 +2638,24 @@ const tb = await page.evaluate(() => {
   // Split series 1-1: back to points.
   const H2 = [[0, 1, 0, 0], [1, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]];
   const split = D.tieOrder([0, 1, 2, 3], [8, 8, 5, 3], [1300, 1600, 1500, 1000], H2);
-  // Three-way tie: combined head to head (0 2-0, 1 1-1, 2 0-2) beats the points order.
+  // Three-way tie, no divisions (so not all in one): straight to points for,
+  // though combined head to head (0 2-0, 1 1-1, 2 0-2) says the reverse.
   const H3 = [[0, 1, 1], [0, 0, 1], [0, 0, 0]];
   const three = D.tieOrder([0, 1, 2], [7, 7, 7], [1000, 1200, 1100], H3);
+  // The same three all in one division: combined head to head beats the points order.
+  const threeSame = D.tieOrder([0, 1, 2], [7, 7, 7], [1000, 1200, 1100], H3, () => 1);
   // Division: 0 and 1 tie inside div 1 while 4 (div 2) is on the same wins —
   // a three-way league tie, but two-way in the division, so head to head names the winner.
   const W = [9, 9, 4, 3, 9, 2], PF = [1300, 1600, 1100, 1000, 1700, 900];
   const Hd = Array.from({ length: 6 }, () => new Array(6).fill(0)); Hd[0][1] = 1;
   const ord = l => D.tieOrder(l, W, PF, Hd), rank = ord([0, 1, 2, 3, 4, 5]);
   const f = D.seedField(rank, i => (i < 4 ? 1 : 2), 3, ord);
-  return { two, split, three, champs: f.champs, seeds: f.seeds };
+  return { two, split, three, threeSame, champs: f.champs, seeds: f.seeds };
 });
 check("a two-way tie goes to head to head over points", tb.two.join() === "0,1,2,3", tb.two.join());
 check("a split series falls back to points for", tb.split.join() === "1,0,2,3", tb.split.join());
-check("a three-way tie goes to combined head to head first", tb.three.join() === "0,1,2", tb.three.join());
+check("a three-way tie not all in one division goes straight to points for", tb.three.join() === "1,2,0", tb.three.join());
+check("a three-way tie all in one division goes to combined head to head first", tb.threeSame.join() === "0,1,2", tb.threeSame.join());
 check("a division tie is sized inside the division", tb.champs.includes(0) && !tb.champs.includes(1), JSON.stringify(tb));
 
 group("Final tiebreak rule: division record for ANY two same-division teams, everywhere");
@@ -2677,7 +2682,8 @@ const tb2 = await page.evaluate(() => {
   const crossH2H = D.tieOrder([1, 4], W2, [1000, 1700, 0, 0, 900, 0], Hx, divOf);
   const Hy = Array.from({ length: N }, () => new Array(N).fill(0)); Hy[1][0] = 2;                 // never met: points, despite 1's division record
   const crossPF = D.tieOrder([1, 4], W2, [0, 900, 0, 0, 1700, 0], Hy, divOf);
-  // Three level (mixed divisions): 1 is 2-0 among them, 4 played none (.500), 2 is 0-2.
+  // Three level (mixed divisions): straight to points for (2 1300, 4 1200, 1 1100), though
+  // combined head to head (1 2-0, 4 none = .500, 2 0-2) would say 1, 4, 2.
   const Hz = Array.from({ length: N }, () => new Array(N).fill(0)); Hz[1][2] = 2; Hz[1][0] = 1;
   const three = D.tieOrder([1, 2, 4], [0, 6, 6, 0, 6, 0], [0, 1100, 1300, 0, 1200, 0], Hz, divOf);
   // The shared module agrees with the page, and the old rule would have said otherwise.
@@ -2692,7 +2698,7 @@ check("…and the path seeder agrees (in set and top-two set)", tb2.inSet[1] ===
   && tb2.top[3] === 1 && tb2.top[0] === 1 && tb2.top.reduce((a, b) => a + b, 0) === 2, JSON.stringify(tb2));
 check("a two-team cross-division tie goes head to head, then points for (no division record)",
   tb2.crossH2H.join() === "4,1" && tb2.crossPF.join() === "4,1", JSON.stringify([tb2.crossH2H, tb2.crossPF]));
-check("a three-team tie goes to combined head to head (no games among them = .500)", tb2.three.join() === "1,4,2", tb2.three.join());
+check("a three-team cross-division tie goes straight to points for (no combined head to head)", tb2.three.join() === "2,4,1", tb2.three.join());
 check("the picture worker gets the same shared tieOrder", tb2.worker);
 
 // Synthetic multi-team ties, each run through the page's tieOrder, the shared
@@ -2700,22 +2706,28 @@ check("the picture worker gets the same shared tieOrder", tb2.worker);
 // whole-league seeding) and — in the writers group — node's DFFLTiebreak.
 // games: [winner, loser] pairs; div per team; want = expected order.
 const TB_CASES = [
-  { name: "(a) 3 tied, same division: combined head to head separates all",
+  { name: "(a) 3 tied, same division: combined head to head separates all (points for says the reverse)",
     N: 3, W: [5, 5, 5], PF: [100, 200, 300], div: [1, 1, 1], games: [[0, 1], [0, 2], [1, 2]], list: [0, 1, 2], want: "0,1,2" },
   { name: "(b) 3 tied, same division, head to head a .500 cycle: division record decides",
     N: 4, W: [5, 5, 5, 0], PF: [300, 200, 100, 0], div: [1, 1, 1, 1], games: [[0, 1], [1, 2], [2, 0], [2, 3], [1, 3], [3, 1], [3, 0]], list: [0, 1, 2], want: "2,1,0" },
   { name: "(b2) 3 tied, same division, .500 cycle and division records level: points for",
     N: 3, W: [5, 5, 5], PF: [100, 300, 200], div: [1, 1, 1], games: [[0, 1], [1, 2], [2, 0]], list: [0, 1, 2], want: "1,2,0" },
-  { name: "(c) 3 tied, mixed divisions: H2H places one, the remaining same-division pair goes to division record",
-    N: 4, W: [5, 5, 5, 0], PF: [100, 300, 200, 0], div: [1, 2, 2, 2], games: [[0, 1], [0, 2], [1, 2], [2, 1], [2, 3]], list: [0, 1, 2], want: "0,2,1" },
-  { name: "(c2) 3 tied, mixed divisions: H2H places one, the remaining cross-division pair: head to head, then points for",
-    N: 3, W: [5, 5, 5], PF: [100, 200, 300], div: [1, 2, 3], games: [[0, 1], [0, 2], [1, 2], [2, 1]], list: [0, 1, 2], want: "0,2,1" },
-  { name: "(c3) 3 tied, mixed divisions: H2H places one, the remaining pair's own head to head decides",
-    N: 3, W: [5, 5, 5], PF: [100, 200, 300], div: [1, 2, 3], games: [[1, 2], [1, 0], [0, 1], [2, 0], [2, 0]], list: [0, 1, 2], want: "1,2,0" },
+  { name: "(c) 3 tied, mixed divisions: straight to points for (head to head would have put 0 first)",
+    N: 4, W: [5, 5, 5, 0], PF: [100, 300, 200, 0], div: [1, 2, 2, 2], games: [[0, 1], [0, 2], [1, 2], [2, 1], [2, 3]], list: [0, 1, 2], want: "1,2,0" },
+  { name: "(c2) 3 tied, mixed divisions: points for leaves a cross-division pair exactly level, which goes to the two-team rule — head to head, against the incoming order (combined head to head would say 2,1,0)",
+    N: 3, W: [5, 5, 5], PF: [200, 200, 100], div: [1, 2, 3], games: [[1, 0], [2, 0], [2, 1]], list: [0, 1, 2], want: "1,0,2" },
+  { name: "(c3) 3 tied, mixed divisions: points for places one and leaves a same-division pair exactly level — series split, so division record",
+    N: 4, W: [5, 5, 5, 0], PF: [200, 200, 300, 0], div: [1, 1, 2, 1], games: [[0, 1], [1, 0], [1, 3], [3, 0]], list: [0, 1, 2], want: "2,1,0" },
   { name: "(d) 3 tied, mixed divisions, no games among them: points for",
     N: 3, W: [5, 5, 5], PF: [100, 300, 200], div: [1, 2, 3], games: [], list: [0, 1, 2], want: "1,2,0" },
-  { name: "(e) 4 tied: combined head to head splits 2+2, each pair then goes head to head",
-    N: 4, W: [5, 5, 5, 5], PF: [400, 300, 200, 100], div: [1, 2, 3, 4], games: [[0, 2], [0, 3], [1, 0], [1, 2], [3, 1], [2, 3]], list: [0, 1, 2, 3], want: "1,0,2,3" },
+  { name: "(e) 4 tied, same division: combined head to head splits 2+2, each pair then goes head to head",
+    N: 4, W: [5, 5, 5, 5], PF: [400, 300, 200, 100], div: [1, 1, 1, 1], games: [[0, 2], [0, 3], [1, 0], [1, 2], [3, 1], [2, 3]], list: [0, 1, 2, 3], want: "1,0,2,3" },
+  { name: "(e2) 4 tied, mixed divisions: straight to points for (combined head to head would say 1,0,2,3)",
+    N: 4, W: [5, 5, 5, 5], PF: [400, 300, 200, 100], div: [1, 2, 3, 4], games: [[0, 2], [0, 3], [1, 0], [1, 2], [3, 1], [2, 3]], list: [0, 1, 2, 3], want: "0,1,2,3" },
+  { name: "(f) 3 tied, NOT all one division, combined head to head and points for disagree: points for decides",
+    N: 3, W: [5, 5, 5], PF: [100, 200, 300], div: [1, 1, 2], games: [[0, 1], [0, 2], [1, 2]], list: [0, 1, 2], want: "2,1,0" },
+  { name: "(g) 3 tied, ALL one division, combined head to head and points for disagree: combined head to head decides",
+    N: 3, W: [5, 5, 5], PF: [100, 200, 300], div: [2, 2, 2], games: [[0, 1], [0, 2], [1, 2]], list: [0, 1, 2], want: "0,1,2" },
 ];
 const tbCaseH = c => { const H = Array.from({ length: c.N }, () => new Array(c.N).fill(0)); for (const [w, l] of c.games) H[w][l]++; return H; };
 const tbCases = await page.evaluate(cases => cases.map(c => {
@@ -2780,15 +2792,15 @@ group("Tiebreak: the data writers share the rule (tiebreak.js)");
   // Same division, series split: division record (3's 2-1 vs 4's 1-2) over points.
   const divGames = [{ a: 3, b: 4, a_pts: 100, b_pts: 90 }, { a: 4, b: 3, a_pts: 100, b_pts: 90 }, { a: 3, b: 5, a_pts: 100, b_pts: 90 }, { a: 5, b: 4, a_pts: 100, b_pts: 90 }];
   const sameDiv = rankStandings([row(3, 6, 5, 1200, 7), row(4, 6, 5, 1300, 7), row(5, 9, 2, 1400, 7)], divGames);
-  // Three level (1 and 3 div 1, 2 div 2): combined head to head — 1 is 2-0, 2 and 3 are 0-1 —
-  // then the cross-division pair 2/3 (never met): points for.
+  // Three level (1 and 3 div 1, 2 div 2), so not all in one division: straight to points for —
+  // 2 (1300), 3 (1200), 1 (1100) — though combined head to head (1 is 2-0) would put 1 first.
   const three = rankStandings([row(1, 7, 4, 1100, 1), row(2, 7, 4, 1300, 2), row(3, 7, 4, 1200, 1)], [{ a: 1, b: 2, a_pts: 120, b_pts: 100 }, { a: 1, b: 3, a_pts: 120, b_pts: 100 }]);
   // No divisions: H2H then PF; the division step is skipped (3 would win it, but nobody has a division).
   const noDiv = rankStandings([row(3, 6, 5, 1200), row(4, 6, 5, 1300), row(5, 9, 2, 1400)], divGames);
   const noDivH2H = rankStandings([row(1, 8, 3, 1500), row(2, 8, 3, 1400)], [{ a: 1, b: 2, a_pts: 90, b_pts: 100 }]);
   check("rankStandings: head to head decides a two-way tie", ids(h2h) === "2,1,3", ids(h2h));
   check("rankStandings: division record decides a same-division pair level on H2H", ids(sameDiv) === "5,3,4", ids(sameDiv));
-  check("rankStandings: a three-way tie goes to combined head to head, then the leftover pair's own rule", ids(three) === "1,2,3", ids(three));
+  check("rankStandings: a three-way cross-division tie goes straight to points for", ids(three) === "2,3,1", ids(three));
   // Node-side unit test of the shared tieOrder (the module the writers import), on the synthetic cases.
   {
     const { tieOrder, RULE_TEXT } = globalThis.DFFLTiebreak;
@@ -2803,6 +2815,10 @@ group("Tiebreak: the data writers share the rule (tiebreak.js)");
     const e = TB_CASES.find(c => c.name.startsWith("(e)")), tr = [];
     tieOrder(e.list, e.W, e.PF, tbCaseH(e), i => e.div[i], null, tr);
     const steps = tr.map(t => `${t.step}:${t.teams.length}${t.level ? "=" : ""}`).join(" ");
+    // (c2): points for on all three (no combined head to head), then the exactly-level pair restarts on head to head.
+    const c2 = TB_CASES.find(x => x.name.startsWith("(c2)")), tr2 = [];
+    tieOrder(c2.list, c2.W, c2.PF, tbCaseH(c2), i => c2.div[i], null, tr2);
+    const steps2 = tr2.map(t => `${t.step}:${t.teams.length}${t.level ? "=" : ""}`).join(" ");
     // rankStandings on (c): rows with divisions + games give the same order.
     const c = TB_CASES.find(x => x.name.startsWith("(c)"));
     const rs = rankStandings(c.list.map(i => ({ roster_id: i + 1, wins: c.W[i], losses: 0, ties: 0, points_for: c.PF[i], division: c.div[i] }))
@@ -2811,8 +2827,10 @@ group("Tiebreak: the data writers share the rule (tiebreak.js)");
     check("node: DFFLTiebreak.tieOrder passes every synthetic multi-team case", !bad.length, bad.join("; "));
     check("node: tieOrder gives the same order for row, flat and function head to head", !flatBad.length, flatBad.join("; "));
     check("node: tieOrder's trace shows the 2+2 split re-run from the start on each pair", steps === "h2h:4 h2h:2 h2h:2", steps);
+    check("node: a cross-division 3-way trace is points for only, then the level pair's head to head", steps2 === "pf:3 h2h:2", steps2);
     check("node: rankStandings applies the same rule (case c)", rs === c.want, rs);
-    check("node: RULE_TEXT states combined head to head and the restart", /combined head to head/.test(RULE_TEXT) && /all share a division/.test(RULE_TEXT) && /starts the rule over/.test(RULE_TEXT), RULE_TEXT);
+    check("node: RULE_TEXT states combined head to head only if all share a division, otherwise points for, and the restart",
+      /if all share a division, combined head to head/.test(RULE_TEXT) && /otherwise straight to points for/.test(RULE_TEXT) && /starts the rule over/.test(RULE_TEXT), RULE_TEXT);
   }
   check("rankStandings: missing divisions → head to head, then points for", ids(noDiv) === "5,4,3" && ids(noDivH2H) === "2,1", `${ids(noDiv)} ${ids(noDivH2H)}`);
   // foldWeekIntoStandings: week 3 folded in, then ordered on the league rule.
@@ -2869,11 +2887,37 @@ await page.evaluate(() => show("tiebreakers"));
 const tbTab = await page.evaluate(() => ({ rules: !!document.querySelector('#tiebreakHost .tb-rules'),
   h2h: document.querySelectorAll('#tiebreakHost .tb-h2h').length, ties: document.querySelectorAll('#tiebreakHost .tb-tie, #tiebreakHost .empty').length,
   ruleText: (document.querySelector('#tiebreakHost .tb-rules') || {}).textContent || "",
-  // Every multi-team tie shown must explain itself with the combined head-to-head step, never the old "skips head to head".
-  multiOk: [...document.querySelectorAll('#tiebreakHost .tb-tie .tb-why')].every(w => !/-way tie/.test(w.textContent) || /combined head to head/i.test(w.textContent)) }));
+  // Every multi-team tie shown opens with exactly one path: all in one division → combined head to head;
+  // otherwise → straight to points for. Never the old "skips head to head".
+  multiOk: [...document.querySelectorAll('#tiebreakHost .tb-tie .tb-why')].every(w => {
+    const t = w.textContent;
+    if (!/-way tie/.test(t)) return true;
+    const same = /-way tie\. Combined head to head/.test(t), cross = /-way tie, not all in one division, so it goes to points for/.test(t);
+    return same !== cross;
+  }),
+  // tieReason on synthetic ties (real team names): the wording follows the division question.
+  reason: (() => {
+    const D = window.__DFFL, R = window.__STANDINGS;
+    const mk = (div, H, PF) => ({ teams: div.map((d, k) => ({ uid: R.teams[k].uid, div: d, dw: 0, dl: 0, dt: 0 })),
+      H, Wt: div.map(() => 5), PF, meetLeft: () => [] });
+    const H3 = [[0, 1, 1], [0, 0, 1], [0, 0, 0]];
+    const cross = D.tieReason(mk([1, 1, 2], H3, [100, 200, 300]), [0, 1, 2]);
+    const same = D.tieReason(mk([1, 1, 1], H3, [100, 200, 300]), [0, 1, 2]);
+    const pair = D.tieReason(mk([1, 2, 3], [[0, 0, 0], [1, 0, 0], [1, 1, 0]], [200, 200, 100]), [0, 1, 2]);
+    return { cross, same, pair };
+  })() }));
+check("tie note: a 3-way tie not all in one division says it goes to points for (no combined head to head), labelled Points for",
+  /^A 3-way tie, not all in one division, so it goes to points for: /.test(tbTab.reason.cross.text) && !/combined/i.test(tbTab.reason.cross.text)
+  && tbTab.reason.cross.how === "Points for", JSON.stringify(tbTab.reason.cross));
+check("tie note: a 3-way tie all in one division still leads with combined head to head",
+  /^A 3-way tie\. Combined head to head/.test(tbTab.reason.same.text) && tbTab.reason.same.how === "Head to head", JSON.stringify(tbTab.reason.same));
+check("tie note: points for leaving a pair exactly level hands the pair to head to head",
+  /not all in one division, so it goes to points for/.test(tbTab.reason.pair.text) && / Between .+ and .+: head to head: /.test(tbTab.reason.pair.text)
+  && tbTab.reason.pair.how === "Points for → Head to head", JSON.stringify(tbTab.reason.pair));
 check("Tiebreakers shows the rule, the ties (or none), and a head-to-head grid per division", tbTab.rules && tbTab.h2h >= 1 && tbTab.ties >= 1, JSON.stringify({ ...tbTab, ruleText: undefined }));
-check("Tiebreakers states the new rule: combined head to head for 3+, division record only if all share a division, restart for those still level",
-  /combined head to head/i.test(tbTab.ruleText) && /only if all of them are in the same division/i.test(tbTab.ruleText) && /starts the rule over/i.test(tbTab.ruleText)
+check("Tiebreakers states the rule: combined head to head only for 3+ all in one division, otherwise straight to points for, restart for those still level",
+  /Three or more tied, all in the same division: combined head to head/i.test(tbTab.ruleText)
+  && /Three or more tied, not all in the same division: straight to points for/i.test(tbTab.ruleText) && /starts the rule over/i.test(tbTab.ruleText)
   && !/Head to head is skipped/.test(tbTab.ruleText) && tbTab.multiOk, tbTab.ruleText.slice(0, 300));
 await page.evaluate(() => show("home"));
 
