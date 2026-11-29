@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-11-28T22:02:04.800Z",
+ "generated": "2026-11-29T11:02:12.607Z",
  "week": 12,
  "entries": {
   "2133": {
@@ -53,7 +53,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Out = coming week only",
-   "retChecked": "2026-11-28"
+   "retChecked": "2026-11-29"
   },
   "5850": {
    "n": "Josh Jacobs",
@@ -94,17 +94,17 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-11-28"
+   "retChecked": "2026-11-29"
   },
   "6806": {
    "n": "J.K. Dobbins",
    "s": "Sus",
-   "ret": null,
-   "retWeeks": 1,
-   "retSource": "default",
+   "ret": "2026-12-06",
+   "retWeeks": null,
+   "retSource": "espn-outlook",
    "retEstimated": true,
-   "retNote": "default: Sus = coming week only",
-   "retChecked": "2026-11-28"
+   "retNote": "eligible to be activated from IR ahead of Week 13",
+   "retChecked": "2026-11-29"
   },
   "7002": {
    "n": "Juwan Johnson",
@@ -159,7 +159,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Out = coming week only",
-   "retChecked": "2026-11-28"
+   "retChecked": "2026-11-29"
   },
   "8183": {
    "n": "Brock Purdy",
@@ -250,7 +250,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: IR minimum 4 weeks from wk 10 (2 left)",
-   "retChecked": "2026-11-28",
+   "retChecked": "2026-11-29",
    "irSince": 10
   },
   "11560": {
@@ -323,7 +323,7 @@
    "retSource": "espn-outlook",
    "retEstimated": true,
    "retNote": "out for the rest of the year",
-   "retChecked": "2026-11-28"
+   "retChecked": "2026-11-29"
   },
   "12529": {
    "n": "TreVeyon Henderson",
@@ -365,7 +365,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-11-28"
+   "retChecked": "2026-11-29"
   },
   "13417": {
    "n": "De'Zhaun Stribling",
