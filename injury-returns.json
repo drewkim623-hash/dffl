@@ -189,7 +189,7 @@
       "weeks": 1,
       "checked": "2026-11-28",
       "flag": "consensus",
-      "note": "Consensus: changed from audit []; consensus."
+      "note": "Consensus: matches audit; consensus."
     },
     "6904": {
       "kind": "report",
@@ -214,7 +214,7 @@
       "weeks": 1,
       "checked": "2026-11-28",
       "flag": "consensus",
-      "note": "Consensus: changed from audit []; consensus."
+      "note": "Consensus: matches audit; consensus."
     },
     "7021": {
       "kind": "report",
@@ -337,7 +337,7 @@
       "weeks": 1,
       "checked": "2026-11-28",
       "flag": "consensus",
-      "note": "Consensus: changed from audit []; consensus."
+      "note": "Consensus: matches audit; consensus."
     },
     "8408": {
       "kind": "report",
@@ -399,7 +399,7 @@
       "weeks": 1,
       "checked": "2026-11-28",
       "flag": "consensus",
-      "note": "Consensus: changed from audit []; consensus."
+      "note": "Consensus: matches audit; consensus."
     },
     "9488": {
       "kind": "report",
@@ -620,7 +620,7 @@
       "weeks": 1,
       "checked": "2026-11-28",
       "flag": "consensus",
-      "note": "Consensus: changed from audit []; consensus."
+      "note": "Consensus: matches audit; consensus."
     },
     "12495": {
       "kind": "report",
@@ -739,7 +739,7 @@
       ],
       "source": "https://www.nbcsports.com/fantasy/football/news/2026-nfl-week-6-injury-report-updates-on-lamar-jackson-david-montgomery-treveyon-henderson-and-more",
       "checked": "2026-11-28",
-      "note": "High-ankle sprain. Eligible Week 6 but not activated, week-to-week; no practice report yet. Consensus: changed from audit []; consensus.",
+      "note": "High-ankle sprain. Eligible Week 6 but not activated, week-to-week; no practice report yet. Consensus: matches audit; consensus.",
       "flag": "consensus"
     },
     "13279": {
@@ -812,6 +812,17 @@
       "checked": "2026-10-22",
       "flag": "consensus",
       "note": "Consensus: matches audit; consensus."
+    },
+    "13346": {
+      "kind": "report",
+      "source": "consensus.mjs",
+      "weeks_list": [
+        12
+      ],
+      "weeks": 1,
+      "checked": "2026-11-29",
+      "flag": "consensus",
+      "note": "Consensus: changed from audit []; consensus."
     },
     "13417": {
       "kind": "report",
