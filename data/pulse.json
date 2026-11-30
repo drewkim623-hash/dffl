@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-pulse.mjs. A current, factual picture of the league for the story watch to judge. It records what is true; it does not decide what is interesting.",
- "generated": "2026-11-29T15:35:01.118Z",
- "at": 1795966501118,
+ "generated": "2026-11-30T11:03:24.410Z",
+ "at": 1796036604410,
  "season": "2026",
  "nfl_week": 12,
  "season_type": "regular",
@@ -16,6 +16,7 @@
    "faab_spent": 98,
    "starters_hurt": [
     "Caleb Williams (Questionable)",
+    "Antonio Williams (Questionable)",
     "Colston Loveland (Out)"
    ]
   },
@@ -45,7 +46,8 @@
    "points_against": 1424.64,
    "faab_spent": 67,
    "starters_hurt": [
-    "Denzel Boston (Questionable)"
+    "Tyler Shough (Questionable)",
+    "Denzel Boston (Out)"
    ]
   },
   {
@@ -65,7 +67,8 @@
    "points_against": 1377.92,
    "faab_spent": 26,
    "starters_hurt": [
-    "Tee Higgins (Questionable)"
+    "Joe Burrow (Questionable)",
+    "Brenton Strange (Out)"
    ]
   },
   {
@@ -86,9 +89,7 @@
    "points_for": 1378.84,
    "points_against": 1469.42,
    "faab_spent": 100,
-   "starters_hurt": [
-    "Mike Evans (Questionable)"
-   ]
+   "starters_hurt": []
   },
   {
    "manager": "moseslin",
@@ -98,6 +99,7 @@
    "points_against": 1514.5,
    "faab_spent": 28,
    "starters_hurt": [
+    "Cam Skattebo (Questionable)",
     "Christian Watson (Out)",
     "Saquon Barkley (Questionable)"
    ]
@@ -118,7 +120,10 @@
    "points_for": 1250.96,
    "points_against": 1310.38,
    "faab_spent": 100,
-   "starters_hurt": []
+   "starters_hurt": [
+    "Ollie Gordon II (Questionable)",
+    "Mack Hollins (Questionable)"
+   ]
   },
   {
    "manager": "drewkim",
@@ -128,6 +133,7 @@
    "points_against": 1581.92,
    "faab_spent": 100,
    "starters_hurt": [
+    "Zach Charbonnet (Questionable)",
     "DeVonta Smith (Questionable)"
    ]
   }
@@ -136,73 +142,73 @@
   {
    "a": {
     "manager": "Domo112",
-    "points": 75.5,
-    "startersLeftToPlay": 7
+    "points": 179.4,
+    "startersLeftToPlay": 0
    },
    "b": {
     "manager": "moseslin",
-    "points": 54.7,
-    "startersLeftToPlay": 6
+    "points": 116.52,
+    "startersLeftToPlay": 0
    }
   },
   {
    "a": {
     "manager": "jadencha",
-    "points": 32.04,
-    "startersLeftToPlay": 7
+    "points": 150.94,
+    "startersLeftToPlay": 0
    },
    "b": {
     "manager": "drewkim",
-    "points": 50,
-    "startersLeftToPlay": 9
+    "points": 149.6,
+    "startersLeftToPlay": 1
    }
   },
   {
    "a": {
     "manager": "chassinator",
-    "points": 40.2,
-    "startersLeftToPlay": 8
+    "points": 159.44,
+    "startersLeftToPlay": 0
    },
    "b": {
     "manager": "sizzlemc2",
-    "points": 78.7,
-    "startersLeftToPlay": 5
+    "points": 126.62,
+    "startersLeftToPlay": 0
    }
   },
   {
    "a": {
     "manager": "willie12w",
-    "points": 68.52,
-    "startersLeftToPlay": 6
+    "points": 123.82,
+    "startersLeftToPlay": 1
    },
    "b": {
     "manager": "bradyrife",
-    "points": 35.9,
-    "startersLeftToPlay": 6
+    "points": 105.82,
+    "startersLeftToPlay": 1
    }
   },
   {
    "a": {
     "manager": "jskule23",
-    "points": 39.26,
-    "startersLeftToPlay": 6
+    "points": 90.46,
+    "startersLeftToPlay": 0
    },
    "b": {
     "manager": "saucebossandrew",
-    "points": 33.32,
-    "startersLeftToPlay": 5
+    "points": 81.02,
+    "startersLeftToPlay": 0
    }
   },
   {
    "a": {
     "manager": "wesley55",
-    "points": 30.3,
-    "startersLeftToPlay": 8
+    "points": 117.64,
+    "startersLeftToPlay": 1
    },
    "b": {
     "manager": "victorthompson",
-    "points": 29.84,
-    "startersLeftToPlay": 8
+    "points": 105.04,
+    "startersLeftToPlay": 1
    }
   }
  ],
