@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-11-30T14:27:44.976Z",
+ "generated": "2026-11-30T23:22:15.150Z",
  "week": 12,
  "entries": {
   "2133": {
@@ -68,12 +68,12 @@
   "5859": {
    "n": "A.J. Brown",
    "s": "IR",
-   "ret": "2026-12-06",
+   "ret": "2026-12-13",
    "retWeeks": null,
    "retSource": "report",
    "retEstimated": false,
-   "retNote": "https://www.espn.com/nfl/player/_/id/4047646/aj-brown — High-ankle sprain (right). Eligible off IR; Vrabel: 'a chance' to practice this week. ESPN return date 2026-10-22 => out Week 6, back Week 7. Consensus: matches audit; consensus.",
-   "retChecked": "2026-11-23",
+   "retNote": "https://www.espn.com/nfl/player/_/id/4047646/aj-brown — High-ankle sprain (right). Eligible off IR; Vrabel: 'a chance' to practice this week. ESPN return date 2026-10-22 => out Week 6, back Week 7. Consensus: changed from audit [12]; consensus.",
+   "retChecked": "2026-11-30",
    "irSince": 12
   },
   "5872": {
@@ -188,7 +188,7 @@
    "retWeeks": null,
    "retSource": "report",
    "retEstimated": false,
-   "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
+   "retNote": "consensus.mjs — Consensus: matches audit; uncertain (audit tiebreak wk 12).",
    "retChecked": "2026-11-28"
   },
   "8800": {
@@ -320,7 +320,7 @@
    "retWeeks": null,
    "retSource": "report",
    "retEstimated": false,
-   "retNote": "consensus.mjs — Consensus: changed from audit []; consensus.",
+   "retNote": "consensus.mjs — Consensus: matches audit; uncertain (audit tiebreak wk 12).",
    "retChecked": "2026-11-29"
   },
   "12481": {
@@ -379,10 +379,14 @@
    "n": "Colston Loveland",
    "s": "Out",
    "ret": null,
-   "retWeeks": 99,
-   "retSource": "espn-outlook",
-   "retEstimated": true,
-   "retNote": "out for the rest of the year",
+   "retWeeks": 2,
+   "retWeeksList": [
+    13,
+    14
+   ],
+   "retSource": "report",
+   "retEstimated": false,
+   "retNote": "consensus.mjs — Consensus: changed from audit []; consensus.",
    "retChecked": "2026-11-30"
   },
   "12529": {
@@ -431,10 +435,14 @@
    "n": "Antonio Williams",
    "s": "Questionable",
    "ret": null,
-   "retWeeks": 1,
-   "retSource": "default",
-   "retEstimated": true,
-   "retNote": "default: Questionable = coming week only",
+   "retWeeks": 2,
+   "retWeeksList": [
+    13,
+    14
+   ],
+   "retSource": "report",
+   "retEstimated": false,
+   "retNote": "consensus.mjs — Consensus: changed from audit []; consensus.",
    "retChecked": "2026-11-30"
   },
   "13346": {
@@ -444,7 +452,7 @@
    "retWeeks": null,
    "retSource": "report",
    "retEstimated": false,
-   "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
+   "retNote": "consensus.mjs — Consensus: matches audit; uncertain (audit tiebreak wk 12).",
    "retChecked": "2026-11-29"
   },
   "13417": {
