@@ -1,7 +1,7 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-11-30T23:22:15.150Z",
- "week": 12,
+ "generated": "2026-12-01T04:43:54.325Z",
+ "week": 13,
  "entries": {
   "2133": {
    "n": "Davante Adams",
@@ -22,12 +22,12 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-11-30"
+   "retChecked": "2026-12-01"
   },
   "4866": {
    "n": "Saquon Barkley",
    "s": "Questionable",
-   "ret": "2026-11-29",
+   "ret": "2026-12-06",
    "retWeeks": null,
    "retSource": "report",
    "retEstimated": false,
@@ -53,7 +53,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Out = coming week only",
-   "retChecked": "2026-11-30"
+   "retChecked": "2026-12-01"
   },
   "5850": {
    "n": "Josh Jacobs",
@@ -79,7 +79,7 @@
   "5872": {
    "n": "Deebo Samuel Sr.",
    "s": "Questionable",
-   "ret": "2026-11-29",
+   "ret": "2026-12-06",
    "retWeeks": null,
    "retSource": "report",
    "retEstimated": false,
@@ -94,7 +94,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-11-30"
+   "retChecked": "2026-12-01"
   },
   "6797": {
    "n": "Justin Herbert",
@@ -114,7 +114,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Out = coming week only",
-   "retChecked": "2026-11-30"
+   "retChecked": "2026-12-01"
   },
   "6806": {
    "n": "J.K. Dobbins",
@@ -124,7 +124,7 @@
    "retSource": "espn-outlook",
    "retEstimated": true,
    "retNote": "eligible to be activated from IR ahead of Week 13",
-   "retChecked": "2026-11-30"
+   "retChecked": "2026-12-01"
   },
   "7002": {
    "n": "Juwan Johnson",
@@ -139,7 +139,7 @@
   "7525": {
    "n": "DeVonta Smith",
    "s": "Questionable",
-   "ret": "2026-11-29",
+   "ret": "2026-12-06",
    "retWeeks": null,
    "retSource": "report",
    "retEstimated": false,
@@ -150,9 +150,8 @@
    "n": "Alec Pierce",
    "s": "IR",
    "ret": null,
-   "retWeeks": 2,
+   "retWeeks": 1,
    "retWeeksList": [
-    12,
     14
    ],
    "retSource": "report",
@@ -160,6 +159,16 @@
    "retNote": "https://www.espn.com.sg/nfl/story/_/id/50034054/colts-officially-place-wr-alec-pierce-ir-heel-issue — Heel (aggravated, rehab, no surgery). Week 7 is only the earliest eligible date; CBS (Sep 28): 'without a timeline'. No newer report. Consensus: matches audit; consensus.",
    "retChecked": "2026-11-15",
    "irSince": 6
+  },
+  "8150": {
+   "n": "Kyren Williams",
+   "s": "Questionable",
+   "ret": null,
+   "retWeeks": 1,
+   "retSource": "default",
+   "retEstimated": true,
+   "retNote": "default: Questionable = coming week only",
+   "retChecked": "2026-12-01"
   },
   "8151": {
    "n": "Kenneth Walker III",
@@ -179,7 +188,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Out = coming week only",
-   "retChecked": "2026-11-30"
+   "retChecked": "2026-12-01"
   },
   "8183": {
    "n": "Brock Purdy",
@@ -195,9 +204,8 @@
    "n": "Malik Davis",
    "s": "IR",
    "ret": null,
-   "retWeeks": 5,
+   "retWeeks": 4,
    "retWeeksList": [
-    12,
     13,
     15,
     16,
@@ -213,7 +221,7 @@
    "n": "De'Von Achane",
    "s": "IR",
    "ret": null,
-   "retWeeks": 6,
+   "retWeeks": 5,
    "retSource": "report",
    "retEstimated": false,
    "retNote": "https://www.nfl.com/news/dolphins-rb-devon-achane-miss-2026-season-acl-tear — Torn ACL. Out for 2026 season (Rapoport/Schefter; Hafley). Consensus: matches audit; consensus.",
@@ -228,7 +236,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Out = coming week only",
-   "retChecked": "2026-11-30"
+   "retChecked": "2026-12-01"
   },
   "9487": {
    "n": "Parker Washington",
@@ -244,7 +252,7 @@
    "n": "Puka Nacua",
    "s": "IR",
    "ret": null,
-   "retWeeks": 5,
+   "retWeeks": 4,
    "retSource": "report",
    "retEstimated": false,
    "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
@@ -254,7 +262,7 @@
   "9753": {
    "n": "Zach Charbonnet",
    "s": "Questionable",
-   "ret": "2026-11-29",
+   "ret": "2026-12-06",
    "retWeeks": null,
    "retSource": "report",
    "retEstimated": false,
@@ -275,7 +283,7 @@
    "n": "Jayden Reed",
    "s": "IR",
    "ret": null,
-   "retWeeks": 6,
+   "retWeeks": 5,
    "retSource": "report",
    "retEstimated": false,
    "retNote": "https://www.nfl.com/news/packers-wr-jayden-reed-to-undergo-neck-surgery-miss-rest-of-2026-season — Neck surgery. LaFleur: season-ending. Consensus: matches audit; consensus.",
@@ -286,17 +294,17 @@
    "n": "Michael Wilson",
    "s": "IR",
    "ret": null,
-   "retWeeks": 2,
+   "retWeeks": 1,
    "retSource": "default",
    "retEstimated": true,
-   "retNote": "default: IR minimum 4 weeks from wk 10 (2 left)",
-   "retChecked": "2026-11-30",
+   "retNote": "default: IR minimum 4 weeks from wk 10 (1 left)",
+   "retChecked": "2026-12-01",
    "irSince": 10
   },
   "11560": {
    "n": "Caleb Williams",
    "s": "Questionable",
-   "ret": "2026-11-29",
+   "ret": "2026-12-06",
    "retWeeks": null,
    "retSource": "report",
    "retEstimated": false,
@@ -307,7 +315,7 @@
    "n": "Drake Maye",
    "s": "Out",
    "ret": null,
-   "retWeeks": 4,
+   "retWeeks": 3,
    "retSource": "report",
    "retEstimated": false,
    "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
@@ -326,7 +334,7 @@
   "12481": {
    "n": "Cam Skattebo",
    "s": "Questionable",
-   "ret": "2026-11-29",
+   "ret": "2026-12-06",
    "retWeeks": null,
    "retSource": "report",
    "retEstimated": false,
@@ -357,7 +365,7 @@
   "12495": {
    "n": "Ollie Gordon II",
    "s": "Questionable",
-   "ret": "2026-11-29",
+   "ret": "2026-12-06",
    "retWeeks": null,
    "retSource": "report",
    "retEstimated": false,
@@ -368,7 +376,7 @@
    "n": "Jaxson Dart",
    "s": "IR",
    "ret": null,
-   "retWeeks": 3,
+   "retWeeks": 2,
    "retSource": "report",
    "retEstimated": false,
    "retNote": "https://www.giants.com/news/jaxson-dart-to-miss-rest-of-regular-season-jameis-winston-to-start-quarterback-injury-john-harbaugh — Knee MCL/PCL/meniscus surgery. Out rest of regular season; playoff return 'a bit ambitious' (4-6 month recovery) - playoffs 15-17 arguably also out. Consensus: matches audit; consensus.",
@@ -380,10 +388,6 @@
    "s": "Out",
    "ret": null,
    "retWeeks": 2,
-   "retWeeksList": [
-    13,
-    14
-   ],
    "retSource": "report",
    "retEstimated": false,
    "retNote": "consensus.mjs — Consensus: changed from audit []; consensus.",
@@ -393,7 +397,7 @@
    "n": "TreVeyon Henderson",
    "s": "IR",
    "ret": null,
-   "retWeeks": 3,
+   "retWeeks": 2,
    "retSource": "report",
    "retEstimated": false,
    "retNote": "https://www.espn.com/nfl/player/_/id/4432710/treveyon-henderson — High-ankle sprain (right). Expected to miss multiple weeks; no surgery. Exact length unknown (2 weeks assumed from 'multiple'). Consensus: matches audit; consensus.",
@@ -408,7 +412,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-11-30"
+   "retChecked": "2026-12-01"
   },
   "13276": {
    "n": "Omar Cooper Jr.",
@@ -436,10 +440,6 @@
    "s": "Questionable",
    "ret": null,
    "retWeeks": 2,
-   "retWeeksList": [
-    13,
-    14
-   ],
    "retSource": "report",
    "retEstimated": false,
    "retNote": "consensus.mjs — Consensus: changed from audit []; consensus.",
@@ -458,7 +458,7 @@
   "13417": {
    "n": "De'Zhaun Stribling",
    "s": "IR",
-   "ret": "2026-11-29",
+   "ret": "2026-12-06",
    "retWeeks": null,
    "retSource": "report",
    "retEstimated": false,

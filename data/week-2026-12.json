@@ -1,0 +1,2326 @@
+{
+ "_comment": "Written by build-week.mjs in GitHub Actions. The weekly writing job reads this instead of calling Sleeper, which it cannot reach. Everything is already resolved to manager and player names — no ids need looking up.",
+ "season": "2026",
+ "week": 12,
+ "generated": "2026-12-01T04:43:51.445Z",
+ "generated_at": "2026-12-01T04:43:51.445Z",
+ "final": true,
+ "standings_through_week": 12,
+ "standings_folded": true,
+ "league": {
+  "id": "1318040218183417856",
+  "name": "DFFL",
+  "playoff_week_start": 15
+ },
+ "is_playoffs": false,
+ "games": [
+  {
+   "winner": "drewkim",
+   "winner_points": 170,
+   "loser": "jadencha",
+   "loser_points": 150.94,
+   "margin": 19.06,
+   "total": 320.94,
+   "sides": [
+    {
+     "manager": "drewkim",
+     "team": "Bowser",
+     "roster_id": 7,
+     "points": 170,
+     "starters": [
+      {
+       "name": "DeVonta Smith",
+       "pos": "WR",
+       "team": "PHI",
+       "points": 50
+      },
+      {
+       "name": "Emeka Egbuka",
+       "pos": "WR",
+       "team": "TB",
+       "points": 20.4
+      },
+      {
+       "name": "Washington Commanders",
+       "pos": "DEF",
+       "team": "WAS",
+       "points": 20
+      },
+      {
+       "name": "Omarion Hampton",
+       "pos": "RB",
+       "team": "LAC",
+       "points": 19.9
+      },
+      {
+       "name": "Ka'imi Fairbairn",
+       "pos": "K",
+       "team": "HOU",
+       "points": 17
+      },
+      {
+       "name": "KC Concepcion Jr.",
+       "pos": "WR",
+       "team": "CLE",
+       "points": 11.3
+      },
+      {
+       "name": "Josh Cameron",
+       "pos": "WR",
+       "team": "JAX",
+       "points": 10.8
+      },
+      {
+       "name": "Zach Charbonnet",
+       "pos": "RB",
+       "team": "SEA",
+       "points": 8.5
+      },
+      {
+       "name": "Jayden Daniels",
+       "pos": "QB",
+       "team": "WAS",
+       "points": 8.1
+      },
+      {
+       "name": "Mark Andrews",
+       "pos": "TE",
+       "team": "BAL",
+       "points": 4
+      }
+     ],
+     "top": {
+      "name": "DeVonta Smith",
+      "pos": "WR",
+      "team": "PHI",
+      "points": 50
+     },
+     "bust": {
+      "name": "Mark Andrews",
+      "pos": "TE",
+      "team": "BAL",
+      "points": 4
+     },
+     "benchBest": {
+      "name": "Jalen Coker",
+      "pos": "WR",
+      "team": "CAR",
+      "points": 30.2
+     },
+     "benchLeft": 63.1
+    },
+    {
+     "manager": "jadencha",
+     "team": "Pandas slave trade",
+     "roster_id": 2,
+     "points": 150.94,
+     "starters": [
+      {
+       "name": "Jonathan Taylor",
+       "pos": "RB",
+       "team": "IND",
+       "points": 32.4
+      },
+      {
+       "name": "Jaxon Smith-Njigba",
+       "pos": "WR",
+       "team": "SEA",
+       "points": 28.8
+      },
+      {
+       "name": "Amon-Ra St. Brown",
+       "pos": "WR",
+       "team": "DET",
+       "points": 21.6
+      },
+      {
+       "name": "New England Patriots",
+       "pos": "DEF",
+       "team": "NE",
+       "points": 16
+      },
+      {
+       "name": "Justin Jefferson",
+       "pos": "WR",
+       "team": "MIN",
+       "points": 15.4
+      },
+      {
+       "name": "Ashton Jeanty",
+       "pos": "RB",
+       "team": "LV",
+       "points": 12.3
+      },
+      {
+       "name": "Dominic Zvada",
+       "pos": "K",
+       "team": "NYG",
+       "points": 10
+      },
+      {
+       "name": "Josh Allen",
+       "pos": "QB",
+       "team": "BUF",
+       "points": 5.54
+      },
+      {
+       "name": "Matthew Golden",
+       "pos": "WR",
+       "team": "GB",
+       "points": 4.9
+      },
+      {
+       "name": "Isaiah Likely",
+       "pos": "TE",
+       "team": "NYG",
+       "points": 4
+      }
+     ],
+     "top": {
+      "name": "Jonathan Taylor",
+      "pos": "RB",
+      "team": "IND",
+      "points": 32.4
+     },
+     "bust": {
+      "name": "Isaiah Likely",
+      "pos": "TE",
+      "team": "NYG",
+      "points": 4
+     },
+     "benchBest": {
+      "name": "Evan McPherson",
+      "pos": "K",
+      "team": "CIN",
+      "points": 8
+     },
+     "benchLeft": 22
+    }
+   ]
+  },
+  {
+   "winner": "willie12w",
+   "winner_points": 155.52,
+   "loser": "bradyrife",
+   "loser_points": 148.82,
+   "margin": 6.7,
+   "total": 304.34,
+   "sides": [
+    {
+     "manager": "willie12w",
+     "team": "Squirt",
+     "roster_id": 4,
+     "points": 155.52,
+     "starters": [
+      {
+       "name": "Bucky Irving",
+       "pos": "RB",
+       "team": "TB",
+       "points": 31.7
+      },
+      {
+       "name": "Rome Odunze",
+       "pos": "WR",
+       "team": "CHI",
+       "points": 28.7
+      },
+      {
+       "name": "Trey McBride",
+       "pos": "TE",
+       "team": "ARI",
+       "points": 18.7
+      },
+      {
+       "name": "Jared Goff",
+       "pos": "QB",
+       "team": "DET",
+       "points": 16.82
+      },
+      {
+       "name": "Jameson Williams",
+       "pos": "WR",
+       "team": "DET",
+       "points": 14
+      },
+      {
+       "name": "Stefon Diggs",
+       "pos": "WR",
+       "team": "WAS",
+       "points": 13.6
+      },
+      {
+       "name": "Aaron Jones Sr.",
+       "pos": "RB",
+       "team": "MIN",
+       "points": 12.5
+      },
+      {
+       "name": "Brandon Aubrey",
+       "pos": "K",
+       "team": "DAL",
+       "points": 9
+      },
+      {
+       "name": "New York Giants",
+       "pos": "DEF",
+       "team": "NYG",
+       "points": 8
+      },
+      {
+       "name": "Ja'Marr Chase",
+       "pos": "WR",
+       "team": "CIN",
+       "points": 2.5
+      }
+     ],
+     "top": {
+      "name": "Bucky Irving",
+      "pos": "RB",
+      "team": "TB",
+      "points": 31.7
+     },
+     "bust": {
+      "name": "Ja'Marr Chase",
+      "pos": "WR",
+      "team": "CIN",
+      "points": 2.5
+     },
+     "benchBest": {
+      "name": "Chris Rodriguez Jr.",
+      "pos": "RB",
+      "team": "JAX",
+      "points": 21.8
+     },
+     "benchLeft": 56.6
+    },
+    {
+     "manager": "bradyrife",
+     "team": "Brady Lawrence🎯",
+     "roster_id": 8,
+     "points": 148.82,
+     "starters": [
+      {
+       "name": "Chuba Hubbard",
+       "pos": "RB",
+       "team": "CAR",
+       "points": 43
+      },
+      {
+       "name": "Christian McCaffrey",
+       "pos": "RB",
+       "team": "SF",
+       "points": 16.6
+      },
+      {
+       "name": "Trevor Lawrence",
+       "pos": "QB",
+       "team": "JAX",
+       "points": 16.42
+      },
+      {
+       "name": "George Kittle",
+       "pos": "TE",
+       "team": "SF",
+       "points": 13.5
+      },
+      {
+       "name": "Jakobi Meyers",
+       "pos": "WR",
+       "team": "JAX",
+       "points": 12
+      },
+      {
+       "name": "George Pickens",
+       "pos": "WR",
+       "team": "DAL",
+       "points": 11.7
+      },
+      {
+       "name": "Garrett Wilson",
+       "pos": "WR",
+       "team": "NYJ",
+       "points": 11.4
+      },
+      {
+       "name": "Jonah Coleman",
+       "pos": "RB",
+       "team": "DEN",
+       "points": 11.2
+      },
+      {
+       "name": "Cairo Santos",
+       "pos": "K",
+       "team": "CHI",
+       "points": 8
+      },
+      {
+       "name": "Dallas Cowboys",
+       "pos": "DEF",
+       "team": "DAL",
+       "points": 5
+      }
+     ],
+     "top": {
+      "name": "Chuba Hubbard",
+      "pos": "RB",
+      "team": "CAR",
+      "points": 43
+     },
+     "bust": {
+      "name": "Jonah Coleman",
+      "pos": "RB",
+      "team": "DEN",
+      "points": 11.2
+     },
+     "benchBest": {
+      "name": "Chris Godwin Jr.",
+      "pos": "WR",
+      "team": "TB",
+      "points": 8.9
+     },
+     "benchLeft": 21.36
+    }
+   ]
+  },
+  {
+   "winner": "Domo112",
+   "winner_points": 179.4,
+   "loser": "moseslin",
+   "loser_points": 116.52,
+   "margin": 62.88,
+   "total": 295.92,
+   "sides": [
+    {
+     "manager": "Domo112",
+     "team": "Pablo Escobars Cartel",
+     "roster_id": 1,
+     "points": 179.4,
+     "starters": [
+      {
+       "name": "Jahmyr Gibbs",
+       "pos": "RB",
+       "team": "DET",
+       "points": 50.7
+      },
+      {
+       "name": "Bijan Robinson",
+       "pos": "RB",
+       "team": "ATL",
+       "points": 26.3
+      },
+      {
+       "name": "Caleb Williams",
+       "pos": "QB",
+       "team": "CHI",
+       "points": 25.3
+      },
+      {
+       "name": "Cam Little",
+       "pos": "K",
+       "team": "JAX",
+       "points": 15
+      },
+      {
+       "name": "San Francisco 49ers",
+       "pos": "DEF",
+       "team": "SF",
+       "points": 15
+      },
+      {
+       "name": "Jacory Croskey-Merritt",
+       "pos": "RB",
+       "team": "WAS",
+       "points": 14.7
+      },
+      {
+       "name": "Jordan Mason",
+       "pos": "RB",
+       "team": "MIN",
+       "points": 13
+      },
+      {
+       "name": "Malik Nabers",
+       "pos": "WR",
+       "team": "NYG",
+       "points": 12.7
+      },
+      {
+       "name": "Antonio Williams",
+       "pos": "WR",
+       "team": "WAS",
+       "points": 7.2
+      },
+      {
+       "name": "Colston Loveland",
+       "pos": "TE",
+       "team": "CHI",
+       "points": -0.5
+      }
+     ],
+     "top": {
+      "name": "Jahmyr Gibbs",
+      "pos": "RB",
+      "team": "DET",
+      "points": 50.7
+     },
+     "bust": {
+      "name": "Colston Loveland",
+      "pos": "TE",
+      "team": "CHI",
+      "points": -0.5
+     },
+     "benchBest": {
+      "name": "C.J. Stroud",
+      "pos": "QB",
+      "team": "HOU",
+      "points": 24.54
+     },
+     "benchLeft": 51.24
+    },
+    {
+     "manager": "moseslin",
+     "team": "mosey",
+     "roster_id": 10,
+     "points": 116.52,
+     "starters": [
+      {
+       "name": "Blake Corum",
+       "pos": "RB",
+       "team": "LAR",
+       "points": 28.5
+      },
+      {
+       "name": "Christian Watson",
+       "pos": "WR",
+       "team": "GB",
+       "points": 16.5
+      },
+      {
+       "name": "Nico Collins",
+       "pos": "WR",
+       "team": "HOU",
+       "points": 16.2
+      },
+      {
+       "name": "J.J. McCarthy",
+       "pos": "QB",
+       "team": "NYG",
+       "points": 13.62
+      },
+      {
+       "name": "Cincinnati Bengals",
+       "pos": "DEF",
+       "team": "CIN",
+       "points": 12
+      },
+      {
+       "name": "Harold Fannin Jr.",
+       "pos": "TE",
+       "team": "CLE",
+       "points": 10.9
+      },
+      {
+       "name": "Jake Bates",
+       "pos": "K",
+       "team": "DET",
+       "points": 9
+      },
+      {
+       "name": "Cam Skattebo",
+       "pos": "RB",
+       "team": "NYG",
+       "points": 6.8
+      },
+      {
+       "name": "Breece Hall",
+       "pos": "RB",
+       "team": "NYJ",
+       "points": 2.3
+      },
+      {
+       "name": "Saquon Barkley",
+       "pos": "RB",
+       "team": "PHI",
+       "points": 0.7
+      }
+     ],
+     "top": {
+      "name": "Blake Corum",
+      "pos": "RB",
+      "team": "LAR",
+      "points": 28.5
+     },
+     "bust": {
+      "name": "Saquon Barkley",
+      "pos": "RB",
+      "team": "PHI",
+      "points": 0.7
+     },
+     "benchBest": {
+      "name": "Cam Ward",
+      "pos": "QB",
+      "team": "TEN",
+      "points": 24.42
+     },
+     "benchLeft": 32.02
+    }
+   ]
+  },
+  {
+   "winner": "chassinator",
+   "winner_points": 159.44,
+   "loser": "sizzlemc2",
+   "loser_points": 126.62,
+   "margin": 32.82,
+   "total": 286.06,
+   "sides": [
+    {
+     "manager": "chassinator",
+     "team": "Ann Michael Maye",
+     "roster_id": 3,
+     "points": 159.44,
+     "starters": [
+      {
+       "name": "Rhamondre Stevenson",
+       "pos": "RB",
+       "team": "NE",
+       "points": 41
+      },
+      {
+       "name": "D'Andre Swift",
+       "pos": "RB",
+       "team": "CHI",
+       "points": 25.7
+      },
+      {
+       "name": "Zay Flowers",
+       "pos": "WR",
+       "team": "BAL",
+       "points": 24
+      },
+      {
+       "name": "Chris Olave",
+       "pos": "WR",
+       "team": "NO",
+       "points": 20.9
+      },
+      {
+       "name": "Kyren Williams",
+       "pos": "RB",
+       "team": "LAR",
+       "points": 14.5
+      },
+      {
+       "name": "Matt Gay",
+       "pos": "K",
+       "team": "LV",
+       "points": 13
+      },
+      {
+       "name": "Kirk Cousins",
+       "pos": "QB",
+       "team": "MIN",
+       "points": 10.24
+      },
+      {
+       "name": "Jacksonville Jaguars",
+       "pos": "DEF",
+       "team": "JAX",
+       "points": 8
+      },
+      {
+       "name": "Mike Gesicki",
+       "pos": "TE",
+       "team": "CIN",
+       "points": 2.1
+      },
+      {
+       "name": "Parker Washington",
+       "pos": "WR",
+       "team": "JAX",
+       "points": 0
+      }
+     ],
+     "top": {
+      "name": "Rhamondre Stevenson",
+      "pos": "RB",
+      "team": "NE",
+      "points": 41
+     },
+     "bust": {
+      "name": "Parker Washington",
+      "pos": "WR",
+      "team": "JAX",
+      "points": 0
+     },
+     "benchBest": {
+      "name": "Bryce Young",
+      "pos": "QB",
+      "team": "CAR",
+      "points": 20.16
+     },
+     "benchLeft": 54.76
+    },
+    {
+     "manager": "sizzlemc2",
+     "team": "Managerial Wizard",
+     "roster_id": 11,
+     "points": 126.62,
+     "starters": [
+      {
+       "name": "Javonte Williams",
+       "pos": "RB",
+       "team": "DAL",
+       "points": 32.8
+      },
+      {
+       "name": "Minnesota Vikings",
+       "pos": "DEF",
+       "team": "MIN",
+       "points": 21
+      },
+      {
+       "name": "CeeDee Lamb",
+       "pos": "WR",
+       "team": "DAL",
+       "points": 20.4
+      },
+      {
+       "name": "Tyler Shough",
+       "pos": "QB",
+       "team": "NO",
+       "points": 14.22
+      },
+      {
+       "name": "Travis Kelce",
+       "pos": "TE",
+       "team": "KC",
+       "points": 11.1
+      },
+      {
+       "name": "Tyler Bass",
+       "pos": "K",
+       "team": "BUF",
+       "points": 11
+      },
+      {
+       "name": "Jordyn Tyson",
+       "pos": "WR",
+       "team": "NO",
+       "points": 6.8
+      },
+      {
+       "name": "David Montgomery",
+       "pos": "RB",
+       "team": "HOU",
+       "points": 5.9
+      },
+      {
+       "name": "Tucker Kraft",
+       "pos": "TE",
+       "team": "GB",
+       "points": 3.4
+      },
+      {
+       "name": "Denzel Boston",
+       "pos": "WR",
+       "team": "CLE",
+       "points": 0
+      }
+     ],
+     "top": {
+      "name": "Javonte Williams",
+      "pos": "RB",
+      "team": "DAL",
+      "points": 32.8
+     },
+     "bust": {
+      "name": "Denzel Boston",
+      "pos": "WR",
+      "team": "CLE",
+      "points": 0
+     },
+     "benchBest": {
+      "name": "Samaje Perine",
+      "pos": "RB",
+      "team": "CIN",
+      "points": 6.4
+     },
+     "benchLeft": 10.6
+    }
+   ]
+  },
+  {
+   "winner": "wesley55",
+   "winner_points": 130.64,
+   "loser": "victorthompson",
+   "loser_points": 118.74,
+   "margin": 11.9,
+   "total": 249.38,
+   "sides": [
+    {
+     "manager": "wesley55",
+     "team": "James Cook’s team ",
+     "roster_id": 6,
+     "points": 130.64,
+     "starters": [
+      {
+       "name": "James Cook III",
+       "pos": "RB",
+       "team": "BUF",
+       "points": 20
+      },
+      {
+       "name": "Joe Burrow",
+       "pos": "QB",
+       "team": "CIN",
+       "points": 19.14
+      },
+      {
+       "name": "T.J. Hockenson",
+       "pos": "TE",
+       "team": "MIN",
+       "points": 18.3
+      },
+      {
+       "name": "Carolina Panthers",
+       "pos": "DEF",
+       "team": "CAR",
+       "points": 13
+      },
+      {
+       "name": "Drew Stevens",
+       "pos": "K",
+       "team": "WAS",
+       "points": 12
+      },
+      {
+       "name": "Brenton Strange",
+       "pos": "TE",
+       "team": "JAX",
+       "points": 10.8
+      },
+      {
+       "name": "Tank Dell",
+       "pos": "WR",
+       "team": "HOU",
+       "points": 10.4
+      },
+      {
+       "name": "Jaylen Waddle",
+       "pos": "WR",
+       "team": "DEN",
+       "points": 10.3
+      },
+      {
+       "name": "Derrick Henry",
+       "pos": "RB",
+       "team": "BAL",
+       "points": 9.1
+      },
+      {
+       "name": "Quinshon Judkins",
+       "pos": "RB",
+       "team": "CLE",
+       "points": 7.6
+      }
+     ],
+     "top": {
+      "name": "James Cook III",
+      "pos": "RB",
+      "team": "BUF",
+      "points": 20
+     },
+     "bust": {
+      "name": "Quinshon Judkins",
+      "pos": "RB",
+      "team": "CLE",
+      "points": 7.6
+     },
+     "benchBest": {
+      "name": "DK Metcalf",
+      "pos": "WR",
+      "team": "PIT",
+      "points": 12.6
+     },
+     "benchLeft": 22.1
+    },
+    {
+     "manager": "victorthompson",
+     "team": "marty fakenewsman",
+     "roster_id": 12,
+     "points": 118.74,
+     "starters": [
+      {
+       "name": "Dak Prescott",
+       "pos": "QB",
+       "team": "DAL",
+       "points": 26.54
+      },
+      {
+       "name": "Drake London",
+       "pos": "WR",
+       "team": "ATL",
+       "points": 16.8
+      },
+      {
+       "name": "Ollie Gordon II",
+       "pos": "RB",
+       "team": "MIA",
+       "points": 14.8
+      },
+      {
+       "name": "Spencer Shrader",
+       "pos": "K",
+       "team": "IND",
+       "points": 14
+      },
+      {
+       "name": "Tetairoa McMillan",
+       "pos": "WR",
+       "team": "CAR",
+       "points": 13.7
+      },
+      {
+       "name": "Mack Hollins",
+       "pos": "WR",
+       "team": "NE",
+       "points": 12.2
+      },
+      {
+       "name": "Cleveland Browns",
+       "pos": "DEF",
+       "team": "CLE",
+       "points": 7
+      },
+      {
+       "name": "Ladd McConkey",
+       "pos": "WR",
+       "team": "LAC",
+       "points": 5.8
+      },
+      {
+       "name": "Dylan Sampson",
+       "pos": "RB",
+       "team": "CLE",
+       "points": 4.6
+      },
+      {
+       "name": "Dalton Kincaid",
+       "pos": "TE",
+       "team": "BUF",
+       "points": 3.3
+      }
+     ],
+     "top": {
+      "name": "Dak Prescott",
+      "pos": "QB",
+      "team": "DAL",
+      "points": 26.54
+     },
+     "bust": {
+      "name": "Dalton Kincaid",
+      "pos": "TE",
+      "team": "BUF",
+      "points": 3.3
+     },
+     "benchBest": {
+      "name": "Justice Hill",
+      "pos": "RB",
+      "team": "BAL",
+      "points": 13.5
+     },
+     "benchLeft": 17.4
+    }
+   ]
+  },
+  {
+   "winner": "jskule23",
+   "winner_points": 90.46,
+   "loser": "saucebossandrew",
+   "loser_points": 81.02,
+   "margin": 9.44,
+   "total": 171.48,
+   "sides": [
+    {
+     "manager": "jskule23",
+     "team": "THE answer",
+     "roster_id": 5,
+     "points": 90.46,
+     "starters": [
+      {
+       "name": "Carnell Tate",
+       "pos": "WR",
+       "team": "TEN",
+       "points": 23.1
+      },
+      {
+       "name": "Emmett Johnson",
+       "pos": "RB",
+       "team": "KC",
+       "points": 17.6
+      },
+      {
+       "name": "Caleb Douglas",
+       "pos": "WR",
+       "team": "MIA",
+       "points": 7.9
+      },
+      {
+       "name": "Luther Burden III",
+       "pos": "WR",
+       "team": "CHI",
+       "points": 7.5
+      },
+      {
+       "name": "Patrick Mahomes",
+       "pos": "QB",
+       "team": "KC",
+       "points": 7.16
+      },
+      {
+       "name": "Denver Broncos",
+       "pos": "DEF",
+       "team": "DEN",
+       "points": 7
+      },
+      {
+       "name": "Chig Okonkwo",
+       "pos": "TE",
+       "team": "WAS",
+       "points": 6.8
+      },
+      {
+       "name": "Mike Evans",
+       "pos": "WR",
+       "team": "SF",
+       "points": 5.9
+      },
+      {
+       "name": "Will Reichard",
+       "pos": "K",
+       "team": "MIN",
+       "points": 4
+      },
+      {
+       "name": "Chase Brown",
+       "pos": "RB",
+       "team": "CIN",
+       "points": 3.5
+      }
+     ],
+     "top": {
+      "name": "Carnell Tate",
+      "pos": "WR",
+      "team": "TEN",
+      "points": 23.1
+     },
+     "bust": {
+      "name": "Chase Brown",
+      "pos": "RB",
+      "team": "CIN",
+      "points": 3.5
+     },
+     "benchBest": {
+      "name": "Travis Etienne Jr.",
+      "pos": "RB",
+      "team": "NO",
+      "points": 9.4
+     },
+     "benchLeft": 17.8
+    },
+    {
+     "manager": "saucebossandrew",
+     "team": "",
+     "roster_id": 9,
+     "points": 81.02,
+     "starters": [
+      {
+       "name": "Tyler Allgeier",
+       "pos": "RB",
+       "team": "ARI",
+       "points": 16.1
+      },
+      {
+       "name": "Sam LaPorta",
+       "pos": "TE",
+       "team": "DET",
+       "points": 14.4
+      },
+      {
+       "name": "Tony Pollard",
+       "pos": "RB",
+       "team": "TEN",
+       "points": 11.7
+      },
+      {
+       "name": "Jordan Love",
+       "pos": "QB",
+       "team": "GB",
+       "points": 10.62
+      },
+      {
+       "name": "Chimere Dike",
+       "pos": "WR",
+       "team": "TEN",
+       "points": 8.9
+      },
+      {
+       "name": "Eddy Pineiro",
+       "pos": "K",
+       "team": "SF",
+       "points": 7
+      },
+      {
+       "name": "DeMario Douglas",
+       "pos": "WR",
+       "team": "NE",
+       "points": 4
+      },
+      {
+       "name": "Rashee Rice",
+       "pos": "WR",
+       "team": "KC",
+       "points": 3.9
+      },
+      {
+       "name": "Chicago Bears",
+       "pos": "DEF",
+       "team": "CHI",
+       "points": 3
+      },
+      {
+       "name": "Courtland Sutton",
+       "pos": "WR",
+       "team": "DEN",
+       "points": 1.4
+      }
+     ],
+     "top": {
+      "name": "Tyler Allgeier",
+      "pos": "RB",
+      "team": "ARI",
+      "points": 16.1
+     },
+     "bust": {
+      "name": "Courtland Sutton",
+      "pos": "WR",
+      "team": "DEN",
+      "points": 1.4
+     },
+     "benchBest": {
+      "name": "Konata Mumpfield",
+      "pos": "WR",
+      "team": "LAR",
+      "points": 10.9
+     },
+     "benchLeft": 23.7
+    }
+   ]
+  }
+ ],
+ "standings": [
+  {
+   "manager": "Domo112",
+   "team": "Pablo Escobars Cartel",
+   "roster_id": 1,
+   "wins": 10,
+   "losses": 2,
+   "ties": 0,
+   "points_for": 1673.84,
+   "points_against": 1457.48,
+   "waiver_budget_used": 98
+  },
+  {
+   "manager": "willie12w",
+   "team": "Squirt",
+   "roster_id": 4,
+   "wins": 9,
+   "losses": 3,
+   "ties": 0,
+   "points_for": 1625.64,
+   "points_against": 1365.56,
+   "waiver_budget_used": 88
+  },
+  {
+   "manager": "jadencha",
+   "team": "Pandas slave trade",
+   "roster_id": 2,
+   "wins": 8,
+   "losses": 4,
+   "ties": 0,
+   "points_for": 1884.16,
+   "points_against": 1564.18,
+   "waiver_budget_used": 25
+  },
+  {
+   "manager": "bradyrife",
+   "team": "Brady Lawrence🎯",
+   "roster_id": 8,
+   "wins": 7,
+   "losses": 5,
+   "ties": 0,
+   "points_for": 1656.7,
+   "points_against": 1478.98,
+   "waiver_budget_used": 95
+  },
+  {
+   "manager": "wesley55",
+   "team": "James Cook’s team ",
+   "roster_id": 6,
+   "wins": 7,
+   "losses": 5,
+   "ties": 0,
+   "points_for": 1577.2,
+   "points_against": 1496.66,
+   "waiver_budget_used": 26
+  },
+  {
+   "manager": "sizzlemc2",
+   "team": "Managerial Wizard",
+   "roster_id": 11,
+   "wins": 7,
+   "losses": 5,
+   "ties": 0,
+   "points_for": 1514.46,
+   "points_against": 1584.08,
+   "waiver_budget_used": 67
+  },
+  {
+   "manager": "jskule23",
+   "team": "THE answer",
+   "roster_id": 5,
+   "wins": 5,
+   "losses": 7,
+   "ties": 0,
+   "points_for": 1469.3,
+   "points_against": 1550.44,
+   "waiver_budget_used": 100
+  },
+  {
+   "manager": "chassinator",
+   "team": "Ann Michael Maye",
+   "roster_id": 3,
+   "wins": 5,
+   "losses": 7,
+   "ties": 0,
+   "points_for": 1575.78,
+   "points_against": 1566.94,
+   "waiver_budget_used": 77
+  },
+  {
+   "manager": "moseslin",
+   "team": "mosey",
+   "roster_id": 10,
+   "wins": 4,
+   "losses": 8,
+   "ties": 0,
+   "points_for": 1401.42,
+   "points_against": 1693.9,
+   "waiver_budget_used": 28
+  },
+  {
+   "manager": "drewkim",
+   "team": "Bowser",
+   "roster_id": 7,
+   "wins": 4,
+   "losses": 8,
+   "ties": 0,
+   "points_for": 1339.66,
+   "points_against": 1732.86,
+   "waiver_budget_used": 100
+  },
+  {
+   "manager": "victorthompson",
+   "team": "marty fakenewsman",
+   "roster_id": 12,
+   "wins": 3,
+   "losses": 9,
+   "ties": 0,
+   "points_for": 1369.7,
+   "points_against": 1441.02,
+   "waiver_budget_used": 100
+  },
+  {
+   "manager": "saucebossandrew",
+   "team": "",
+   "roster_id": 9,
+   "wins": 3,
+   "losses": 9,
+   "ties": 0,
+   "points_for": 1338.06,
+   "points_against": 1493.82,
+   "waiver_budget_used": 100
+  }
+ ],
+ "transactions": [
+  {
+   "type": "free_agent",
+   "managers": [
+    "drewkim"
+   ],
+   "adds": [
+    {
+     "name": "Josh Cameron",
+     "pos": "WR",
+     "team": "JAX",
+     "to": "drewkim"
+    }
+   ],
+   "drops": [
+    {
+     "name": "Adonai Mitchell",
+     "pos": "WR",
+     "team": "NYJ",
+     "from": "drewkim"
+    }
+   ],
+   "faab": null,
+   "picks": []
+  },
+  {
+   "type": "free_agent",
+   "managers": [
+    "jadencha"
+   ],
+   "adds": [
+    {
+     "name": "New England Patriots",
+     "pos": "DEF",
+     "team": "NE",
+     "to": "jadencha"
+    }
+   ],
+   "drops": [
+    {
+     "name": "Malik Washington",
+     "pos": "WR",
+     "team": "MIA",
+     "from": "jadencha"
+    }
+   ],
+   "faab": null,
+   "picks": []
+  },
+  {
+   "type": "free_agent",
+   "managers": [
+    "jadencha"
+   ],
+   "adds": [
+    {
+     "name": "Dominic Zvada",
+     "pos": "K",
+     "team": "NYG",
+     "to": "jadencha"
+    }
+   ],
+   "drops": [],
+   "faab": null,
+   "picks": []
+  },
+  {
+   "type": "free_agent",
+   "managers": [
+    "victorthompson"
+   ],
+   "adds": [
+    {
+     "name": "Cleveland Browns",
+     "pos": "DEF",
+     "team": "CLE",
+     "to": "victorthompson"
+    }
+   ],
+   "drops": [
+    {
+     "name": "Detroit Lions",
+     "pos": "DEF",
+     "team": "DET",
+     "from": "victorthompson"
+    }
+   ],
+   "faab": null,
+   "picks": []
+  },
+  {
+   "type": "free_agent",
+   "managers": [
+    "victorthompson"
+   ],
+   "adds": [
+    {
+     "name": "Mack Hollins",
+     "pos": "WR",
+     "team": "NE",
+     "to": "victorthompson"
+    }
+   ],
+   "drops": [
+    {
+     "name": "Laquon Treadwell",
+     "pos": "WR",
+     "team": "IND",
+     "from": "victorthompson"
+    }
+   ],
+   "faab": null,
+   "picks": []
+  },
+  {
+   "type": "free_agent",
+   "managers": [
+    "moseslin"
+   ],
+   "adds": [],
+   "drops": [
+    {
+     "name": "Ryan Flournoy",
+     "pos": "WR",
+     "team": "DAL",
+     "from": "moseslin"
+    }
+   ],
+   "faab": null,
+   "picks": []
+  },
+  {
+   "type": "free_agent",
+   "managers": [
+    "bradyrife"
+   ],
+   "adds": [
+    {
+     "name": "Dallas Cowboys",
+     "pos": "DEF",
+     "team": "DAL",
+     "to": "bradyrife"
+    }
+   ],
+   "drops": [
+    {
+     "name": "Pittsburgh Steelers",
+     "pos": "DEF",
+     "team": "PIT",
+     "from": "bradyrife"
+    }
+   ],
+   "faab": null,
+   "picks": []
+  },
+  {
+   "type": "free_agent",
+   "managers": [
+    "bradyrife"
+   ],
+   "adds": [
+    {
+     "name": "Brandon Aiyuk",
+     "pos": "WR",
+     "team": "WAS",
+     "to": "bradyrife"
+    }
+   ],
+   "drops": [],
+   "faab": null,
+   "picks": []
+  },
+  {
+   "type": "free_agent",
+   "managers": [
+    "willie12w"
+   ],
+   "adds": [
+    {
+     "name": "New York Giants",
+     "pos": "DEF",
+     "team": "NYG",
+     "to": "willie12w"
+    }
+   ],
+   "drops": [
+    {
+     "name": "New York Jets",
+     "pos": "DEF",
+     "team": "NYJ",
+     "from": "willie12w"
+    }
+   ],
+   "faab": null,
+   "picks": []
+  },
+  {
+   "type": "free_agent",
+   "managers": [
+    "willie12w"
+   ],
+   "adds": [],
+   "drops": [
+    {
+     "name": "Corey Kiner",
+     "pos": "RB",
+     "team": "NE",
+     "from": "willie12w"
+    }
+   ],
+   "faab": null,
+   "picks": []
+  },
+  {
+   "type": "free_agent",
+   "managers": [
+    "drewkim"
+   ],
+   "adds": [],
+   "drops": [
+    {
+     "name": "Kenny Gainwell",
+     "pos": "RB",
+     "team": "TB",
+     "from": "drewkim"
+    }
+   ],
+   "faab": null,
+   "picks": []
+  },
+  {
+   "type": "free_agent",
+   "managers": [
+    "saucebossandrew"
+   ],
+   "adds": [
+    {
+     "name": "Hunter Henry",
+     "pos": "TE",
+     "team": "NE",
+     "to": "saucebossandrew"
+    }
+   ],
+   "drops": [
+    {
+     "name": "Rachaad White",
+     "pos": "RB",
+     "team": "WAS",
+     "from": "saucebossandrew"
+    }
+   ],
+   "faab": null,
+   "picks": []
+  }
+ ],
+ "marquee": {
+  "high": {
+   "manager": "Domo112",
+   "team": "Pablo Escobars Cartel",
+   "roster_id": 1,
+   "points": 179.4,
+   "starters": [
+    {
+     "name": "Jahmyr Gibbs",
+     "pos": "RB",
+     "team": "DET",
+     "points": 50.7
+    },
+    {
+     "name": "Bijan Robinson",
+     "pos": "RB",
+     "team": "ATL",
+     "points": 26.3
+    },
+    {
+     "name": "Caleb Williams",
+     "pos": "QB",
+     "team": "CHI",
+     "points": 25.3
+    },
+    {
+     "name": "Cam Little",
+     "pos": "K",
+     "team": "JAX",
+     "points": 15
+    },
+    {
+     "name": "San Francisco 49ers",
+     "pos": "DEF",
+     "team": "SF",
+     "points": 15
+    },
+    {
+     "name": "Jacory Croskey-Merritt",
+     "pos": "RB",
+     "team": "WAS",
+     "points": 14.7
+    },
+    {
+     "name": "Jordan Mason",
+     "pos": "RB",
+     "team": "MIN",
+     "points": 13
+    },
+    {
+     "name": "Malik Nabers",
+     "pos": "WR",
+     "team": "NYG",
+     "points": 12.7
+    },
+    {
+     "name": "Antonio Williams",
+     "pos": "WR",
+     "team": "WAS",
+     "points": 7.2
+    },
+    {
+     "name": "Colston Loveland",
+     "pos": "TE",
+     "team": "CHI",
+     "points": -0.5
+    }
+   ],
+   "top": {
+    "name": "Jahmyr Gibbs",
+    "pos": "RB",
+    "team": "DET",
+    "points": 50.7
+   },
+   "bust": {
+    "name": "Colston Loveland",
+    "pos": "TE",
+    "team": "CHI",
+    "points": -0.5
+   },
+   "benchBest": {
+    "name": "C.J. Stroud",
+    "pos": "QB",
+    "team": "HOU",
+    "points": 24.54
+   },
+   "benchLeft": 51.24
+  },
+  "low": {
+   "manager": "saucebossandrew",
+   "team": "",
+   "roster_id": 9,
+   "points": 81.02,
+   "starters": [
+    {
+     "name": "Tyler Allgeier",
+     "pos": "RB",
+     "team": "ARI",
+     "points": 16.1
+    },
+    {
+     "name": "Sam LaPorta",
+     "pos": "TE",
+     "team": "DET",
+     "points": 14.4
+    },
+    {
+     "name": "Tony Pollard",
+     "pos": "RB",
+     "team": "TEN",
+     "points": 11.7
+    },
+    {
+     "name": "Jordan Love",
+     "pos": "QB",
+     "team": "GB",
+     "points": 10.62
+    },
+    {
+     "name": "Chimere Dike",
+     "pos": "WR",
+     "team": "TEN",
+     "points": 8.9
+    },
+    {
+     "name": "Eddy Pineiro",
+     "pos": "K",
+     "team": "SF",
+     "points": 7
+    },
+    {
+     "name": "DeMario Douglas",
+     "pos": "WR",
+     "team": "NE",
+     "points": 4
+    },
+    {
+     "name": "Rashee Rice",
+     "pos": "WR",
+     "team": "KC",
+     "points": 3.9
+    },
+    {
+     "name": "Chicago Bears",
+     "pos": "DEF",
+     "team": "CHI",
+     "points": 3
+    },
+    {
+     "name": "Courtland Sutton",
+     "pos": "WR",
+     "team": "DEN",
+     "points": 1.4
+    }
+   ],
+   "top": {
+    "name": "Tyler Allgeier",
+    "pos": "RB",
+    "team": "ARI",
+    "points": 16.1
+   },
+   "bust": {
+    "name": "Courtland Sutton",
+    "pos": "WR",
+    "team": "DEN",
+    "points": 1.4
+   },
+   "benchBest": {
+    "name": "Konata Mumpfield",
+    "pos": "WR",
+    "team": "LAR",
+    "points": 10.9
+   },
+   "benchLeft": 23.7
+  },
+  "closest": {
+   "winner": "willie12w",
+   "winner_points": 155.52,
+   "loser": "bradyrife",
+   "loser_points": 148.82,
+   "margin": 6.7,
+   "total": 304.34,
+   "sides": [
+    {
+     "manager": "willie12w",
+     "team": "Squirt",
+     "roster_id": 4,
+     "points": 155.52,
+     "starters": [
+      {
+       "name": "Bucky Irving",
+       "pos": "RB",
+       "team": "TB",
+       "points": 31.7
+      },
+      {
+       "name": "Rome Odunze",
+       "pos": "WR",
+       "team": "CHI",
+       "points": 28.7
+      },
+      {
+       "name": "Trey McBride",
+       "pos": "TE",
+       "team": "ARI",
+       "points": 18.7
+      },
+      {
+       "name": "Jared Goff",
+       "pos": "QB",
+       "team": "DET",
+       "points": 16.82
+      },
+      {
+       "name": "Jameson Williams",
+       "pos": "WR",
+       "team": "DET",
+       "points": 14
+      },
+      {
+       "name": "Stefon Diggs",
+       "pos": "WR",
+       "team": "WAS",
+       "points": 13.6
+      },
+      {
+       "name": "Aaron Jones Sr.",
+       "pos": "RB",
+       "team": "MIN",
+       "points": 12.5
+      },
+      {
+       "name": "Brandon Aubrey",
+       "pos": "K",
+       "team": "DAL",
+       "points": 9
+      },
+      {
+       "name": "New York Giants",
+       "pos": "DEF",
+       "team": "NYG",
+       "points": 8
+      },
+      {
+       "name": "Ja'Marr Chase",
+       "pos": "WR",
+       "team": "CIN",
+       "points": 2.5
+      }
+     ],
+     "top": {
+      "name": "Bucky Irving",
+      "pos": "RB",
+      "team": "TB",
+      "points": 31.7
+     },
+     "bust": {
+      "name": "Ja'Marr Chase",
+      "pos": "WR",
+      "team": "CIN",
+      "points": 2.5
+     },
+     "benchBest": {
+      "name": "Chris Rodriguez Jr.",
+      "pos": "RB",
+      "team": "JAX",
+      "points": 21.8
+     },
+     "benchLeft": 56.6
+    },
+    {
+     "manager": "bradyrife",
+     "team": "Brady Lawrence🎯",
+     "roster_id": 8,
+     "points": 148.82,
+     "starters": [
+      {
+       "name": "Chuba Hubbard",
+       "pos": "RB",
+       "team": "CAR",
+       "points": 43
+      },
+      {
+       "name": "Christian McCaffrey",
+       "pos": "RB",
+       "team": "SF",
+       "points": 16.6
+      },
+      {
+       "name": "Trevor Lawrence",
+       "pos": "QB",
+       "team": "JAX",
+       "points": 16.42
+      },
+      {
+       "name": "George Kittle",
+       "pos": "TE",
+       "team": "SF",
+       "points": 13.5
+      },
+      {
+       "name": "Jakobi Meyers",
+       "pos": "WR",
+       "team": "JAX",
+       "points": 12
+      },
+      {
+       "name": "George Pickens",
+       "pos": "WR",
+       "team": "DAL",
+       "points": 11.7
+      },
+      {
+       "name": "Garrett Wilson",
+       "pos": "WR",
+       "team": "NYJ",
+       "points": 11.4
+      },
+      {
+       "name": "Jonah Coleman",
+       "pos": "RB",
+       "team": "DEN",
+       "points": 11.2
+      },
+      {
+       "name": "Cairo Santos",
+       "pos": "K",
+       "team": "CHI",
+       "points": 8
+      },
+      {
+       "name": "Dallas Cowboys",
+       "pos": "DEF",
+       "team": "DAL",
+       "points": 5
+      }
+     ],
+     "top": {
+      "name": "Chuba Hubbard",
+      "pos": "RB",
+      "team": "CAR",
+      "points": 43
+     },
+     "bust": {
+      "name": "Jonah Coleman",
+      "pos": "RB",
+      "team": "DEN",
+      "points": 11.2
+     },
+     "benchBest": {
+      "name": "Chris Godwin Jr.",
+      "pos": "WR",
+      "team": "TB",
+      "points": 8.9
+     },
+     "benchLeft": 21.36
+    }
+   ]
+  },
+  "blowout": {
+   "winner": "Domo112",
+   "winner_points": 179.4,
+   "loser": "moseslin",
+   "loser_points": 116.52,
+   "margin": 62.88,
+   "total": 295.92,
+   "sides": [
+    {
+     "manager": "Domo112",
+     "team": "Pablo Escobars Cartel",
+     "roster_id": 1,
+     "points": 179.4,
+     "starters": [
+      {
+       "name": "Jahmyr Gibbs",
+       "pos": "RB",
+       "team": "DET",
+       "points": 50.7
+      },
+      {
+       "name": "Bijan Robinson",
+       "pos": "RB",
+       "team": "ATL",
+       "points": 26.3
+      },
+      {
+       "name": "Caleb Williams",
+       "pos": "QB",
+       "team": "CHI",
+       "points": 25.3
+      },
+      {
+       "name": "Cam Little",
+       "pos": "K",
+       "team": "JAX",
+       "points": 15
+      },
+      {
+       "name": "San Francisco 49ers",
+       "pos": "DEF",
+       "team": "SF",
+       "points": 15
+      },
+      {
+       "name": "Jacory Croskey-Merritt",
+       "pos": "RB",
+       "team": "WAS",
+       "points": 14.7
+      },
+      {
+       "name": "Jordan Mason",
+       "pos": "RB",
+       "team": "MIN",
+       "points": 13
+      },
+      {
+       "name": "Malik Nabers",
+       "pos": "WR",
+       "team": "NYG",
+       "points": 12.7
+      },
+      {
+       "name": "Antonio Williams",
+       "pos": "WR",
+       "team": "WAS",
+       "points": 7.2
+      },
+      {
+       "name": "Colston Loveland",
+       "pos": "TE",
+       "team": "CHI",
+       "points": -0.5
+      }
+     ],
+     "top": {
+      "name": "Jahmyr Gibbs",
+      "pos": "RB",
+      "team": "DET",
+      "points": 50.7
+     },
+     "bust": {
+      "name": "Colston Loveland",
+      "pos": "TE",
+      "team": "CHI",
+      "points": -0.5
+     },
+     "benchBest": {
+      "name": "C.J. Stroud",
+      "pos": "QB",
+      "team": "HOU",
+      "points": 24.54
+     },
+     "benchLeft": 51.24
+    },
+    {
+     "manager": "moseslin",
+     "team": "mosey",
+     "roster_id": 10,
+     "points": 116.52,
+     "starters": [
+      {
+       "name": "Blake Corum",
+       "pos": "RB",
+       "team": "LAR",
+       "points": 28.5
+      },
+      {
+       "name": "Christian Watson",
+       "pos": "WR",
+       "team": "GB",
+       "points": 16.5
+      },
+      {
+       "name": "Nico Collins",
+       "pos": "WR",
+       "team": "HOU",
+       "points": 16.2
+      },
+      {
+       "name": "J.J. McCarthy",
+       "pos": "QB",
+       "team": "NYG",
+       "points": 13.62
+      },
+      {
+       "name": "Cincinnati Bengals",
+       "pos": "DEF",
+       "team": "CIN",
+       "points": 12
+      },
+      {
+       "name": "Harold Fannin Jr.",
+       "pos": "TE",
+       "team": "CLE",
+       "points": 10.9
+      },
+      {
+       "name": "Jake Bates",
+       "pos": "K",
+       "team": "DET",
+       "points": 9
+      },
+      {
+       "name": "Cam Skattebo",
+       "pos": "RB",
+       "team": "NYG",
+       "points": 6.8
+      },
+      {
+       "name": "Breece Hall",
+       "pos": "RB",
+       "team": "NYJ",
+       "points": 2.3
+      },
+      {
+       "name": "Saquon Barkley",
+       "pos": "RB",
+       "team": "PHI",
+       "points": 0.7
+      }
+     ],
+     "top": {
+      "name": "Blake Corum",
+      "pos": "RB",
+      "team": "LAR",
+      "points": 28.5
+     },
+     "bust": {
+      "name": "Saquon Barkley",
+      "pos": "RB",
+      "team": "PHI",
+      "points": 0.7
+     },
+     "benchBest": {
+      "name": "Cam Ward",
+      "pos": "QB",
+      "team": "TEN",
+      "points": 24.42
+     },
+     "benchLeft": 32.02
+    }
+   ]
+  },
+  "shootout": {
+   "winner": "drewkim",
+   "winner_points": 170,
+   "loser": "jadencha",
+   "loser_points": 150.94,
+   "margin": 19.06,
+   "total": 320.94,
+   "sides": [
+    {
+     "manager": "drewkim",
+     "team": "Bowser",
+     "roster_id": 7,
+     "points": 170,
+     "starters": [
+      {
+       "name": "DeVonta Smith",
+       "pos": "WR",
+       "team": "PHI",
+       "points": 50
+      },
+      {
+       "name": "Emeka Egbuka",
+       "pos": "WR",
+       "team": "TB",
+       "points": 20.4
+      },
+      {
+       "name": "Washington Commanders",
+       "pos": "DEF",
+       "team": "WAS",
+       "points": 20
+      },
+      {
+       "name": "Omarion Hampton",
+       "pos": "RB",
+       "team": "LAC",
+       "points": 19.9
+      },
+      {
+       "name": "Ka'imi Fairbairn",
+       "pos": "K",
+       "team": "HOU",
+       "points": 17
+      },
+      {
+       "name": "KC Concepcion Jr.",
+       "pos": "WR",
+       "team": "CLE",
+       "points": 11.3
+      },
+      {
+       "name": "Josh Cameron",
+       "pos": "WR",
+       "team": "JAX",
+       "points": 10.8
+      },
+      {
+       "name": "Zach Charbonnet",
+       "pos": "RB",
+       "team": "SEA",
+       "points": 8.5
+      },
+      {
+       "name": "Jayden Daniels",
+       "pos": "QB",
+       "team": "WAS",
+       "points": 8.1
+      },
+      {
+       "name": "Mark Andrews",
+       "pos": "TE",
+       "team": "BAL",
+       "points": 4
+      }
+     ],
+     "top": {
+      "name": "DeVonta Smith",
+      "pos": "WR",
+      "team": "PHI",
+      "points": 50
+     },
+     "bust": {
+      "name": "Mark Andrews",
+      "pos": "TE",
+      "team": "BAL",
+      "points": 4
+     },
+     "benchBest": {
+      "name": "Jalen Coker",
+      "pos": "WR",
+      "team": "CAR",
+      "points": 30.2
+     },
+     "benchLeft": 63.1
+    },
+    {
+     "manager": "jadencha",
+     "team": "Pandas slave trade",
+     "roster_id": 2,
+     "points": 150.94,
+     "starters": [
+      {
+       "name": "Jonathan Taylor",
+       "pos": "RB",
+       "team": "IND",
+       "points": 32.4
+      },
+      {
+       "name": "Jaxon Smith-Njigba",
+       "pos": "WR",
+       "team": "SEA",
+       "points": 28.8
+      },
+      {
+       "name": "Amon-Ra St. Brown",
+       "pos": "WR",
+       "team": "DET",
+       "points": 21.6
+      },
+      {
+       "name": "New England Patriots",
+       "pos": "DEF",
+       "team": "NE",
+       "points": 16
+      },
+      {
+       "name": "Justin Jefferson",
+       "pos": "WR",
+       "team": "MIN",
+       "points": 15.4
+      },
+      {
+       "name": "Ashton Jeanty",
+       "pos": "RB",
+       "team": "LV",
+       "points": 12.3
+      },
+      {
+       "name": "Dominic Zvada",
+       "pos": "K",
+       "team": "NYG",
+       "points": 10
+      },
+      {
+       "name": "Josh Allen",
+       "pos": "QB",
+       "team": "BUF",
+       "points": 5.54
+      },
+      {
+       "name": "Matthew Golden",
+       "pos": "WR",
+       "team": "GB",
+       "points": 4.9
+      },
+      {
+       "name": "Isaiah Likely",
+       "pos": "TE",
+       "team": "NYG",
+       "points": 4
+      }
+     ],
+     "top": {
+      "name": "Jonathan Taylor",
+      "pos": "RB",
+      "team": "IND",
+      "points": 32.4
+     },
+     "bust": {
+      "name": "Isaiah Likely",
+      "pos": "TE",
+      "team": "NYG",
+      "points": 4
+     },
+     "benchBest": {
+      "name": "Evan McPherson",
+      "pos": "K",
+      "team": "CIN",
+      "points": 8
+     },
+     "benchLeft": 22
+    }
+   ]
+  },
+  "unlucky": {
+   "manager": "jadencha",
+   "team": "Pandas slave trade",
+   "roster_id": 2,
+   "points": 150.94,
+   "starters": [
+    {
+     "name": "Jonathan Taylor",
+     "pos": "RB",
+     "team": "IND",
+     "points": 32.4
+    },
+    {
+     "name": "Jaxon Smith-Njigba",
+     "pos": "WR",
+     "team": "SEA",
+     "points": 28.8
+    },
+    {
+     "name": "Amon-Ra St. Brown",
+     "pos": "WR",
+     "team": "DET",
+     "points": 21.6
+    },
+    {
+     "name": "New England Patriots",
+     "pos": "DEF",
+     "team": "NE",
+     "points": 16
+    },
+    {
+     "name": "Justin Jefferson",
+     "pos": "WR",
+     "team": "MIN",
+     "points": 15.4
+    },
+    {
+     "name": "Ashton Jeanty",
+     "pos": "RB",
+     "team": "LV",
+     "points": 12.3
+    },
+    {
+     "name": "Dominic Zvada",
+     "pos": "K",
+     "team": "NYG",
+     "points": 10
+    },
+    {
+     "name": "Josh Allen",
+     "pos": "QB",
+     "team": "BUF",
+     "points": 5.54
+    },
+    {
+     "name": "Matthew Golden",
+     "pos": "WR",
+     "team": "GB",
+     "points": 4.9
+    },
+    {
+     "name": "Isaiah Likely",
+     "pos": "TE",
+     "team": "NYG",
+     "points": 4
+    }
+   ],
+   "top": {
+    "name": "Jonathan Taylor",
+    "pos": "RB",
+    "team": "IND",
+    "points": 32.4
+   },
+   "bust": {
+    "name": "Isaiah Likely",
+    "pos": "TE",
+    "team": "NYG",
+    "points": 4
+   },
+   "benchBest": {
+    "name": "Evan McPherson",
+    "pos": "K",
+    "team": "CIN",
+    "points": 8
+   },
+   "benchLeft": 22
+  }
+ }
+}
