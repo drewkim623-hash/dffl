@@ -1,11 +1,11 @@
 {
  "_comment": "Written by build-pulse.mjs. A current, factual picture of the league for the story watch to judge. It records what is true; it does not decide what is interesting.",
- "generated": "2026-12-01T04:43:55.177Z",
- "at": 1796100235178,
+ "generated": "2026-12-01T05:21:34.099Z",
+ "at": 1796102494099,
  "season": "2026",
- "nfl_week": 12,
+ "nfl_week": 13,
  "season_type": "regular",
- "week_in_progress": false,
+ "week_in_progress": true,
  "standings": [
   {
    "manager": "Domo112",
@@ -143,132 +143,77 @@
   {
    "a": {
     "manager": "Domo112",
-    "points": 179.4,
-    "startersLeftToPlay": 0
+    "points": 0,
+    "startersLeftToPlay": 10
    },
    "b": {
-    "manager": "moseslin",
-    "points": 116.52,
-    "startersLeftToPlay": 0
+    "manager": "drewkim",
+    "points": 0,
+    "startersLeftToPlay": 10
    }
   },
   {
    "a": {
     "manager": "jadencha",
-    "points": 150.94,
-    "startersLeftToPlay": 0
+    "points": 0,
+    "startersLeftToPlay": 10
    },
    "b": {
-    "manager": "drewkim",
-    "points": 170,
-    "startersLeftToPlay": 0
+    "manager": "moseslin",
+    "points": 0,
+    "startersLeftToPlay": 10
    }
   },
   {
    "a": {
     "manager": "chassinator",
-    "points": 159.44,
-    "startersLeftToPlay": 0
+    "points": 0,
+    "startersLeftToPlay": 10
    },
    "b": {
-    "manager": "sizzlemc2",
-    "points": 126.62,
-    "startersLeftToPlay": 0
+    "manager": "wesley55",
+    "points": 0,
+    "startersLeftToPlay": 10
    }
   },
   {
    "a": {
     "manager": "willie12w",
-    "points": 155.52,
-    "startersLeftToPlay": 0
+    "points": 0,
+    "startersLeftToPlay": 10
    },
    "b": {
-    "manager": "bradyrife",
-    "points": 148.82,
-    "startersLeftToPlay": 0
+    "manager": "saucebossandrew",
+    "points": 0,
+    "startersLeftToPlay": 10
    }
   },
   {
    "a": {
     "manager": "jskule23",
-    "points": 90.46,
-    "startersLeftToPlay": 0
+    "points": 0,
+    "startersLeftToPlay": 10
    },
    "b": {
-    "manager": "saucebossandrew",
-    "points": 81.02,
-    "startersLeftToPlay": 0
+    "manager": "bradyrife",
+    "points": 0,
+    "startersLeftToPlay": 10
    }
   },
   {
    "a": {
-    "manager": "wesley55",
-    "points": 130.64,
-    "startersLeftToPlay": 0
+    "manager": "sizzlemc2",
+    "points": 0,
+    "startersLeftToPlay": 10
    },
    "b": {
     "manager": "victorthompson",
-    "points": 118.74,
-    "startersLeftToPlay": 0
+    "points": 0,
+    "startersLeftToPlay": 10
    }
   }
  ],
  "trades": [],
- "waivers": [
-  {
-   "week": 11,
-   "type": "waiver",
-   "managers": [
-    "chassinator"
-   ],
-   "adds": [
-    {
-     "name": "Jacksonville Jaguars",
-     "pos": "DEF",
-     "team": "JAX",
-     "status": null,
-     "to": "chassinator"
-    }
-   ],
-   "drops": [
-    {
-     "name": "Los Angeles Chargers",
-     "pos": "DEF",
-     "team": "LAC",
-     "status": null,
-     "from": "chassinator"
-    }
-   ],
-   "faab": 5,
-   "picks": []
-  },
-  {
-   "week": 11,
-   "type": "waiver",
-   "managers": [
-    "jadencha"
-   ],
-   "adds": [
-    {
-     "name": "Rico Dowdle",
-     "pos": "RB",
-     "team": "PIT",
-     "status": null,
-     "to": "jadencha"
-    }
-   ],
-   "drops": [
-    {
-     "name": "Fernando Mendoza",
-     "pos": "QB",
-     "team": "LV",
-     "status": null,
-     "from": "jadencha"
-    }
-   ],
-   "faab": 3,
-   "picks": []
-  }
- ],
- "free_agent_moves": 40
+ "waivers": [],
+ "free_agent_moves": 12
 }
