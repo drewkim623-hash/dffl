@@ -2,11 +2,11 @@
  "_comment": "Written by build-week.mjs in GitHub Actions. The weekly writing job reads this instead of calling Sleeper, which it cannot reach. Everything is already resolved to manager and player names — no ids need looking up.",
  "season": "2026",
  "week": 12,
- "generated": "2026-12-01T04:43:51.445Z",
- "generated_at": "2026-12-01T04:43:51.445Z",
+ "generated": "2026-12-01T05:39:27.077Z",
+ "generated_at": "2026-12-01T05:39:27.077Z",
  "final": true,
  "standings_through_week": 12,
- "standings_folded": true,
+ "standings_folded": false,
  "league": {
   "id": "1318040218183417856",
   "name": "DFFL",
@@ -568,17 +568,17 @@
   },
   {
    "winner": "chassinator",
-   "winner_points": 159.44,
+   "winner_points": 162.94,
    "loser": "sizzlemc2",
-   "loser_points": 126.62,
-   "margin": 32.82,
-   "total": 286.06,
+   "loser_points": 128.92,
+   "margin": 34.02,
+   "total": 291.86,
    "sides": [
     {
      "manager": "chassinator",
      "team": "Ann Michael Maye",
      "roster_id": 3,
-     "points": 159.44,
+     "points": 162.94,
      "starters": [
       {
        "name": "Rhamondre Stevenson",
@@ -629,16 +629,16 @@
        "points": 8
       },
       {
+       "name": "DJ Moore",
+       "pos": "WR",
+       "team": "BUF",
+       "points": 3.5
+      },
+      {
        "name": "Mike Gesicki",
        "pos": "TE",
        "team": "CIN",
        "points": 2.1
-      },
-      {
-       "name": "Parker Washington",
-       "pos": "WR",
-       "team": "JAX",
-       "points": 0
       }
      ],
      "top": {
@@ -648,10 +648,10 @@
       "points": 41
      },
      "bust": {
-      "name": "Parker Washington",
-      "pos": "WR",
-      "team": "JAX",
-      "points": 0
+      "name": "Mike Gesicki",
+      "pos": "TE",
+      "team": "CIN",
+      "points": 2.1
      },
      "benchBest": {
       "name": "Bryce Young",
@@ -659,13 +659,13 @@
       "team": "CAR",
       "points": 20.16
      },
-     "benchLeft": 54.76
+     "benchLeft": 51.26
     },
     {
      "manager": "sizzlemc2",
      "team": "Managerial Wizard",
      "roster_id": 11,
-     "points": 126.62,
+     "points": 128.92,
      "starters": [
       {
        "name": "Javonte Williams",
@@ -722,10 +722,10 @@
        "points": 3.4
       },
       {
-       "name": "Denzel Boston",
+       "name": "Josh Downs",
        "pos": "WR",
-       "team": "CLE",
-       "points": 0
+       "team": "KC",
+       "points": 2.3
       }
      ],
      "top": {
@@ -735,10 +735,10 @@
       "points": 32.8
      },
      "bust": {
-      "name": "Denzel Boston",
+      "name": "Josh Downs",
       "pos": "WR",
-      "team": "CLE",
-      "points": 0
+      "team": "KC",
+      "points": 2.3
      },
      "benchBest": {
       "name": "Samaje Perine",
@@ -746,7 +746,7 @@
       "team": "CIN",
       "points": 6.4
      },
-     "benchLeft": 10.6
+     "benchLeft": 8.3
     }
    ]
   },
@@ -1182,8 +1182,8 @@
    "wins": 7,
    "losses": 5,
    "ties": 0,
-   "points_for": 1514.46,
-   "points_against": 1584.08,
+   "points_for": 1516.76,
+   "points_against": 1587.58,
    "waiver_budget_used": 67
   },
   {
@@ -1204,8 +1204,8 @@
    "wins": 5,
    "losses": 7,
    "ties": 0,
-   "points_for": 1575.78,
-   "points_against": 1566.94,
+   "points_for": 1579.28,
+   "points_against": 1569.24,
    "waiver_budget_used": 77
   },
   {
