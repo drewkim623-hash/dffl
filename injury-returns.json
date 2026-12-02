@@ -65,8 +65,8 @@
       ],
       "source": "https://www.nbcsports.com/fantasy/football/news/2026-nfl-week-6-injury-report-updates-on-lamar-jackson-david-montgomery-treveyon-henderson-and-more",
       "checked": "2026-10-14",
-      "note": "Hamstring. Week-to-week; team 'hopeful' for Week 6. Consensus: matches audit; consensus.",
-      "flag": "consensus"
+      "note": "Hamstring. Week-to-week; team 'hopeful' for Week 6. Consensus: matches audit; uncertain (audit tiebreak wk 13).",
+      "flag": "uncertain"
     },
     "4881": {
       "kind": "report",
@@ -103,6 +103,17 @@
       "checked": "2026-10-18",
       "note": "Shoulder AC joint sprain. Missed Week 5; Q for Week 6. Coming week only. Consensus: matches audit; consensus.",
       "flag": "consensus"
+    },
+    "5022": {
+      "kind": "report",
+      "source": "consensus.mjs",
+      "weeks_list": [
+        13
+      ],
+      "weeks": 1,
+      "checked": "2026-12-02",
+      "flag": "consensus",
+      "note": "Consensus: changed from audit []; consensus."
     },
     "5844": {
       "kind": "report",
@@ -147,7 +158,7 @@
       ],
       "source": "https://www.espn.com/nfl/player/_/id/4047646/aj-brown",
       "checked": "2026-11-30",
-      "note": "High-ankle sprain (right). Eligible off IR; Vrabel: 'a chance' to practice this week. ESPN return date 2026-10-22 => out Week 6, back Week 7. Consensus: changed from audit [12]; consensus.",
+      "note": "High-ankle sprain (right). Eligible off IR; Vrabel: 'a chance' to practice this week. ESPN return date 2026-10-22 => out Week 6, back Week 7. Consensus: matches audit; consensus.",
       "flag": "consensus"
     },
     "5872": {
@@ -158,8 +169,8 @@
       ],
       "source": "https://www.espn.com/nfl/player/_/id/3126486/deebo-samuel-sr",
       "checked": "2026-11-06",
-      "note": "Hamstring strain. Shanahan: miss at least a couple weeks; SF bye Week 8, return Week 9 likely. Consensus: matches audit; consensus.",
-      "flag": "consensus"
+      "note": "Hamstring strain. Shanahan: miss at least a couple weeks; SF bye Week 8, return Week 9 likely. Consensus: matches audit; uncertain (audit tiebreak wk 13).",
+      "flag": "uncertain"
     },
     "5892": {
       "kind": "report",
@@ -189,8 +200,8 @@
       ],
       "weeks": 1,
       "checked": "2026-11-28",
-      "flag": "consensus",
-      "note": "Consensus: matches audit; consensus."
+      "flag": "uncertain",
+      "note": "Consensus: matches audit; uncertain (audit tiebreak wk 13)."
     },
     "6904": {
       "kind": "report",
@@ -214,8 +225,8 @@
       ],
       "weeks": 1,
       "checked": "2026-11-28",
-      "flag": "uncertain",
-      "note": "Consensus: matches audit; uncertain (audit tiebreak wk 12)."
+      "flag": "consensus",
+      "note": "Consensus: matches audit; consensus."
     },
     "7021": {
       "kind": "report",
@@ -338,7 +349,7 @@
       "weeks": 1,
       "checked": "2026-11-28",
       "flag": "uncertain",
-      "note": "Consensus: matches audit; uncertain (audit tiebreak wk 12)."
+      "note": "Consensus: matches audit; uncertain (audit tiebreak wk 13)."
     },
     "8408": {
       "kind": "report",
@@ -395,12 +406,12 @@
       "kind": "report",
       "source": "consensus.mjs",
       "weeks_list": [
-        12
+        13
       ],
       "weeks": 1,
-      "checked": "2026-11-28",
-      "flag": "uncertain",
-      "note": "Consensus: matches audit; uncertain (audit tiebreak wk 12)."
+      "checked": "2026-12-02",
+      "flag": "consensus",
+      "note": "Consensus: changed from audit []; consensus."
     },
     "9488": {
       "kind": "report",
@@ -457,8 +468,8 @@
       ],
       "source": "https://www.nbcsports.com/fantasy/football/news/2026-nfl-week-6-injury-report-updates-on-lamar-jackson-david-montgomery-treveyon-henderson-and-more",
       "checked": "2026-11-24",
-      "note": "Hamstring soreness. MIN bye Week 6; ESPN return Oct 25. 0 games. Consensus: matches audit; consensus.",
-      "flag": "consensus"
+      "note": "Hamstring soreness. MIN bye Week 6; ESPN return Oct 25. 0 games. Consensus: matches audit; uncertain (audit tiebreak wk 13).",
+      "flag": "uncertain"
     },
     "10222": {
       "kind": "report",
@@ -534,8 +545,8 @@
       ],
       "weeks": 1,
       "checked": "2026-11-29",
-      "flag": "uncertain",
-      "note": "Consensus: matches audit; uncertain (audit tiebreak wk 12)."
+      "flag": "consensus",
+      "note": "Consensus: matches audit; consensus."
     },
     "11625": {
       "kind": "report",
@@ -621,7 +632,7 @@
       "weeks": 1,
       "checked": "2026-11-28",
       "flag": "uncertain",
-      "note": "Consensus: matches audit; uncertain (audit tiebreak wk 12)."
+      "note": "Consensus: matches audit; uncertain (audit tiebreak wk 13)."
     },
     "12495": {
       "kind": "report",
@@ -693,7 +704,7 @@
       "weeks": 2,
       "checked": "2026-11-30",
       "flag": "consensus",
-      "note": "Consensus: changed from audit []; consensus."
+      "note": "Consensus: matches audit; consensus."
     },
     "12518": {
       "kind": "report",
@@ -794,8 +805,8 @@
       ],
       "weeks": 3,
       "checked": "2026-11-23",
-      "flag": "consensus",
-      "note": "Consensus: matches audit; consensus."
+      "flag": "uncertain",
+      "note": "Consensus: matches audit; uncertain (audit tiebreak wk 13)."
     },
     "13296": {
       "kind": "report",
@@ -827,7 +838,7 @@
       "weeks": 2,
       "checked": "2026-11-30",
       "flag": "consensus",
-      "note": "Consensus: changed from audit []; consensus."
+      "note": "Consensus: matches audit; consensus."
     },
     "13345": {
       "kind": "report",
@@ -847,7 +858,7 @@
       "weeks": 1,
       "checked": "2026-11-29",
       "flag": "uncertain",
-      "note": "Consensus: matches audit; uncertain (audit tiebreak wk 12)."
+      "note": "Consensus: matches audit; uncertain (audit tiebreak wk 13)."
     },
     "13417": {
       "kind": "report",
@@ -868,12 +879,12 @@
       "kind": "report",
       "source": "consensus.mjs",
       "weeks_list": [
-        12
+        14
       ],
       "weeks": 1,
-      "checked": "2026-11-25",
+      "checked": "2026-12-02",
       "flag": "consensus",
-      "note": "Consensus: matches audit; consensus."
+      "note": "Consensus: changed from audit []; consensus."
     }
   }
 }
