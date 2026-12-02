@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-01T20:20:45.721Z",
+ "generated": "2026-12-02T08:25:53.797Z",
  "week": 13,
  "entries": {
   "2133": {
@@ -22,7 +22,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-01"
+   "retChecked": "2026-12-02"
   },
   "4866": {
    "n": "Saquon Barkley",
@@ -47,17 +47,17 @@
   },
   "5022": {
    "n": "Dallas Goedert",
-   "s": "Out",
+   "s": "Questionable",
    "ret": null,
    "retWeeks": 1,
    "retSource": "default",
    "retEstimated": true,
-   "retNote": "default: Out = coming week only",
-   "retChecked": "2026-12-01"
+   "retNote": "default: Questionable = coming week only",
+   "retChecked": "2026-12-02"
   },
   "5850": {
    "n": "Josh Jacobs",
-   "s": "Out",
+   "s": "Questionable",
    "ret": "2026-12-06",
    "retWeeks": null,
    "retSource": "report",
@@ -94,11 +94,11 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-01"
+   "retChecked": "2026-12-02"
   },
   "6797": {
    "n": "Justin Herbert",
-   "s": "Out",
+   "s": "Questionable",
    "ret": "2026-12-06",
    "retWeeks": null,
    "retSource": "report",
@@ -108,27 +108,17 @@
   },
   "6801": {
    "n": "Tee Higgins",
-   "s": "Out",
+   "s": "Questionable",
    "ret": null,
    "retWeeks": 1,
    "retSource": "default",
    "retEstimated": true,
-   "retNote": "default: Out = coming week only",
-   "retChecked": "2026-12-01"
-  },
-  "6806": {
-   "n": "J.K. Dobbins",
-   "s": "Sus",
-   "ret": "2026-12-06",
-   "retWeeks": null,
-   "retSource": "espn-outlook",
-   "retEstimated": true,
-   "retNote": "eligible to be activated from IR ahead of Week 13",
-   "retChecked": "2026-12-01"
+   "retNote": "default: Questionable = coming week only",
+   "retChecked": "2026-12-02"
   },
   "7002": {
    "n": "Juwan Johnson",
-   "s": "Out",
+   "s": "Questionable",
    "ret": "2026-12-06",
    "retWeeks": null,
    "retSource": "report",
@@ -168,31 +158,21 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-01"
-  },
-  "8151": {
-   "n": "Kenneth Walker III",
-   "s": "Out",
-   "ret": "2026-12-06",
-   "retWeeks": null,
-   "retSource": "report",
-   "retEstimated": false,
-   "retNote": "consensus.mjs — Consensus: matches audit; uncertain (audit tiebreak wk 12).",
-   "retChecked": "2026-11-26"
+   "retChecked": "2026-12-02"
   },
   "8167": {
    "n": "Christian Watson",
-   "s": "Out",
+   "s": "Questionable",
    "ret": null,
    "retWeeks": 1,
    "retSource": "default",
    "retEstimated": true,
-   "retNote": "default: Out = coming week only",
-   "retChecked": "2026-12-01"
+   "retNote": "default: Questionable = coming week only",
+   "retChecked": "2026-12-02"
   },
   "8183": {
    "n": "Brock Purdy",
-   "s": "Out",
+   "s": "Questionable",
    "ret": "2026-12-06",
    "retWeeks": null,
    "retSource": "report",
@@ -230,17 +210,17 @@
   },
   "9480": {
    "n": "Brenton Strange",
-   "s": "Out",
+   "s": "Questionable",
    "ret": null,
    "retWeeks": 1,
    "retSource": "default",
    "retEstimated": true,
-   "retNote": "default: Out = coming week only",
-   "retChecked": "2026-12-01"
+   "retNote": "default: Questionable = coming week only",
+   "retChecked": "2026-12-02"
   },
   "9487": {
    "n": "Parker Washington",
-   "s": "Out",
+   "s": "Questionable",
    "ret": "2026-12-06",
    "retWeeks": null,
    "retSource": "report",
@@ -259,19 +239,9 @@
    "retChecked": "2026-11-13",
    "irSince": 10
   },
-  "9753": {
-   "n": "Zach Charbonnet",
-   "s": "Questionable",
-   "ret": "2026-12-06",
-   "retWeeks": null,
-   "retSource": "report",
-   "retEstimated": false,
-   "retNote": "https://www.espn.com/nfl/player/_/id/4426385/zach-charbonnet — Knee - ACL (Jan 2026 tear) rehab, PUP. Practice window open, limited; long shot for Week 6 TNF, Week 7 Oct 25 more likely. Consensus: matches audit; consensus.",
-   "retChecked": "2026-10-24"
-  },
   "9756": {
    "n": "Jordan Addison",
-   "s": "Out",
+   "s": "Questionable",
    "ret": "2026-12-06",
    "retWeeks": null,
    "retSource": "report",
@@ -298,7 +268,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: IR minimum 4 weeks from wk 10 (1 left)",
-   "retChecked": "2026-12-01",
+   "retChecked": "2026-12-02",
    "irSince": 10
   },
   "11560": {
@@ -331,6 +301,17 @@
    "retNote": "consensus.mjs — Consensus: matches audit; uncertain (audit tiebreak wk 12).",
    "retChecked": "2026-11-29"
   },
+  "11655": {
+   "n": "Tyrone Tracy Jr.",
+   "s": "IR",
+   "ret": null,
+   "retWeeks": 4,
+   "retSource": "espn-outlook",
+   "retEstimated": true,
+   "retNote": "placed on IR",
+   "retChecked": "2026-12-02",
+   "irSince": 13
+  },
   "12481": {
    "n": "Cam Skattebo",
    "s": "Questionable",
@@ -354,23 +335,13 @@
   },
   "12490": {
    "n": "Bhayshul Tuten",
-   "s": "Out",
+   "s": "Questionable",
    "ret": "2026-12-06",
    "retWeeks": null,
    "retSource": "report",
    "retEstimated": false,
    "retNote": "consensus.mjs — Consensus: matches audit; uncertain (audit tiebreak wk 12).",
    "retChecked": "2026-11-28"
-  },
-  "12495": {
-   "n": "Ollie Gordon II",
-   "s": "Questionable",
-   "ret": "2026-12-06",
-   "retWeeks": null,
-   "retSource": "report",
-   "retEstimated": false,
-   "retNote": "https://www.espn.com/nfl/player/_/id/4711533/ollie-gordon-ii — Undisclosed (brief exit). ESPN lists Active; MIA bye Week 6. 0 games. Consensus: matches audit; consensus.",
-   "retChecked": "2026-10-14"
   },
   "12508": {
    "n": "Jaxson Dart",
@@ -427,7 +398,7 @@
   },
   "13301": {
    "n": "Antonio Williams",
-   "s": "Questionable",
+   "s": "Doubtful",
    "ret": null,
    "retWeeks": 2,
    "retSource": "report",
@@ -437,7 +408,7 @@
   },
   "13346": {
    "n": "Denzel Boston",
-   "s": "Out",
+   "s": "Questionable",
    "ret": "2026-12-06",
    "retWeeks": null,
    "retSource": "report",
