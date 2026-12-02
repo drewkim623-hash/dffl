@@ -2,8 +2,8 @@
  "_comment": "Written by build-week.mjs in GitHub Actions. The weekly writing job reads this instead of calling Sleeper, which it cannot reach. Everything is already resolved to manager and player names — no ids need looking up.",
  "season": "2026",
  "week": 12,
- "generated": "2026-12-01T11:04:00.586Z",
- "generated_at": "2026-12-01T11:04:00.586Z",
+ "generated": "2026-12-02T11:04:08.238Z",
+ "generated_at": "2026-12-02T11:04:08.238Z",
  "final": true,
  "standings_through_week": 12,
  "standings_folded": false,
@@ -1129,7 +1129,7 @@
    "ties": 0,
    "points_for": 1673.84,
    "points_against": 1457.48,
-   "waiver_budget_used": 98
+   "waiver_budget_used": 97
   },
   {
    "manager": "willie12w",
@@ -1151,7 +1151,7 @@
    "ties": 0,
    "points_for": 1884.16,
    "points_against": 1564.18,
-   "waiver_budget_used": 25
+   "waiver_budget_used": 43
   },
   {
    "manager": "bradyrife",
@@ -1162,7 +1162,7 @@
    "ties": 0,
    "points_for": 1656.7,
    "points_against": 1478.98,
-   "waiver_budget_used": 95
+   "waiver_budget_used": 91
   },
   {
    "manager": "wesley55",
@@ -1173,7 +1173,7 @@
    "ties": 0,
    "points_for": 1577.2,
    "points_against": 1496.66,
-   "waiver_budget_used": 26
+   "waiver_budget_used": 66
   },
   {
    "manager": "sizzlemc2",
@@ -1184,7 +1184,7 @@
    "ties": 0,
    "points_for": 1516.76,
    "points_against": 1587.58,
-   "waiver_budget_used": 67
+   "waiver_budget_used": 70
   },
   {
    "manager": "jskule23",
@@ -1254,6 +1254,280 @@
   }
  ],
  "transactions": [
+  {
+   "type": "waiver",
+   "managers": [
+    "drewkim"
+   ],
+   "adds": [
+    {
+     "name": "Philadelphia Eagles",
+     "pos": "DEF",
+     "team": "PHI",
+     "to": "drewkim"
+    }
+   ],
+   "drops": [
+    {
+     "name": "Washington Commanders",
+     "pos": "DEF",
+     "team": "WAS",
+     "from": "drewkim"
+    }
+   ],
+   "faab": 0,
+   "picks": []
+  },
+  {
+   "type": "waiver",
+   "managers": [
+    "drewkim"
+   ],
+   "adds": [
+    {
+     "name": "Greg Dulcich",
+     "pos": "TE",
+     "team": "MIA",
+     "to": "drewkim"
+    }
+   ],
+   "drops": [
+    {
+     "name": "Mark Andrews",
+     "pos": "TE",
+     "team": "BAL",
+     "from": "drewkim"
+    }
+   ],
+   "faab": 0,
+   "picks": []
+  },
+  {
+   "type": "waiver",
+   "managers": [
+    "Domo112"
+   ],
+   "adds": [
+    {
+     "name": "AJ Barner",
+     "pos": "TE",
+     "team": "SEA",
+     "to": "Domo112"
+    }
+   ],
+   "drops": [
+    {
+     "name": "Los Angeles Rams",
+     "pos": "DEF",
+     "team": "LAR",
+     "from": "Domo112"
+    }
+   ],
+   "faab": 2,
+   "picks": []
+  },
+  {
+   "type": "waiver",
+   "managers": [
+    "sizzlemc2"
+   ],
+   "adds": [
+    {
+     "name": "Sam Darnold",
+     "pos": "QB",
+     "team": "SEA",
+     "to": "sizzlemc2"
+    }
+   ],
+   "drops": [],
+   "faab": 3,
+   "picks": []
+  },
+  {
+   "type": "free_agent",
+   "managers": [
+    "sizzlemc2"
+   ],
+   "adds": [],
+   "drops": [
+    {
+     "name": "Tyler Shough",
+     "pos": "QB",
+     "team": "NO",
+     "from": "sizzlemc2"
+    }
+   ],
+   "faab": null,
+   "picks": []
+  },
+  {
+   "type": "waiver",
+   "managers": [
+    "bradyrife"
+   ],
+   "adds": [
+    {
+     "name": "Buffalo Bills",
+     "pos": "DEF",
+     "team": "BUF",
+     "to": "bradyrife"
+    }
+   ],
+   "drops": [
+    {
+     "name": "Dallas Cowboys",
+     "pos": "DEF",
+     "team": "DAL",
+     "from": "bradyrife"
+    }
+   ],
+   "faab": 1,
+   "picks": []
+  },
+  {
+   "type": "waiver",
+   "managers": [
+    "Domo112"
+   ],
+   "adds": [
+    {
+     "name": "Tre' Harris",
+     "pos": "WR",
+     "team": "LAC",
+     "to": "Domo112"
+    }
+   ],
+   "drops": [
+    {
+     "name": "Elic Ayomanor",
+     "pos": "WR",
+     "team": "TEN",
+     "from": "Domo112"
+    }
+   ],
+   "faab": 2,
+   "picks": []
+  },
+  {
+   "type": "waiver",
+   "managers": [
+    "willie12w"
+   ],
+   "adds": [
+    {
+     "name": "Detroit Lions",
+     "pos": "DEF",
+     "team": "DET",
+     "to": "willie12w"
+    }
+   ],
+   "drops": [
+    {
+     "name": "New York Giants",
+     "pos": "DEF",
+     "team": "NYG",
+     "from": "willie12w"
+    }
+   ],
+   "faab": 0,
+   "picks": []
+  },
+  {
+   "type": "waiver",
+   "managers": [
+    "wesley55"
+   ],
+   "adds": [
+    {
+     "name": "Malachi Fields",
+     "pos": "WR",
+     "team": "NYG",
+     "to": "wesley55"
+    }
+   ],
+   "drops": [
+    {
+     "name": "Chase McLaughlin",
+     "pos": "K",
+     "team": "TB",
+     "from": "wesley55"
+    }
+   ],
+   "faab": 40,
+   "picks": []
+  },
+  {
+   "type": "waiver",
+   "managers": [
+    "chassinator"
+   ],
+   "adds": [
+    {
+     "name": "Jason Myers",
+     "pos": "K",
+     "team": "SEA",
+     "to": "chassinator"
+    }
+   ],
+   "drops": [
+    {
+     "name": "Tre Tucker",
+     "pos": "WR",
+     "team": "LV",
+     "from": "chassinator"
+    }
+   ],
+   "faab": 0,
+   "picks": []
+  },
+  {
+   "type": "waiver",
+   "managers": [
+    "jadencha"
+   ],
+   "adds": [
+    {
+     "name": "Tyrone Tracy Jr.",
+     "pos": "RB",
+     "team": "NYG",
+     "to": "jadencha"
+    }
+   ],
+   "drops": [
+    {
+     "name": "Dominic Zvada",
+     "pos": "K",
+     "team": "NYG",
+     "from": "jadencha"
+    }
+   ],
+   "faab": 8,
+   "picks": []
+  },
+  {
+   "type": "waiver",
+   "managers": [
+    "jadencha"
+   ],
+   "adds": [
+    {
+     "name": "Tampa Bay Buccaneers",
+     "pos": "DEF",
+     "team": "TB",
+     "to": "jadencha"
+    }
+   ],
+   "drops": [
+    {
+     "name": "New England Patriots",
+     "pos": "DEF",
+     "team": "NE",
+     "from": "jadencha"
+    }
+   ],
+   "faab": 10,
+   "picks": []
+  },
   {
    "type": "free_agent",
    "managers": [
