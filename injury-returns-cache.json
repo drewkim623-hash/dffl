@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-02T15:52:42.327Z",
+ "generated": "2026-12-02T18:44:16.314Z",
  "week": 13,
  "entries": {
   "2133": {
@@ -47,7 +47,7 @@
   },
   "5022": {
    "n": "Dallas Goedert",
-   "s": "Questionable",
+   "s": "Doubtful",
    "ret": "2026-12-13",
    "retWeeks": null,
    "retSource": "report",
@@ -343,6 +343,16 @@
    "retNote": "consensus.mjs — Consensus: matches audit; uncertain (audit tiebreak wk 13).",
    "retChecked": "2026-11-28"
   },
+  "12506": {
+   "n": "Harold Fannin Jr.",
+   "s": "Questionable",
+   "ret": null,
+   "retWeeks": 1,
+   "retSource": "default",
+   "retEstimated": true,
+   "retNote": "default: Questionable = coming week only",
+   "retChecked": "2026-12-02"
+  },
   "12508": {
    "n": "Jaxson Dart",
    "s": "IR",
@@ -375,6 +385,16 @@
    "retChecked": "2026-11-15",
    "irSince": 10
   },
+  "12540": {
+   "n": "Chimere Dike",
+   "s": "Questionable",
+   "ret": null,
+   "retWeeks": 1,
+   "retSource": "default",
+   "retEstimated": true,
+   "retNote": "default: Questionable = coming week only",
+   "retChecked": "2026-12-02"
+  },
   "13276": {
    "n": "Omar Cooper Jr.",
    "s": "Out",
@@ -398,7 +418,7 @@
   },
   "13301": {
    "n": "Antonio Williams",
-   "s": "Doubtful",
+   "s": "Out",
    "ret": null,
    "retWeeks": 2,
    "retSource": "report",
