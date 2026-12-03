@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-02T11:04:54.024Z",
+ "generated": "2026-12-03T11:05:07.911Z",
  "scale": "v2",
  "cutoffs": {
   "c": 0.216,
@@ -141,15 +141,15 @@
       {
        "asset": "Luther Burden III",
        "pid": "12519",
-       "value": 78.5,
+       "value": 78.1,
        "basis": "actual to wk 12 + Sleeper projection"
       }
      ],
-     "total": 78.5,
+     "total": 78.1,
      "tradeDay": {
       "letter": "A",
       "marginPct": 72,
-      "marginPts": 65.9
+      "marginPts": 65.5
      },
      "hindsight": "Pending"
     },
@@ -169,7 +169,7 @@
      "tradeDay": {
       "letter": "F",
       "marginPct": -72,
-      "marginPts": -65.9
+      "marginPts": -65.5
      },
      "hindsight": "Pending"
     }
@@ -424,11 +424,11 @@
        "basis": "next cost R1 (regressed from R2), kept 3 yr, shrunk"
       }
      ],
-     "total": 382.2,
+     "total": 382.3,
      "tradeDay": {
       "letter": "C",
       "marginPct": 16,
-      "marginPts": 105.4
+      "marginPts": 105.5
      },
      "hindsight": "Pending"
     },
@@ -453,7 +453,7 @@
      "tradeDay": {
       "letter": "C",
       "marginPct": -16,
-      "marginPts": -105.4
+      "marginPts": -105.5
      },
      "hindsight": "Pending"
     }
@@ -484,7 +484,7 @@
      "tradeDay": {
       "letter": "D",
       "marginPct": -31,
-      "marginPts": -71.9
+      "marginPts": -71.3
      },
      "hindsight": "Pending"
     },
@@ -496,13 +496,13 @@
       {
        "asset": "DJ Moore",
        "pid": "4983",
-       "value": 48.5,
+       "value": 48.2,
        "basis": "actual to wk 12 + Sleeper projection"
       },
       {
        "asset": "D'Andre Swift",
        "pid": "6790",
-       "value": 96.3,
+       "value": 96,
        "basis": "actual to wk 12 + Sleeper projection"
       },
       {
@@ -511,11 +511,11 @@
        "basis": "next cost R1 (regressed from R2), kept 4 yr, shrunk"
       }
      ],
-     "total": 152.7,
+     "total": 152.2,
      "tradeDay": {
       "letter": "B",
       "marginPct": 31,
-      "marginPts": 71.9
+      "marginPts": 71.3
      },
      "hindsight": "Pending"
     }
@@ -587,7 +587,7 @@
       {
        "asset": "Josh Allen",
        "pid": "4984",
-       "value": 84.7,
+       "value": 84.5,
        "basis": "actual to wk 12 + Sleeper projection"
       },
       {
@@ -596,11 +596,11 @@
        "basis": "next cost R2 (regressed from R3), kept 4 yr, shrunk"
       }
      ],
-     "total": 115.4,
+     "total": 115.2,
      "tradeDay": {
       "letter": "B",
       "marginPct": 33,
-      "marginPts": 57.1
+      "marginPts": 57
      },
      "hindsight": "Pending"
     },
@@ -632,7 +632,7 @@
      "tradeDay": {
       "letter": "D",
       "marginPct": -40,
-      "marginPts": -54.6
+      "marginPts": -54.4
      },
      "hindsight": "Pending"
     },
@@ -644,15 +644,15 @@
       {
        "asset": "Jordan Love",
        "pid": "6804",
-       "value": 75.6,
+       "value": 75.5,
        "basis": "actual to wk 12 + Sleeper projection"
       }
      ],
-     "total": 75.6,
+     "total": 75.5,
      "tradeDay": {
       "letter": "C",
       "marginPct": -2,
-      "marginPts": -2.5
+      "marginPts": -2.6
      },
      "hindsight": "Pending"
     }
@@ -768,7 +768,7 @@
      "tradeDay": {
       "letter": "C",
       "marginPct": 13,
-      "marginPts": 41.6
+      "marginPts": 41.7
      },
      "hindsight": "Pending"
     },
@@ -780,7 +780,7 @@
       {
        "asset": "Mike Evans",
        "pid": "2216",
-       "value": 43.2,
+       "value": 43.1,
        "basis": "actual to wk 12 + Sleeper projection"
       },
       {
@@ -798,7 +798,7 @@
       {
        "asset": "Chig Okonkwo",
        "pid": "8210",
-       "value": 17.6,
+       "value": 17.5,
        "basis": "actual to wk 12 + Sleeper projection",
        "viaWeek": 8,
        "via": "1423043609816502272"
@@ -820,11 +820,11 @@
        "via": "1427440691495055360"
       }
      ],
-     "total": 143.5,
+     "total": 143.3,
      "tradeDay": {
       "letter": "C",
       "marginPct": -13,
-      "marginPts": -41.6
+      "marginPts": -41.7
      },
      "hindsight": "Pending"
     }
@@ -906,11 +906,11 @@
       {
        "asset": "Chig Okonkwo",
        "pid": "8210",
-       "value": 17.6,
+       "value": 17.5,
        "basis": "actual to wk 12 + Sleeper projection"
       }
      ],
-     "total": 17.6
+     "total": 17.5
     }
    ]
   },
@@ -940,7 +940,7 @@
      "tradeDay": {
       "letter": "B",
       "marginPct": 24,
-      "marginPts": 30
+      "marginPts": 30.2
      },
      "hindsight": "Pending"
     },
@@ -952,7 +952,7 @@
       {
        "asset": "Jalen Coker",
        "pid": "11646",
-       "value": 32,
+       "value": 31.8,
        "basis": "actual to wk 12 + Sleeper projection"
       },
       {
@@ -962,11 +962,11 @@
        "hindsight": "Pending"
       }
      ],
-     "total": 47,
+     "total": 46.8,
      "tradeDay": {
       "letter": "D",
       "marginPct": -24,
-      "marginPts": -30
+      "marginPts": -30.2
      },
      "hindsight": "Pending"
     }
@@ -984,7 +984,7 @@
       {
        "asset": "Chris Olave",
        "pid": "8144",
-       "value": 47.4,
+       "value": 47.3,
        "basis": "actual to wk 12 + Sleeper projection"
       },
       {
@@ -993,11 +993,11 @@
        "basis": "next cost R1 (regressed from R1), kept 4 yr, shrunk"
       }
      ],
-     "total": 58.5,
+     "total": 58.4,
      "tradeDay": {
       "letter": "C",
       "marginPct": 19,
-      "marginPts": 18.4
+      "marginPts": 18.3
      },
      "hindsight": "Pending"
     },
@@ -1028,7 +1028,7 @@
      "tradeDay": {
       "letter": "C",
       "marginPct": -19,
-      "marginPts": -18.4
+      "marginPts": -18.3
      },
      "hindsight": "Pending"
     }
@@ -1159,7 +1159,7 @@
       {
        "asset": "Chase Brown",
        "pid": "9224",
-       "value": 25.8,
+       "value": 25.9,
        "basis": "actual to wk 12 + Sleeper projection"
       },
       {
@@ -1172,7 +1172,7 @@
      "tradeDay": {
       "letter": "D",
       "marginPct": -26,
-      "marginPts": -55.4
+      "marginPts": -55.3
      },
      "hindsight": "Pending"
     },
@@ -1184,7 +1184,7 @@
       {
        "asset": "Chuba Hubbard",
        "pid": "7594",
-       "value": 110.7,
+       "value": 110.8,
        "basis": "actual to wk 12 + Sleeper projection"
       },
       {
@@ -1200,11 +1200,11 @@
        "hindsight": "Pending"
       }
      ],
-     "total": 133.8,
+     "total": 133.9,
      "tradeDay": {
       "letter": "B",
       "marginPct": 26,
-      "marginPts": 55.4
+      "marginPts": 55.3
      },
      "hindsight": "Pending"
     }
@@ -1222,15 +1222,15 @@
       {
        "asset": "Justin Jefferson",
        "pid": "6794",
-       "value": 57.3,
+       "value": 57.2,
        "basis": "actual to wk 12 + Sleeper projection"
       }
      ],
-     "total": 57.3,
+     "total": 57.2,
      "tradeDay": {
       "letter": "C",
       "marginPct": 6,
-      "marginPts": 6.4
+      "marginPts": 6.2
      },
      "hindsight": "Pending"
     },
@@ -1256,7 +1256,7 @@
      "tradeDay": {
       "letter": "C",
       "marginPct": -6,
-      "marginPts": -6.4
+      "marginPts": -6.2
      },
      "hindsight": "Pending"
     }
