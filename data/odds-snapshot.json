@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-12-03T14:33:28.006Z",
- "at": 1796308408006,
+ "generated": "2026-12-03T15:53:49.513Z",
+ "at": 1796313229513,
  "season": "2026",
  "week": 13,
  "liveWeek": null,
@@ -13,10 +13,10 @@
    "rid": 2,
    "manager": "jadencha",
    "titleWas": 0.3017,
-   "titleNow": 0.3607,
+   "titleNow": 0.36175,
    "playoffWas": 0.9059,
    "playoffNow": 1,
-   "wins": 9.6306,
+   "wins": 9.632,
    "titleOdds": 160,
    "titleOddsOpen": 210,
    "playoffOdds": -19900
@@ -26,10 +26,10 @@
    "rid": 1,
    "manager": "Domo112",
    "titleWas": 0.2031,
-   "titleNow": 0.2465,
+   "titleNow": 0.24555,
    "playoffWas": 0.82795,
    "playoffNow": 1,
-   "wins": 10.9182,
+   "wins": 10.9169,
    "titleOdds": 280,
    "titleOddsOpen": 360,
    "playoffOdds": -19900
@@ -42,7 +42,7 @@
    "titleNow": 0,
    "playoffWas": 0.4131,
    "playoffNow": 0,
-   "wins": 4.6985,
+   "wins": 4.69975,
    "titleOdds": null,
    "titleOddsOpen": 2120,
    "playoffOdds": null
@@ -55,7 +55,7 @@
    "titleNow": 0,
    "playoffWas": 0.24725,
    "playoffNow": 0,
-   "wins": 4.7527,
+   "wins": 4.75135,
    "titleOdds": null,
    "titleOddsOpen": 5910,
    "playoffOdds": null
@@ -65,11 +65,11 @@
    "rid": 4,
    "manager": "willie12w",
    "titleWas": 0.1372,
-   "titleNow": 0.17645,
+   "titleNow": 0.17605,
    "playoffWas": 0.72415,
    "playoffNow": 1,
-   "wins": 10.42855,
-   "titleOdds": 430,
+   "wins": 10.4284,
+   "titleOdds": 440,
    "titleOddsOpen": 590,
    "playoffOdds": -19900
   },
@@ -78,11 +78,11 @@
    "rid": 8,
    "manager": "bradyrife",
    "titleWas": 0.0555,
-   "titleNow": 0.09185,
+   "titleNow": 0.0923,
    "playoffWas": 0.4728,
-   "playoffNow": 0.98965,
-   "wins": 8.27075,
-   "titleOdds": 930,
+   "playoffNow": 0.98975,
+   "wins": 8.272,
+   "titleOdds": 920,
    "titleOddsOpen": 1600,
    "playoffOdds": -19900
   },
@@ -94,7 +94,7 @@
    "titleNow": 0,
    "playoffWas": 0.45335,
    "playoffNow": 0,
-   "wins": 3.63265,
+   "wins": 3.6322,
    "titleOdds": null,
    "titleOddsOpen": 1740,
    "playoffOdds": null
@@ -107,7 +107,7 @@
    "titleNow": 0.0003,
    "playoffWas": 0.30715,
    "playoffNow": 0.0123,
-   "wins": 5.66805,
+   "wins": 5.6674,
    "titleOdds": 314370,
    "titleOddsOpen": 3350,
    "playoffOdds": 7570
@@ -117,24 +117,24 @@
    "rid": 6,
    "manager": "wesley55",
    "titleWas": 0.07365,
-   "titleNow": 0.0555,
+   "titleNow": 0.0556,
    "playoffWas": 0.574,
-   "playoffNow": 0.84875,
-   "wins": 7.977,
+   "playoffNow": 0.85065,
+   "wins": 7.9819,
    "titleOdds": 1600,
    "titleOddsOpen": 1180,
-   "playoffOdds": -900
+   "playoffOdds": -920
   },
   {
    "uid": "850932093394472960",
    "rid": 3,
    "manager": "chassinator",
    "titleWas": 0.0386,
-   "titleNow": 0.0134,
+   "titleNow": 0.0132,
    "playoffWas": 0.4072,
-   "playoffNow": 0.2019,
-   "wins": 6.09095,
-   "titleOdds": 6940,
+   "playoffNow": 0.1998,
+   "wins": 6.0852,
+   "titleOdds": 7050,
    "titleOddsOpen": 2340,
    "playoffOdds": 370
   },
@@ -143,10 +143,10 @@
    "rid": 11,
    "manager": "sizzlemc2",
    "titleWas": 0.02755,
-   "titleNow": 0.0553,
+   "titleNow": 0.05525,
    "playoffWas": 0.3347,
-   "playoffNow": 0.9474,
-   "wins": 8.15875,
+   "playoffNow": 0.9475,
+   "wins": 8.15665,
    "titleOdds": 1610,
    "titleOddsOpen": 3320,
    "playoffOdds": -19900
@@ -159,7 +159,7 @@
    "titleNow": 0,
    "playoffWas": 0.33245,
    "playoffNow": 0,
-   "wins": 3.7733,
+   "wins": 3.77625,
    "titleOdds": null,
    "titleOddsOpen": 3530,
    "playoffOdds": null
@@ -309,10 +309,14 @@
   },
   {
    "manager": "saucebossandrew",
-   "cost": 0.0030203898993808043,
+   "cost": 0.0031698989693862423,
    "players": [
     {
      "name": "Chimere Dike",
+     "status": "Questionable"
+    },
+    {
+     "name": "Treylon Burks",
      "status": "Questionable"
     }
    ]
