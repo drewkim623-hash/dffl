@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-12-03T16:23:02.448Z",
- "at": 1796314982448,
+ "generated": "2026-12-03T23:26:35.431Z",
+ "at": 1796340395431,
  "season": "2026",
  "week": 13,
  "liveWeek": null,
@@ -13,10 +13,10 @@
    "rid": 2,
    "manager": "jadencha",
    "titleWas": 0.3017,
-   "titleNow": 0.36245,
+   "titleNow": 0.36235,
    "playoffWas": 0.9059,
    "playoffNow": 1,
-   "wins": 9.6318,
+   "wins": 9.6305,
    "titleOdds": 160,
    "titleOddsOpen": 210,
    "playoffOdds": -19900
@@ -26,10 +26,10 @@
    "rid": 1,
    "manager": "Domo112",
    "titleWas": 0.2031,
-   "titleNow": 0.2452,
+   "titleNow": 0.2451,
    "playoffWas": 0.82795,
    "playoffNow": 1,
-   "wins": 10.9156,
+   "wins": 10.91585,
    "titleOdds": 280,
    "titleOddsOpen": 360,
    "playoffOdds": -19900
@@ -42,7 +42,7 @@
    "titleNow": 0,
    "playoffWas": 0.4131,
    "playoffNow": 0,
-   "wins": 4.7001,
+   "wins": 4.7007,
    "titleOdds": null,
    "titleOddsOpen": 2120,
    "playoffOdds": null
@@ -55,7 +55,7 @@
    "titleNow": 0,
    "playoffWas": 0.24725,
    "playoffNow": 0,
-   "wins": 4.7525,
+   "wins": 4.75295,
    "titleOdds": null,
    "titleOddsOpen": 5910,
    "playoffOdds": null
@@ -65,10 +65,10 @@
    "rid": 4,
    "manager": "willie12w",
    "titleWas": 0.1372,
-   "titleNow": 0.17585,
+   "titleNow": 0.1759,
    "playoffWas": 0.72415,
    "playoffNow": 1,
-   "wins": 10.4282,
+   "wins": 10.42815,
    "titleOdds": 440,
    "titleOddsOpen": 590,
    "playoffOdds": -19900
@@ -78,10 +78,10 @@
    "rid": 8,
    "manager": "bradyrife",
    "titleWas": 0.0555,
-   "titleNow": 0.0922,
+   "titleNow": 0.0923,
    "playoffWas": 0.4728,
-   "playoffNow": 0.9897,
-   "wins": 8.27165,
+   "playoffNow": 0.9898,
+   "wins": 8.2715,
    "titleOdds": 920,
    "titleOddsOpen": 1600,
    "playoffOdds": -19900
@@ -94,7 +94,7 @@
    "titleNow": 0,
    "playoffWas": 0.45335,
    "playoffNow": 0,
-   "wins": 3.63325,
+   "wins": 3.6333,
    "titleOdds": null,
    "titleOddsOpen": 1740,
    "playoffOdds": null
@@ -106,35 +106,35 @@
    "titleWas": 0.02735,
    "titleNow": 0.0003,
    "playoffWas": 0.30715,
-   "playoffNow": 0.01225,
-   "wins": 5.6669,
+   "playoffNow": 0.01235,
+   "wins": 5.66705,
    "titleOdds": 314370,
    "titleOddsOpen": 3350,
-   "playoffOdds": 7600
+   "playoffOdds": 7540
   },
   {
    "uid": "980916620434440192",
    "rid": 6,
    "manager": "wesley55",
    "titleWas": 0.07365,
-   "titleNow": 0.05535,
+   "titleNow": 0.0552,
    "playoffWas": 0.574,
-   "playoffNow": 0.8496,
-   "wins": 7.9801,
-   "titleOdds": 1600,
+   "playoffNow": 0.8493,
+   "wins": 7.9841,
+   "titleOdds": 1610,
    "titleOddsOpen": 1180,
-   "playoffOdds": -910
+   "playoffOdds": -900
   },
   {
    "uid": "850932093394472960",
    "rid": 3,
    "manager": "chassinator",
    "titleWas": 0.0386,
-   "titleNow": 0.0134,
+   "titleNow": 0.01375,
    "playoffWas": 0.4072,
-   "playoffNow": 0.2009,
-   "wins": 6.0882,
-   "titleOdds": 6940,
+   "playoffNow": 0.20285,
+   "wins": 6.08785,
+   "titleOdds": 6760,
    "titleOddsOpen": 2340,
    "playoffOdds": 370
   },
@@ -143,10 +143,10 @@
    "rid": 11,
    "manager": "sizzlemc2",
    "titleWas": 0.02755,
-   "titleNow": 0.05525,
+   "titleNow": 0.0551,
    "playoffWas": 0.3347,
-   "playoffNow": 0.94755,
-   "wins": 8.1581,
+   "playoffNow": 0.9457,
+   "wins": 8.14655,
    "titleOdds": 1610,
    "titleOddsOpen": 3320,
    "playoffOdds": -19900
@@ -159,7 +159,7 @@
    "titleNow": 0,
    "playoffWas": 0.33245,
    "playoffNow": 0,
-   "wins": 3.7736,
+   "wins": 3.7815,
    "titleOdds": null,
    "titleOddsOpen": 3530,
    "playoffOdds": null
@@ -279,6 +279,16 @@
    "players": [
     {
      "name": "Ollie Gordon II",
+     "status": "Questionable"
+    }
+   ]
+  },
+  {
+   "manager": "sizzlemc2",
+   "cost": 0.009925998446244866,
+   "players": [
+    {
+     "name": "Denzel Boston",
      "status": "Questionable"
     }
    ]
