@@ -1,8 +1,18 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-04T03:31:50.078Z",
+ "generated": "2026-12-04T07:15:40.103Z",
  "week": 13,
  "entries": {
+  "421": {
+   "n": "Matthew Stafford",
+   "s": "Questionable",
+   "ret": "2026-12-13",
+   "retWeeks": null,
+   "retSource": "espn-return-date",
+   "retEstimated": false,
+   "retNote": "ESPN return date",
+   "retChecked": "2026-12-04"
+  },
   "2133": {
    "n": "Davante Adams",
    "s": "IR",
