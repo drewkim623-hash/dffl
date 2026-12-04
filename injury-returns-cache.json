@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-04T17:13:27.152Z",
+ "generated": "2026-12-04T18:32:29.423Z",
  "week": 13,
  "entries": {
   "421": {
@@ -33,16 +33,6 @@
    "retEstimated": false,
    "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
    "retChecked": "2026-11-12"
-  },
-  "2505": {
-   "n": "Darren Waller",
-   "s": "Questionable",
-   "ret": null,
-   "retWeeks": 1,
-   "retSource": "default",
-   "retEstimated": true,
-   "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-04"
   },
   "4177": {
    "n": "Mack Hollins",
@@ -380,17 +370,6 @@
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
    "retChecked": "2026-12-04"
-  },
-  "11655": {
-   "n": "Tyrone Tracy Jr.",
-   "s": "IR",
-   "ret": null,
-   "retWeeks": 4,
-   "retSource": "default",
-   "retEstimated": true,
-   "retNote": "default: IR minimum 4 weeks from wk 13 (4 left)",
-   "retChecked": "2026-12-04",
-   "irSince": 13
   },
   "12481": {
    "n": "Cam Skattebo",
