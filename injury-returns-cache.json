@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-03T23:26:06.262Z",
+ "generated": "2026-12-04T03:31:50.078Z",
  "week": 13,
  "entries": {
   "2133": {
@@ -32,7 +32,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-03"
+   "retChecked": "2026-12-04"
   },
   "4177": {
    "n": "Mack Hollins",
@@ -42,7 +42,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-03"
+   "retChecked": "2026-12-04"
   },
   "4866": {
    "n": "Saquon Barkley",
@@ -83,7 +83,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-03"
+   "retChecked": "2026-12-04"
   },
   "5850": {
    "n": "Josh Jacobs",
@@ -134,7 +134,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-03"
+   "retChecked": "2026-12-04"
   },
   "6797": {
    "n": "Justin Herbert",
@@ -154,7 +154,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-03"
+   "retChecked": "2026-12-04"
   },
   "7002": {
    "n": "Juwan Johnson",
@@ -184,7 +184,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-03"
+   "retChecked": "2026-12-04"
   },
   "8138": {
    "n": "James Cook III",
@@ -194,7 +194,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-03"
+   "retChecked": "2026-12-04"
   },
   "8142": {
    "n": "Alec Pierce",
@@ -218,7 +218,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-03"
+   "retChecked": "2026-12-04"
   },
   "8172": {
    "n": "Greg Dulcich",
@@ -228,7 +228,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-03"
+   "retChecked": "2026-12-04"
   },
   "8183": {
    "n": "Brock Purdy",
@@ -276,7 +276,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-03"
+   "retChecked": "2026-12-04"
   },
   "9487": {
    "n": "Parker Washington",
@@ -328,7 +328,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: IR minimum 4 weeks from wk 10 (1 left)",
-   "retChecked": "2026-12-03",
+   "retChecked": "2026-12-04",
    "irSince": 10
   },
   "11564": {
@@ -349,7 +349,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-03"
+   "retChecked": "2026-12-04"
   },
   "11604": {
    "n": "Brock Bowers",
@@ -369,7 +369,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-03"
+   "retChecked": "2026-12-04"
   },
   "11655": {
    "n": "Tyrone Tracy Jr.",
@@ -379,7 +379,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: IR minimum 4 weeks from wk 13 (4 left)",
-   "retChecked": "2026-12-03",
+   "retChecked": "2026-12-04",
    "irSince": 13
   },
   "12481": {
@@ -421,7 +421,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-03"
+   "retChecked": "2026-12-04"
   },
   "12506": {
    "n": "Harold Fannin Jr.",
@@ -431,7 +431,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-03"
+   "retChecked": "2026-12-04"
   },
   "12508": {
    "n": "Jaxson Dart",
@@ -483,7 +483,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-03"
+   "retChecked": "2026-12-04"
   },
   "13276": {
    "n": "Omar Cooper Jr.",
@@ -504,6 +504,16 @@
    "retEstimated": false,
    "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
    "retChecked": "2026-11-14"
+  },
+  "13286": {
+   "n": "Jadarian Price",
+   "s": "Questionable",
+   "ret": "2026-12-06",
+   "retWeeks": null,
+   "retSource": "report",
+   "retEstimated": false,
+   "retNote": "https://www.nfl.com/news/seahawks-placing-rb-jadarian-price-chest-on-injured-reserve — Chest. IR Week 4; earliest Week 8 Nov 2. Minimum only. Consensus: matches audit; consensus.",
+   "retChecked": "2026-11-01"
   },
   "13287": {
    "n": "Jeremiyah Love",

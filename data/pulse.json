@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-pulse.mjs. A current, factual picture of the league for the story watch to judge. It records what is true; it does not decide what is interesting.",
- "generated": "2026-12-03T16:22:16.698Z",
- "at": 1796314936699,
+ "generated": "2026-12-04T03:31:52.614Z",
+ "at": 1796355112614,
  "season": "2026",
  "nfl_week": 13,
  "season_type": "regular",
@@ -58,8 +58,9 @@
    "points_against": 1496.66,
    "faab_spent": 66,
    "starters_hurt": [
-    "Joe Burrow (Questionable)",
-    "Tee Higgins (Questionable)"
+    "James Cook III (Questionable)",
+    "Tee Higgins (Questionable)",
+    "DK Metcalf (Questionable)"
    ]
   },
   {
@@ -69,7 +70,9 @@
    "points_for": 1516.76,
    "points_against": 1587.58,
    "faab_spent": 70,
-   "starters_hurt": []
+   "starters_hurt": [
+    "Denzel Boston (Questionable)"
+   ]
   },
   {
    "manager": "jskule23",
@@ -79,9 +82,9 @@
    "points_against": 1550.44,
    "faab_spent": 100,
    "starters_hurt": [
-    "Carnell Tate (Questionable)",
+    "Mike Evans (Questionable)",
     "Josh Jacobs (Questionable)",
-    "Mike Evans (Questionable)"
+    "Carnell Tate (Questionable)"
    ]
   },
   {
@@ -129,9 +132,7 @@
    "points_for": 1369.7,
    "points_against": 1441.02,
    "faab_spent": 100,
-   "starters_hurt": [
-    "Ollie Gordon II (Questionable)"
-   ]
+   "starters_hurt": []
   },
   {
    "manager": "saucebossandrew",
@@ -167,14 +168,14 @@
    },
    "b": {
     "manager": "moseslin",
-    "points": 0,
+    "points": 9.4,
     "startersLeftToPlay": 10
    }
   },
   {
    "a": {
     "manager": "chassinator",
-    "points": 0,
+    "points": 1.7,
     "startersLeftToPlay": 10
    },
    "b": {
@@ -191,14 +192,14 @@
    },
    "b": {
     "manager": "saucebossandrew",
-    "points": 0,
+    "points": 12.3,
     "startersLeftToPlay": 10
    }
   },
   {
    "a": {
     "manager": "jskule23",
-    "points": 0,
+    "points": 9.88,
     "startersLeftToPlay": 10
    },
    "b": {
@@ -210,7 +211,7 @@
   {
    "a": {
     "manager": "sizzlemc2",
-    "points": 0,
+    "points": 10.1,
     "startersLeftToPlay": 10
    },
    "b": {
@@ -404,5 +405,5 @@
    "picks": []
   }
  ],
- "free_agent_moves": 26
+ "free_agent_moves": 28
 }
