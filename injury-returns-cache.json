@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-04T21:29:41.533Z",
+ "generated": "2026-12-04T22:50:21.675Z",
  "week": 13,
  "entries": {
   "421": {
@@ -47,7 +47,7 @@
   },
   "5022": {
    "n": "Dallas Goedert",
-   "s": "Doubtful",
+   "s": "Out",
    "ret": "2026-12-13",
    "retWeeks": null,
    "retSource": "report",
@@ -85,16 +85,6 @@
    "retEstimated": false,
    "retNote": "https://www.espn.com/nfl/player/_/id/3126486/deebo-samuel-sr — Hamstring strain. Shanahan: miss at least a couple weeks; SF bye Week 8, return Week 9 likely. Consensus: matches audit; consensus.",
    "retChecked": "2026-11-06"
-  },
-  "5892": {
-   "n": "David Montgomery",
-   "s": "Questionable",
-   "ret": "2026-12-06",
-   "retWeeks": null,
-   "retSource": "report",
-   "retEstimated": false,
-   "retNote": "https://www.espn.com/nfl/player/_/id/4035538/david-montgomery — Groin. Ryans: week-to-week; trending to miss Week 6. HOU bye Week 8; could extend to Week 7. Consensus: matches audit; consensus.",
-   "retChecked": "2026-11-15"
   },
   "6770": {
    "n": "Joe Burrow",
@@ -136,16 +126,6 @@
    "retNote": "https://www.nbcsports.com/fantasy/football/news/2026-nfl-week-6-injury-report-updates-on-lamar-jackson-david-montgomery-treveyon-henderson-and-more — Hamstring. 'Has a shot' at Week 6; ESPN Q. Consensus: matches audit; consensus.",
    "retChecked": "2026-11-06"
   },
-  "8135": {
-   "n": "Treylon Burks",
-   "s": "Questionable",
-   "ret": null,
-   "retWeeks": 1,
-   "retSource": "default",
-   "retEstimated": true,
-   "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-04"
-  },
   "8142": {
    "n": "Alec Pierce",
    "s": "IR",
@@ -162,16 +142,6 @@
   },
   "8167": {
    "n": "Christian Watson",
-   "s": "Questionable",
-   "ret": null,
-   "retWeeks": 1,
-   "retSource": "default",
-   "retEstimated": true,
-   "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-04"
-  },
-  "8172": {
-   "n": "Greg Dulcich",
    "s": "Questionable",
    "ret": null,
    "retWeeks": 1,
@@ -239,6 +209,16 @@
    "retChecked": "2026-11-13",
    "irSince": 10
   },
+  "9502": {
+   "n": "Tank Dell",
+   "s": "Questionable",
+   "ret": "2026-12-06",
+   "retWeeks": null,
+   "retSource": "report",
+   "retEstimated": false,
+   "retNote": "https://www.rotowire.com/football/player/tank-dell-16935 — Knee (rehab of Dec 2024 ACL/MCL/LCL tear; IR-designated to return Oct 7). 21-day window opened Oct 7; RotoWire est. return Oct 18 (Week 6), SI suggests possibly Week 9 after HOU bye. Sleeper body part is the old injury. Counted Week 6 only. Consensus: matches audit; consensus.",
+   "retChecked": "2026-10-14"
+  },
   "9756": {
    "n": "Jordan Addison",
    "s": "Questionable",
@@ -281,16 +261,6 @@
    "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
    "retChecked": "2026-11-22"
   },
-  "11577": {
-   "n": "Will Shipley",
-   "s": "Questionable",
-   "ret": null,
-   "retWeeks": 1,
-   "retSource": "default",
-   "retEstimated": true,
-   "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-04"
-  },
   "11604": {
    "n": "Brock Bowers",
    "s": "Out",
@@ -313,7 +283,7 @@
   },
   "12481": {
    "n": "Cam Skattebo",
-   "s": "Questionable",
+   "s": "Out",
    "ret": "2026-12-06",
    "retWeeks": null,
    "retSource": "report",
