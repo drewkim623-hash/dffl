@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-05T14:24:03.275Z",
+ "generated": "2026-12-05T20:29:35.376Z",
  "week": 13,
  "entries": {
   "421": {
@@ -332,16 +332,6 @@
    "retNote": "default: Questionable = coming week only",
    "retChecked": "2026-12-05"
   },
-  "12506": {
-   "n": "Harold Fannin Jr.",
-   "s": "Questionable",
-   "ret": null,
-   "retWeeks": 1,
-   "retSource": "default",
-   "retEstimated": true,
-   "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-05"
-  },
   "12508": {
    "n": "Jaxson Dart",
    "s": "IR",
@@ -403,16 +393,6 @@
    "retEstimated": false,
    "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
    "retChecked": "2026-11-14"
-  },
-  "13286": {
-   "n": "Jadarian Price",
-   "s": "Questionable",
-   "ret": "2026-12-06",
-   "retWeeks": null,
-   "retSource": "report",
-   "retEstimated": false,
-   "retNote": "https://www.nfl.com/news/seahawks-placing-rb-jadarian-price-chest-on-injured-reserve — Chest. IR Week 4; earliest Week 8 Nov 2. Minimum only. Consensus: matches audit; consensus.",
-   "retChecked": "2026-11-01"
   },
   "13287": {
    "n": "Jeremiyah Love",
