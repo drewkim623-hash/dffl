@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-05T11:02:01.702Z",
+ "generated": "2026-12-05T14:24:03.275Z",
  "week": 13,
  "entries": {
   "421": {
@@ -72,19 +72,19 @@
    "retWeeks": 3,
    "retSource": "report",
    "retEstimated": false,
-   "retNote": "https://www.espn.com/nfl/player/_/id/4047646/aj-brown — High-ankle sprain (right). Eligible off IR; Vrabel: 'a chance' to practice this week. ESPN return date 2026-10-22 => out Week 6, back Week 7. Consensus: changed from audit [13]; consensus.",
+   "retNote": "https://www.espn.com/nfl/player/_/id/4047646/aj-brown — High-ankle sprain (right). Eligible off IR; Vrabel: 'a chance' to practice this week. ESPN return date 2026-10-22 => out Week 6, back Week 7. Consensus: matches audit; consensus.",
    "retChecked": "2026-12-03",
    "irSince": 12
   },
   "5872": {
    "n": "Deebo Samuel Sr.",
    "s": "Out",
-   "ret": "2026-12-06",
+   "ret": "2026-12-13",
    "retWeeks": null,
    "retSource": "report",
    "retEstimated": false,
-   "retNote": "https://www.espn.com/nfl/player/_/id/3126486/deebo-samuel-sr — Hamstring strain. Shanahan: miss at least a couple weeks; SF bye Week 8, return Week 9 likely. Consensus: matches audit; consensus.",
-   "retChecked": "2026-11-06"
+   "retNote": "https://www.espn.com/nfl/player/_/id/3126486/deebo-samuel-sr — Hamstring strain. Shanahan: miss at least a couple weeks; SF bye Week 8, return Week 9 likely. Consensus: changed from audit []; consensus.",
+   "retChecked": "2026-12-05"
   },
   "6770": {
    "n": "Joe Burrow",
@@ -157,7 +157,7 @@
    "retWeeks": null,
    "retSource": "report",
    "retEstimated": false,
-   "retNote": "consensus.mjs — Consensus: matches audit; uncertain (audit tiebreak wk 13).",
+   "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
    "retChecked": "2026-11-28"
   },
   "8800": {
@@ -191,11 +191,11 @@
   "9480": {
    "n": "Brenton Strange",
    "s": "Out",
-   "ret": "2026-12-14",
+   "ret": "2026-12-13",
    "retWeeks": null,
-   "retSource": "espn-return-date",
+   "retSource": "report",
    "retEstimated": false,
-   "retNote": "ESPN return date",
+   "retNote": "consensus.mjs — Consensus: changed from audit []; consensus.",
    "retChecked": "2026-12-05"
   },
   "9487": {
@@ -294,12 +294,12 @@
   "12481": {
    "n": "Cam Skattebo",
    "s": "Out",
-   "ret": "2026-12-06",
+   "ret": "2026-12-13",
    "retWeeks": null,
    "retSource": "report",
    "retEstimated": false,
-   "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
-   "retChecked": "2026-11-07"
+   "retNote": "consensus.mjs — Consensus: changed from audit []; consensus.",
+   "retChecked": "2026-12-05"
   },
   "12489": {
    "n": "RJ Harvey",
@@ -315,12 +315,12 @@
   "12490": {
    "n": "Bhayshul Tuten",
    "s": "Out",
-   "ret": "2026-12-06",
+   "ret": "2026-12-13",
    "retWeeks": null,
    "retSource": "report",
    "retEstimated": false,
-   "retNote": "consensus.mjs — Consensus: matches audit; uncertain (audit tiebreak wk 13).",
-   "retChecked": "2026-11-28"
+   "retNote": "consensus.mjs — Consensus: changed from audit []; consensus.",
+   "retChecked": "2026-12-05"
   },
   "12501": {
    "n": "Matthew Golden",
@@ -452,7 +452,7 @@
    "retWeeks": 3,
    "retSource": "report",
    "retEstimated": false,
-   "retNote": "https://www.espn.com/nfl/story/_/id/49960208/49ers-dezhaun-stribling-surgery-miss-10-weeks — Ankle deltoid ligament surgery. ~10 weeks from Sep 16 => ~Nov 25, Week 12 (SF bye Week 8). Consensus: changed from audit []; consensus.",
+   "retNote": "https://www.espn.com/nfl/story/_/id/49960208/49ers-dezhaun-stribling-surgery-miss-10-weeks — Ankle deltoid ligament surgery. ~10 weeks from Sep 16 => ~Nov 25, Week 12 (SF bye Week 8). Consensus: matches audit; consensus.",
    "retChecked": "2026-12-03",
    "irSince": 6
   },
