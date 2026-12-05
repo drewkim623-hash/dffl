@@ -1,17 +1,17 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-04T22:50:21.675Z",
+ "generated": "2026-12-05T11:02:01.702Z",
  "week": 13,
  "entries": {
   "421": {
    "n": "Matthew Stafford",
    "s": "Questionable",
-   "ret": "2026-12-13",
-   "retWeeks": null,
-   "retSource": "espn-return-date",
-   "retEstimated": false,
-   "retNote": "ESPN return date",
-   "retChecked": "2026-12-04"
+   "ret": null,
+   "retWeeks": 1,
+   "retSource": "default",
+   "retEstimated": true,
+   "retNote": "default: Questionable = coming week only",
+   "retChecked": "2026-12-05"
   },
   "2133": {
    "n": "Davante Adams",
@@ -94,7 +94,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-04"
+   "retChecked": "2026-12-05"
   },
   "6797": {
    "n": "Justin Herbert",
@@ -114,7 +114,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-04"
+   "retChecked": "2026-12-05"
   },
   "7525": {
    "n": "DeVonta Smith",
@@ -148,7 +148,17 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-04"
+   "retChecked": "2026-12-05"
+  },
+  "8183": {
+   "n": "Brock Purdy",
+   "s": "Questionable",
+   "ret": "2026-12-06",
+   "retWeeks": null,
+   "retSource": "report",
+   "retEstimated": false,
+   "retNote": "consensus.mjs — Consensus: matches audit; uncertain (audit tiebreak wk 13).",
+   "retChecked": "2026-11-28"
   },
   "8800": {
    "n": "Malik Davis",
@@ -186,7 +196,7 @@
    "retSource": "espn-return-date",
    "retEstimated": false,
    "retNote": "ESPN return date",
-   "retChecked": "2026-12-04"
+   "retChecked": "2026-12-05"
   },
   "9487": {
    "n": "Parker Washington",
@@ -248,7 +258,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: IR minimum 4 weeks from wk 10 (1 left)",
-   "retChecked": "2026-12-04",
+   "retChecked": "2026-12-05",
    "irSince": 10
   },
   "11564": {
@@ -279,7 +289,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-04"
+   "retChecked": "2026-12-05"
   },
   "12481": {
    "n": "Cam Skattebo",
@@ -320,7 +330,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-04"
+   "retChecked": "2026-12-05"
   },
   "12506": {
    "n": "Harold Fannin Jr.",
@@ -330,7 +340,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-04"
+   "retChecked": "2026-12-05"
   },
   "12508": {
    "n": "Jaxson Dart",
