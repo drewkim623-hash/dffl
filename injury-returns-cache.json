@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-05T20:29:35.376Z",
+ "generated": "2026-12-05T22:02:06.755Z",
  "week": 13,
  "entries": {
   "421": {
@@ -303,14 +303,13 @@
   },
   "12489": {
    "n": "RJ Harvey",
-   "s": "IR",
+   "s": "Questionable",
    "ret": "2026-12-06",
    "retWeeks": null,
    "retSource": "report",
    "retEstimated": false,
    "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
-   "retChecked": "2026-11-01",
-   "irSince": 8
+   "retChecked": "2026-11-01"
   },
   "12490": {
    "n": "Bhayshul Tuten",
