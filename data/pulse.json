@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-pulse.mjs. A current, factual picture of the league for the story watch to judge. It records what is true; it does not decide what is interesting.",
- "generated": "2026-12-06T16:29:34.015Z",
- "at": 1796574574015,
+ "generated": "2026-12-06T17:30:02.198Z",
+ "at": 1796578202198,
  "season": "2026",
  "nfl_week": 13,
  "season_type": "regular",
@@ -14,10 +14,7 @@
    "points_for": 1673.84,
    "points_against": 1457.48,
    "faab_spent": 97,
-   "starters_hurt": [
-    "Tre' Harris (Questionable)",
-    "Malik Nabers (Questionable)"
-   ]
+   "starters_hurt": []
   },
   {
    "manager": "willie12w",
@@ -35,9 +32,7 @@
    "points_for": 1884.16,
    "points_against": 1564.18,
    "faab_spent": 43,
-   "starters_hurt": [
-    "Matthew Golden (Questionable)"
-   ]
+   "starters_hurt": []
   },
   {
    "manager": "bradyrife",
@@ -56,9 +51,8 @@
    "points_against": 1496.66,
    "faab_spent": 66,
    "starters_hurt": [
-    "Joe Burrow (Questionable)",
     "Tank Dell (Questionable)",
-    "Tee Higgins (Questionable)"
+    "Tee Higgins (Out)"
    ]
   },
   {
@@ -68,9 +62,7 @@
    "points_for": 1516.76,
    "points_against": 1587.58,
    "faab_spent": 70,
-   "starters_hurt": [
-    "Denzel Boston (Questionable)"
-   ]
+   "starters_hurt": []
   },
   {
    "manager": "jskule23",
@@ -79,11 +71,7 @@
    "points_for": 1469.3,
    "points_against": 1550.44,
    "faab_spent": 100,
-   "starters_hurt": [
-    "Mike Evans (Questionable)",
-    "Josh Jacobs (Questionable)",
-    "Carnell Tate (Questionable)"
-   ]
+   "starters_hurt": []
   },
   {
    "manager": "chassinator",
@@ -102,8 +90,7 @@
    "points_against": 1693.9,
    "faab_spent": 28,
    "starters_hurt": [
-    "Cam Skattebo (Out)",
-    "Christian Watson (Questionable)"
+    "Jordan Addison (Questionable)"
    ]
   },
   {
@@ -350,7 +337,7 @@
      "name": "Tre' Harris",
      "pos": "WR",
      "team": "LAC",
-     "status": "Questionable",
+     "status": null,
      "to": "Domo112"
     }
    ],
@@ -394,5 +381,5 @@
    "picks": []
   }
  ],
- "free_agent_moves": 37
+ "free_agent_moves": 38
 }
