@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-05T22:02:06.755Z",
+ "generated": "2026-12-06T11:01:56.242Z",
  "week": 13,
  "entries": {
   "421": {
@@ -11,7 +11,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-05"
+   "retChecked": "2026-12-06"
   },
   "2133": {
    "n": "Davante Adams",
@@ -94,7 +94,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-05"
+   "retChecked": "2026-12-06"
   },
   "6797": {
    "n": "Justin Herbert",
@@ -114,7 +114,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-05"
+   "retChecked": "2026-12-06"
   },
   "7525": {
    "n": "DeVonta Smith",
@@ -148,17 +148,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-05"
-  },
-  "8183": {
-   "n": "Brock Purdy",
-   "s": "Questionable",
-   "ret": "2026-12-06",
-   "retWeeks": null,
-   "retSource": "report",
-   "retEstimated": false,
-   "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
-   "retChecked": "2026-11-28"
+   "retChecked": "2026-12-06"
   },
   "8800": {
    "n": "Malik Davis",
@@ -258,7 +248,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: IR minimum 4 weeks from wk 10 (1 left)",
-   "retChecked": "2026-12-05",
+   "retChecked": "2026-12-06",
    "irSince": 10
   },
   "11564": {
@@ -289,7 +279,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-05"
+   "retChecked": "2026-12-06"
   },
   "12481": {
    "n": "Cam Skattebo",
@@ -329,7 +319,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-05"
+   "retChecked": "2026-12-06"
   },
   "12508": {
    "n": "Jaxson Dart",
