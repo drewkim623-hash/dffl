@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-06T15:34:55.062Z",
+ "generated": "2026-12-06T16:29:31.713Z",
  "week": 13,
  "entries": {
   "421": {
@@ -424,19 +424,6 @@
    "retNote": "https://www.espn.com/nfl/story/_/id/49960208/49ers-dezhaun-stribling-surgery-miss-10-weeks — Ankle deltoid ligament surgery. ~10 weeks from Sep 16 => ~Nov 25, Week 12 (SF bye Week 8). Consensus: matches audit; consensus.",
    "retChecked": "2026-12-03",
    "irSince": 6
-  },
-  "13424": {
-   "n": "Seth McGowan",
-   "s": "Out",
-   "ret": null,
-   "retWeeks": 1,
-   "retWeeksList": [
-    14
-   ],
-   "retSource": "report",
-   "retEstimated": false,
-   "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
-   "retChecked": "2026-12-02"
   }
  }
 }
