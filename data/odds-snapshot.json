@@ -1,281 +1,375 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-11-19T14:25:23.187Z",
- "at": 1795098323187,
+ "generated": "2026-12-07T23:22:18.502Z",
+ "at": 1796685738502,
  "season": "2026",
- "week": 11,
- "liveWeek": null,
- "decided": 60,
- "remaining": 24,
+ "week": 13,
+ "liveWeek": 13,
+ "decided": 72,
+ "remaining": 12,
  "teams": [
   {
    "uid": "850931930408001536",
    "rid": 2,
    "manager": "jadencha",
-   "titleWas": 0.3131,
-   "titleNow": 0.53355,
-   "playoffWas": 0.9117,
+   "titleWas": 0.3017,
+   "titleNow": 0.387,
+   "playoffWas": 0.9059,
    "playoffNow": 1,
-   "wins": 11.26675,
-   "titleOdds": -130,
-   "titleOddsOpen": 200,
+   "wins": 9.7991,
+   "titleOdds": 145,
+   "titleOddsOpen": 210,
    "playoffOdds": -19900
   },
   {
    "uid": "844705266430742528",
    "rid": 1,
    "manager": "Domo112",
-   "titleWas": 0.1969,
-   "titleNow": 0.1093,
-   "playoffWas": 0.82245,
+   "titleWas": 0.2031,
+   "titleNow": 0.2248,
+   "playoffWas": 0.82795,
    "playoffNow": 1,
-   "wins": 10.2384,
-   "titleOdds": 760,
-   "titleOddsOpen": 380,
+   "wins": 11.19465,
+   "titleOdds": 320,
+   "titleOddsOpen": 360,
    "playoffOdds": -19900
   },
   {
    "uid": "851564369144852480",
    "rid": 10,
    "manager": "moseslin",
-   "titleWas": 0.04285,
-   "titleNow": 0.0012,
-   "playoffWas": 0.41895,
-   "playoffNow": 0.05895,
-   "wins": 5.4381,
-   "titleOdds": 78520,
-   "titleOddsOpen": 2100,
-   "playoffOdds": 1500
+   "titleWas": 0.04245,
+   "titleNow": 0,
+   "playoffWas": 0.4131,
+   "playoffNow": 0,
+   "wins": 4.5923,
+   "titleOdds": null,
+   "titleOddsOpen": 2120,
+   "playoffOdds": null
   },
   {
    "uid": "646481339029475328",
    "rid": 7,
    "manager": "drewkim",
-   "titleWas": 0.0144,
+   "titleWas": 0.0157,
    "titleNow": 0,
-   "playoffWas": 0.24045,
-   "playoffNow": 0.0011,
-   "wins": 4.089,
+   "playoffWas": 0.24725,
+   "playoffNow": 0,
+   "wins": 4.41395,
    "titleOdds": null,
-   "titleOddsOpen": 6450,
-   "playoffOdds": 85660
+   "titleOddsOpen": 5910,
+   "playoffOdds": null
   },
   {
    "uid": "845540882697547776",
    "rid": 4,
    "manager": "willie12w",
-   "titleWas": 0.13435,
-   "titleNow": 0.13145,
-   "playoffWas": 0.72435,
-   "playoffNow": 0.99795,
-   "wins": 9.2261,
-   "titleOdds": 620,
-   "titleOddsOpen": 600,
+   "titleWas": 0.1372,
+   "titleNow": 0.1722,
+   "playoffWas": 0.72415,
+   "playoffNow": 1,
+   "wins": 10.69365,
+   "titleOdds": 450,
+   "titleOddsOpen": 590,
+   "playoffOdds": -19900
+  },
+  {
+   "uid": "851478209852706816",
+   "rid": 8,
+   "manager": "bradyrife",
+   "titleWas": 0.0555,
+   "titleNow": 0.09215,
+   "playoffWas": 0.4728,
+   "playoffNow": 1,
+   "wins": 8.4725,
+   "titleOdds": 920,
+   "titleOddsOpen": 1600,
    "playoffOdds": -19900
   },
   {
    "uid": "850946675743793152",
    "rid": 9,
    "manager": "saucebossandrew",
-   "titleWas": 0.0534,
-   "titleNow": 0.00015,
-   "playoffWas": 0.46255,
-   "playoffNow": 0.00385,
-   "wins": 4.18185,
-   "titleOdds": 628830,
-   "titleOddsOpen": 1670,
-   "playoffOdds": 24400
-  },
-  {
-   "uid": "851478209852706816",
-   "rid": 8,
-   "manager": "bradyrife",
-   "titleWas": 0.05305,
-   "titleNow": 0.1093,
-   "playoffWas": 0.46445,
-   "playoffNow": 0.98115,
-   "wins": 8.62025,
-   "titleOdds": 760,
-   "titleOddsOpen": 1680,
-   "playoffOdds": -19900
+   "titleWas": 0.0512,
+   "titleNow": 0,
+   "playoffWas": 0.45335,
+   "playoffNow": 0,
+   "wins": 3.3922,
+   "titleOdds": null,
+   "titleOddsOpen": 1740,
+   "playoffOdds": null
   },
   {
    "uid": "845119622473699328",
    "rid": 5,
    "manager": "jskule23",
-   "titleWas": 0.0269,
-   "titleNow": 0.00055,
-   "playoffWas": 0.3117,
-   "playoffNow": 0.0212,
-   "wins": 4.84185,
-   "titleOdds": 171430,
-   "titleOddsOpen": 3410,
-   "playoffOdds": 4350
+   "titleWas": 0.02735,
+   "titleNow": 0.0001,
+   "playoffWas": 0.30715,
+   "playoffNow": 0.00475,
+   "wins": 5.44165,
+   "titleOdds": 943300,
+   "titleOddsOpen": 3350,
+   "playoffOdds": 19760
   },
   {
    "uid": "980916620434440192",
    "rid": 6,
    "manager": "wesley55",
-   "titleWas": 0.076,
-   "titleNow": 0.066,
-   "playoffWas": 0.58325,
-   "playoffNow": 0.84805,
-   "wins": 7.52415,
-   "titleOdds": 1330,
-   "titleOddsOpen": 1140,
-   "playoffOdds": -890
+   "titleWas": 0.07365,
+   "titleNow": 0.0663,
+   "playoffWas": 0.574,
+   "playoffNow": 0.97255,
+   "wins": 8.4353,
+   "titleOdds": 1320,
+   "titleOddsOpen": 1180,
+   "playoffOdds": -19900
   },
   {
    "uid": "850932093394472960",
    "rid": 3,
    "manager": "chassinator",
-   "titleWas": 0.0379,
-   "titleNow": 0.01625,
-   "playoffWas": 0.40075,
-   "playoffNow": 0.2431,
-   "wins": 5.92575,
-   "titleOdds": 5710,
-   "titleOddsOpen": 2390,
-   "playoffOdds": 290
+   "titleWas": 0.0386,
+   "titleNow": 0.0038,
+   "playoffWas": 0.4072,
+   "playoffNow": 0.0584,
+   "wins": 5.65765,
+   "titleOdds": 24730,
+   "titleOddsOpen": 2340,
+   "playoffOdds": 1520
   },
   {
    "uid": "851570417528332288",
    "rid": 11,
    "manager": "sizzlemc2",
-   "titleWas": 0.0258,
-   "titleNow": 0.0313,
-   "playoffWas": 0.32825,
-   "playoffNow": 0.8241,
-   "wins": 7.9709,
-   "titleOdds": 2910,
-   "titleOddsOpen": 3560,
-   "playoffOdds": -690
+   "titleWas": 0.02755,
+   "titleNow": 0.05365,
+   "playoffWas": 0.3347,
+   "playoffNow": 0.9643,
+   "wins": 7.46115,
+   "titleOdds": 1660,
+   "titleOddsOpen": 3320,
+   "playoffOdds": -19900
   },
   {
    "uid": "851571292711804928",
    "rid": 12,
    "manager": "victorthompson",
-   "titleWas": 0.02535,
-   "titleNow": 0.00095,
-   "playoffWas": 0.33115,
-   "playoffNow": 0.02055,
-   "wins": 4.6769,
-   "titleOdds": 99200,
-   "titleOddsOpen": 3620,
-   "playoffOdds": 4490
+   "titleWas": 0.026,
+   "titleNow": 0,
+   "playoffWas": 0.33245,
+   "playoffNow": 0,
+   "wins": 4.4459,
+   "titleOdds": null,
+   "titleOddsOpen": 3530,
+   "playoffOdds": null
   }
  ],
- "games": [],
+ "games": [
+  {
+   "a": "jskule23",
+   "b": "bradyrife",
+   "aPts": 123.4,
+   "bPts": 116.36,
+   "pA": 0.13442647667966168,
+   "pB": 0.8655735233203383,
+   "settled": false,
+   "aLeft": 0,
+   "bLeft": 1,
+   "aFrac": 0,
+   "bFrac": 0.11965292112761937
+  },
+  {
+   "a": "chassinator",
+   "b": "wesley55",
+   "aPts": 72.68,
+   "bPts": 89.14,
+   "pA": 0.10530071873626795,
+   "pB": 0.894699281263732,
+   "settled": false,
+   "aLeft": 1,
+   "bLeft": 0,
+   "aFrac": 0.06583474205523321,
+   "bFrac": 0
+  },
+  {
+   "a": "Domo112",
+   "b": "drewkim",
+   "aPts": 105.86,
+   "bPts": 76.9,
+   "pA": 0.9938499927936749,
+   "pB": 0.006150007206325081,
+   "settled": false,
+   "aLeft": 1,
+   "bLeft": 1,
+   "aFrac": 0.08317811436084611,
+   "bFrac": 0.12004575868523065
+  },
+  {
+   "a": "sizzlemc2",
+   "b": "victorthompson",
+   "aPts": 48.3,
+   "bPts": 128.7,
+   "pA": 0.002192984470932302,
+   "pB": 0.9978070155290677,
+   "settled": false,
+   "aLeft": 3,
+   "bLeft": 1,
+   "aFrac": 0.3747864736269327,
+   "bFrac": 0.14803066813532412
+  },
+  {
+   "a": "jadencha",
+   "b": "moseslin",
+   "aPts": 166.38,
+   "bPts": 142.3,
+   "pA": 0.9999997629525141,
+   "pB": 2.3704748586261815e-7,
+   "settled": false,
+   "aLeft": 1,
+   "bLeft": 0,
+   "aFrac": 0.11965292112761937,
+   "bFrac": 0
+  },
+  {
+   "a": "willie12w",
+   "b": "saucebossandrew",
+   "aPts": 134.22,
+   "bPts": 110.06,
+   "pA": 0.999999924221614,
+   "pB": 7.577838601058318e-8,
+   "settled": false,
+   "aLeft": 1,
+   "bLeft": 0,
+   "aFrac": 0.06583474205523321,
+   "bFrac": 0
+  }
+ ],
  "hurt": [
   {
-   "manager": "jskule23",
-   "cost": 0.028224461199706452,
+   "manager": "drewkim",
+   "cost": 0.09320057545241156,
    "players": [
     {
-     "name": "Mike Evans",
+     "name": "Jayden Daniels",
+     "status": "Out"
+    }
+   ]
+  },
+  {
+   "manager": "Domo112",
+   "cost": 0.051302385651265325,
+   "players": [
+    {
+     "name": "Jahmyr Gibbs",
      "status": "Questionable"
     },
     {
-     "name": "Carnell Tate",
-     "status": "Questionable"
-    },
-    {
-     "name": "Caleb Douglas",
+     "name": "Caleb Williams",
      "status": "Questionable"
     }
    ]
   },
   {
    "manager": "victorthompson",
-   "cost": 0.024467999296043152,
+   "cost": 0.025721985626829924,
    "players": [
     {
-     "name": "Dalton Kincaid",
+     "name": "Drake London",
      "status": "Questionable"
     },
     {
-     "name": "Ladd McConkey",
+     "name": "Ollie Gordon II",
      "status": "Questionable"
     }
    ]
   },
   {
-   "manager": "drewkim",
-   "cost": 0.010909129237169024,
+   "manager": "wesley55",
+   "cost": 0.016878188713177034,
    "players": [
     {
-     "name": "DeVonta Smith",
+     "name": "Quinshon Judkins",
+     "status": "Questionable"
+    },
+    {
+     "name": "Tank Dell",
      "status": "Questionable"
     }
    ]
   },
   {
-   "manager": "chassinator",
-   "cost": 0.00934544602538978,
+   "manager": "jadencha",
+   "cost": 0.013656587698780864,
    "players": [
     {
-     "name": "Matt Gay",
+     "name": "Matthew Golden",
      "status": "Questionable"
     }
    ]
   },
   {
-   "manager": "bradyrife",
-   "cost": 0.007827348628835162,
+   "manager": "willie12w",
+   "cost": 0.012400469912544065,
    "players": [
     {
-     "name": "Jakobi Meyers",
+     "name": "Jameson Williams",
      "status": "Questionable"
     }
    ]
   },
   {
    "manager": "moseslin",
-   "cost": 0.0034567617295307995,
+   "cost": 0.008132476431909952,
    "players": [
     {
-     "name": "Darren Waller",
+     "name": "Keenan Allen",
      "status": "Questionable"
     }
    ]
   },
   {
-   "manager": "sizzlemc2",
-   "cost": 0.002664245821081046,
+   "manager": "bradyrife",
+   "cost": 0.0058628107775301475,
    "players": [
     {
-     "name": "Jordyn Tyson",
+     "name": "Chris Godwin Jr.",
      "status": "Questionable"
     }
    ]
   }
  ],
- "settled": true,
- "nfl": null,
+ "settled": false,
+ "nfl": {
+  "pre": 1,
+  "live": 0,
+  "post": 13,
+  "at": 1796685737174
+ },
  "articles": [
   {
-   "slug": "jadencha-lost-and-the-board-still-says-100",
-   "kicker": "2026 · week 10",
-   "headline": "jadencha Lost, and the Board Still Says 100%",
-   "dek": "bradyrife's 208.78 beat jadencha's 174.24 in the highest-combined-scoring game of the season. By the site's own math, jadencha's playoff chance didn't move — it's 100%, the same as Domo112's.",
+   "slug": "two-games-back-and-still-the-favorite",
+   "kicker": "2026 · week 13",
+   "headline": "jadencha Is 8-4. Its Title Odds Beat the Two Teams Above It Combined.",
+   "dek": "jadencha is 8-4, a game back of willie12w's 9-3 and two back of Domo112's 10-2, but the board prices it at 42.41% to win the title — more than Domo112's 17.525% and willie12w's 18.255% add up to. It has scored 1884.16 points this season, 210.32 more than Domo112's 1673.84, and its title price has shortened from 210 to 120 since the draft, a 12.24-point gain that is the largest of any team in the league.",
    "byline": "DFFL desk",
-   "date": "2026-11-17"
+   "date": "2026-12-05"
   },
   {
-   "slug": "the-polls-four-still-own-the-bottom",
-   "kicker": "2026 · week 10",
-   "headline": "The Poll's Four Still Own the Bottom of the Board",
-   "dek": "After week 8, the league was asked which of four 2-6 teams would turn it around first. Two of them played each other in week 9 — and all four still hold four of the five worst playoff numbers in the league.",
+   "slug": "the-bench-that-beat-the-margin",
+   "kicker": "2026 · week 13",
+   "headline": "drewkim Won by 19.06. Its Bench Outscored That by Three Times.",
+   "dek": "drewkim beat jadencha 170-150.94 in week 12, a 19.06-point margin, but left 63.1 points unplayed on the bench — more than any other team has left in a win this season. Jalen Coker's unused 30.2 points alone topped the margin by itself.",
    "byline": "DFFL desk",
-   "date": "2026-11-14"
+   "date": "2026-12-04"
   },
   {
-   "slug": "a-third-round-pick-for-nothing",
-   "kicker": "2026 · week 10 · trades",
-   "headline": "A 2027 Third-Round Pick, for Nothing",
-   "dek": "On Wednesday, saucebossandrew sent Breece Hall and a 2027 third-round pick to jadencha and got Amon-Ra St. Brown's keeper rights. Six minutes later, jadencha flipped Hall and that third to moseslin for Justin Jefferson, and sent Isaiah Likely's rights for two years. A third trade, later in the afternoon, sent Chuba Hubbard and two 2027 picks from jskule23 to bradyrife for Chase Brown.",
+   "slug": "three-winners-fell-anyway",
+   "kicker": "2026 · week 12",
+   "headline": "Winning Didn't Decide Half the League's Week",
+   "dek": "jadencha lost the week's highest-scoring game and still finished at 100% to make the playoffs, up from 90.59%. drewkim won that same game, over the league's highest scorer, and fell to 0%, down from 24.73%. Three of the week's six winners saw their own playoff number fall anyway; three losers saw theirs rise. Every game in full, below.",
    "byline": "DFFL desk",
-   "date": "2026-11-12"
+   "date": "2026-12-01"
   }
  ]
 }
