@@ -7092,6 +7092,8 @@ const INJ_ODDS = {
  * listed in gameDayWeeks (priced at the Questionable weight: he returns on game
  * day); date after the game -> out. No game date (bye, unpublished week, no gd)
  * -> the old rule: out when that week's Sunday (sun(w)) is before the date.
+ * rec.retDerived (injury-returns.mjs restated a week count as a Sunday: weeks_list,
+ * "back this week", "back in Week N") -> always the old Sunday rule, no game days.
  * retWeeks -> that many from the
  * coming week (99 = all); a season-length severity -> all; nothing known (bare IR included)
  * -> the coming week, known false. A list of [] or a date of the coming
@@ -7111,7 +7113,8 @@ function injuryOutWeeks(rec, weeks, sun, gd) {
   else if (date && !(C.irIgnoresReturnDate && C.seasonEndingStatus.has(rec.s))) {
     const day = date.slice(0, 10);
     ws = weeks.filter(w => {
-      const g = typeof gd === "function" && rec.t ? gd(rec.t, w) : null;
+      // A derived date (a week count restated as a Sunday) keeps the Sunday rule.
+      const g = !rec.retDerived && typeof gd === "function" && rec.t ? gd(rec.t, w) : null;
       if (!g) return !!(sun && sun(w) && sun(w) < date);
       if (day === g) { gameDayWeeks.push(w); return true; }
       return day > g;
@@ -7192,7 +7195,7 @@ function injuryImpact(pid, rec, P, opts = {}) {
     ptsPerWeek, weeksOut, totalLost: ptsPerWeek * weeksOut, perWeek,
     outWeeks, seasonEnding, weight, weekWeight, gameDayWeeks,
     ret: isDate(rec.ret) ? rec.ret : null, retWeeks: rw > 0 ? rw : null, retSource: rec.retSource || null,
-    retEstimated: !!rec.retEstimated, retNote: rec.retNote || null, retChecked: rec.retChecked || null,
+    retEstimated: !!rec.retEstimated, retDerived: !!rec.retDerived, retNote: rec.retNote || null, retChecked: rec.retChecked || null,
     retLabel: retSourceText({ retSource: rec.retSource, retChecked: rec.retChecked }),
     playoffDelta: null, titleDelta: null,
   };
@@ -8554,7 +8557,7 @@ function projectedPointsLost(team, injuries, projections, opts = {}) {
       status: rec.s, ret: isDate(rec.ret) ? rec.ret : null, starter,
       retWeeks: !isDate(rec.ret) && Number(rec.retWeeks) > 0 ? Math.round(Number(rec.retWeeks)) : null,
       // Research's return fields, passed through for the row's labels.
-      retSource: rec.retSource || null, retEstimated: !!rec.retEstimated, retNote: rec.retNote || null, retChecked: rec.retChecked || null,
+      retSource: rec.retSource || null, retEstimated: !!rec.retEstimated, retDerived: !!rec.retDerived, retNote: rec.retNote || null, retChecked: rec.retChecked || null,
       seasonEnding: !!(o && o.ending),
       weeksOut: o ? o.weeks : null,
       thisWeek: tw ? tw.lost : 0,
@@ -8665,7 +8668,7 @@ function injuryTabTeams(season, inj, proj, rost) {
         return { pid, name: rec.n || info(pid).n || pid, pos: rec.p || info(pid).p || "", status: rec.s,
           starter: starters.has(pid), bench: !starters.has(pid), unpriced: true,
           ret: /^\d{4}-\d{2}-\d{2}/.test(String(rec.ret || "")) ? rec.ret : null, retWeeks: rw > 0 ? rw : null,
-          retSource: rec.retSource || null, retEstimated: !!rec.retEstimated, retNote: rec.retNote || null, retChecked: rec.retChecked || null,
+          retSource: rec.retSource || null, retEstimated: !!rec.retEstimated, retDerived: !!rec.retDerived, retNote: rec.retNote || null, retChecked: rec.retChecked || null,
           retLabel: retSourceText(rec), seasonEnding: PTS_LOST.seasonEndingSev.test(String(rec.sev || "")) || Math.round(Number(rec.retWeeks)) >= 99,
           playoffDelta: null, titleDelta: null };
       });
