@@ -7061,7 +7061,7 @@ const INJ_ODDS = {
  *   injuryImpact(pid, rec, projections, opts) -> {
  *     pid, status, pos, value, valueSource ('proj'|'last_nonzero'|'ppg'|'none'),
  *     ptsPerWeek, weeksOut, totalLost, perWeek { w: pts },
- *     outWeeks [w...], seasonEnding, weight,
+ *     outWeeks [w...], seasonEnding, weight, weekWeight { w: weight }, gameDayWeeks [w...],
  *     ret, retWeeks, retSource, retEstimated, retNote, retChecked,
  *     playoffDelta, titleDelta  (null until the odds worker has measured them) }
  *   opts.weeks         simulated weeks, W0 .. last playoff week
@@ -7069,9 +7069,13 @@ const INJ_ODDS = {
  *   opts.sun(w)        that week's Sunday, ISO
  *   opts.pos           his position
  *   opts.statusWeights INJ_ODDS.statusWeights
+ *   opts.gameDate(team, w) club game date, ISO (default gameDateOf(projections))
  * Healthy value in week w: his projection if above 0; on his club's bye, 0;
  * else projections.last_nonzero, else ppg. Each out week is charged that value
- * in full. Out weeks: before ESPN's/the team's date; else retWeeks weeks from
+ * in full. Out weeks (injuryOutWeeks): a date is compared with his club's game
+ * date each week: a return ON game day = out-player that week at the
+ * Questionable weight (weekWeight[w] = min(weight, Questionable)), after it =
+ * out, no game date = Sunday before the date; else retWeeks weeks from
  * W0 (99 = all, playoffs included); else season-ending severity = every week,
  * playoffs included; else W0 only (bare IR is not a timetable). ptsPerWeek is
  * the average over the out weeks (W0 when there are none) and totalLost =
@@ -7080,14 +7084,22 @@ const INJ_ODDS = {
 /**
  * The weeks an injury record has him out, of `weeks` (the coming one first).
  * One rule for the odds (injuryImpact) and the Injuries tab (projectedPointsLost):
- *   injuryOutWeeks(rec, weeks, sun) -> { weeks, ending, known }
- * retWeeksList (a weeks_list with a gap) -> exactly those weeks; a date -> the
- * weeks whose Sunday (sun(w)) is before it; retWeeks -> that many from the
+ *   injuryOutWeeks(rec, weeks, sun, gd) -> { weeks, ending, known, gameDayWeeks }
+ * retWeeksList (a weeks_list with a gap) -> exactly those weeks; a date -> per
+ * week, compared with his club's (rec.t) actual game date that week, gd(team, w)
+ * (projections.gameDates, Thursday..Monday around the week's Sunday): date
+ * before the game -> available; date == game day -> out-player that week but
+ * listed in gameDayWeeks (priced at the Questionable weight: he returns on game
+ * day); date after the game -> out. No game date (bye, unpublished week, no gd)
+ * -> the old rule: out when that week's Sunday (sun(w)) is before the date.
+ * rec.retDerived (injury-returns.mjs restated a week count as a Sunday: weeks_list,
+ * "back this week", "back in Week N") -> always the old Sunday rule, no game days.
+ * retWeeks -> that many from the
  * coming week (99 = all); a season-length severity -> all; nothing known (bare IR included)
  * -> the coming week, known false. A list of [] or a date of the coming
  * Sunday is 0 weeks out: back this week.
  */
-function injuryOutWeeks(rec, weeks, sun) {
+function injuryOutWeeks(rec, weeks, sun, gd) {
   rec = rec || {};
   const C = PTS_LOST, W0 = weeks[0], last = weeks[weeks.length - 1];
   const date = /^\d{4}-\d{2}-\d{2}/.test(String(rec.ret || "")) ? String(rec.ret) : null;
@@ -7096,15 +7108,51 @@ function injuryOutWeeks(rec, weeks, sun) {
   // no date or estimate is the coming week only.
   const seasonLong = C.seasonEndingSev.test(String(rec.sev || ""));
   let ws, ending = false, known = true;
+  const gameDayWeeks = [];
   if (Array.isArray(rec.retWeeksList)) ws = weeks.filter(w => rec.retWeeksList.includes(w));
-  else if (date && !(C.irIgnoresReturnDate && C.seasonEndingStatus.has(rec.s))) ws = weeks.filter(w => sun && sun(w) && sun(w) < date);
+  else if (date && !(C.irIgnoresReturnDate && C.seasonEndingStatus.has(rec.s))) {
+    const day = date.slice(0, 10);
+    ws = weeks.filter(w => {
+      // A derived date (a week count restated as a Sunday) keeps the Sunday rule.
+      const g = !rec.retDerived && typeof gd === "function" && rec.t ? gd(rec.t, w) : null;
+      if (!g) return !!(sun && sun(w) && sun(w) < date);
+      if (day === g) { gameDayWeeks.push(w); return true; }
+      return day > g;
+    });
+  }
   else if (rw > 0) {
     const from = C.retWeeksStartsThisWeek === false ? 1 : 0;
     ws = rw >= 99 ? weeks.slice(from) : weeks.slice(from, from + rw); ending = rw >= 99;
   } else if (seasonLong) { ws = weeks.slice(); ending = true; }
   else { ws = W0 != null ? [W0] : []; known = false; }
   if (ws.length && ws[ws.length - 1] === last) ending = true;
-  return { weeks: ws, ending, known };
+  return { weeks: ws, ending, known, gameDayWeeks };
+}
+
+/**
+ * gameDateOf(P) -> (team, w) => "YYYY-MM-DD" | null: the club's game date in
+ * NFL week w from projections.gameDates (build-injuries.mjs keeps only games
+ * Thursday..Monday around that week's Sunday). WSH is read as WAS, JAC as JAX,
+ * LA as LAR (Sleeper's schedule spelling). Null on a bye / unknown week.
+ */
+const GAME_TEAM_ALIAS = { WSH: "WAS", JAC: "JAX", LA: "LAR" };
+function gameDateOf(P) {
+  const G = (P && P.gameDates) || null;
+  return (team, w) => {
+    if (!G || !team) return null;
+    const t = String(team).toUpperCase(), wk = G[w] || G[String(w)];
+    if (!wk) return null;
+    const d = wk[t] || wk[GAME_TEAM_ALIAS[t]] || null;
+    return /^\d{4}-\d{2}-\d{2}$/.test(String(d || "")) ? d : null;
+  };
+}
+
+/** A priced row's charged points: sum of perWeek × weekWeight (exactly totalLost × weight when no game-day week). */
+function injuryRowLost(row) {
+  if (!row) return 0;
+  const w1 = row.weight ?? 1;
+  if (!row.gameDayWeeks || !row.gameDayWeeks.length || !row.weekWeight) return (Number(row.totalLost) || 0) * w1;
+  return Object.entries(row.perWeek || {}).reduce((s, [w, x]) => s + (Number(x) || 0) * (row.weekWeight[w] ?? w1), 0);
 }
 
 function injuryImpact(pid, rec, P, opts = {}) {
@@ -7123,8 +7171,14 @@ function injuryImpact(pid, rec, P, opts = {}) {
   };
   const isDate = v => /^\d{4}-\d{2}-\d{2}/.test(String(v || ""));
   const rw = Math.round(Number(rec.retWeeks));
-  const { weeks: outWeeks, ending: seasonEnding } = injuryOutWeeks(rec, weeks, opts.sun);
+  const gd = opts.gameDate || gameDateOf(P);
+  const { weeks: outWeeks, ending: seasonEnding, gameDayWeeks } = injuryOutWeeks(rec, weeks, opts.sun, gd);
   const weight = ((opts.statusWeights || {})[rec.s]) ?? 1;
+  // Returns on game day: that week he is a Questionable player, charged at
+  // min(his weight, Questionable's).
+  const qW = (opts.statusWeights || {}).Questionable ?? INJ_ODDS.statusWeights.Questionable;
+  const weekWeight = {};
+  for (const w of outWeeks) weekWeight[w] = gameDayWeeks.includes(w) ? Math.min(weight, qW) : weight;
   const perWeek = {};
   let sv = 0;
   const at = outWeeks.length ? outWeeks : (W0 != null ? [W0] : []);
@@ -7139,9 +7193,9 @@ function injuryImpact(pid, rec, P, opts = {}) {
   return {
     pid, status: rec.s || null, pos: opts.pos || rec.p || "", value, valueSource,
     ptsPerWeek, weeksOut, totalLost: ptsPerWeek * weeksOut, perWeek,
-    outWeeks, seasonEnding, weight,
+    outWeeks, seasonEnding, weight, weekWeight, gameDayWeeks,
     ret: isDate(rec.ret) ? rec.ret : null, retWeeks: rw > 0 ? rw : null, retSource: rec.retSource || null,
-    retEstimated: !!rec.retEstimated, retNote: rec.retNote || null, retChecked: rec.retChecked || null,
+    retEstimated: !!rec.retEstimated, retDerived: !!rec.retDerived, retNote: rec.retNote || null, retChecked: rec.retChecked || null,
     retLabel: retSourceText({ retSource: rec.retSource, retChecked: rec.retChecked }),
     playoffDelta: null, titleDelta: null,
   };
@@ -7155,7 +7209,7 @@ function injuryImpact(pid, rec, P, opts = {}) {
  *   (default true; false leaves bench players out of byWeek/totalROS, to
  *   measure what they add). Full-value pricing (no lineup delta) never charges
  *   the bench. row.charged says whether a row is in byWeek/totalROS. byWeek
- *   sums points × status weight; benchROS is the bench players' share whether
+ *   sums points × status weight (weekWeight: Questionable in a game-day return week); benchROS is the bench players' share whether
  *   or not they are included.
  */
 function teamInjuryImpact(team, injuries, P, opts = {}) {
@@ -7207,14 +7261,14 @@ function teamInjuryImpact(team, injuries, P, opts = {}) {
       row.wouldStart = row.outWeeks.some(w => starts.get(String(pid))?.has(w));
       row.pricing = "lineup-delta";
     } else row.pricing = "full-value";
-    const lost = row.totalLost * row.weight;
+    const lost = injuryRowLost(row);
     if (row.bench) benchROS += lost;
     // Full value has no lineup to ask, so only Sleeper's starters are charged;
     // Remaining-roster pricing charges a bench man only if he'd start healthy.
     row.charged = !row.bench || (includeBench && !!L);
     if (!row.charged) return row;
     totalROS += lost;
-    for (const [w, x] of Object.entries(row.perWeek)) byWeek[w] = (byWeek[w] || 0) + x * row.weight;
+    for (const [w, x] of Object.entries(row.perWeek)) byWeek[w] = (byWeek[w] || 0) + x * (row.weekWeight[w] ?? row.weight);
     return row;
   });
   return { byWeek, rows, totalROS, benchROS };
@@ -7270,7 +7324,7 @@ function injuryLossPlan(season, inj, projections, opts = {}) {
       Object.defineProperty(row, "titleDelta", { enumerable: true, get: () => injuryDeltaOf(row.pid, "titleDelta") });
       if (!row.charged) continue;
       const pts = new Map();
-      for (const [w, x] of Object.entries(row.perWeek)) if (x > 0) pts.set(Number(w), x * row.weight * scale);
+      for (const [w, x] of Object.entries(row.perWeek)) if (x > 0) pts.set(Number(w), x * (row.weekWeight[w] ?? row.weight) * scale);
       const rec = (map instanceof Map ? map.get(row.pid) : (map || {})[row.pid]) || {};
       players.set(row.pid, { pid: row.pid, rec, status: row.status, scale, ending: row.seasonEnding, pts });
     }
@@ -8320,7 +8374,9 @@ function splitLineupDrop(drop, withTotal, minusTotals) {
  *     above 0, else last_nonzero.pts, else ppg (PTS_LOST.hurtFallback). Byes
  *     stay 0. When reusing an unpublished playoff projection, skip a published
  *     bye-only zero for healthy and injured players alike.
- *   - Weeks out: injuryOutWeeks over the requested horizon; a date wins, then
+ *   - Weeks out: injuryOutWeeks over the requested horizon (a date vs his
+ *     club's game date that week, opts.gameDate or P.gameDates: a game-day
+ *     return is still an out-player that week; no game date -> Sunday rule); a date wins, then
  *     explicit retWeeks/list, then season-ending severity. Unknown (bare IR
  *     included) counts this week only; the diagnostic ros stays null ("no estimate").
  *   - Bench: on the roster, not starting, not IR slot or taxi, healthy or
@@ -8421,10 +8477,15 @@ function projectedPointsLost(team, injuries, projections, opts = {}) {
   const isDate = v => /^\d{4}-\d{2}-\d{2}/.test(String(v || ""));
   // The odds' own rule (injuryOutWeeks); nothing known -> null ("no estimate").
   const sun = opts.sun || (w => ((P && P.sundays) || {})[w] || null);
-  const outWeeks = rec => { const o = injuryOutWeeks(rec, weeks, sun); return o.known ? o : null; };
+  const gd = opts.gameDate || gameDateOf(P);
+  const outWeeks = pid => {
+    const rec = recOf(pid) || {};
+    const o = injuryOutWeeks({ ...rec, t: rec.t || info(pid).t }, weeks, sun, gd);
+    return o.known ? o : null;
+  };
 
   const injured = all.filter(pid => statusOf(pid));
-  const span = new Map(injured.map(pid => [pid, outWeeks(recOf(pid))]));
+  const span = new Map(injured.map(pid => [pid, outWeeks(pid)]));
   const outIn = (p, w) => { const o = span.get(p); return !!(o && o.weeks.includes(w)); };
 
   // One week (ccubed's rule), this week and rest of season alike: the drop in
@@ -8496,7 +8557,7 @@ function projectedPointsLost(team, injuries, projections, opts = {}) {
       status: rec.s, ret: isDate(rec.ret) ? rec.ret : null, starter,
       retWeeks: !isDate(rec.ret) && Number(rec.retWeeks) > 0 ? Math.round(Number(rec.retWeeks)) : null,
       // Research's return fields, passed through for the row's labels.
-      retSource: rec.retSource || null, retEstimated: !!rec.retEstimated, retNote: rec.retNote || null, retChecked: rec.retChecked || null,
+      retSource: rec.retSource || null, retEstimated: !!rec.retEstimated, retDerived: !!rec.retDerived, retNote: rec.retNote || null, retChecked: rec.retChecked || null,
       seasonEnding: !!(o && o.ending),
       weeksOut: o ? o.weeks : null,
       thisWeek: tw ? tw.lost : 0,
@@ -8607,14 +8668,14 @@ function injuryTabTeams(season, inj, proj, rost) {
         return { pid, name: rec.n || info(pid).n || pid, pos: rec.p || info(pid).p || "", status: rec.s,
           starter: starters.has(pid), bench: !starters.has(pid), unpriced: true,
           ret: /^\d{4}-\d{2}-\d{2}/.test(String(rec.ret || "")) ? rec.ret : null, retWeeks: rw > 0 ? rw : null,
-          retSource: rec.retSource || null, retEstimated: !!rec.retEstimated, retNote: rec.retNote || null, retChecked: rec.retChecked || null,
+          retSource: rec.retSource || null, retEstimated: !!rec.retEstimated, retDerived: !!rec.retDerived, retNote: rec.retNote || null, retChecked: rec.retChecked || null,
           retLabel: retSourceText(rec), seasonEnding: PTS_LOST.seasonEndingSev.test(String(rec.sev || "")) || Math.round(Number(rec.retWeeks)) >= 99,
           playoffDelta: null, titleDelta: null };
       });
     for (const x of rows) x.club = ((map.get(x.pid) || {}).t) || info(x.pid).t || "";
     // The cap binds in a week when the team's injuries, uncapped, pass it.
     const capBinds = !!T && loss.weeks.some(w => [...T.players.values()].reduce((s, x) => s + (x.pts.get(w) || 0), 0) > T.cap + 1e-9);
-    const lost = T ? rows.reduce((s, x) => s + x.totalLost * x.weight, 0) : null;
+    const lost = T ? rows.reduce((s, x) => s + injuryRowLost(x), 0) : null;
     return { r, uid: season.uidOf.get(r.roster_id), rows, priced: !!T, cap: T ? T.cap : null, capBinds, lost };
   }).filter(t => t.rows.length);
 }
@@ -8707,10 +8768,13 @@ function renderInjuries(host, inj, proj = PROJECTIONS, rost = ROSTERED, opts = {
       row.dataset.pid = x.pid;
       row.dataset.starter = x.starter ? "1" : "0";
       // What the odds charge: remaining-roster drop × unavailable share (Q .25, D .75).
-      const charged = x.unpriced ? 0 : x.totalLost * (x.weight ?? 1);
+      const charged = x.unpriced ? 0 : injuryRowLost(x);
+      // Returns on game day: that week charged as Questionable (injuryImpact.weekWeight).
+      const gdw = x.unpriced ? [] : (x.gameDayWeeks || []);
       row.dataset.lost = x.unpriced ? "" : charged.toFixed(2);
       row.dataset.playoffDelta = x.playoffDelta == null ? "" : String(x.playoffDelta);
-      if (p.note || x.retNote) row.title = [x.retNote, p.note].filter(Boolean).join(" — ");
+      const gdNote = gdw.length ? `returns on game day: Questionable that week (wk ${gdw.join(", ")})` : "";
+      if (p.note || x.retNote || gdNote) row.title = [gdNote, x.retNote, p.note].filter(Boolean).join(" — ");
       // A date, else Research's week estimate, else an explicit season absence, else unknown.
       const retText = back || (x.retWeeks && x.retWeeks < 99 ? (x.retEstimated ? `~${x.retWeeks} wk (est.)` : `${x.retWeeks} wk`)
         : x.seasonEnding ? (x.status === "IR" ? "season (IR)" : "rest of season") : "no estimate");
@@ -8718,7 +8782,7 @@ function renderInjuries(host, inj, proj = PROJECTIONS, rost = ROSTERED, opts = {
       const wks = k => `${k} wk${k === 1 ? "" : "s"}`;
       const out = x.unpriced ? "" : x.weeksOut ? `${wks(x.weeksOut)} out` : "back this week";
       // Allocated lineup drop per week × weeks out × unavailable share; 0 outside the healthy lineup.
-      const wt = (x.weight ?? 1) < 1 ? ` × ${Math.round(x.weight * 100)}%` : "";
+      const wt = gdw.length ? " × status weights" : (x.weight ?? 1) < 1 ? ` × ${Math.round(x.weight * 100)}%` : "";
       const pts = x.unpriced ? "not priced: no projections"
         : !x.weeksOut ? "0 pts"
         : x.wouldStart === false ? "wouldn't start · 0 pts"
@@ -15567,7 +15631,7 @@ async function boot() {
       injuryDetail, returnLabel, rosterInjuries, injCutText, ensureInjuries, renderInjuries,
       PTS_LOST, projectedPointsLost, splitLineupDrop, pointsLostOpts, loadProjections, injuryTabTeams, injuryTabOrder, whenInjuryDeltas,
       injuryPlan, injuryLossPlan, injuryLossTeam, injuryLostPts, attachLossPlan, INJ_ODDS,
-      injuryOutWeeks, injuryImpact, teamInjuryImpact, fmtInjuryDelta, injuryPlayoffDeltas, injuryDeltaJob, computeInjuryDeltas, pictureRun, injuryMult, injuryHurtMap, injuryLabel, injuryLabelText, injuryCharged, injuryFuturesNote,
+      injuryOutWeeks, gameDateOf, injuryRowLost, injuryImpact, teamInjuryImpact, fmtInjuryDelta, injuryPlayoffDeltas, injuryDeltaJob, computeInjuryDeltas, pictureRun, injuryMult, injuryHurtMap, injuryLabel, injuryLabelText, injuryCharged, injuryFuturesNote,
       approxKickoff, lastNameOf, gameCardHTML,
       ensureLiveOdds, INJ_AVAIL, INJ_FLOOR, INJ_KEY,
       liveOnce, recapsOnce, ensureHomeWeek, weekStrip, moversRow, boardMovers, injuryStrip,

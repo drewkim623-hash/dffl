@@ -226,12 +226,13 @@
     },
     "7021": {
       "kind": "report",
-      "weeks": 0,
-      "weeks_list": [],
-      "source": "https://www.nbcsports.com/fantasy/football/news/2026-nfl-week-6-injury-report-updates-on-lamar-jackson-david-montgomery-treveyon-henderson-and-more",
-      "checked": "2026-10-15",
-      "note": "Dislocated toe. Missed 3 straight; ESPN Q Week 6. Consensus: matches audit; consensus.",
-      "flag": "consensus"
+      "ret": "2026-12-14",
+      "weeks": 1,
+      "source": "https://www.espn.com/nfl/injuries",
+      "checked": "2026-12-07",
+      "flag": "uncertain",
+      "override": "reported 2026-12-07: ESPN Questionable, return date 2026-12-14; https://www.espn.com/nfl/injuries",
+      "note": "Concussion (Week 13, Dec 6 vs HOU). ESPN: Questionable, return date 2026-12-14 (Week 14 at JAX, Monday night); must clear the five-step protocol. Sleeper lists Out."
     },
     "7525": {
       "kind": "report",
@@ -431,19 +432,12 @@
     },
     "9493": {
       "kind": "report",
-      "source": "consensus.mjs",
-      "weeks_list": [
-        10,
-        12,
-        13,
-        14,
-        15,
-        16
-      ],
-      "weeks": 6,
-      "checked": "2026-11-13",
-      "flag": "consensus",
-      "note": "Consensus: matches audit; consensus."
+      "weeks": "season",
+      "source": "https://www.espn.com/nfl/story/_/id/50556613/sources-rams-puka-nacua-4-5-months-recovery",
+      "checked": "2026-12-07",
+      "flag": "verified",
+      "override": "official 2026-12-07: rest of season through fantasy playoffs (no date); McVay: \"his season is over\"; https://www.espn.com/nfl/story/_/id/50556613/sources-rams-puka-nacua-4-5-months-recovery",
+      "note": "Complete MCL tear (plus PCL sprain, turf toe), surgery Nov 17; IR Nov 12. Schefter (Nov 21): 4-5 month recovery, misses the rest of the season including the playoffs. McVay (Nov 25): 'his season is over'. Rest of season."
     },
     "9502": {
       "kind": "report",

@@ -15,7 +15,11 @@
  * Fields written: ret (ISO date, only when one is derivable), retWeeks (weeks
  * from the coming one, when there is no date; 99 = rest of season, playoffs
  * included), retWeeksList (exact out weeks, from a weeks_list with a gap),
- * retSource, retEstimated, retNote, retChecked.
+ * retSource, retEstimated, retDerived, retNote, retChecked.
+ * retDerived: true when `ret` is a week count restated as a date (sundayOf of
+ * the week after a contiguous weeks_list, "0 weeks / [] = back this week", or
+ * prose "back in Week N"), not a day a source gave. The page prices those with
+ * the plain Sunday rule, never the club's game date (no game-day Questionable).
  */
 
 /** weeks from the coming one; "ros" = the rest of the regular season. */
@@ -94,18 +98,18 @@ export function resolveReturn({ rec, notes = [], sleeperNotes = [], report = nul
     // with a gap -> retWeeksList, which the odds and PTS_LOST charge week by week.
     if (Array.isArray(e.weeks_list)) {
       const ws = [...new Set(e.weeks_list.map(Number))].filter(w => !(week > 0) || w >= week).sort((a, b) => a - b);
-      if (!ws.length) return sundayOf && week > 0 && sundayOf(week) ? { ret: sundayOf(week) } : { retWeeks: 0 };
+      if (!ws.length) return sundayOf && week > 0 && sundayOf(week) ? { ret: sundayOf(week), retDerived: true } : { retWeeks: 0 };
       const last = ws[ws.length - 1];
       if (week > 0 && ws.every((w, i) => w === week + i)) {
         const sun = sundayOf && sundayOf(last + 1);
-        return sun ? { ret: sun } : { retWeeks: last - week + 1 };
+        return sun ? { ret: sun, retDerived: true } : { retWeeks: last - week + 1 };
       }
       return { retWeeks: ws.length, retWeeksList: ws };
     }
     if (e.weeks === "season") return { retWeeks: SEASON };
     const g = Number(e.weeks);
     if (e.unit !== "games" || !(week > 0)) return { retWeeks: g };
-    if (g <= 0) return sundayOf && sundayOf(week) ? { ret: sundayOf(week) } : { retWeeks: 0 };
+    if (g <= 0) return sundayOf && sundayOf(week) ? { ret: sundayOf(week), retDerived: true } : { retWeeks: 0 };
     const off = w => !!(rec.t && byes && (byes[w] || []).includes(rec.t));
     let w = week, left = g;
     while (left > 0 && w < week + 30) { if (!off(w)) left--; w++; }
@@ -165,7 +169,7 @@ export function resolveReturn({ rec, notes = [], sleeperNotes = [], report = nul
       if (hit.untilWeek != null) {
         // Back in week N: out every week before it.
         const sun = sundayOf && sundayOf(hit.untilWeek);
-        if (sun) out.ret = sun;
+        if (sun) { out.ret = sun; out.retDerived = true; }
         else out.retWeeks = Math.max(1, hit.untilWeek - (week || 1));
       } else out.retWeeks = hit.weeks;
       return out;
@@ -230,7 +234,7 @@ export function resolveReturn({ rec, notes = [], sleeperNotes = [], report = nul
  * on this script. ESPN_INJURIES_URL overrides the feed (verify.mjs points it at
  * a dead port to test the fallback).
  */
-const FIELDS = ["ret", "retWeeks", "retWeeksList", "retSource", "retEstimated", "retNote", "retChecked", "retFlag"];
+const FIELDS = ["ret", "retWeeks", "retWeeksList", "retSource", "retEstimated", "retDerived", "retNote", "retChecked", "retFlag"];
 const ESPN = process.env.ESPN_INJURIES_URL || "https://site.api.espn.com/apis/site/v2/sports/football/nfl/injuries";
 const SUFFIXES = new Set(["jr", "sr", "ii", "iii", "iv", "v"]);
 const normName = s => String(s || "").toLowerCase().replace(/[^a-z\s]/g, "").split(/\s+/)
@@ -303,7 +307,7 @@ async function main() {
     for (const f of FIELDS) if (r[f] != null) rec[f] = r[f];
     entries[pid] = { n: rec.n, s: rec.s, ret: rec.ret || null, retWeeks: rec.retWeeks ?? null,
       ...(rec.retWeeksList ? { retWeeksList: rec.retWeeksList } : {}), retSource: rec.retSource,
-      retEstimated: !!rec.retEstimated, retNote: rec.retNote, retChecked: rec.retChecked,
+      retEstimated: !!rec.retEstimated, ...(rec.retDerived ? { retDerived: true } : {}), retNote: rec.retNote, retChecked: rec.retChecked,
       ...(irSince ? { irSince } : {}) };
     tally[rec.retSource] = (tally[rec.retSource] || 0) + 1;
   }

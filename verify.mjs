@@ -7231,7 +7231,7 @@ const injData = await injPage.evaluate(async () => {
   const loss = D.attachLossPlan(D.injuryPlan(season, injObj, window.__ODDS), season, injObj, proj, rostered).loss;
   pl.lossTeams = loss ? [...loss.byTeam.values()].map(T => ({ rid: String(T.rid),
     rows: T.rows.map(x => ({ pid: String(x.pid), bench: !!x.bench, wouldStart: x.wouldStart, weeksOut: x.weeksOut,
-      lineupPerWeek: x.lineupPerWeek, totalLost: x.totalLost * x.weight, weight: x.weight, retLabel: x.retLabel || "", retSource: x.retSource })) })) : null;
+      lineupPerWeek: x.lineupPerWeek, totalLost: D.injuryRowLost(x), weight: x.weight, gameDay: (x.gameDayWeeks || []).length > 0, retLabel: x.retLabel || "", retSource: x.retSource })) })) : null;
   const realDeltas = INJ_DELTAS;
   try {
     // Stubbed measurements: spread from −9.9 to +0.4, one row left unmeasured.
@@ -7513,7 +7513,14 @@ check("injuries: an empty report says nobody is hurt", injData.emptyState);
       if (Array.isArray(rec.retWeeksList)) weeks = season.filter(w => rec.retWeeksList.map(Number).includes(w));
       else if (!/^\d{4}-\d{2}-\d{2}/.test(String(rec.ret || "")) && rw > 0) weeks = season.slice(0, rw);
       else if (/season/i.test(rec.sev || "")) weeks = season;
-      else if (rec.ret) weeks = season.filter(w => P.sundays[w] < rec.ret);
+      // A date vs his club's game date that week (a game-day return is still the
+      // week's out-player); no game date -> the week's Sunday before the date.
+      else if (rec.ret) weeks = season.filter(w => {
+        const c = clubOf(p), G = (P.gameDates || {})[w] || {};
+        // A derived date (retDerived: a week count restated as a Sunday) keeps the Sunday rule.
+        const g = rec.retDerived ? null : G[c] || G[{ WSH: "WAS", JAC: "JAX", LA: "LAR" }[c]] || null;
+        return g ? String(rec.ret).slice(0, 10) >= g : P.sundays[w] < rec.ret;
+      });
       out[p] = { weeks, ros: weeks ? 0 : null, thisWeek: 0 };
     }
     const isOut = (p, w) => !!(out[p] && out[p].weeks && out[p].weeks.includes(w));
@@ -7605,7 +7612,7 @@ check("injuries: an empty report says nobody is hurt", injData.emptyState);
       if (!d && (x.lead !== "not measured" || x.title)) secBad.push(`${x.pid} unmeasured: ${x.lead}`);
       if (!L) continue;
       const want = !L.weeksOut ? "0 pts" : L.wouldStart === false ? "wouldn't start · 0 pts"
-        : `${f1(L.lineupPerWeek)} pts/wk lineup drop × ${L.weeksOut} wk${L.weeksOut === 1 ? "" : "s"}${L.weight < 1 ? ` × ${Math.round(L.weight * 100)}%` : ""} = ${f1(L.totalLost)} pts`;
+        : `${f1(L.lineupPerWeek)} pts/wk lineup drop × ${L.weeksOut} wk${L.weeksOut === 1 ? "" : "s"}${L.gameDay ? " × status weights" : L.weight < 1 ? ` × ${Math.round(L.weight * 100)}%` : ""} = ${f1(L.totalLost)} pts`;
       if (x.pts !== want) ptsBad.push(`${x.pid}: "${x.pts}" vs "${want}"`);
       if (x.benchTag !== L.bench || x.benchCls !== L.bench) benchBad.push(x.pid);
       if (L.bench) benchSeen++;
@@ -8191,6 +8198,23 @@ group("Injury odds: healthy optimal minus available remaining roster, weighted b
   check("returns: outlook parser reads season-ending, out until Week N, IR, week-to-week",
     IR.parseOutlook("suffered a season-ending ACL tear").weeks === IR.SEASON && IR.parseOutlook("He is out until Week 9").untilWeek === 9
     && IR.parseOutlook("was placed on IR Tuesday").weeks === 4 && IR.parseOutlook("considered week-to-week").weeks === 2);
+  {
+    // retDerived: a week count restated as a Sunday is flagged; a date a source gave is not.
+    const sunOf = w => new Date(Date.UTC(2026, 9, 18 + 7 * (w - 6))).toISOString().slice(0, 10);
+    const rr = o => IR.resolveReturn({ notes: [], week: 6, lastReg: 14, sundayOf: sunOf, today: "2026-10-14",
+      ...o, report: o.report ? { ...o.report, checked: "2026-10-14" } : null });
+    const wl = rr({ rec: { s: "Out" }, report: { kind: "team", weeks_list: [6, 7], checked: today } });
+    const empty = rr({ rec: { s: "Out" }, report: { kind: "report", weeks_list: [], checked: today } });
+    const prose = rr({ rec: { s: "Out" }, notes: ["He is out until Week 9."] });
+    const espn = rr({ rec: { s: "Out", ret: "2026-10-26" } });
+    const rep = rr({ rec: { s: "Out" }, report: { kind: "report", ret: "2026-10-26", checked: today } });
+    const team = rr({ rec: { s: "Out" }, report: { kind: "team", ret: "2026-10-26", checked: today } });
+    check("returns: retDerived marks synthesized dates (contiguous weeks_list, [] back this week, prose back in Week N), not ESPN's or an entry's own ret",
+      wl.ret === sunOf(8) && wl.retDerived === true && empty.ret === sunOf(6) && empty.retDerived === true
+      && prose.ret === sunOf(9) && prose.retDerived === true
+      && espn.ret === "2026-10-26" && !espn.retDerived && rep.ret === "2026-10-26" && !rep.retDerived && team.ret === "2026-10-26" && !team.retDerived,
+      JSON.stringify({ wl, empty, prose, espn, rep, team }));
+  }
 
   const tm = IR.resolveReturn({ rec: { s: "Out", ret: "2026-11-20" }, notes: ["expected to miss 4-6 weeks"],
     report: { kind: "team", weeks: 2, source: "club", checked: "2026-10-12" }, week: 6, today });
@@ -8334,6 +8358,188 @@ group("Injury odds: healthy optimal minus available remaining roster, weighted b
   console.log(`  info real W0 charges: ${JSON.stringify(io.examples)}`);
   check("odds loss: totalLost = the sum of its per-week lineup drops on every real row (ptsPerWeek × weeksOut without slots)", io.realRows === 0, String(io.realRows));
   check("odds live path: attached loss plan prices every row with remaining-roster lineup-delta", io.livePricing === true);
+
+  // Return date vs the club's actual game date (projections.gameDates).
+  const gdz = await page.evaluate(() => {
+    const D = window.__DFFL, SW = D.INJ_ODDS.statusWeights, qW = SW.Questionable;
+    const weeks = [6, 7, 8], sundays = { 6: "2026-10-18", 7: "2026-10-25", 8: "2026-11-01" };
+    const sun = w => sundays[w];
+    // THU plays Thursday Oct 15 in week 6; SUN plays Sunday Oct 18; BYE has no week-6 game; WAS spelt WSH by the record.
+    const gameDates = { 6: { THU: "2026-10-15", SUN: "2026-10-18", WAS: "2026-10-18" },
+      7: { THU: "2026-10-22", SUN: "2026-10-25", BYE: "2026-10-25", WAS: "2026-10-25" },
+      8: { THU: "2026-10-29", SUN: "2026-11-01", BYE: "2026-11-01", WAS: "2026-11-01" } };
+    const mk = gd => ({ current_week: 6, playoff_week_start: 9, sundays, gameDates: gd,
+      weeks: Object.fromEntries(weeks.map(w => [w, { A: 20, B: 10 }])), last_nonzero: {}, ppg: {}, byes: {} });
+    const P = mk(gameDates), P0 = mk(undefined);
+    const base = { weeks, lastReg: 8, sun, pos: "WR", statusWeights: SW };
+    const imp = (rec, p = P) => D.injuryImpact("A", { s: "Out", ...rec }, p, base);
+    const sh = x => ({ out: x.outWeeks.join(","), gd: x.gameDayWeeks.join(","), ww: x.weekWeight, w: x.weight });
+    const o = {};
+    o.thuGame = sh(imp({ t: "THU", ret: "2026-10-15" }));
+    o.thuFri = sh(imp({ t: "THU", ret: "2026-10-16" }));
+    o.thuBefore = sh(imp({ t: "THU", ret: "2026-10-14" }));
+    o.sunGame = sh(imp({ t: "SUN", ret: "2026-10-18" }));
+    o.sunMon = sh(imp({ t: "SUN", ret: "2026-10-19" }));
+    o.byeMon = sh(imp({ t: "BYE", ret: "2026-10-19" }));
+    o.byeSun = sh(imp({ t: "BYE", ret: "2026-10-18" }));
+    o.wsh = sh(imp({ t: "WSH", ret: "2026-10-18" }));
+    o.dbt = sh(imp({ s: "Doubtful", t: "SUN", ret: "2026-10-18" }));
+    o.override = sh(D.injuryImpact("A", { s: "Out", t: "SUN", ret: "2026-10-18" }, P0, { ...base, gameDate: (t, w) => gameDates[w] && gameDates[w][t] || null }));
+    // Regression: no gameDates at all -> exactly the Sunday rule, and weekWeight = weight.
+    const dates = ["2026-10-14", "2026-10-15", "2026-10-16", "2026-10-18", "2026-10-19", "2026-10-26", "2026-11-02"];
+    o.regBad = [];
+    for (const t of ["THU", "SUN", "BYE", "WSH"]) for (const ret of dates) for (const s of ["Out", "Doubtful", "Questionable"]) {
+      const x = D.injuryImpact("A", { s, t, ret }, P0, base);
+      const want = weeks.filter(w => sun(w) < ret).join(",");
+      const bare = D.injuryOutWeeks({ s, t, ret }, weeks, sun);
+      if (x.outWeeks.join(",") !== want || bare.weeks.join(",") !== want || x.gameDayWeeks.length || bare.gameDayWeeks.length
+        || x.outWeeks.some(w => x.weekWeight[w] !== x.weight)
+        || Math.abs(D.injuryRowLost(x) - x.totalLost * x.weight) > 1e-12) o.regBad.push(`${t} ${s} ${ret}: ${x.outWeeks} vs ${want}`);
+    }
+    // Non-game-day rows with gameDates: weekWeight = weight everywhere.
+    o.nonGdBad = [["THU", "2026-10-16"], ["SUN", "2026-10-26"], ["BYE", "2026-10-19"]].map(([t, ret]) => imp({ t, ret }))
+      .filter(x => x.gameDayWeeks.length || x.outWeeks.some(w => x.weekWeight[w] !== x.weight)).length;
+    // Team level: the game-day week charges the lineup drop × Questionable; byWeek and totalROS agree.
+    const team = { roster_id: 1, starters: ["A"], players: ["A", "B"], reserve: [], taxi: [] };
+    const TI = D.teamInjuryImpact(team, { A: { s: "Out", n: "A", p: "WR", t: "SUN", ret: "2026-10-25" } }, P,
+      { ...base, player: pid => ({ n: pid, p: "WR", t: "SUN" }) });
+    const r = TI.rows[0];
+    o.team = { byWeek: TI.byWeek, ros: TI.totalROS, out: r.outWeeks.join(","), gd: r.gameDayWeeks.join(","), lost: D.injuryRowLost(r) };
+    o.qW = qW; o.outW = SW.Out ?? 1;
+    // Derived dates (retDerived) keep the Sunday rule; a source's date uses the game date.
+    const ow3 = rec => { const x = D.injuryOutWeeks({ s: "Out", ...rec }, weeks, sun, D.gameDateOf(P)); return { out: x.weeks.join(","), gd: x.gameDayWeeks.join(",") }; };
+    o.derived = { sunDer: ow3({ t: "SUN", ret: "2026-10-18", retDerived: true }), thuDer: ow3({ t: "THU", ret: "2026-10-18", retDerived: true }),
+      sunSrc: ow3({ t: "SUN", ret: "2026-10-18" }), thuSrc: ow3({ t: "THU", ret: "2026-10-18" }),
+      impDer: sh(imp({ t: "SUN", ret: "2026-10-18", retDerived: true })) };
+    return o;
+  });
+  {
+    const g = gdz, q = g.qW, ow = g.outW;
+    check("game date: return == his club's Thursday game -> that week is a game-day week at the Questionable weight",
+      g.thuGame.out === "6" && g.thuGame.gd === "6" && g.thuGame.ww[6] === q, JSON.stringify(g.thuGame));
+    check("game date: return the Friday after a Thursday game -> out that week at the full status weight",
+      g.thuFri.out === "6" && g.thuFri.gd === "" && g.thuFri.ww[6] === ow, JSON.stringify(g.thuFri));
+    check("game date: return the day before the game -> not out", g.thuBefore.out === "" && g.thuBefore.gd === "", JSON.stringify(g.thuBefore));
+    check("game date: Sunday game, return Sunday -> game day; return Monday -> out",
+      g.sunGame.out === "6" && g.sunGame.gd === "6" && g.sunGame.ww[6] === q && g.sunMon.out === "6" && g.sunMon.gd === "" && g.sunMon.ww[6] === ow,
+      JSON.stringify([g.sunGame, g.sunMon]));
+    check("game date: no game that week (bye) keeps the Sunday rule",
+      g.byeMon.out === "6" && g.byeMon.gd === "" && g.byeSun.out === "", JSON.stringify([g.byeMon, g.byeSun]));
+    check("game date: WSH record reads the schedule's WAS; Doubtful on game day charged min(weight, Questionable); opts.gameDate overrides",
+      g.wsh.gd === "6" && g.dbt.gd === "6" && g.dbt.ww[6] === Math.min(g.dbt.w, q) && g.override.gd === "6",
+      JSON.stringify([g.wsh, g.dbt, g.override]));
+    check("game date: no gameDates -> exactly the Sunday rule (weeks, weekWeight = weight, charged = totalLost × weight)",
+      g.regBad.length === 0, g.regBad.slice(0, 5).join("; "));
+    check("game date: a non-game-day row's weekWeight equals its weight", g.nonGdBad === 0, String(g.nonGdBad));
+    const v = g.derived;
+    check("game date: a derived date (retDerived) == the club's Sunday game is not out and no game day; a derived Sunday never makes a Thursday club's week out",
+      v.sunDer.out === "" && v.sunDer.gd === "" && v.thuDer.out === "" && v.thuDer.gd === "" && v.impDer.out === "" && v.impDer.gd === "",
+      JSON.stringify(v));
+    check("game date: the same date from a source (no retDerived) is a game-day week (Sunday club) / out (Thursday club)",
+      v.sunSrc.out === "6" && v.sunSrc.gd === "6" && v.thuSrc.out === "6" && v.thuSrc.gd === "", JSON.stringify(v));
+    check("game date: team impact charges a game-day week at Questionable (byWeek, totalROS, injuryRowLost agree)",
+      g.team.out === "6,7" && g.team.gd === "7" && Math.abs(g.team.byWeek[6] - 20 * ow) < 1e-9 && Math.abs(g.team.byWeek[7] - 20 * q) < 1e-9
+      && Math.abs(g.team.ros - (20 * ow + 20 * q)) < 1e-9 && Math.abs(g.team.lost - g.team.ros) < 1e-9, JSON.stringify(g.team));
+  }
+
+  // Rico Dowdle, real data: PIT plays at JAX Monday Dec 14 (week 14), his return date.
+  const rico = await page.evaluate(async () => {
+    const D = window.__DFFL, SW = D.INJ_ODDS.statusWeights;
+    const P = await fetch("data/projections.json", { cache: "no-cache" }).then(r => r.json());
+    const inj = await fetch("injuries.json", { cache: "no-cache" }).then(r => r.json());
+    const rec = (inj.map || {})["7021"] || null;
+    if (!rec) return { missing: true };
+    const lastReg = (Number(P.playoff_week_start) || 15) - 1, weeks = [];
+    for (let w = Math.min(13, Number(P.current_week) || 13); w <= lastReg + D.INJ_ODDS.playoffWeeks; w++) weeks.push(w);
+    const ks = Object.keys(P.sundays || {}).map(Number).sort((a, b) => a - b);
+    const sun = w => {
+      if (P.sundays[w]) return P.sundays[w];
+      const k = ks.filter(x => x < w).pop(); if (k == null) return null;
+      const d = new Date(P.sundays[k] + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + 7 * (w - k)); return d.toISOString().slice(0, 10);
+    };
+    const x = D.injuryImpact("7021", rec, P, { weeks, lastReg, sun, pos: "RB", statusWeights: SW });
+    const o = { ret: rec.ret, t: rec.t, s: rec.s, gd14: (P.gameDates && P.gameDates[14] || {}).PIT || null,
+      out: x.outWeeks, gd: x.gameDayWeeks, ww14: x.weekWeight[14], weight: x.weight };
+    // The live loss plan: his row's week-14 lineup drop (full weight) and what is charged.
+    const plan = window.__PLAN;
+    const T = plan && plan.loss ? [...plan.loss.byTeam.values()].find(T => T.rows.some(r => String(r.pid) === "7021")) : null;
+    if (T) {
+      const r = T.rows.find(r => String(r.pid) === "7021"), pl = T.players.get(r.pid);
+      o.plan = { W0: plan.W0, out: r.outWeeks, gd: r.gameDayWeeks, ww14: r.weekWeight[14], raw14: (r.perWeek || {})[14] ?? null,
+        scale: r.scale, charged14: pl ? (pl.pts.get(14) || 0) : null, charged: r.charged, rowLost: D.injuryRowLost(r),
+        starter: r.starter, wouldStart: r.wouldStart, perWeek: r.perWeek };
+    }
+    // His real projections and record in a lineup he anchors (one RB slot, no backup):
+    // the week-14 lineup drop is his projection, charged × 0.25.
+    const TI = D.teamInjuryImpact({ roster_id: 0, starters: ["7021"], players: ["7021"], reserve: [], taxi: [] }, { 7021: rec }, P,
+      { weeks, lastReg, sun, statusWeights: SW, slots: ["RB", "BN"], player: pid => ({ n: "Rico Dowdle", p: "RB", t: "PIT" }) });
+    const s = TI.rows[0];
+    o.solo = { raw14: (s.perWeek || {})[14] ?? null, raw13: (s.perWeek || {})[13] ?? null, ww14: s.weekWeight[14], ww13: s.weekWeight[13],
+      byWeek14: TI.byWeek[14] ?? null, byWeek13: TI.byWeek[13] ?? null, pricing: s.pricing, totalROS: TI.totalROS };
+    // Every rostered injured player with a derived date: no game-day week (file records and the live plan).
+    const rost = await fetch("rosters.json", { cache: "no-cache" }).then(r => r.json()).catch(() => ({ map: {} }));
+    const rm = rost.map || {};
+    o.derived = Object.entries(inj.map || {}).filter(([pid, r]) => r && r.s && r.retDerived && rm[pid]).map(([pid, r]) => {
+      const y = D.injuryImpact(pid, { ...r, t: r.t || rm[pid].t }, P, { weeks, lastReg, sun, statusWeights: SW });
+      return { pid, n: r.n, t: r.t || rm[pid].t, ret: r.ret, out: y.outWeeks.join(","), gd: y.gameDayWeeks.join(",") };
+    });
+    o.planDerivedGd = plan && plan.loss ? [...plan.loss.byTeam.values()].flatMap(T => T.rows)
+      .filter(r => r.retDerived && (r.gameDayWeeks || []).length).map(r => r.name) : null;
+    o.planDerived = plan && plan.loss ? [...plan.loss.byTeam.values()].flatMap(T => T.rows).filter(r => r.retDerived).length : null;
+    return o;
+  });
+  {
+    const r = rico, p = r.plan;
+    const S = r.solo || {};
+    const nums = (p ? `live plan: week-14 raw lineup loss ${p.raw14} × weight ${p.ww14} × scale ${p.scale} = charged ${p.charged14} pts`
+      + ` (row total charged ${p.rowLost}; starter ${p.starter}, wouldStart ${p.wouldStart})` : "no live plan row")
+      + ` · one-RB lineup: week-14 raw ${S.raw14} × ${S.ww14} = ${S.byWeek14}; week-13 raw ${S.raw13} × ${S.ww13} = ${S.byWeek13}`;
+    console.log(`  info Rico Dowdle (PIT, ret ${r.ret}): ${nums}`);
+    console.log(`  info rostered injured with retDerived: ${(r.derived || []).map(x => `${x.n} (${x.t}, ret ${x.ret}, out [${x.out}])`).join("; ") || "none"}`);
+    check("game date (real): no rostered injured player with a derived date (retDerived) has a game-day week (file records and the live plan)",
+      Array.isArray(r.derived) && r.derived.every(x => x.gd === "") && Array.isArray(r.planDerivedGd) && r.planDerivedGd.length === 0,
+      JSON.stringify({ file: r.derived, planGd: r.planDerivedGd, planDerived: r.planDerived }));
+    check("game date (real): Rico Dowdle returns on PIT's Monday week-14 game -> week 14 game day at 0.25, week 13 out, week 15 not out",
+      !r.missing && r.ret === "2026-12-14" && r.gd14 === "2026-12-14" && r.gd.includes(14) && r.out.includes(14)
+      && r.ww14 === 0.25 && r.out.includes(13) && !r.out.includes(15),
+      `${JSON.stringify(r)} · ${nums}`);
+    // His real roster: the charge is 0.25 × his week-14 lineup drop (0 when a teammate covers him healthy).
+    check("game date (real): Rico's live-plan week-14 charge = 0.25 × his full-weight week-14 lineup loss (× scale)",
+      !!p && p.gd.includes(14) && p.ww14 === 0.25 && p.raw14 != null && (p.raw14 > 0) === (p.charged14 > 0)
+      && Math.abs(p.charged14 - p.raw14 * 0.25 * p.scale) < 1e-9, `${JSON.stringify(p)} · ${nums}`);
+    check("game date (real): Rico in a lineup he anchors -> week-14 charge > 0 = 0.25 × lineup loss; week 13 at full weight",
+      S.pricing === "lineup-delta" && S.raw14 > 0 && S.ww14 === 0.25 && Math.abs(S.byWeek14 - S.raw14 * 0.25) < 1e-9
+      && S.raw13 > 0 && S.ww13 === r.weight && Math.abs(S.byWeek13 - S.raw13 * r.weight) < 1e-9, nums);
+  }
+
+  // Builder: data/projections.json gameDates, and the pure window filter (game-dates.mjs).
+  {
+    const fs = await import("node:fs");
+    const GD = await import("./game-dates.mjs");
+    const PJ = JSON.parse(fs.readFileSync(join(ROOT, "data", "projections.json"), "utf8"));
+    const bad = [];
+    for (const [w, s] of Object.entries(PJ.sundays || {})) {
+      const g = (PJ.gameDates || {})[w];
+      if (!g || !Object.keys(g).length) { bad.push(`week ${w}: none`); continue; }
+      for (const [t, d] of Object.entries(g)) if (!GD.inGameWindow(d, s)) bad.push(`${w} ${t} ${d} vs Sunday ${s}`);
+    }
+    check("game dates (build): projections.json has gameDates for every week in sundays, each inside Thu..Mon, PIT week 14 = 2026-12-14",
+      bad.length === 0 && ((PJ.gameDates || {})[14] || {}).PIT === "2026-12-14", `${bad.slice(0, 5).join("; ")} · PIT14 ${((PJ.gameDates || {})[14] || {}).PIT}`);
+    const sched = [
+      { week: 6, date: "2026-10-13", home: "TUE", away: "TUX" },   // Tuesday before: outside
+      { week: 6, date: "2026-10-15", home: "THU", away: "WSH" },   // Thursday: kept, WSH -> WAS
+      { week: 6, date: "2026-10-16", home: "FRI", away: "FRX" },   // Friday: kept
+      { week: 6, date: "2026-10-18", home: "SUN", away: "THU" },   // THU's second game: earliest kept
+      { week: 6, date: "2026-10-19", home: "MON", away: "MOX" },   // Monday: kept
+      { week: 6, date: "2026-10-20", home: "TUL", away: "TUY" },   // Tuesday after: outside
+      { week: 9, date: "2026-11-08", home: "SUN", away: "MON" },   // week not in sundays
+    ];
+    const got = GD.gameDatesFor(sched, { 6: "2026-10-18", 7: "2026-10-25" });
+    const want = { 6: { THU: "2026-10-15", WAS: "2026-10-15", FRI: "2026-10-16", FRX: "2026-10-16", SUN: "2026-10-18", MON: "2026-10-19", MOX: "2026-10-19" }, 7: {} };
+    const norm = o => JSON.stringify(Object.fromEntries(Object.entries(o).map(([w, g]) => [w, Object.fromEntries(Object.entries(g).sort())])));
+    check("game dates (builder): Thu..Mon window kept, Tuesday games dropped, earliest of two kept, WSH -> WAS, other weeks ignored",
+      norm(got) === norm(want) && JSON.stringify(GD.gameDatesFor(null, { 6: "2026-10-18" })) === '{"6":{}}', norm(got));
+  }
   // Live remaining-roster pricing on synthetic teams (slots supplied).
   const ld = await page.evaluate(() => {
     const D = window.__DFFL;

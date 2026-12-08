@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-08T02:32:08.036Z",
+ "generated": "2026-12-08T03:41:58.068Z",
  "week": 13,
  "entries": {
   "421": {
@@ -62,6 +62,7 @@
    "retWeeks": null,
    "retSource": "report",
    "retEstimated": false,
+   "retDerived": true,
    "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
    "retChecked": "2026-12-02"
   },
@@ -83,6 +84,7 @@
    "retWeeks": null,
    "retSource": "report",
    "retEstimated": false,
+   "retDerived": true,
    "retNote": "https://www.espn.com/nfl/player/_/id/3126486/deebo-samuel-sr — Hamstring strain. Shanahan: miss at least a couple weeks; SF bye Week 8, return Week 9 likely. Consensus: matches audit; uncertain (audit tiebreak wk 13).",
    "retChecked": "2026-12-05"
   },
@@ -93,18 +95,19 @@
    "retWeeks": null,
    "retSource": "report",
    "retEstimated": false,
+   "retDerived": true,
    "retNote": "consensus.mjs — Consensus: matches audit; uncertain (audit tiebreak wk 13).",
    "retChecked": "2026-12-06"
   },
   "7021": {
    "n": "Rico Dowdle",
    "s": "Out",
-   "ret": "2026-12-06",
+   "ret": "2026-12-14",
    "retWeeks": null,
    "retSource": "report",
    "retEstimated": false,
-   "retNote": "https://www.nbcsports.com/fantasy/football/news/2026-nfl-week-6-injury-report-updates-on-lamar-jackson-david-montgomery-treveyon-henderson-and-more — Dislocated toe. Missed 3 straight; ESPN Q Week 6. Consensus: matches audit; consensus.",
-   "retChecked": "2026-10-15"
+   "retNote": "https://www.espn.com/nfl/injuries — Concussion (Week 13, Dec 6 vs HOU). ESPN: Questionable, return date 2026-12-14 (Week 14 at JAX, Monday night); must clear the five-step protocol. Sleeper lists Out.",
+   "retChecked": "2026-12-07"
   },
   "8112": {
    "n": "Drake London",
@@ -195,6 +198,7 @@
    "retWeeks": null,
    "retSource": "report",
    "retEstimated": false,
+   "retDerived": true,
    "retNote": "consensus.mjs — Consensus: matches audit; uncertain (audit tiebreak wk 13).",
    "retChecked": "2026-12-05"
   },
@@ -205,6 +209,7 @@
    "retWeeks": null,
    "retSource": "report",
    "retEstimated": false,
+   "retDerived": true,
    "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
    "retChecked": "2026-12-02"
   },
@@ -212,11 +217,11 @@
    "n": "Puka Nacua",
    "s": "IR",
    "ret": null,
-   "retWeeks": 4,
+   "retWeeks": 99,
    "retSource": "report",
-   "retEstimated": false,
-   "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
-   "retChecked": "2026-11-13",
+   "retEstimated": true,
+   "retNote": "https://www.espn.com/nfl/story/_/id/50556613/sources-rams-puka-nacua-4-5-months-recovery — Complete MCL tear (plus PCL sprain, turf toe), surgery Nov 17; IR Nov 12. Schefter (Nov 21): 4-5 month recovery, misses the rest of the season including the playoffs. McVay (Nov 25): 'his season is over'. Rest of season.",
+   "retChecked": "2026-12-07",
    "irSince": 10
   },
   "9501": {
@@ -236,6 +241,7 @@
    "retWeeks": null,
    "retSource": "report",
    "retEstimated": false,
+   "retDerived": true,
    "retNote": "https://www.rotowire.com/football/player/tank-dell-16935 — Knee (rehab of Dec 2024 ACL/MCL/LCL tear; IR-designated to return Oct 7). 21-day window opened Oct 7; RotoWire est. return Oct 18 (Week 6), SI suggests possibly Week 9 after HOU bye. Sleeper body part is the old injury. Counted Week 6 only. Consensus: matches audit; consensus.",
    "retChecked": "2026-10-14"
   },
@@ -246,6 +252,7 @@
    "retWeeks": null,
    "retSource": "report",
    "retEstimated": false,
+   "retDerived": true,
    "retNote": "https://www.nbcsports.com/fantasy/football/news/2026-nfl-week-6-injury-report-updates-on-lamar-jackson-david-montgomery-treveyon-henderson-and-more — Hamstring soreness. MIN bye Week 6; ESPN return Oct 25. 0 games. Consensus: matches audit; consensus.",
    "retChecked": "2026-11-24"
   },
@@ -278,6 +285,7 @@
    "retWeeks": null,
    "retSource": "report",
    "retEstimated": false,
+   "retDerived": true,
    "retNote": "https://www.nbcsports.com/fantasy/football/news/2026-nfl-week-6-injury-report-updates-on-lamar-jackson-david-montgomery-treveyon-henderson-and-more — Hamstring strain (Grade 2). Reportedly aiming to return Week 6; Sleeper Out, ESPN Q. Week 6 may be 0. Consensus: matches audit; consensus.",
    "retChecked": "2026-10-14"
   },
@@ -308,6 +316,7 @@
    "retWeeks": null,
    "retSource": "report",
    "retEstimated": false,
+   "retDerived": true,
    "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
    "retChecked": "2026-11-29"
   },
@@ -318,6 +327,7 @@
    "retWeeks": null,
    "retSource": "report",
    "retEstimated": false,
+   "retDerived": true,
    "retNote": "consensus.mjs — Consensus: matches audit; uncertain (audit tiebreak wk 13).",
    "retChecked": "2026-12-05"
   },
@@ -328,6 +338,7 @@
    "retWeeks": null,
    "retSource": "report",
    "retEstimated": false,
+   "retDerived": true,
    "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
    "retChecked": "2026-12-05"
   },
@@ -338,6 +349,7 @@
    "retWeeks": null,
    "retSource": "report",
    "retEstimated": false,
+   "retDerived": true,
    "retNote": "https://www.espn.com/nfl/player/_/id/4711533/ollie-gordon-ii — Undisclosed (brief exit). ESPN lists Active; MIA bye Week 6. 0 games. Consensus: matches audit; consensus.",
    "retChecked": "2026-10-14"
   },
@@ -369,6 +381,7 @@
    "retWeeks": null,
    "retSource": "report",
    "retEstimated": false,
+   "retDerived": true,
    "retNote": "https://www.espn.com/nfl/player/_/id/4685702/quinshon-judkins — Ankle/foot tweak (walking boot). Monken: day-to-day, not ruled out for Week 6. Q = coming week only. Consensus: matches audit; consensus.",
    "retChecked": "2026-10-18"
   },
@@ -400,6 +413,7 @@
    "retWeeks": null,
    "retSource": "report",
    "retEstimated": false,
+   "retDerived": true,
    "retNote": "https://www.nbcsports.com/fantasy/football/news/2026-nfl-week-6-injury-report-updates-on-lamar-jackson-david-montgomery-treveyon-henderson-and-more — High-ankle sprain. Eligible Week 6 but not activated, week-to-week; no practice report yet. Consensus: matches audit; consensus.",
    "retChecked": "2026-11-28"
   },
@@ -410,6 +424,7 @@
    "retWeeks": null,
    "retSource": "report",
    "retEstimated": false,
+   "retDerived": true,
    "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
    "retChecked": "2026-11-23",
    "irSince": 9
