@@ -44,18 +44,12 @@
     },
     "4454": {
       "kind": "report",
-      "source": "consensus.mjs",
-      "weeks_list": [
-        9,
-        10,
-        11,
-        12,
-        13
-      ],
-      "weeks": 5,
-      "checked": "2026-11-04",
-      "flag": "consensus",
-      "note": "Consensus: matches audit; consensus."
+      "weeks": "season",
+      "source": "https://www.azcardinals.com/news/jeremiyah-love-kendrick-bourne-placed-on-injured-reserve",
+      "checked": "2026-11-07",
+      "flag": "uncertain",
+      "override": "approved 2026-11-07: rest of season through fantasy playoffs (no date); https://www.azcardinals.com/news/jeremiyah-love-kendrick-bourne-placed-on-injured-reserve",
+      "note": "Broken leg; coach fears season-ending. Rest of season is approved conservative pricing, uncertain, not a confirmed diagnosis."
     },
     "4866": {
       "kind": "report",
@@ -70,17 +64,12 @@
     },
     "4881": {
       "kind": "report",
-      "weeks": 4,
-      "weeks_list": [
-        9,
-        10,
-        11,
-        12
-      ],
-      "source": "https://www.nbcsports.com/fantasy/football/news/2026-nfl-week-6-injury-report-updates-on-lamar-jackson-david-montgomery-treveyon-henderson-and-more",
-      "checked": "2026-11-03",
-      "note": "Ankle sprain (left). Minter unsure he practices Wednesday; ESPN Q Week 6. Coming week only. Consensus: matches audit; consensus.",
-      "flag": "consensus"
+      "weeks": "season",
+      "source": "https://www.baltimoreravens.com/news/lamar-jackson-tyler-huntley-injured-reserve-austin-reed-adisa-isaac-jake-moody",
+      "checked": "2026-11-07",
+      "flag": "uncertain",
+      "override": "approved 2026-11-07: rest of season through fantasy playoffs (no date); https://www.baltimoreravens.com/news/lamar-jackson-tyler-huntley-injured-reserve-austin-reed-adisa-isaac-jake-moody",
+      "note": "Right thumb; IR, minimum 4 games, possible season absence. Rest of season is approved conservative pricing, uncertain, not a confirmed season-ending diagnosis."
     },
     "4943": {
       "kind": "report",
@@ -217,17 +206,12 @@
     },
     "6904": {
       "kind": "report",
-      "source": "consensus.mjs",
-      "weeks_list": [
-        6,
-        7,
-        8,
-        9
-      ],
-      "weeks": 4,
-      "checked": "2026-10-18",
+      "weeks": "season",
+      "source": "https://www.espn.com/nfl/story/_/id/50218378/eagles-jalen-hurts-season-due-blood-clots-lungs",
+      "checked": "2026-11-07",
       "flag": "consensus",
-      "note": "Consensus: matches audit; consensus."
+      "override": "approved 2026-11-07: rest of season through fantasy playoffs (no date); https://www.espn.com/nfl/story/_/id/50218378/eagles-jalen-hurts-season-due-blood-clots-lungs",
+      "note": "Blood clots in lungs; expected season absence, anticoagulants at least 3 months. Rest of season."
     },
     "7002": {
       "kind": "report",
@@ -668,21 +652,12 @@
     },
     "12508": {
       "kind": "report",
-      "weeks": 8,
-      "weeks_list": [
-        6,
-        7,
-        9,
-        10,
-        11,
-        12,
-        13,
-        14
-      ],
-      "source": "https://www.giants.com/news/jaxson-dart-to-miss-rest-of-regular-season-jameis-winston-to-start-quarterback-injury-john-harbaugh",
-      "checked": "2026-10-14",
-      "note": "Knee MCL/PCL/meniscus surgery. Out rest of regular season; playoff return 'a bit ambitious' (4-6 month recovery) - playoffs 15-17 arguably also out. Consensus: matches audit; consensus.",
-      "flag": "consensus"
+      "weeks": "season",
+      "source": "https://www.nfl.com/news/giants-qb-jaxson-dart-season-ending-knee-surgery",
+      "checked": "2026-11-07",
+      "flag": "consensus",
+      "override": "approved 2026-11-07: rest of season through fantasy playoffs (no date); https://www.nfl.com/news/giants-qb-jaxson-dart-season-ending-knee-surgery",
+      "note": "Season-ending knee surgery, 4-6 month recovery; an NFL postseason return is possible, not a fantasy-playoff one. Rest of season."
     },
     "12509": {
       "kind": "report",
