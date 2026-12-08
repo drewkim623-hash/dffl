@@ -34,6 +34,7 @@ import { writeFile, readFile } from "fs/promises";
 import { fetchJSON } from "./fetch-json.mjs";
 import { effectiveWeek } from "./effective-week.mjs";
 import { hurtFallback } from "./hurt-fallback.mjs";
+import { weekSundays } from "./week-dates.mjs";
 
 const SRC = "https://api.sleeper.app/v1/players/nfl";
 const ESPN = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/injuries";
@@ -254,18 +255,13 @@ try {
     .reduce((s, [k, v]) => s + (Object.hasOwn(scoring, k) ? Number(v) * Number(scoring[k]) || 0 : 0), 0);
 
   // Each week's Sunday, from the season's first Sunday. The tab counts a week as
-  // missed when its Sunday is before ESPN's return date.
-  const start = new Date(`${state.season_start_date}T12:00:00Z`);
-  start.setUTCDate(start.getUTCDate() + ((7 - start.getUTCDay()) % 7));
-  const sundayOf = w => {
-    const d = new Date(start.getTime());
-    d.setUTCDate(d.getUTCDate() + 7 * (w - 1));
-    return d.toISOString().slice(0, 10);
-  };
+  // missed when its Sunday is before ESPN's return date. Every regular-season
+  // week and the 3 playoff weeks, projections or not: injury-returns.mjs dates
+  // old hand entries and IR stints by them.
+  const sundays = weekSundays(state.season_start_date, 1, pws + 2);
 
-  const weeks = {}, sundays = {}, missing = {};
+  const weeks = {}, missing = {};
   for (let w = current; w <= pws - 1; w++) {
-    sundays[w] = sundayOf(w);
     const rows = await fetchJSON(`https://api.sleeper.app/projections/nfl/${season}/${w}?season_type=regular`,
       { label: `projections/${w}` }).catch(e => { console.warn(e.message); return null; });
     // An unpublished week is left out entirely; the tab falls back to each
@@ -289,7 +285,8 @@ try {
       "Written by build-injuries.mjs. Sleeper's weekly projections (api.sleeper.app/projections) "
       + "for every DFFL-rostered player, from the effective current week through the last "
       + "regular-season week (playoff_week_start - 1), each scored with this league's "
-      + "scoring_settings. weeks[w][pid] = projected points; sundays[w] = that week's Sunday. "
+      + "scoring_settings. weeks[w][pid] = projected points; sundays[w] = that week's Sunday, every "
+      + "regular-season week and the playoff weeks, whether or not projections exist for it. "
       + "Read by the Injuries tab's projected points lost.",
     generated: new Date().toISOString(),
     season,
