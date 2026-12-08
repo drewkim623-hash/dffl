@@ -2199,7 +2199,11 @@ for (const [hash, hostSel, head] of [["playoff-path", "#byePathHost", /Path to a
   // and its only percentages are the simulation's ("Bye N% in the sim").
   const drawn = await direct.waitForFunction(() => document.body.dataset.pathsDetail === "1" || document.body.dataset.pathsReady === "empty" || document.body.dataset.pictureReady === "error", null, { timeout: 180000 })
     .then(() => direct.evaluate(([sel, src]) => {
-      const h = document.querySelector(sel), txt = h ? h.textContent : "";
+      // Path-to-Playoffs chance markup ([data-chance]: every figure from fmtChance, checked in its own group)
+      // and the realism legend are taken out of a copy first; what's left may only carry the sim's %.
+      const h = document.querySelector(sel), c = h ? h.cloneNode(true) : null;
+      if (c) c.querySelectorAll("[data-chance], .pr-legend").forEach(e => e.remove());
+      const txt = c ? c.textContent : "";
       return { ready: document.body.dataset.pathsReady || null, detail: document.body.dataset.pathsDetail || null, final: document.body.dataset.pathsFinal === "1",
         head: new RegExp(src).test(txt), PS: window.__PATHS !== undefined,
         stray: txt.replace(/(Bye|Playoffs|Bowl bye|Bottom two) [<>]?[\d.]+% in the sim/g, "").match(/[^ ]*%[^ ]*/g) };
@@ -3638,7 +3642,8 @@ for (; pathTries < 6 && pathLive.stale; pathTries++) {
       dupName: [...li.querySelectorAll('[data-req="needs"], .pa-alt, details li')].map(e => [...e.querySelectorAll(".pa-ph")].map(p => p.dataset.who))
         .filter(ns => new Set(ns).size < ns.length).length,
       tooSmall: [...li.querySelectorAll("*")].filter(e => e.offsetParent !== null && parseFloat(getComputedStyle(e).fontSize) < 11).length })),
-    wait: !!ul.querySelector(".pa-wait"), pct: /\d%/.test(ul.textContent),
+    // Percentages outside the Path-to-Playoffs chance markup ([data-chance], every one from fmtChance; checked in its own group).
+    wait: !!ul.querySelector(".pa-wait"), pct: /\d%/.test((() => { const c = ul.cloneNode(true); c.querySelectorAll("[data-chance]").forEach(e => e.remove()); return c.textContent; })()),
     needs: ul.querySelectorAll('[data-req="needs"], [data-req="oneof"], [data-req="all"], [data-req="helps"], [data-req="needs-all"]').length }));
   const longs = [...document.querySelectorAll("#playoffPathHost .pa-long [data-rid]")].map(e => e.dataset.rid);
   const hostText = Object.fromEntries(["playoff", "bye", "bowl"].map(m => [m, (document.querySelector(`#${m}PathHost`) || {}).textContent || ""]));
@@ -3912,7 +3917,7 @@ else {
         cells: [...r.querySelectorAll(":scope > .pa-cells > .pa-c")].map(c => ({ wins: +c.dataset.wins, kind: c.dataset.kind,
           sl: [...c.querySelectorAll(".pa-sl")].map(s => ({ kind: s.dataset.kind, owns: (s.dataset.owns || "").split(" ").filter(Boolean).map(Number) })) })),
         card: r.querySelectorAll(":scope > .pa-x ul.pa-lines[data-rid]").length, hero: !!r.querySelector(":scope > .pa-x .pp-hero"),
-        pcts: (r.textContent.match(/\d%/g) || []).length }));
+        pcts: ((() => { const c = r.cloneNode(true); c.querySelectorAll("[data-chance]").forEach(e => e.remove()); return c.textContent; })().match(/\d%/g) || []).length }));
       const gm = Object.fromEntries([["playoff", "#playoffGamesHost"], ["bowl", "#bowlGamesHost"]].map(([m, s]) => { const h = document.querySelector(s); return [m, h && h.childElementCount ? {
         outer: !!h.querySelector("details.pa-gms[open]"),
         weeks: [...h.querySelectorAll("details.pa-gw[data-wk]")].map(d => ({ wk: +d.dataset.wk, open: d.open })),
@@ -4110,6 +4115,177 @@ else {
       syn.pl === null && syn.root.length === 1 && syn.root[0].g === 1 && syn.root[0].w === 2 && syn.root[0].es.length === 1 && syn.root[0].es[0].race === "bye" && syn.root[0].es[0].str === "must",
       JSON.stringify(syn));
   }
+  await page.click('#tabs button[data-tab="toilet"]');
+}
+
+group("Path to Playoffs: points and how realistic");
+{
+  // Pure functions: the realism buckets (a boundary goes to the higher label) and the percent format.
+  const pure = await page.evaluate(() => {
+    const D = window.__DFFL, rb = (p, l) => D.riskBucket(p, l).word;
+    const gl = D.gameLine({ expected: 120, sd: 24.88 }, { expected: 110, sd: 20 });
+    return {
+      buckets: [[1, true], [1, false], [0.98, false], [0.9799, false], [0.6, false], [0.5999, false], [0.35, false], [0.3499, false], [0.1, false], [0.0999, false], [0.02, false], [0.0199, false], [0, false], [0.99, true]].map(([p, l]) => rb(p, l)),
+      pips: D.PATH_RISK_WORDS.map(w => ({ w, n: (D.rcChip({ "Locked in": 1, "Near lock": 0.99, Likely: 0.8, "Coin flip": 0.5, "Long shot": 0.2, "Very unlikely": 0.05, "Basically impossible": 0.001 }[w], w === "Locked in").match(/<i class="on">/g) || []).length })),
+      fmt: [1, 0.99995, 0.0293, 0.0000004, 0, 0.971, 0.0005, 0.99949].map(D.fmtChance),
+      gl: gl && { sdA: gl.sdA, sdB: gl.sdB, pA: gl.pA },
+      multiWeek: D.pathLinesFor({ remaining: [[0, 1, 13], [2, 3, 14]], teams: [0, 1, 2, 3].map(i => ({ i, rid: i + 1 })) }),
+    };
+  });
+  check("riskBucket: boundaries 0.98 / 0.60 / 0.35 / 0.10 / 0.02 go to the higher label; Locked in only for a locked p of exactly 1",
+    pure.buckets.join("|") === ["Locked in", "Near lock", "Near lock", "Likely", "Likely", "Coin flip", "Coin flip", "Long shot", "Long shot", "Very unlikely", "Very unlikely", "Basically impossible", "Basically impossible", "Near lock"].join("|"), pure.buckets.join("|"));
+  check("realism chips: seven words, pips 6/6/5/4/3/2/1", pure.pips.map(x => `${x.w}:${x.n}`).join() === "Locked in:6,Near lock:6,Likely:5,Coin flip:4,Long shot:3,Very unlikely:2,Basically impossible:1", JSON.stringify(pure.pips));
+  check("fmtChance: 100%, >99.9%, one decimal, <0.1%, 0% only for 0",
+    pure.fmt.join("|") === "100%|>99.9%|2.9%|<0.1%|0%|97.1%|0.1%|99.9%", pure.fmt.join("|"));
+  check("gameLine returns each side's sd (sdA / sdB) alongside its existing fields", !!pure.gl && pure.gl.sdA === 24.88 && pure.gl.sdB === 20 && pure.gl.pA > 0.5 && pure.gl.pA < 1, JSON.stringify(pure.gl));
+  check("no chances when the remaining games span two weeks (phase 1 is the last week only)", pure.multiWeek === null, JSON.stringify(pure.multiWeek));
+
+  await page.click('#tabs button[data-tab="playoff-path"]');
+  await page.waitForFunction(() => document.body.dataset.pathsDetail === "1" && document.body.dataset.pathChances, null, { timeout: 180000 }).catch(() => {});
+  const st = await page.evaluate(() => ({ ch: document.body.dataset.pathChances || null, final: document.body.dataset.pathsFinal === "1" }));
+  if (st.ch !== "1") {
+    console.log(`  (live chances not shown: ${st.final ? "season over" : st.ch === "none" ? "no game lines for a single remaining week" : "never finished"} — the tab renders as before)`);
+    const plain = await page.evaluate(() => ({ rc: document.querySelectorAll("#playoffPathHost .rc, #playoffPathHost .pr-sb, #byePathHost .rc").length }));
+    check("without chances the playoff path tab carries no realism markup", plain.rc === 0, JSON.stringify(plain));
+  } else {
+    const L = await page.evaluate(async () => {
+      const D = window.__DFFL, PS = window.__PATHS, PP = window.__PICTURE.full, C = D.pathChancesNow(PS, PP), host = document.querySelector("#playoffPathHost");
+      const nm = i => ((host.querySelector(`.pa-row[data-rid="${PS.teams[i].rid}"] .pa-rb .pp-nm`) || {}).textContent || String(PS.teams[i].rid));
+      const words = new Set(D.PATH_RISK_WORDS), pipsOf = { "Locked in": 6, "Near lock": 6, Likely: 5, "Coin flip": 4, "Long shot": 3, "Very unlikely": 2, "Basically impossible": 1 };
+      const rows = [...host.querySelectorAll(".pa-row[data-rid]")].map(r => {
+        const sb = r.querySelector(":scope > .pr-strip .pr-sb"), rb = r.querySelector(".pa-rb");
+        return { rid: r.dataset.rid, tier: r.dataset.tier, strip: !!sb, sbH: sb ? sb.getBoundingClientRect().height : 0, rbH: rb.getBoundingClientRect().height,
+          ctl: sb ? sb.getAttribute("aria-controls") : null, rbCtl: rb.getAttribute("aria-controls"), sbExp: sb ? sb.getAttribute("aria-expanded") : null, rbExp: rb.getAttribute("aria-expanded"),
+          text: sb ? sb.textContent.trim() : "" };
+      });
+      const chips = [...document.querySelectorAll("#playoffPathHost .rc, #byePathHost .rc")].map(c => ({ w: c.textContent.trim(), on: c.querySelectorAll(".pips i.on").length, all: c.querySelectorAll(".pips i").length }));
+      const badChips = chips.filter(c => !words.has(c.w) || c.on !== pipsOf[c.w] || c.all !== 6);
+      const fmtRe = /^(100%|>99\.9%|<0\.1%|0%|\d{1,2}\.\d%)$/;
+      const badPct = [...document.querySelectorAll("#playoffPathHost .pr-p, #byePathHost .pr-p")].map(e => e.textContent.trim()).filter(t => !fmtRe.test(t));
+      const badLine = [...document.querySelectorAll("#playoffPathHost .pr-chance")].map(e => e.textContent.trim()).filter(t => !fmtRe.test(t.replace(/ chance$/, "")));
+      // Long-shot toggles: hidden by default, named, 44px+, and they open and close.
+      const lts = [...document.querySelectorAll("#playoffPathHost .pr-lt, #byePathHost .pr-lt")];
+      const ltBad = [];
+      for (const b of lts) {
+        const t = document.getElementById(b.getAttribute("aria-controls") || "");
+        // The label is .pr-ltx (the button's own text also carries the › chevron).
+        const lab = ((b.querySelector(".pr-ltx") || {}).textContent || "").trim();
+        if (!t || b.getAttribute("aria-expanded") !== "false" || !t.hidden || !/^Show long shots \(\d+\)$/.test(lab))
+          ltBad.push(`initial ${b.getAttribute("aria-controls")}: expanded ${b.getAttribute("aria-expanded")}, hidden ${t ? t.hidden : "no block"}, "${lab}"`);
+      }
+      const t0 = Date.now();
+      const again = await D.pathChances(PS, PP, D.pathLinesFor(PS), PS._det);
+      const ms = Date.now() - t0;
+      const same = C.keys.every(k => C[k].every((T, i) => T.pIn === again[k][i].pIn && T.lines.every((x, q) => x.pInL === again[k][i].lines[q].pInL)));
+      // Record lines add up to the team's chance: Σ P(record) · P(in | record) = P(in).
+      const sumBad = [];
+      for (const k of C.keys) C[k].forEach((T, i) => { const s = T.lines.reduce((a, x) => a + x.pL * x.pInL, 0); if (T.lines.length && Math.abs(s - T.pIn) > 1e-6 && T.pIn > 1e-6 && T.pIn < 1 - 1e-6) sumBad.push(`${k} ${nm(i)} ${s} vs ${T.pIn}`); });
+      // Result-only chances are exact: two different games, either one, is 1 − (1 − p)(1 − q).
+      const rem = PS.remaining, l1 = [0, rem[0][0]], l2 = rem.length > 1 ? [1, rem[1][1]] : null;
+      const uOk = !l2 || Math.abs(C.union([[l1], [l2]]) - (1 - (1 - C.pLit(l1)) * (1 - C.pLit(l2)))) < 1e-12;
+      // Every points need's gap is the real points-for gap.
+      const pf = PP.pathIn.teams.map(t => t.pf), gapBad = [];
+      const ways = [];
+      for (const k of C.keys) C[k].forEach((T, i) => T.lines.forEach(x => x.ways.forEach(w => {
+        if (w.gauge && Math.abs(w.gauge.need - Math.abs(pf[w.gauge.r] - pf[i])) > 1e-9) gapBad.push(`${nm(i)} v ${nm(w.gauge.r)}`);
+        if (k === "playoff") ways.push({ team: nm(i), line: x.kx, level: w.level.map(nm), lits: w.lits.map(([g, z]) => `${nm(z)} wins g${g}`), pW: w.pW, inW: w.inW, inCond: w.inCond, real: w.real,
+          rival: w.gauge ? nm(w.gauge.r) : null, need: w.gauge ? w.gauge.need : null, alone: w.gauge ? w.gauge.alone : null, given: w.gauge ? w.gauge.given : null, set: w.best ? w.best.set.map(nm) : null });
+      })));
+      const sims = PS.teams.map((_, i) => ({ team: nm(i), ours: C.playoff[i].pIn, sim: PP.rows[i].playoff, lines: C.playoff[i].lines.map(x => ({ kx: x.kx, wins: PS._det.playoff[i][x.kx].wins, pL: x.pL, pInL: x.pInL, pts: x.qL / (x.pL || 1) })) }));
+      const hostTxt = ["#playoffPathHost", "#byePathHost"].map(s => (document.querySelector(s) || {}).textContent || "").join(" ");
+      const longTier = [...document.querySelectorAll('#playoffPathHost .pa-tier[data-tier="long"] > .pp-eye, #byePathHost .pa-tier[data-tier="long"] > .pp-eye')].map(e => e.textContent.trim());
+      // Spots: every outcome seeds exactly playoffTeams teams in (and `byes` byes), so the chances add up to them;
+      // the teams not locked in share what the locked ones leave open.
+      const spots = C.keys.map(k => { const want = k === "bye" ? PP.rules.byes : PP.rules.playoffTeams, all = C[k].reduce((s, T) => s + T.pIn, 0);
+        const locked = C[k].filter(T => T.locked).length, open = C[k].filter(T => !T.locked && T.pIn > 0);
+        return { k, want, all, open: want - locked, openSum: open.reduce((s, T) => s + T.pIn, 0), who: open.map(T => `${nm(C[k].indexOf(T))} ${(T.pIn * 100).toFixed(2)}%`).join(", ") }; });
+      return { spots, rows, nChips: chips.length, badChips, badPct, badLine, nLt: lts.length, ltBad, same, ms, sumBad, uOk, gapBad, ways, sims, longTier,
+        whoever: /whoever it ends level with/.test(hostTxt), games: rem.map(([a, b], g) => `${nm(a)} ${C.lines.exp[a].toFixed(1)}±${C.lines.sd[a].toFixed(2)} v ${nm(b)} ${C.lines.exp[b].toFixed(1)}±${C.lines.sd[b].toFixed(2)} · ${nm(a)} win ${(C.lines.pA[g] * 100).toFixed(1)}%`) };
+    });
+    console.log(`  game lines used: ${L.games.join(" | ")}`);
+    for (const s of L.sims.filter(s => s.ours > 0 && s.ours < 1)) console.log(`  ${s.team}: in ${(s.ours * 100).toFixed(2)}% (sim ${(s.sim * 100).toFixed(2)}%) · ${s.lines.map(x => `${x.wins}W: ${(x.pL * 100).toFixed(1)}% of the time, in ${(x.pInL * 100).toFixed(2)}% from there (down to points ${(x.pts * 100).toFixed(1)}%)`).join(" · ")}`);
+    for (const w of L.ways) console.log(`  way ${w.team} line ${w.line}: level ${w.level.join("/")} [${w.lits.join(", ")}] p ${(w.pW * 100).toFixed(2)}% in-and-this ${(w.inW * 100).toFixed(3)}% in|way ${(w.inCond * 100).toFixed(1)}% realistic-event ${(w.real * 100).toFixed(3)}% · deciding ${w.set ? w.set.join("+") : "-"} (key ${w.rival}, gap ${w.need == null ? "-" : w.need.toFixed(2)}, alone ${w.alone == null ? "-" : (w.alone * 100).toFixed(1)}%, given ${w.given == null ? "-" : (w.given * 100).toFixed(1)}%)`);
+    for (const r of L.rows.filter(r => r.strip)) console.log(`  strip ${r.rid}: ${r.text}`);
+    const contenders = L.rows.filter(r => r.tier !== "lock" && r.tier !== "out");
+    check("live: every contender row (not clinched, not out) has a 48px+ strip button that controls the same card as the row, in step with it; clinched and out rows have none",
+      contenders.every(r => r.strip && r.sbH >= 48 && r.ctl === r.rbCtl && r.sbExp === r.rbExp) && L.rows.filter(r => r.tier === "lock" || r.tier === "out").every(r => !r.strip),
+      JSON.stringify(L.rows.filter(r => (r.tier !== "lock" && r.tier !== "out") !== r.strip || (r.strip && (r.sbH < 48 || r.ctl !== r.rbCtl || r.sbExp !== r.rbExp)))));
+    check("live: row buttons are 44px+ tall", L.rows.every(r => r.rbH >= 44), L.rows.filter(r => r.rbH < 44).map(r => `${r.rid} ${r.rbH}`).join(" "));
+    check("live: every realism chip has a word from the seven labels and the matching pips (of 6)", L.nChips > 0 && !L.badChips.length, `${L.nChips} chips ${JSON.stringify(L.badChips.slice(0, 4))}`);
+    check("live: every chance on the cards is in the fmtChance format", !L.badPct.length && !L.badLine.length, [...L.badPct, ...L.badLine].slice(0, 6).join(" | "));
+    check("live: \"Show long shots (n)\" toggles start closed, aria-expanded false, controlling a hidden block", !L.ltBad.length, `${L.nLt} toggles ${L.ltBad.slice(0, 4).join("; ")}`);
+    check("live: chances are seeded (a second run gives identical numbers)", L.same, `${L.ms} ms`);
+    check("live: for every team, Σ P(record) × P(in | record) equals its chance", !L.sumBad.length, L.sumBad.slice(0, 4).join("; "));
+    check("live: the chances add up to the spots — all teams to playoffTeams (byes: the bye count), the contenders to the spots still open (within 0.001)",
+      L.spots.every(s => Math.abs(s.all - s.want) <= 0.001 && Math.abs(s.openSum - s.open) <= 0.001),
+      L.spots.map(s => `${s.k}: all ${s.all.toFixed(5)} / ${s.want}, open ${s.openSum.toFixed(5)} / ${s.open} (${s.who})`).join(" · "));
+    check("live: result-only chances are exact (either of two games = 1 − Π(1 − p))", L.uOk);
+    check("live: every points need is the real points-for gap to the deciding rival", !L.gapBad.length, L.gapBad.slice(0, 4).join("; "));
+    const off = L.sims.filter(s => Math.abs(s.ours - s.sim) > 0.006);
+    check("live: each team's chance is within 0.6 points of the site's sim %", !off.length, off.map(s => `${s.team} ${(s.ours * 100).toFixed(2)} v ${(s.sim * 100).toFixed(2)}`).join("; "));
+    check("live: the rival copy names the deciding rival, never \"whoever it ends level with\"", !L.whoever);
+    check("live: the points-only tier reads \"Down to points\" (not \"Long shot\")", L.longTier.every(t => /^Down to points · \d+$/.test(t)), L.longTier.length ? L.longTier.join(" | ") : "(no points-only tier this week)");
+    // Toggle one long-shot block open and shut.
+    const tog = await page.evaluate(() => {
+      const b = document.querySelector("#playoffPathHost .pr-lt, #byePathHost .pr-lt");
+      if (!b) return null;
+      const x = b.closest(".pa-x"), row = b.closest(".pa-row"), wasHidden = x.hidden;
+      if (wasHidden) row.querySelector(".pa-rb").click();
+      const t = document.getElementById(b.getAttribute("aria-controls"));
+      b.click();
+      const opened = !t.hidden && b.getAttribute("aria-expanded") === "true" && /^Hide long shots/.test(b.textContent.trim()) && b.getBoundingClientRect().height >= 44;
+      b.click();
+      const closed = t.hidden && b.getAttribute("aria-expanded") === "false" && /^Show long shots/.test(b.textContent.trim());
+      if (wasHidden) row.querySelector(".pa-rb").click();
+      return { opened, closed };
+    });
+    check("live: a long-shot toggle is 44px+ and opens / closes its block (aria-expanded and label follow)", tog === null || (tog.opened && tog.closed), tog === null ? "(no long shots this week)" : JSON.stringify(tog));
+    // The strip opens the card like the row does, both buttons in step.
+    const sbt = await page.evaluate(() => {
+      const sb = document.querySelector("#playoffPathHost .pr-sb");
+      if (!sb) return null;
+      const row = sb.closest(".pa-row"), x = row.querySelector(".pa-x"), rb = row.querySelector(".pa-rb"), was = x.hidden;
+      sb.click();
+      const a = { open: !x.hidden === was, rb: rb.getAttribute("aria-expanded"), sb: sb.getAttribute("aria-expanded") };
+      sb.click();
+      return { ...a, back: x.hidden === was, rb2: rb.getAttribute("aria-expanded"), sb2: sb.getAttribute("aria-expanded") };
+    });
+    check("live: the strip button toggles the team's card and keeps the row button's aria-expanded in step", sbt === null || (sbt.open && sbt.back && sbt.rb === sbt.sb && sbt.rb2 === sbt.sb2), JSON.stringify(sbt));
+    // 390px: every card open, every long shot shown — no sideways overflow, nothing under 11px, chip contrast 4.5:1+.
+    const vp1 = page.viewportSize();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(300);
+    const m390 = await page.evaluate(() => {
+      const host = document.querySelector("#playoffPathHost");
+      host.querySelectorAll(".pa-x").forEach(x => { x.hidden = false; });
+      host.querySelectorAll(".pr-long").forEach(x => { x.hidden = false; });
+      const out = [...host.querySelectorAll("*")].filter(e => e.getBoundingClientRect().right > innerWidth + 1).map(e => e.className.baseVal != null ? e.tagName : e.className).slice(0, 6);
+      const prs = [...host.querySelectorAll('.rc, [class*="pr-"]')].filter(e => e.offsetParent !== null || e.closest("svg"));
+      const small = prs.filter(e => !(e instanceof SVGElement) && [...e.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim()) && parseFloat(getComputedStyle(e).fontSize) < 11).map(e => e.className).slice(0, 6);
+      const rgba = s => { const m = s.match(/rgba?\(([^)]+)\)/); if (!m) return [0, 0, 0, 0]; const v = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return [v[0], v[1], v[2], v.length > 3 ? v[3] : 1]; };
+      const over = (top, bot) => { const a = top[3]; return [0, 1, 2].map(k => top[k] * a + bot[k] * (1 - a)).concat(1); };
+      const bgOf = e => { const st = []; for (let n = e; n && n.nodeType === 1; n = n.parentElement) { const c = rgba(getComputedStyle(n).backgroundColor); if (c[3] > 0) st.push(c); if (c[3] >= 1) break; } let b = [11, 7, 16, 1]; for (let k = st.length - 1; k >= 0; k--) b = over(st[k], b); return b; };
+      const lum = c => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+      const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+      const lowC = [...host.querySelectorAll(".rc, .pr-st, .pr-p2, .pr-tog, .pr-chance, .pr-gnote, .pr-gax, .pr-lt, .pr-sum")].filter(e => e.offsetParent !== null).map(e => ({ c: e.className, r: ratio(over(rgba(getComputedStyle(e).color), bgOf(e)), bgOf(e)) })).filter(x => x.r < 4.5).slice(0, 6);
+      return { out, small, lowC, doc: document.documentElement.scrollWidth, inner: innerWidth };
+    });
+    check("live: at 390px the playoff path with every card and long shot open has no sideways overflow", !m390.out.length && m390.doc <= m390.inner, JSON.stringify(m390.out) + ` doc ${m390.doc}/${m390.inner}`);
+    check("live: no realism text under 11px, and chip / new text contrast is 4.5:1 or better", !m390.small.length && !m390.lowC.length, JSON.stringify({ small: m390.small, low: m390.lowC }));
+    // A picture of each contender's opened card at 390 (shot-*.png is git-ignored).
+    for (const r of contenders.slice(0, 4)) {
+      const el = await page.$(`#playoffPathHost .pa-row[data-rid="${r.rid}"]`);
+      if (el) await el.screenshot({ path: join(ROOT, `shot-path-points-${r.rid}.png`) }).catch(() => {});
+    }
+    await page.evaluate(() => { const host = document.querySelector("#playoffPathHost"); host.querySelectorAll(".pr-long").forEach(x => { x.hidden = true; });
+      host.querySelectorAll(".pa-x").forEach(x => { x.hidden = x.closest(".pa-row").querySelector(".pa-rb").getAttribute("aria-expanded") !== "true"; }); });
+    if (vp1) await page.setViewportSize(vp1);
+  }
+  // The toilet-bowl path tab shares renderPaths and must carry none of it.
+  await page.click('#tabs button[data-tab="toilet-path"]');
+  await page.waitForTimeout(300);
+  const bowl = await page.evaluate(() => { const h = document.querySelector("#bowlPathHost"); return h ? h.querySelectorAll('.rc, .pr-strip, .pr-line, .pr-legend, [data-chance]').length : -1; });
+  check("the toilet-bowl path tab has no realism chips, strips or chances", bowl === 0, String(bowl));
   await page.click('#tabs button[data-tab="toilet"]');
 }
 
