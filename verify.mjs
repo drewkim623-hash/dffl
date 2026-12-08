@@ -7366,7 +7366,7 @@ const injData = await injPage.evaluate(async () => {
     const rowT = hostT.querySelector(`.injp[data-pid="${tagPid}"]`);
     pl.retTab = { pid: tagPid, src: rowT && (rowT.querySelector(".rsrc") || {}).textContent, est: !!(rowT && rowT.querySelector(".est")),
       title: rowT && rowT.title };
-    // An exact-week report (weeks_list / dated ret -> retEstimated false) reads "reported".
+    // A report with its own dated ret (retEstimated false) reads "reported".
     const m4 = new Map(map);
     m4.set(tagPid, { ...map.get(tagPid), ret: "2026-11-01", retWeeks: undefined, retWeeksList: undefined, retSource: "report", retEstimated: false, retNote: "synthetic" });
     const hostR = document.createElement("div");
@@ -8191,6 +8191,47 @@ group("Injury odds: healthy optimal minus available remaining roster, weighted b
   check("returns: outlook parser reads season-ending, out until Week N, IR, week-to-week",
     IR.parseOutlook("suffered a season-ending ACL tear").weeks === IR.SEASON && IR.parseOutlook("He is out until Week 9").untilWeek === 9
     && IR.parseOutlook("was placed on IR Tuesday").weeks === 4 && IR.parseOutlook("considered week-to-week").weeks === 2);
+  // Season-ending: the rest of the season over a short undated report and the
+  // defaults; a date (ESPN's, a dated report) and the club's timetable still win.
+  const oneWk = { kind: "report", source: "consensus.mjs", weeks_list: [6], weeks: 1, checked: "2026-10-12" };
+  const seR = IR.resolveReturn({ rec: { s: "IR" }, notes: ["He suffered a season-ending knee injury."], report: oneWk, week: 6, today });
+  const seD = IR.resolveReturn({ rec: { s: "IR" }, notes: ["Out for the rest of the season."], week: 6, today, irSince: 6 });
+  const seT = IR.resolveReturn({ rec: { s: "IR" }, notes: ["season-ending surgery"], report: { kind: "team", weeks: 3, checked: "2026-10-12" }, week: 6, today });
+  const seE = IR.resolveReturn({ rec: { s: "IR", ret: "2026-11-20" }, notes: ["season-ending surgery"], report: oneWk, week: 6, today });
+  check("returns: season-ending outlook -> rest of season over a 1-week report and the IR default; team entry / ESPN's date still win",
+    seR.retWeeks === IR.SEASON && seR.retSource === "espn-outlook" && !seR.ret && seD.retWeeks === IR.SEASON
+      && seT.retSource === "team" && seT.retWeeks === 3
+      // ESPN's date (2026-11-20) now outranks the 1-week report too.
+      && seE.retSource === "espn-return-date" && seE.ret === "2026-11-20" && seE.retEstimated === false,
+    JSON.stringify([seR, seD, seT, seE]));
+  // A report checked before his status changed is ignored and the sources re-read;
+  // one checked on or after the change, or a team entry, still holds.
+  const stOld = IR.resolveReturn({ rec: { s: "IR" }, notes: [], report: oneWk, week: 6, today, irSince: 6, statusSince: "2026-10-13" });
+  const stNew = IR.resolveReturn({ rec: { s: "IR" }, notes: [], report: { ...oneWk, checked: "2026-10-13" }, week: 6, today, statusSince: "2026-10-13" });
+  const stTeam = IR.resolveReturn({ rec: { s: "IR" }, notes: [], report: { kind: "team", weeks: 2, checked: "2026-10-01" }, week: 6, today, statusSince: "2026-10-13" });
+  check("returns: a report checked before the status change is ignored (IR default, noted); a fresh one or a team entry holds",
+    stOld.retSource === "default" && stOld.retWeeks === 4 && /status changed 2026-10-13/.test(stOld.retNote) && !stOld.ret
+      && stNew.retSource === "report" && stTeam.retSource === "team" && stTeam.retWeeks === 2,
+    JSON.stringify([stOld, stNew, stTeam]));
+  {
+    // The CLI stamps statusSince when the status differs from the cached one and carries it after.
+    const { spawnSync } = await import("node:child_process");
+    const fs = await import("node:fs"), os = await import("node:os");
+    const dir = fs.mkdtempSync(join(os.tmpdir(), "inj-sts-"));
+    for (const f of ["injury-returns.mjs", "fetch-json.mjs"]) fs.copyFileSync(join(ROOT, f), join(dir, f));
+    fs.writeFileSync(join(dir, "injuries.json"), JSON.stringify({ map: { 1: { n: "Moved", s: "IR", p: "RB" }, 2: { n: "Same", s: "Out", p: "WR" },
+      3: { n: "Carried", s: "Out", p: "TE" }, 4: { n: "New", s: "Out", p: "QB" } } }));
+    fs.writeFileSync(join(dir, "injury-returns-cache.json"), JSON.stringify({ entries: { 1: { s: "Out" }, 2: { s: "Out" },
+      3: { s: "Out", statusSince: "2026-10-01" } } }));
+    const run = spawnSync(process.execPath, ["injury-returns.mjs"], { cwd: dir, encoding: "utf8", timeout: 60000,
+      env: { ...process.env, ESPN_INJURIES_URL: "http://127.0.0.1:9/injuries" } });
+    const ce = JSON.parse(fs.readFileSync(join(dir, "injury-returns-cache.json"), "utf8")).entries;
+    fs.rmSync(dir, { recursive: true, force: true });
+    const day = new Date().toISOString().slice(0, 10);
+    check("returns CLI: statusSince = today on a status change, carried while it holds, absent when unknown",
+      run.status === 0 && ce[1].statusSince === day && !ce[2].statusSince && ce[3].statusSince === "2026-10-01" && !ce[4].statusSince,
+      JSON.stringify([run.status, ce]));
+  }
 
   const tm = IR.resolveReturn({ rec: { s: "Out", ret: "2026-11-20" }, notes: ["expected to miss 4-6 weeks"],
     report: { kind: "team", weeks: 2, source: "club", checked: "2026-10-12" }, week: 6, today });
@@ -8458,14 +8499,69 @@ group("Injury odds: healthy optimal minus available remaining roster, weighted b
     const r67 = rr({ kind: "report", weeks: 5, unit: "games", weeks_list: [6, 7], checked: "2026-10-14" }, 6);
     const r68 = rr({ kind: "report", weeks: 2, weeks_list: [6, 8], checked: "2026-10-14" }, 6);
     const r0 = rr({ kind: "report", weeks: 3, weeks_list: [], checked: "2026-10-14" }, 6);
-    check("weeks_list: wins over weeks/unit; contiguous -> ret the Sunday after; a gap -> retWeeksList; [] -> not out",
-      r67.ret === "2026-11-01" && r67.retWeeks == null && JSON.stringify(r68.retWeeksList) === "[6,8]" && r0.ret === "2026-10-18",
-      JSON.stringify([r67, r68, r0]));
+    // A report's contiguous weeks_list is retWeeks (no made-up date); the same
+    // list on a kind "team" entry is still the Sunday after. Both charge the
+    // same out weeks: retWeeks from week 6 == (week of the team Sunday) - 6.
+    const r67T = rr({ kind: "team", weeks_list: [6, 7], checked: "2026-10-14" }, 6);
+    const wkOf = d => [6, 7, 8, 9, 10, 11].find(w => sundayOf(w) === d);
+    check("weeks_list (report): wins over weeks/unit; contiguous -> retWeeks, no ret (same out weeks as a team entry's Sunday-after date); a gap -> retWeeksList; [] -> not out",
+      r67.retWeeks === 2 && !r67.ret && r67T.ret === "2026-11-01" && r67T.retEstimated === false && r67.retWeeks === wkOf(r67T.ret) - 6
+        && JSON.stringify(r68.retWeeksList) === "[6,8]" && r0.ret === "2026-10-18",
+      JSON.stringify([r67, r67T, r68, r0]));
     const rRet = rr({ kind: "report", ret: "2026-10-25", checked: "2026-10-14" }, 6);
     const rWk = rr({ kind: "report", weeks: 2, checked: "2026-10-14" }, 6);
-    check("returns: a report with weeks_list or a dated ret is reported (retEstimated false); weeks alone stays estimated",
-      [r67, r68, r0, rRet].every(x => x.retSource === "report" && x.retEstimated === false) && rWk.retEstimated === true,
+    check("returns: only a report's own dated ret is reported (retEstimated false); weeks_list (contiguous, gapped, []) and weeks stay estimated",
+      [r67, r68, r0, rRet, rWk].every(x => x.retSource === "report") && rRet.retEstimated === false
+        && [r67, r68, r0, rWk].every(x => x.retEstimated === true),
       JSON.stringify([r67.retEstimated, r68.retEstimated, r0.retEstimated, rRet.retEstimated, rWk.retEstimated]));
+    // Probe B: week 9, consensus weeks_list [9,10] and no ESPN date -> no firm
+    // Sunday: retWeeks 2, estimated, no ret.
+    const pB = IR.resolveReturn({ rec: { s: "Out", t: "NYJ" }, week: 9, lastReg: 14, sundayOf, today: "2026-11-05",
+      report: { kind: "report", source: "consensus.mjs", flag: "consensus", weeks_list: [9, 10], weeks: 2, checked: "2026-11-05" } });
+    check("returns (probe B): a consensus weeks_list [9,10] at week 9 -> retWeeks 2, retEstimated true, no ret date",
+      pB.retSource === "report" && pB.retWeeks === 2 && pB.retEstimated === true && !("ret" in pB), JSON.stringify(pB));
+  }
+  {
+    // Probe A: ESPN's dated return outranks a report, undated or dated.
+    const t0 = "2026-10-13";
+    const pA = IR.resolveReturn({ rec: { s: "Out", ret: "2026-11-29" }, notes: [], week: 6, today: t0,
+      report: { kind: "report", weeks: 1, source: "beat", checked: "2026-10-12" } });
+    const pAd = IR.resolveReturn({ rec: { s: "Out", ret: "2026-11-29" }, notes: [], week: 6, today: t0,
+      report: { kind: "report", ret: "2026-12-06", source: "beat", checked: "2026-10-12" } });
+    check("returns (probe A): ESPN's dated return beats a one-week undated report and a dated report (espn-return-date, not estimated)",
+      [pA, pAd].every(x => x.ret === "2026-11-29" && x.retSource === "espn-return-date" && x.retEstimated === false && x.retWeeks == null),
+      JSON.stringify([pA, pAd]));
+    // An approved override (non-empty `override`) ranks with the club's
+    // timetable: it beats ESPN's dated return (probe A, without one, loses).
+    const pO = IR.resolveReturn({ rec: { s: "IR", ret: "2026-12-27" }, notes: [], week: 13, today: "2026-12-07",
+      report: { kind: "report", weeks: "season", override: "approved 2026-11-07: rest of season; https://example.com",
+        source: "https://example.com", checked: "2026-11-07" } });
+    check("returns: an approved override (weeks season) beats ESPN's dated return -> retWeeks 99, no ret, retSource report",
+      pO.retWeeks === IR.SEASON && pO.retWeeks === 99 && !("ret" in pO) && pO.retSource === "report", JSON.stringify(pO));
+    // The club's timetable still beats ESPN's date; season-ending prose still loses to it.
+    const tE = IR.resolveReturn({ rec: { s: "Out", ret: "2026-11-29" }, notes: [], week: 6, today: t0,
+      report: { kind: "team", weeks: 2, source: "club", checked: "2026-10-12" } });
+    const sE = IR.resolveReturn({ rec: { s: "IR", ret: "2026-11-29" }, notes: ["He suffered a season-ending injury."], week: 6, today: t0 });
+    check("returns: a team entry beats ESPN's date; season-ending prose loses to ESPN's date",
+      tE.retSource === "team" && tE.retEstimated === false && tE.retWeeks === 2
+        && sE.retSource === "espn-return-date" && sE.ret === "2026-11-29" && sE.retEstimated === false, JSON.stringify([tE, sE]));
+    // Guard: the pricing-estimate fallbacks stay estimated.
+    const fb = [
+      IR.resolveReturn({ rec: { s: "IR" }, notes: [], week: 6, lastReg: 14, today: t0 }),
+      IR.resolveReturn({ rec: { s: "PUP" }, notes: [], week: 6, lastReg: 14, today: t0 }),
+      IR.resolveReturn({ rec: { s: "Out" }, notes: ["He was placed on IR Tuesday."], week: 6, lastReg: 14, today: t0 }),
+      IR.resolveReturn({ rec: { s: "Out" }, notes: ["He is considered week-to-week."], week: 6, lastReg: 14, today: t0 }),
+      IR.resolveReturn({ rec: { s: "IR", bp: "Knee - ACL" }, notes: [], week: 6, lastReg: 14, today: t0 }),
+      IR.resolveReturn({ rec: { s: "IR", bp: "Achilles" }, notes: [], week: 6, lastReg: 14, today: t0 }),
+    ];
+    check("returns: fallbacks (IR 4-wk minimum, PUP, 'placed on IR', week-to-week, ACL/Achilles ROS) stay retEstimated true, no ret",
+      fb.every(x => x.retEstimated === true && !x.ret) && fb[0].retWeeks === 4 && fb[2].retWeeks === 4 && fb[3].retWeeks === 2
+        && fb[4].retWeeks === IR.SEASON && fb[5].retWeeks === IR.SEASON,
+      JSON.stringify(fb.map(x => [x.retSource, x.retWeeks, x.retEstimated])));
+  }
+  {
+    const sundayOf = w => ({ 6: "2026-10-18", 7: "2026-10-25", 8: "2026-11-01", 9: "2026-11-08", 10: "2026-11-15", 11: "2026-11-22" })[w] || null;
+    const rr = (report, week) => IR.resolveReturn({ rec: { s: "Out", t: "NYJ" }, report, week, lastReg: 14, sundayOf, today: "2026-10-14" });
     const old = rr({ kind: "report", weeks_list: [6, 7], checked: "2026-10-14", note: "audit" }, 10);
     const oldW = rr({ kind: "report", weeks: 2, checked: "2026-10-14" }, 10);
     const live = rr({ kind: "report", weeks_list: [6, 11], checked: "2026-10-14" }, 10);
@@ -8526,20 +8622,141 @@ group("Injury odds: healthy optimal minus available remaining roster, weighted b
       JSON.stringify([wrun.status, wrun.stdout.slice(-300), wReport]));
   }
   {
-    // injury-refresh.yml: ±30 min gate, its own concurrency group, Sunday skip
-    // while weekly-data runs, one regenerate-and-retry on a rebase failure, no force push.
+    // injury-refresh.yml: -10..+55 min gate with catch-up slots and a done-already
+    // check, the shared concurrency group, Sunday wait for weekly-data, publish-data.sh.
     const fs = await import("node:fs");
     const y = fs.readFileSync(join(ROOT, ".github", "workflows", "injury-refresh.yml"), "utf8");
     const script = (y.match(/name: Commit anything that changed[\s\S]*$/) || [""])[0];
-    check("injury-refresh.yml: gate within 30 min, shared sleeper-data concurrency group, actions: read + GH_TOKEN",
-      /\[ \$d -lt 30 \]/.test(y) && !/-le 7/.test(y) && /group: sleeper-data/.test(y) && !/group: (weekly-data|injury-refresh)\b/.test(y)
+    check("injury-refresh.yml: gate -10..+55 min, shared sleeper-data concurrency group, actions: read + GH_TOKEN",
+      /\[ \$d -ge -10 \] && \[ \$d -lt 55 \]/.test(y) && !/-le 7/.test(y) && /group: sleeper-data/.test(y) && !/group: (weekly-data|injury-refresh)\b/.test(y)
         && /^\s+actions: read$/m.test(y) && /GH_TOKEN: \$\{\{ github\.token \}\}/.test(y));
-    check("injury-refresh.yml: Sundays skip while a weekly-data.yml run is in progress or queued",
-      /"\$dow" = 7/.test(y) && /gh run list[^\n]*--workflow weekly-data\.yml[^\n]*--status "\$st"/.test(y) && /for st in in_progress queued/.test(y) && /go=false/.test(y));
-    check("injury-refresh.yml: pull --rebase; on failure abort, reset to origin, rerun the three scripts, retry once, then error; no force push",
-      (script.match(/git pull --rebase/g) || []).length === 2 && /git rebase --abort/.test(script) && /git reset --hard "origin\/\$branch"/.test(script)
+    // Every slot, EDT and EST: the on-time cron passes, the off-DST copy does not, and a catch-up 30 min later exists.
+    {
+      const crons = [...y.matchAll(/cron: "([^"]+)"/g)].map(m => m[1].split(" "));
+      const fires = (dowNY, utcMin) => crons.some(([mi, hr, , , dw]) => {
+        const ms = mi.split(",").map(Number), hs = hr.split(",").map(Number);
+        const dws = dw === "*" ? null : dw.split(",").map(Number);
+        return ms.includes(utcMin % 60) && hs.includes(Math.floor(utcMin / 60)) && (!dws || dws.includes(dowNY % 7));
+      });
+      const gate = (dow, ny) => { // the workflow's gate, in JS
+        const ts = [560, ...(dow === 1 || dow === 4 ? [1100] : []), ...(dow === 7 ? [710, 950] : [])];
+        return ts.some(t => ny - t >= -10 && ny - t < 55);
+      };
+      const slots = [[1, 560], [2, 560], [7, 560], [1, 1100], [4, 1100], [7, 710], [7, 950]];
+      const bad = [];
+      for (const off of [240, 300]) for (const [dow, t] of slots) { // EDT = UTC-4, EST = UTC-5
+        const utc = t + off;
+        if (!fires(dow, utc) || !gate(dow, t)) bad.push(`${dow}/${t}/${off} on-time`);
+        if (!fires(dow, utc + 30) || !gate(dow, t + 30)) bad.push(`${dow}/${t}/${off} catch-up`);
+        const twin = off === 240 ? utc + 60 : utc - 60; // the other DST's copy of the slot
+        if (fires(dow, twin) && gate(dow, twin - off)) bad.push(`${dow}/${t}/${off} twin passes`);
+      }
+      check("injury-refresh.yml: every slot (09:20 daily, 18:20 Mon/Thu, 11:50/15:50 Sun) fires on time and as a catch-up in EDT and EST; the off-DST twin is gated out",
+        bad.length === 0, bad.join(" "));
+    }
+    check("injury-refresh.yml: a run skips when an earlier scheduled run for the slot got its commit step through",
+      /gh run list[^\n]*--workflow injury-refresh\.yml[^\n]*--event schedule/.test(y) && /fromdateiso8601/.test(y)
+        && /select\(\.name == "Commit anything that changed" and \.conclusion == "success"\)/.test(y) && /github\.run_id/.test(y));
+    check("injury-refresh.yml: Sundays wait (bounded) while a weekly-data.yml run is in progress or queued, then go ahead",
+      /"\$dow" = 7/.test(y) && /gh run list[^\n]*--workflow weekly-data\.yml[^\n]*--status "\$st"/.test(y) && /for st in in_progress queued/.test(y)
+        && /for i in \$\(seq 1 10\)/.test(y) && /sleep 150/.test(y) && !/skipping this refresh/.test(y));
+    check("injury-refresh.yml: publishes through publish-data.sh, rebuilding with consensus, snapshot and return dates; no force push",
+      /bash publish-data\.sh "Data: injury refresh"/.test(script)
         && ["consensus.mjs", "build-injuries.mjs", "injury-returns.mjs"].every(f => script.includes(`node ${f}`))
-        && /::error::/.test(script) && /exit 1\s*$/.test(script) && !/--force|push -f\b/.test(y));
+        && !/--force|push -f\b/.test(y));
+  }
+  {
+    // publish-data.sh against a real bare remote: a push rejected twice (as by
+    // "fatal error in commit_refs_rules") still lands, once; a conflicting
+    // upstream commit is rebuilt on top of; nothing to commit exits 0.
+    const { spawnSync } = await import("node:child_process");
+    const fs = await import("node:fs"), os = await import("node:os");
+    const tmp = fs.mkdtempSync(join(os.tmpdir(), "publish-"));
+    const sh = (cwd, cmd, env = {}) => spawnSync("bash", ["-c", cmd], { cwd, encoding: "utf8", timeout: 60000, env: { ...process.env, ...env } });
+    const git = "git -c user.name=t -c user.email=t@t -c init.defaultBranch=main";
+    sh(tmp, `${git} init -q --bare remote.git && ${git} clone -q remote.git a 2>/dev/null && cd a && echo 1 > f.json && git add f.json && ${git} commit -qm init && git push -q origin HEAD:main`);
+    const a = join(tmp, "a");
+    fs.copyFileSync(join(ROOT, "publish-data.sh"), join(a, "publish-data.sh"));
+    const env = { GITHUB_REF_NAME: "main", PUBLISH_BACKOFF: "0", GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@t", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@t" };
+    // A pre-receive hook that refuses the first two pushes.
+    fs.writeFileSync(join(tmp, "remote.git", "hooks", "pre-receive"),
+      `#!/bin/sh\nn=$(cat "$GIT_DIR/rejects" 2>/dev/null || echo 0)\nif [ "$n" -lt 2 ]; then echo $((n+1)) > "$GIT_DIR/rejects"; echo "fatal error in commit_refs_rules" >&2; exit 1; fi\n`);
+    fs.chmodSync(join(tmp, "remote.git", "hooks", "pre-receive"), 0o755);
+    fs.writeFileSync(join(a, "f.json"), "2\n");
+    const flaky = sh(a, `bash publish-data.sh "Data: test" "false" f.json`, env);
+    const log1 = sh(join(tmp, "remote.git"), "git log --format=%s main").stdout.trim().split("\n");
+    // Upstream moves f.json meanwhile: the rebase conflicts, the rebuild reruns on top.
+    sh(tmp, `${git} clone -q remote.git b 2>/dev/null && cd b && echo 3 > f.json && ${git} commit -qam upstream && git push -q origin HEAD:main`);
+    fs.writeFileSync(join(a, "f.json"), "4\n");
+    const conflict = sh(a, `bash publish-data.sh "Data: test2" "echo 5 > f.json" f.json`, env);
+    const log2 = sh(join(tmp, "remote.git"), "git log --format=%s main").stdout.trim().split("\n");
+    const head = sh(join(tmp, "remote.git"), "git show main:f.json").stdout.trim();
+    const quiet = sh(a, `bash publish-data.sh "Data: none" "false" f.json`, env);
+    fs.rmSync(tmp, { recursive: true, force: true });
+    check("publish-data.sh: two rejected pushes, then published once (commit kept, not rebuilt)",
+      flaky.status === 0 && (flaky.stdout.match(/::warning::push to main failed/g) || []).length === 2 && /attempt 3 of 5/.test(flaky.stdout)
+        && log1[0] === "Data: test" && log1.filter(s => s === "Data: test").length === 1,
+      JSON.stringify([flaky.status, flaky.stdout.slice(-400), flaky.stderr.slice(-200), log1]));
+    check("publish-data.sh: a conflicting upstream commit -> reset to origin, rebuild, publish on top; nothing to commit -> exit 0",
+      conflict.status === 0 && /regenerating/.test(conflict.stdout) && log2[0] === "Data: test2" && log2[1] === "upstream" && head === "5"
+        && quiet.status === 0 && /Nothing changed\./.test(quiet.stdout),
+      JSON.stringify([conflict.status, conflict.stdout.slice(-400), log2, head, quiet.stdout]));
+    {
+      // Mocked git: a wrapper first on PATH that execs the real git but exits 1
+      // for the subcommand named in MOCK_GIT_FAIL (add|commit|reset). Each case
+      // gets its own bare remote, so "remote unchanged" means its log is ["init"].
+      const realGit = sh(ROOT, "command -v git").stdout.trim();
+      const t2 = fs.mkdtempSync(join(os.tmpdir(), "publish-mock-"));
+      const bin = join(t2, "bin");
+      fs.mkdirSync(bin);
+      fs.writeFileSync(join(bin, "git"), `#!/bin/sh\nfor a in "$@"; do case "$a" in -*) continue;; esac\n`
+        + `  if [ -n "$MOCK_GIT_FAIL" ] && [ "$a" = "$MOCK_GIT_FAIL" ]; then echo "mock git: $a fails" >&2; exit 1; fi; break; done\n`
+        + `exec "${realGit}" "$@"\n`);
+      fs.chmodSync(join(bin, "git"), 0o755);
+      const repo = name => {
+        sh(t2, `${git} init -q --bare ${name}.git && ${git} clone -q ${name}.git ${name} 2>/dev/null && cd ${name} && echo 1 > f.json && git add f.json && ${git} commit -qm init && git push -q origin HEAD:main`);
+        fs.copyFileSync(join(ROOT, "publish-data.sh"), join(t2, name, "publish-data.sh"));
+        return join(t2, name);
+      };
+      const upstream = name => sh(t2, `${git} clone -q ${name}.git ${name}-up 2>/dev/null && cd ${name}-up && echo 3 > f.json && ${git} commit -qam upstream && git push -q origin HEAD:main`);
+      const remoteLog = name => sh(join(t2, `${name}.git`), "git log --format=%s main").stdout.trim().split("\n").join(",");
+      const mock = (fail, extra = {}) => ({ ...env, PATH: `${bin}:${process.env.PATH}`, MOCK_GIT_FAIL: fail, ...extra });
+      const run = (name, fail, rebuild = "false", extra) => sh(join(t2, name), `bash publish-data.sh "Data: mock" "${rebuild}" f.json`, mock(fail, extra));
+      const show = r => JSON.stringify([r.status, r.stdout.slice(-300), r.stderr.slice(-200)]);
+      // (a) commit fails
+      fs.writeFileSync(join(repo("c"), "f.json"), "2\n");
+      const mc = run("c", "commit");
+      check("publish-data.sh (mock git): git commit fails -> ::error::, exit 1, never \"Nothing changed\", remote unchanged",
+        mc.status !== 0 && /::error::/.test(mc.stdout) && !/Nothing changed/.test(mc.stdout) && remoteLog("c") === "init", show(mc) + remoteLog("c"));
+      // (b) add fails while there are changes
+      fs.writeFileSync(join(repo("ad"), "f.json"), "2\n");
+      const ma = run("ad", "add");
+      check("publish-data.sh (mock git): git add fails with changes -> ::error::, exit 1, aborts before any push",
+        ma.status !== 0 && /::error::/.test(ma.stdout) && !/Published|Nothing changed/.test(ma.stdout) && remoteLog("ad") === "init",
+        show(ma) + remoteLog("ad"));
+      // (c) conflict path: upstream moved f.json, the rebase fails, then reset fails
+      fs.writeFileSync(join(repo("r"), "f.json"), "4\n");
+      upstream("r");
+      const mr = run("r", "reset", "echo 5 > f.json");
+      check("publish-data.sh (mock git): conflict, then git reset --hard fails -> ::error::, exit 1, nothing pushed",
+        mr.status !== 0 && /regenerating/.test(mr.stdout) && /::error::.*reset/.test(mr.stdout) && !/Published/.test(mr.stdout)
+          && remoteLog("r") === "upstream,init", show(mr) + remoteLog("r"));
+      // (d) genuinely nothing to commit, through the pass-through wrapper
+      repo("q");
+      const mq = run("q", "");
+      check("publish-data.sh (mock git, no failure): nothing to commit -> \"Nothing changed.\", exit 0",
+        mq.status === 0 && /Nothing changed\./.test(mq.stdout) && remoteLog("q") === "init", show(mq));
+      // A conflict rebuilt on the last (only) attempt still gets its push pass.
+      fs.writeFileSync(join(repo("x"), "f.json"), "4\n");
+      upstream("x");
+      const mx = run("x", "", "echo 5 > f.json", { PUBLISH_ATTEMPTS: "1" });
+      check("publish-data.sh: a rebuild on the last attempt gets one extra push pass (PUBLISH_ATTEMPTS=1 -> published)",
+        mx.status === 0 && /Published to main/.test(mx.stdout) && remoteLog("x") === "Data: mock,upstream,init", show(mx) + remoteLog("x"));
+      fs.rmSync(t2, { recursive: true, force: true });
+    }
+    const src = fs.readFileSync(join(ROOT, "publish-data.sh"), "utf8");
+    check("publish-data.sh: no force push; 5 attempts by default; ::error:: + exit 1 when all fail",
+      !/--force|push -f\b|push\s+\+/.test(src) && /PUBLISH_ATTEMPTS:-5/.test(src) && /::error::/.test(src) && /exit 1\s*$/.test(src));
   }
   {
     // sleeper-poll.yml and the concurrency groups. Static: files only.
@@ -8557,12 +8774,17 @@ group("Injury odds: healthy optimal minus available remaining roster, weighted b
       group("sleeper-poll.yml", "sleeper-data") && group("injury-refresh.yml", "sleeper-data"));
     check("weekly-data.yml keeps its own concurrency group weekly-data, no cancel-in-progress",
       group("weekly-data.yml", "weekly-data") && !/group: sleeper-data/.test(wfs["weekly-data.yml"]));
+    // weekly-data.yml keeps its inline one-retry step; the poll and the refresh
+    // publish through publish-data.sh (tested above against a real remote).
     const retry = w => { const s = (w.match(/name: Commit anything that changed[\s\S]*$/) || [""])[0];
       return (s.match(/git pull --rebase origin "\$branch" && git push origin "HEAD:\$branch"/g) || []).length === 2
         && /git rebase --abort/.test(s) && /git reset --hard "origin\/\$branch"/.test(s)
         && /::error::/.test(s) && /exit 1\s*$/.test(s) && !/--force|push -f\b|push\s+\+/.test(w); };
-    check("all three workflows: pull --rebase + push; on failure abort, reset to origin, regenerate, retry once; no force",
-      names.every(f => retry(wfs[f])), names.filter(f => !retry(wfs[f])).join(","));
+    const helper = w => /bash publish-data\.sh "Data: [^"]+" "\$rebuild"/.test(w) && /rebuild='[\s\S]*node sleeper-fingerprint\.mjs --write[\s\S]*'/.test(w)
+      && !/--force|push -f\b|push\s+\+/.test(w);
+    check("weekly-data.yml: pull --rebase + push, abort/reset/regenerate/retry once; poll + refresh: publish-data.sh with a rebuild; no force",
+      retry(wfs["weekly-data.yml"]) && helper(wfs["sleeper-poll.yml"]) && helper(wfs["injury-refresh.yml"]),
+      names.filter(f => !(f === "weekly-data.yml" ? retry : helper)(wfs[f])).join(","));
     // build-email.mjs only writes data/odds-snapshot.json; every other mail-ish script is the routine's.
     const mailish = s => s !== "build-email.mjs" && /compose-email|send|sent-emails|mail|blast|poll-tally/.test(s);
     const bad = names.filter(f => [...wfs[f].matchAll(/node\s+([\w.-]+\.mjs)/g)].some(m => mailish(m[1]))
@@ -8574,13 +8796,118 @@ group("Injury odds: healthy optimal minus available remaining roster, weighted b
       /permissions:\s*\n\s+contents: write\s*\n\s*\n/.test(poll) && !/actions: |pull-requests: |id-token: /.test(poll));
     let fp = null;
     try { fp = JSON.parse(fs.readFileSync(join(ROOT, "data", "sleeper-fingerprint.json"), "utf8")); } catch {}
-    check("data/sleeper-fingerprint.json present and parses (season, week, transactions, rosters; no injuries)",
+    check("data/sleeper-fingerprint.json present and parses (season, week, transactions, rosters; injuries a map if present)",
       !!fp && !!fp.season && Number.isFinite(fp.week) && Array.isArray(fp.transactions)
-        && Object.keys(fp.rosters || {}).length >= 12 && !("injuries" in fp));
-    // Sleeper asks that the 5MB player file be pulled about once a day; the poll runs 72 times.
+        && Object.keys(fp.rosters || {}).length >= 12 && (!("injuries" in fp) || (fp.injuries && typeof fp.injuries === "object")));
     const fpSrc = fs.existsSync(join(ROOT, "sleeper-fingerprint.mjs")) ? fs.readFileSync(join(ROOT, "sleeper-fingerprint.mjs"), "utf8") : "";
-    check("sleeper-fingerprint.mjs never fetches players/nfl (state, transactions and rosters only)",
-      !!fpSrc && !/players\/nfl/.test(fpSrc) && /state\/nfl/.test(fpSrc) && /\/transactions\//.test(fpSrc) && /\/rosters/.test(fpSrc));
+    check("sleeper-fingerprint.mjs reads state, transactions, rosters and the player file (injury tags)",
+      !!fpSrc && /players\/nfl/.test(fpSrc) && /state\/nfl/.test(fpSrc) && /\/transactions\//.test(fpSrc) && /\/rosters/.test(fpSrc));
+    {
+      // Injury tags: a status / body part / notes / practice change on a rostered
+      // player is an injury change; an unrostered one is not; no player file = no evidence.
+      const FP = await import(new URL("./sleeper-fingerprint.mjs", import.meta.url));
+      const pl = { 1: { injury_status: "Questionable", injury_body_part: "Ankle", status: "Active" }, 2: { status: "Active" },
+        3: { injury_status: "Out" } };
+      const base = { season: "2026", week: 9, transactions: ["t"], rosters: { 1: "a" } };
+      const was = { ...base, injuries: FP.injuryTags(pl, ["1", "2"]) };
+      const edit = (id, o) => FP.injuryTags({ ...pl, [id]: { ...pl[id], ...o } }, ["1", "2"]);
+      const moved = [{ injury_status: "Out" }, { injury_body_part: "Knee" }, { injury_notes: "Sprain" },
+        { practice_participation: "DNP" }, { practice_description: "limited" }, { injury_status: null, injury_body_part: null }]
+        .map(o => FP.diff(was, { ...base, injuries: edit("1", o) }).injuries);
+      const hurt2 = FP.diff(was, { ...base, injuries: edit("2", { status: "Injured Reserve" }) });
+      const off = FP.diff(was, { ...base, injuries: FP.injuryTags({ ...pl, 3: { injury_status: "IR" } }, ["1", "2"]) });
+      const none = FP.diff(was, { ...base, injuries: null });
+      const first = FP.diff(base, { ...base, injuries: was.injuries });
+      check("fingerprint: injury_status, body part, notes, practice status, status changes on a rostered player -> injuries change",
+        moved.every(Boolean) && hurt2.injuries && hurt2.changes.length === 1 && Object.keys(was.injuries).join() === "1",
+        JSON.stringify([moved, hurt2, was.injuries]));
+      check("fingerprint: unrostered change, missing player file -> no change; no committed injury tags -> change",
+        !off.injuries && off.changes.length === 0 && !none.injuries && none.changes.length === 0 && first.injuries,
+        JSON.stringify([off, none, first]));
+      // The CLI, against dead endpoints: a fetch failure still reports changed=false, injuries=false.
+      const { spawnSync } = await import("node:child_process");
+      const os = await import("node:os");
+      const out = join(fs.mkdtempSync(join(os.tmpdir(), "fp-")), "out");
+      const r = spawnSync(process.execPath, [join(ROOT, "sleeper-fingerprint.mjs"), "--check"], { cwd: os.tmpdir(), encoding: "utf8", timeout: 60000,
+        env: { ...process.env, GITHUB_OUTPUT: out, SLEEPER_API: "http://127.0.0.1:9/v1", SLEEPER_PLAYERS_URL: "http://127.0.0.1:9/players" } });
+      const o = fs.existsSync(out) ? fs.readFileSync(out, "utf8") : "";
+      check("fingerprint CLI: Sleeper unreachable -> warning, changed=false and injuries=false, exit 0",
+        r.status === 0 && /^changed=false$/m.test(o) && /^injuries=false$/m.test(o) && /fetch failed/.test(r.stdout),
+        JSON.stringify([r.status, o, r.stdout.slice(-300)]));
+    }
+    {
+      // Fingerprint race: --write must commit the state captured BEFORE the
+      // build (--check/--snapshot's pending file), never re-fetch Sleeper. A
+      // local Sleeper with one rostered player whose status we move mid-run.
+      const http = await import("node:http");
+      const { execFile } = await import("node:child_process");
+      const os = await import("node:os");
+      const LG = "1318040218183417856";
+      const feed = { status: null };
+      const srv = http.createServer((req, res) => {
+        const u = req.url;
+        let body = null;
+        if (u === "/v1/state/nfl") body = { season: "2026", week: 9 };
+        else if (u === `/v1/league/${LG}/rosters`) body = [{ roster_id: 1, players: ["100"] }];
+        else if (u.startsWith(`/v1/league/${LG}/transactions/`)) body = [];
+        else if (u === "/players") body = { 100: feed.status ? { injury_status: feed.status, status: "Active" } : { status: "Active" } };
+        res.writeHead(body ? 200 : 404, { "content-type": "application/json" });
+        res.end(JSON.stringify(body || {}));
+      });
+      await new Promise(r => srv.listen(0, "127.0.0.1", r));
+      const base = `http://127.0.0.1:${srv.address().port}`;
+      const dir = fs.mkdtempSync(join(os.tmpdir(), "fp-race-"));
+      fs.mkdirSync(join(dir, "data"));
+      const pending = join(dir, "pending.json"), fpFile = join(dir, "data", "sleeper-fingerprint.json");
+      // Async on purpose: spawnSync would block this process's server.
+      const cli = (mode, out = "") => new Promise(done => execFile(process.execPath, [join(ROOT, "sleeper-fingerprint.mjs"), mode],
+        { cwd: dir, encoding: "utf8", timeout: 60000,
+          env: { ...process.env, GITHUB_OUTPUT: out, SLEEPER_API: `${base}/v1`, SLEEPER_PLAYERS_URL: `${base}/players`, SLEEPER_FP_PENDING: pending } },
+        (err, stdout) => done({ status: err ? (err.code ?? 1) : 0, stdout, out: out && fs.existsSync(out) ? fs.readFileSync(out, "utf8") : "" })));
+      const outAt = n => join(dir, `out${n}`);
+      const read = f => fs.existsSync(f) ? fs.readFileSync(f, "utf8") : null;
+      // Committed fingerprint: the player healthy (--snapshot then --write).
+      const s0 = await cli("--snapshot", outAt(0));
+      const snapPending = read(pending);
+      const w0 = await cli("--write");
+      const healthy = read(fpFile);
+      // Feed says Questionable; the check sees it and saves it as pending.
+      feed.status = "Questionable";
+      const c1 = await cli("--check", outAt(1));
+      // The feed moves to Out while "the build" runs; --write must not see it.
+      feed.status = "Out";
+      const w1 = await cli("--write");
+      const c2 = await cli("--check", outAt(2));
+      // No pending capture: warn, write nothing.
+      fs.rmSync(pending, { force: true });
+      const before = read(fpFile);
+      const w2 = await cli("--write");
+      const after = read(fpFile);
+      srv.close();
+      fs.rmSync(dir, { recursive: true, force: true });
+      check("fingerprint --snapshot: writes the pending file, no GITHUB_OUTPUT, exit 0; --write then commits it",
+        s0.status === 0 && !!snapPending && !s0.out && w0.status === 0 && !!healthy && JSON.parse(healthy).injuries
+          && Object.keys(JSON.parse(healthy).injuries).length === 0,
+        JSON.stringify([s0, w0.stdout.slice(-200), healthy]));
+      check("fingerprint race: Questionable checked, feed -> Out before --write; the next --check still reports changed=true, injuries=true",
+        w1.status === 0 && /^changed=true$/m.test(c1.out) && /^injuries=true$/m.test(c1.out)
+          && /^changed=true$/m.test(c2.out) && /^injuries=true$/m.test(c2.out),
+        JSON.stringify([c1.out, w1.stdout.slice(-200), c2.out, c2.stdout.slice(-200)]));
+      check("fingerprint --write with no pending file -> ::warning::, exit 0, data/sleeper-fingerprint.json unchanged",
+        w2.status === 0 && /::warning::/.test(w2.stdout) && before !== null && before === after, JSON.stringify([w2, before === after]));
+    }
+    // injury-refresh.yml and weekly-data.yml: --snapshot before the first build
+    // step (gated like the builds in the refresh), --write after the builds and
+    // before the commit.
+    {
+      const order = (f, first, last) => { const w = wfs[f];
+        const snap = w.indexOf("run: node sleeper-fingerprint.mjs --snapshot"), wr = w.indexOf("run: node sleeper-fingerprint.mjs --write");
+        return snap > 0 && snap < w.indexOf(first) && wr > w.indexOf(last) && w.indexOf(last) > 0 && wr < w.indexOf("name: Commit anything that changed"); };
+      check("injury-refresh.yml / weekly-data.yml: fingerprint --snapshot before the first build, --write after the builds",
+        order("injury-refresh.yml", "run: node consensus.mjs", "run: node injury-returns.mjs")
+          && order("weekly-data.yml", "node build-week.mjs", "run: node injury-returns.mjs")
+          && /if: steps\.gate\.outputs\.go == 'true'\s*\n\s+run: node sleeper-fingerprint\.mjs --snapshot/.test(wfs["injury-refresh.yml"]));
+    }
     const ir = wfs["injury-refresh.yml"];
     check("injury-refresh.yml runs build-email.mjs and build-odds-history.mjs (|| warning) and stages the odds files",
       /run: node build-email\.mjs/.test(ir) && /node build-odds-history\.mjs \|\| echo "::warning::/.test(ir)
@@ -8593,11 +8920,16 @@ group("Injury odds: healthy optimal minus available remaining roster, weighted b
     const afterCheck = steps.slice(steps.findIndex(s => s.includes("--check")) + 1);
     check("sleeper-poll.yml: every step after the check is gated on changed == 'true'",
       afterCheck.length >= 9 && afterCheck.every(s => /if: steps\.fp\.outputs\.changed == 'true'/.test(s)));
-    check("all three workflows write the fingerprint before committing; the poll rebases, retries once, never forces",
+    check("all three workflows write the fingerprint before committing; the poll publishes through publish-data.sh, never forces",
       names.every(f => { const w = wfs[f]; const at = w.indexOf("sleeper-fingerprint.mjs --write");
         return at > 0 && at < w.indexOf("name: Commit anything that changed"); })
-        && (poll.match(/git pull --rebase/g) || []).length === 2 && /git reset --hard "origin\/\$branch"/.test(poll)
-        && !/--force|push -f\b/.test(poll));
+        && /bash publish-data\.sh "Data: Sleeper change"/.test(poll) && !/--force|push -f\b/.test(poll));
+    // An injury-tag change runs the consensus before the snapshot and return dates, in the steps and the rebuild.
+    const consAt = poll.indexOf("run: node consensus.mjs"), snapAt = poll.indexOf("run: node build-injuries.mjs");
+    check("sleeper-poll.yml: injuries == 'true' runs consensus.mjs before build-injuries/injury-returns (and in the rebuild)",
+      consAt > 0 && consAt < snapAt && snapAt < poll.indexOf("run: node injury-returns.mjs")
+        && /if: steps\.fp\.outputs\.changed == 'true' && steps\.fp\.outputs\.injuries == 'true'\s*\n\s*run: node consensus\.mjs/.test(poll)
+        && /INJURIES: \$\{\{ steps\.fp\.outputs\.injuries \}\}/.test(poll) && /if \[ "\$INJURIES" = true \]; then node consensus\.mjs; fi/.test(poll));
     check("no Claude/AI steps in the three workflows",
       names.every(f => !/anthropic|claude-code|claude_code|ANTHROPIC/i.test(wfs[f])));
   }

@@ -6,11 +6,23 @@
  *
  * First hit wins:
  *   1. the club's timetable: injury-returns.json kind "team"  retSource "team"  (not estimated)
+ *      then an entry with a non-empty `override` (approved/official timetable,
+ *      skipped by consensus.mjs)                              retSource "report" (estimated unless it has its own ret)
+ *      - it outranks season-ending prose, the Sleeper hook and ESPN's returnDate
  *   2. Sleeper outlook/news prose (none exposed today; hook) retSource "sleeper-outlook" (estimated)
- *   3. ESPN's returnDate, when it is a real prognosis        retSource "espn-return-date"
+ *   3. ESPN's returnDate, when it is a real prognosis        retSource "espn-return-date" (not estimated)
+ *      - it outranks every report, dated or not (weeks, weeks_list, unit games)
+ *   4. injury-returns.json kind "report" (audit, consensus)    retSource "report" (estimated unless it has its own ret date)
  *      a timetable in ESPN's outlook prose                   retSource "espn-outlook"  (estimated)
- *      injury-returns.json kind "report"                      retSource "report" (estimated unless dated)
- *   4. RETURN_DEFAULTS for the status                         retSource "default"  (estimated)
+ *   5. RETURN_DEFAULTS for the status                         retSource "default"  (estimated)
+ * After 1, a season-ending outlook (2, or ESPN's prose) is the rest of the
+ * season over an undated report and the defaults; only a date (a dated report,
+ * ESPN's returnDate) still outranks it. A report checked before his status last
+ * changed (statusSince, kept in the cache) is ignored.
+ * No date is ever made up: ret is only a date a source gave, or the Sunday of
+ * a week the club named (kind "team"). A report's weeks / weeks_list stay
+ * retWeeks (estimated, same out weeks), never a Sunday date; the one exception
+ * is "back this week" (0 weeks / []), still this week's Sunday, estimated.
  *
  * Fields written: ret (ISO date, only when one is derivable), retWeeks (weeks
  * from the coming one, when there is no date; 99 = rest of season, playoffs
@@ -78,26 +90,32 @@ export function parseOutlook(text) {
  *   lastReg  the last regular-season week (playoff_week_start - 1)
  *   sundayOf (w) -> that week's Sunday, ISO, or null
  *   irSince  IR / PUP: the fantasy week he went on the list, or null
+ *   statusSince  ISO day his Sleeper status last changed (from the cache), or null
  * retWeeks counts fantasy weeks starting with `week` — what PTS_LOST
  * .retWeeksStartsThisWeek reads; SEASON (99) runs past the regular season.
  */
-export function resolveReturn({ rec, notes = [], sleeperNotes = [], report = null, week, lastReg = 14, sundayOf = null, byes = null, today, irSince = null }) {
+export function resolveReturn({ rec, notes = [], sleeperNotes = [], report = null, week, lastReg = 14, sundayOf = null, byes = null, today, irSince = null, statusSince = null }) {
   const retChecked = today || new Date().toISOString().slice(0, 10);
   // A hand entry: { ret } or { weeks }, from the team ("team") or a report ("report").
   // unit "games" (the injury audit): games he misses, his club's bye weeks not
   // counted, turned into the fantasy weeks the odds walk (a bye inside the span
   // is an out week that costs 0 anyway, so nothing is skipped twice). 0 games =
   // back this week: a return date of this week's Sunday, so no week is out.
-  const weeksOf = e => {
+  // firm (kind "team" only): a contiguous span may become a Sunday date. A
+  // report's weeks (consensus.mjs's projections/props, the audit's undated
+  // weeks) are an estimate, never a made-up date: they stay retWeeks, which
+  // charges exactly the same out weeks as the Sunday after the last one would.
+  const weeksOf = (e, firm = false) => {
     // weeks_list: the exact fantasy weeks out ([] = not out); wins over weeks/unit.
-    // Contiguous from this week -> a return date (the Sunday after the last one);
-    // with a gap -> retWeeksList, which the odds and PTS_LOST charge week by week.
+    // Contiguous from this week -> team: a return date (the Sunday after the
+    // last one); report: retWeeks. With a gap -> retWeeksList, which the odds
+    // and PTS_LOST charge week by week.
     if (Array.isArray(e.weeks_list)) {
       const ws = [...new Set(e.weeks_list.map(Number))].filter(w => !(week > 0) || w >= week).sort((a, b) => a - b);
       if (!ws.length) return sundayOf && week > 0 && sundayOf(week) ? { ret: sundayOf(week) } : { retWeeks: 0 };
       const last = ws[ws.length - 1];
       if (week > 0 && ws.every((w, i) => w === week + i)) {
-        const sun = sundayOf && sundayOf(last + 1);
+        const sun = firm && sundayOf && sundayOf(last + 1);
         return sun ? { ret: sun } : { retWeeks: last - week + 1 };
       }
       return { retWeeks: ws.length, retWeeksList: ws };
@@ -112,7 +130,7 @@ export function resolveReturn({ rec, notes = [], sleeperNotes = [], report = nul
     return { retWeeks: w - week };
   };
   const fromEntry = (e, retSource, estimated) => ({
-    ...(e.ret && !Array.isArray(e.weeks_list) ? { ret: e.ret } : weeksOf(e)),
+    ...(e.ret && !Array.isArray(e.weeks_list) ? { ret: e.ret } : weeksOf(e, retSource === "team")),
     retSource, retEstimated: estimated,
     ...(e.flag || /\bflag (\w+)/i.test(e.note || "") ? { retFlag: e.flag || e.note.match(/\bflag (\w+)/i)[1] } : {}),
     retNote: [e.source, e.note].filter(Boolean).join(" — ") || retSource, retChecked: e.checked || retChecked,
@@ -174,23 +192,46 @@ export function resolveReturn({ rec, notes = [], sleeperNotes = [], report = nul
   };
   // 1. The club's own timetable (injury-returns.json, kind "team"): a date or a
   //    number of weeks the team gave is not an estimate.
-  const entry = report ? live(report) : null;
+  // A non-team entry checked before his status last changed (statusSince) was
+  // written against the old status: it is ignored and the sources re-read.
+  const fresh = e => {
+    if (!e || e.kind === "team" || !statusSince || !(String(e.checked || "") < statusSince)) return e;
+    ignored = `${e.kind || "report"} entry checked ${e.checked || "?"} ignored: status changed ${statusSince}`;
+    return null;
+  };
+  const entry = report ? fresh(live(report)) : null;
   const withIgnored = r => (ignored ? { ...r, retNote: `${r.retNote} (${ignored})` } : r);
   if (entry && entry.kind === "team") return fromEntry(entry, "team", false);
+  // An approved/official override (a non-empty `override` reason, which
+  // consensus.mjs never rewrites) ranks with the club's timetable: ahead of
+  // season-ending prose, the Sleeper hook and ESPN's dated return. It keeps
+  // retSource "report" and the report's estimated rule; live()/fresh() above
+  // still apply to it exactly as to any report.
+  const isOverride = e => !!e && typeof e.override === "string" && e.override.trim() !== "";
+  if (isOverride(entry)) return fromEntry(entry, "report", !(entry.ret && !Array.isArray(entry.weeks_list)));
+  // A season-ending outlook is the rest of the season, never the shorter weeks
+  // a report (often consensus.mjs's one-week placeholder) or the defaults would
+  // give. A timetable outranks it: the club's (above) or ESPN's real returnDate.
+  const isSeason = n => (parseOutlook(n) || {}).weeks === SEASON;
+  const seasonEnd = !rec.ret && fromProse([...sleeperNotes, ...notes].filter(isSeason),
+    sleeperNotes.some(isSeason) ? "sleeper-outlook" : "espn-outlook");
+  if (seasonEnd && !(entry && (entry.weeks === "season" || entry.ret))) return withIgnored(seasonEnd);
   // 2. Sleeper outlook/news. Sleeper exposes none today: players/nfl carries only
   //    injury_notes (the injury type — "Sprain", "Fracture"), practice_description
   //    is empty and there is no news endpoint. The hook stays for if it ever does.
   const sl = fromProse(sleeperNotes, "sleeper-outlook");
   if (sl) return withIgnored(sl);
-  // 3. Online reports: ESPN's date, then ESPN's prose, then a hand-curated report.
-  // A curated report (injury-returns.json kind "report", e.g. the injury audit)
-  // overrides ESPN's date, the prose parser and the defaults.
-  // Exact weeks (weeks_list) or a dated ret are reported, not estimated.
-  if (entry && entry.kind !== "team") return fromEntry(entry, "report", !(entry.ret || Array.isArray(entry.weeks_list)));
+  // 3. ESPN's dated return outranks every report (dated or not, weeks,
+  //    weeks_list, unit games): a date the source gave, not estimated.
   if (rec.ret) return withIgnored({ ret: rec.ret, retSource: "espn-return-date", retEstimated: false, retNote: "ESPN return date", retChecked });
+  // 4. A report (injury-returns.json kind "report": the injury audit,
+  //    consensus.mjs), then ESPN's prose, then the defaults. A report's weeks
+  //    are estimated; only its own explicit `ret` date (used when it has no
+  //    weeks_list) is not.
+  if (entry && entry.kind !== "team") return fromEntry(entry, "report", !(entry.ret && !Array.isArray(entry.weeks_list)));
   const es = fromProse(notes, "espn-outlook");
   if (es) return withIgnored(es);
-  // 4. Defaults. A season-length injury type on IR (Sleeper's body part, e.g.
+  // 5. Defaults. A season-length injury type on IR (Sleeper's body part, e.g.
   //    "Knee - ACL") with nothing more specific: the rest of the season.
   const bp = `${rec.bp || ""} ${rec.sev || ""}`;
   if (/^(IR|PUP)$/.test(rec.s || "") && /\bACL\b|Achilles/i.test(bp)) return withIgnored({
@@ -294,17 +335,20 @@ async function main() {
         .map(([w]) => Number(w)).sort((a, b) => a - b)[0] : null;
       irSince = fromDate || (c && onIR(c.s) ? Number(c.irSince) || Number(cache.week) || null : null) || week;
     }
+    // The day his status last changed, as seen by this script: carried while it
+    // holds, today when it differs from the last run's. First sighting: unknown.
+    const statusSince = c && c.s ? (c.s === rec.s ? c.statusSince || null : today) : null;
     // ESPN down: reuse a cached ESPN-derived result; defaults need no feed.
     const r = !feed && !rec.ret && c && c.s === rec.s && c.retSource && c.retSource !== "default"
       ? Object.fromEntries(FIELDS.filter(f => c[f] != null).map(f => [f, c[f]]))
       : resolveReturn({ rec, notes: [...((match(rec) || {}).notes || []), rec.note].filter(Boolean),
-        report: reports[pid] || null, week, lastReg, sundayOf, byes: proj.byes || null, today, irSince });
+        report: reports[pid] || null, week, lastReg, sundayOf, byes: proj.byes || null, today, irSince, statusSince });
     if (r.ret == null) delete rec.ret; // a report in weeks replaces ESPN's date
     for (const f of FIELDS) if (r[f] != null) rec[f] = r[f];
     entries[pid] = { n: rec.n, s: rec.s, ret: rec.ret || null, retWeeks: rec.retWeeks ?? null,
       ...(rec.retWeeksList ? { retWeeksList: rec.retWeeksList } : {}), retSource: rec.retSource,
       retEstimated: !!rec.retEstimated, retNote: rec.retNote, retChecked: rec.retChecked,
-      ...(irSince ? { irSince } : {}) };
+      ...(irSince ? { irSince } : {}), ...(statusSince ? { statusSince } : {}) };
     tally[rec.retSource] = (tally[rec.retSource] || 0) + 1;
   }
   fs.writeFileSync("injuries.json", JSON.stringify(inj));
