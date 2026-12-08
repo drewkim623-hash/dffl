@@ -6,6 +6,9 @@
  *
  * First hit wins:
  *   1. the club's timetable: injury-returns.json kind "team"  retSource "team"  (not estimated)
+ *      then an entry with a non-empty `override` (approved/official timetable,
+ *      skipped by consensus.mjs)                              retSource "report" (estimated unless it has its own ret)
+ *      - it outranks season-ending prose, the Sleeper hook and ESPN's returnDate
  *   2. Sleeper outlook/news prose (none exposed today; hook) retSource "sleeper-outlook" (estimated)
  *   3. ESPN's returnDate, when it is a real prognosis        retSource "espn-return-date" (not estimated)
  *      - it outranks every report, dated or not (weeks, weeks_list, unit games)
@@ -199,6 +202,13 @@ export function resolveReturn({ rec, notes = [], sleeperNotes = [], report = nul
   const entry = report ? fresh(live(report)) : null;
   const withIgnored = r => (ignored ? { ...r, retNote: `${r.retNote} (${ignored})` } : r);
   if (entry && entry.kind === "team") return fromEntry(entry, "team", false);
+  // An approved/official override (a non-empty `override` reason, which
+  // consensus.mjs never rewrites) ranks with the club's timetable: ahead of
+  // season-ending prose, the Sleeper hook and ESPN's dated return. It keeps
+  // retSource "report" and the report's estimated rule; live()/fresh() above
+  // still apply to it exactly as to any report.
+  const isOverride = e => !!e && typeof e.override === "string" && e.override.trim() !== "";
+  if (isOverride(entry)) return fromEntry(entry, "report", !(entry.ret && !Array.isArray(entry.weeks_list)));
   // A season-ending outlook is the rest of the season, never the shorter weeks
   // a report (often consensus.mjs's one-week placeholder) or the defaults would
   // give. A timetable outranks it: the club's (above) or ESPN's real returnDate.

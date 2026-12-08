@@ -8531,6 +8531,13 @@ group("Injury odds: healthy optimal minus available remaining roster, weighted b
     check("returns (probe A): ESPN's dated return beats a one-week undated report and a dated report (espn-return-date, not estimated)",
       [pA, pAd].every(x => x.ret === "2026-11-29" && x.retSource === "espn-return-date" && x.retEstimated === false && x.retWeeks == null),
       JSON.stringify([pA, pAd]));
+    // An approved override (non-empty `override`) ranks with the club's
+    // timetable: it beats ESPN's dated return (probe A, without one, loses).
+    const pO = IR.resolveReturn({ rec: { s: "IR", ret: "2026-12-27" }, notes: [], week: 13, today: "2026-12-07",
+      report: { kind: "report", weeks: "season", override: "approved 2026-11-07: rest of season; https://example.com",
+        source: "https://example.com", checked: "2026-11-07" } });
+    check("returns: an approved override (weeks season) beats ESPN's dated return -> retWeeks 99, no ret, retSource report",
+      pO.retWeeks === IR.SEASON && pO.retWeeks === 99 && !("ret" in pO) && pO.retSource === "report", JSON.stringify(pO));
     // The club's timetable still beats ESPN's date; season-ending prose still loses to it.
     const tE = IR.resolveReturn({ rec: { s: "Out", ret: "2026-11-29" }, notes: [], week: 6, today: t0,
       report: { kind: "team", weeks: 2, source: "club", checked: "2026-10-12" } });
