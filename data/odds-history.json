@@ -1,6 +1,6 @@
 {
  "_comment": "Written by build-odds-history.mjs from data/odds-snapshot.json: every committed copy git can see plus the working-tree one. Rows are merged across runs and never removed or rewritten. One row per matchup per snapshot; pA is the chance manager a beats manager b as the site priced it at that moment. teams holds each finalized week's playoff and title chances (0..1) per team, from the newest snapshot read after that week went final; a newer reading of the same week replaces that week's team rows.",
- "generated": "2026-11-07T22:02:22.488Z",
+ "generated": "2026-12-07T23:22:18.563Z",
  "weeks": {
   "2026-1": [
    {
@@ -434,6 +434,4109 @@
     "aPts": 195.9,
     "bPts": 125.1,
     "settled": true
+   }
+  ],
+  "2026-10": [
+   {
+    "at": "2026-11-13T01:50:39.302Z",
+    "a": "saucebossandrew",
+    "b": "victorthompson",
+    "pA": 0.4469781462054701,
+    "aPts": 0.6,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-13T01:50:39.302Z",
+    "a": "jadencha",
+    "b": "bradyrife",
+    "pA": 0.6596424467624609,
+    "aPts": 3.5,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-13T01:50:39.302Z",
+    "a": "willie12w",
+    "b": "drewkim",
+    "pA": 0.6840613539121281,
+    "aPts": 1.4,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-13T01:50:39.302Z",
+    "a": "Domo112",
+    "b": "sizzlemc2",
+    "pA": 0.7030499474616716,
+    "aPts": 2.3,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-13T01:50:39.302Z",
+    "a": "jskule23",
+    "b": "wesley55",
+    "pA": 0.22266513553470324,
+    "aPts": 3.7,
+    "bPts": -1,
+    "settled": false
+   },
+   {
+    "at": "2026-11-13T01:50:39.302Z",
+    "a": "chassinator",
+    "b": "moseslin",
+    "pA": 0.8308981742258837,
+    "aPts": 1.9,
+    "bPts": 9.2,
+    "settled": false
+   },
+   {
+    "at": "2026-11-13T11:02:41.594Z",
+    "a": "saucebossandrew",
+    "b": "victorthompson",
+    "pA": 0.4330312697674695,
+    "aPts": 5.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-13T11:02:41.594Z",
+    "a": "chassinator",
+    "b": "moseslin",
+    "pA": 0.6308131355407971,
+    "aPts": 7.2,
+    "bPts": 43.82,
+    "settled": false
+   },
+   {
+    "at": "2026-11-13T11:02:41.594Z",
+    "a": "Domo112",
+    "b": "sizzlemc2",
+    "pA": 0.7210690311807479,
+    "aPts": 19.6,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-13T11:02:41.594Z",
+    "a": "jskule23",
+    "b": "wesley55",
+    "pA": 0.2198053121106377,
+    "aPts": 6.4,
+    "bPts": 2,
+    "settled": false
+   },
+   {
+    "at": "2026-11-13T11:02:41.594Z",
+    "a": "willie12w",
+    "b": "drewkim",
+    "pA": 0.8047157816199672,
+    "aPts": 20.3,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-13T11:02:41.594Z",
+    "a": "jadencha",
+    "b": "bradyrife",
+    "pA": 0.8326807591907284,
+    "aPts": 29.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-13T14:25:27.097Z",
+    "a": "saucebossandrew",
+    "b": "victorthompson",
+    "pA": 0.43225845693947407,
+    "aPts": 5.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-13T14:25:27.097Z",
+    "a": "chassinator",
+    "b": "moseslin",
+    "pA": 0.6299090182653637,
+    "aPts": 7.2,
+    "bPts": 43.82,
+    "settled": false
+   },
+   {
+    "at": "2026-11-13T14:25:27.097Z",
+    "a": "Domo112",
+    "b": "sizzlemc2",
+    "pA": 0.721092870772037,
+    "aPts": 19.6,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-13T14:25:27.097Z",
+    "a": "jskule23",
+    "b": "wesley55",
+    "pA": 0.2204810205445521,
+    "aPts": 6.4,
+    "bPts": 2,
+    "settled": false
+   },
+   {
+    "at": "2026-11-13T14:25:27.097Z",
+    "a": "willie12w",
+    "b": "drewkim",
+    "pA": 0.8045675214248292,
+    "aPts": 20.3,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-13T14:25:27.097Z",
+    "a": "jadencha",
+    "b": "bradyrife",
+    "pA": 0.8336003032283725,
+    "aPts": 29.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-13T14:50:14.826Z",
+    "a": "saucebossandrew",
+    "b": "victorthompson",
+    "pA": 0.43291903228997886,
+    "aPts": 5.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-13T14:50:14.826Z",
+    "a": "chassinator",
+    "b": "moseslin",
+    "pA": 0.6306005885618313,
+    "aPts": 7.2,
+    "bPts": 43.82,
+    "settled": false
+   },
+   {
+    "at": "2026-11-13T14:50:14.826Z",
+    "a": "Domo112",
+    "b": "sizzlemc2",
+    "pA": 0.7208511734856533,
+    "aPts": 19.6,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-13T14:50:14.826Z",
+    "a": "jskule23",
+    "b": "wesley55",
+    "pA": 0.22020523633538824,
+    "aPts": 6.4,
+    "bPts": 2,
+    "settled": false
+   },
+   {
+    "at": "2026-11-13T14:50:14.826Z",
+    "a": "willie12w",
+    "b": "drewkim",
+    "pA": 0.8046976617067378,
+    "aPts": 20.3,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-13T14:50:14.826Z",
+    "a": "jadencha",
+    "b": "bradyrife",
+    "pA": 0.8345258018879774,
+    "aPts": 29.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-13T17:50:34.773Z",
+    "a": "saucebossandrew",
+    "b": "victorthompson",
+    "pA": 0.43325319519464756,
+    "aPts": 5.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-13T17:50:34.773Z",
+    "a": "chassinator",
+    "b": "moseslin",
+    "pA": 0.6305452349240301,
+    "aPts": 7.2,
+    "bPts": 43.82,
+    "settled": false
+   },
+   {
+    "at": "2026-11-13T17:50:34.773Z",
+    "a": "Domo112",
+    "b": "sizzlemc2",
+    "pA": 0.7210143490251949,
+    "aPts": 19.6,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-13T17:50:34.773Z",
+    "a": "jskule23",
+    "b": "wesley55",
+    "pA": 0.2195326847630491,
+    "aPts": 6.4,
+    "bPts": 2,
+    "settled": false
+   },
+   {
+    "at": "2026-11-13T17:50:34.773Z",
+    "a": "willie12w",
+    "b": "drewkim",
+    "pA": 0.8048481304136572,
+    "aPts": 20.3,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-13T17:50:34.773Z",
+    "a": "jadencha",
+    "b": "bradyrife",
+    "pA": 0.8347239777306001,
+    "aPts": 29.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-14T02:30:40.882Z",
+    "a": "saucebossandrew",
+    "b": "victorthompson",
+    "pA": 0.4354538136971141,
+    "aPts": 5.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-14T02:30:40.882Z",
+    "a": "chassinator",
+    "b": "moseslin",
+    "pA": 0.6302065865551841,
+    "aPts": 7.2,
+    "bPts": 43.82,
+    "settled": false
+   },
+   {
+    "at": "2026-11-14T02:30:40.882Z",
+    "a": "jskule23",
+    "b": "wesley55",
+    "pA": 0.30751214896112383,
+    "aPts": 6.4,
+    "bPts": 2,
+    "settled": false
+   },
+   {
+    "at": "2026-11-14T02:30:40.882Z",
+    "a": "Domo112",
+    "b": "sizzlemc2",
+    "pA": 0.7218695822333201,
+    "aPts": 19.6,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-14T02:30:40.882Z",
+    "a": "willie12w",
+    "b": "drewkim",
+    "pA": 0.8047665733078802,
+    "aPts": 20.3,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-14T02:30:40.882Z",
+    "a": "jadencha",
+    "b": "bradyrife",
+    "pA": 0.8344634901793204,
+    "aPts": 29.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-14T11:02:34.929Z",
+    "a": "chassinator",
+    "b": "moseslin",
+    "pA": 0.49567459792140456,
+    "aPts": 7.2,
+    "bPts": 43.82,
+    "settled": false
+   },
+   {
+    "at": "2026-11-14T11:02:34.929Z",
+    "a": "saucebossandrew",
+    "b": "victorthompson",
+    "pA": 0.3462466202592529,
+    "aPts": 5.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-14T11:02:34.929Z",
+    "a": "jskule23",
+    "b": "wesley55",
+    "pA": 0.307556221250276,
+    "aPts": 6.4,
+    "bPts": 2,
+    "settled": false
+   },
+   {
+    "at": "2026-11-14T11:02:34.929Z",
+    "a": "willie12w",
+    "b": "drewkim",
+    "pA": 0.8027458530817994,
+    "aPts": 20.3,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-14T11:02:34.929Z",
+    "a": "Domo112",
+    "b": "sizzlemc2",
+    "pA": 0.8165751760427666,
+    "aPts": 19.6,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-14T11:02:34.929Z",
+    "a": "jadencha",
+    "b": "bradyrife",
+    "pA": 0.8553763813643861,
+    "aPts": 29.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-14T14:25:07.648Z",
+    "a": "chassinator",
+    "b": "moseslin",
+    "pA": 0.4950434612576179,
+    "aPts": 7.2,
+    "bPts": 43.82,
+    "settled": false
+   },
+   {
+    "at": "2026-11-14T14:25:07.648Z",
+    "a": "saucebossandrew",
+    "b": "victorthompson",
+    "pA": 0.34732431018918236,
+    "aPts": 5.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-14T14:25:07.648Z",
+    "a": "jskule23",
+    "b": "wesley55",
+    "pA": 0.3080182096657124,
+    "aPts": 6.4,
+    "bPts": 2,
+    "settled": false
+   },
+   {
+    "at": "2026-11-14T14:25:07.648Z",
+    "a": "willie12w",
+    "b": "drewkim",
+    "pA": 0.8036999552808386,
+    "aPts": 20.3,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-14T14:25:07.648Z",
+    "a": "Domo112",
+    "b": "sizzlemc2",
+    "pA": 0.8170578271220561,
+    "aPts": 19.6,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-14T14:25:07.648Z",
+    "a": "jadencha",
+    "b": "bradyrife",
+    "pA": 0.855717571459969,
+    "aPts": 29.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-14T15:12:34.002Z",
+    "a": "chassinator",
+    "b": "moseslin",
+    "pA": 0.49624660884466415,
+    "aPts": 7.2,
+    "bPts": 43.82,
+    "settled": false
+   },
+   {
+    "at": "2026-11-14T15:12:34.002Z",
+    "a": "saucebossandrew",
+    "b": "victorthompson",
+    "pA": 0.346607265862432,
+    "aPts": 5.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-14T15:12:34.002Z",
+    "a": "jskule23",
+    "b": "wesley55",
+    "pA": 0.33637002215160566,
+    "aPts": 6.4,
+    "bPts": 2,
+    "settled": false
+   },
+   {
+    "at": "2026-11-14T15:12:34.002Z",
+    "a": "willie12w",
+    "b": "drewkim",
+    "pA": 0.8033219788295329,
+    "aPts": 20.3,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-14T15:12:34.002Z",
+    "a": "Domo112",
+    "b": "sizzlemc2",
+    "pA": 0.8168187055459941,
+    "aPts": 19.6,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-14T15:12:34.002Z",
+    "a": "jadencha",
+    "b": "bradyrife",
+    "pA": 0.8560901661009616,
+    "aPts": 29.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-14T22:02:21.115Z",
+    "a": "chassinator",
+    "b": "moseslin",
+    "pA": 0.49577317166873286,
+    "aPts": 7.2,
+    "bPts": 43.82,
+    "settled": false
+   },
+   {
+    "at": "2026-11-14T22:02:21.115Z",
+    "a": "saucebossandrew",
+    "b": "victorthompson",
+    "pA": 0.345873082734602,
+    "aPts": 5.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-14T22:02:21.115Z",
+    "a": "jskule23",
+    "b": "wesley55",
+    "pA": 0.33799355736037534,
+    "aPts": 6.4,
+    "bPts": 2,
+    "settled": false
+   },
+   {
+    "at": "2026-11-14T22:02:21.115Z",
+    "a": "willie12w",
+    "b": "drewkim",
+    "pA": 0.8033219788295329,
+    "aPts": 20.3,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-14T22:02:21.115Z",
+    "a": "Domo112",
+    "b": "sizzlemc2",
+    "pA": 0.8168473963336297,
+    "aPts": 19.6,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-14T22:02:21.115Z",
+    "a": "jadencha",
+    "b": "bradyrife",
+    "pA": 0.8557349649695388,
+    "aPts": 29.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-14T22:29:57.627Z",
+    "a": "chassinator",
+    "b": "moseslin",
+    "pA": 0.47591945237570743,
+    "aPts": 7.2,
+    "bPts": 43.82,
+    "settled": false
+   },
+   {
+    "at": "2026-11-14T22:29:57.627Z",
+    "a": "saucebossandrew",
+    "b": "victorthompson",
+    "pA": 0.37607429001422443,
+    "aPts": 5.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-14T22:29:57.627Z",
+    "a": "jskule23",
+    "b": "wesley55",
+    "pA": 0.3352045900896601,
+    "aPts": 6.4,
+    "bPts": 2,
+    "settled": false
+   },
+   {
+    "at": "2026-11-14T22:29:57.627Z",
+    "a": "willie12w",
+    "b": "drewkim",
+    "pA": 0.7986847782427273,
+    "aPts": 20.3,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-14T22:29:57.627Z",
+    "a": "jadencha",
+    "b": "bradyrife",
+    "pA": 0.8423442723235401,
+    "aPts": 29.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-14T22:29:57.627Z",
+    "a": "Domo112",
+    "b": "sizzlemc2",
+    "pA": 0.843475561634814,
+    "aPts": 19.6,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-15T11:02:31.285Z",
+    "a": "chassinator",
+    "b": "moseslin",
+    "pA": 0.4759194523757079,
+    "aPts": 7.2,
+    "bPts": 43.82,
+    "settled": false
+   },
+   {
+    "at": "2026-11-15T11:02:31.285Z",
+    "a": "Domo112",
+    "b": "sizzlemc2",
+    "pA": 0.6219412658973907,
+    "aPts": 19.6,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-15T11:02:31.285Z",
+    "a": "saucebossandrew",
+    "b": "victorthompson",
+    "pA": 0.3760767985291583,
+    "aPts": 5.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-15T11:02:31.285Z",
+    "a": "jskule23",
+    "b": "wesley55",
+    "pA": 0.30615805372272825,
+    "aPts": 6.4,
+    "bPts": 2,
+    "settled": false
+   },
+   {
+    "at": "2026-11-15T11:02:31.285Z",
+    "a": "willie12w",
+    "b": "drewkim",
+    "pA": 0.7986443856460801,
+    "aPts": 20.3,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-15T11:02:31.285Z",
+    "a": "jadencha",
+    "b": "bradyrife",
+    "pA": 0.8423442723235401,
+    "aPts": 29.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-15T14:25:02.139Z",
+    "a": "chassinator",
+    "b": "moseslin",
+    "pA": 0.4761739025801232,
+    "aPts": 7.2,
+    "bPts": 43.82,
+    "settled": false
+   },
+   {
+    "at": "2026-11-15T14:25:02.139Z",
+    "a": "Domo112",
+    "b": "sizzlemc2",
+    "pA": 0.6203758997532347,
+    "aPts": 19.6,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-15T14:25:02.139Z",
+    "a": "saucebossandrew",
+    "b": "victorthompson",
+    "pA": 0.35853063745127073,
+    "aPts": 5.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-15T14:25:02.139Z",
+    "a": "jskule23",
+    "b": "wesley55",
+    "pA": 0.3167308189181182,
+    "aPts": 6.4,
+    "bPts": 2,
+    "settled": false
+   },
+   {
+    "at": "2026-11-15T14:25:02.139Z",
+    "a": "willie12w",
+    "b": "drewkim",
+    "pA": 0.8010219332269115,
+    "aPts": 20.3,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-15T14:25:02.139Z",
+    "a": "jadencha",
+    "b": "bradyrife",
+    "pA": 0.8380025061049858,
+    "aPts": 29.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-15T15:35:20.403Z",
+    "a": "chassinator",
+    "b": "moseslin",
+    "pA": 0.4151439319264855,
+    "aPts": 10.22,
+    "bPts": 45.82,
+    "settled": false
+   },
+   {
+    "at": "2026-11-15T15:35:20.403Z",
+    "a": "Domo112",
+    "b": "sizzlemc2",
+    "pA": 0.6394843364916578,
+    "aPts": 27.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-15T15:35:20.403Z",
+    "a": "jskule23",
+    "b": "wesley55",
+    "pA": 0.3169377939205575,
+    "aPts": 6.4,
+    "bPts": 2,
+    "settled": false
+   },
+   {
+    "at": "2026-11-15T15:35:20.403Z",
+    "a": "willie12w",
+    "b": "drewkim",
+    "pA": 0.6971821503545992,
+    "aPts": 34.02,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-15T15:35:20.403Z",
+    "a": "saucebossandrew",
+    "b": "victorthompson",
+    "pA": 0.2948429447250868,
+    "aPts": 7.1,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-15T15:35:20.403Z",
+    "a": "jadencha",
+    "b": "bradyrife",
+    "pA": 0.9261742170389056,
+    "aPts": 46,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-15T16:55:08.198Z",
+    "a": "chassinator",
+    "b": "moseslin",
+    "pA": 0.3887239619263093,
+    "aPts": 10.22,
+    "bPts": 47.82,
+    "settled": false
+   },
+   {
+    "at": "2026-11-15T16:55:08.198Z",
+    "a": "jskule23",
+    "b": "wesley55",
+    "pA": 0.3168768166011779,
+    "aPts": 6.4,
+    "bPts": 2,
+    "settled": false
+   },
+   {
+    "at": "2026-11-15T16:55:08.198Z",
+    "a": "saucebossandrew",
+    "b": "victorthompson",
+    "pA": 0.30636533184920217,
+    "aPts": 9.7,
+    "bPts": 1.6,
+    "settled": false
+   },
+   {
+    "at": "2026-11-15T16:55:08.198Z",
+    "a": "willie12w",
+    "b": "drewkim",
+    "pA": 0.8282743031209893,
+    "aPts": 47.78,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-15T16:55:08.198Z",
+    "a": "Domo112",
+    "b": "sizzlemc2",
+    "pA": 0.8684903846412173,
+    "aPts": 52.1,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-15T16:55:08.198Z",
+    "a": "jadencha",
+    "b": "bradyrife",
+    "pA": 0.9634820576361984,
+    "aPts": 57.5,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-15T20:54:52.708Z",
+    "a": "willie12w",
+    "b": "drewkim",
+    "pA": 0.7003087396454173,
+    "aPts": 78.22,
+    "bPts": 47.6,
+    "settled": false
+   },
+   {
+    "at": "2026-11-15T20:54:52.708Z",
+    "a": "chassinator",
+    "b": "moseslin",
+    "pA": 0.24916277581043111,
+    "aPts": 65.82,
+    "bPts": 104.82,
+    "settled": false
+   },
+   {
+    "at": "2026-11-15T20:54:52.708Z",
+    "a": "saucebossandrew",
+    "b": "victorthompson",
+    "pA": 0.1766341397709138,
+    "aPts": 54.1,
+    "bPts": 65.9,
+    "settled": false
+   },
+   {
+    "at": "2026-11-15T20:54:52.708Z",
+    "a": "jadencha",
+    "b": "bradyrife",
+    "pA": 0.9160574688187453,
+    "aPts": 128.54,
+    "bPts": 85.02,
+    "settled": false
+   },
+   {
+    "at": "2026-11-15T20:54:52.708Z",
+    "a": "Domo112",
+    "b": "sizzlemc2",
+    "pA": 0.9260909430438504,
+    "aPts": 116.92,
+    "bPts": 69.96,
+    "settled": false
+   },
+   {
+    "at": "2026-11-15T20:54:52.708Z",
+    "a": "jskule23",
+    "b": "wesley55",
+    "pA": 0.9265899327482083,
+    "aPts": 115.12,
+    "bPts": 51.9,
+    "settled": false
+   },
+   {
+    "at": "2026-11-16T11:03:53.482Z",
+    "a": "jskule23",
+    "b": "wesley55",
+    "pA": 0.8067331884792819,
+    "aPts": 142.22,
+    "bPts": 121.46,
+    "settled": false
+   },
+   {
+    "at": "2026-11-16T11:03:53.482Z",
+    "a": "chassinator",
+    "b": "moseslin",
+    "pA": 0.00015893217622797717,
+    "aPts": 81.42,
+    "bPts": 145.32,
+    "settled": false
+   },
+   {
+    "at": "2026-11-16T11:03:53.482Z",
+    "a": "saucebossandrew",
+    "b": "victorthompson",
+    "pA": 0.0000661991698537312,
+    "aPts": 86.5,
+    "bPts": 103.52,
+    "settled": false
+   },
+   {
+    "at": "2026-11-16T11:03:53.482Z",
+    "a": "Domo112",
+    "b": "sizzlemc2",
+    "pA": 1,
+    "aPts": 155.14,
+    "bPts": 100.08,
+    "settled": true
+   },
+   {
+    "at": "2026-11-16T11:03:53.482Z",
+    "a": "jadencha",
+    "b": "bradyrife",
+    "pA": 0,
+    "aPts": 174.24,
+    "bPts": 208.78,
+    "settled": true
+   },
+   {
+    "at": "2026-11-16T11:03:53.482Z",
+    "a": "willie12w",
+    "b": "drewkim",
+    "pA": 1,
+    "aPts": 166.92,
+    "bPts": 94.76,
+    "settled": true
+   },
+   {
+    "at": "2026-11-16T14:43:59.873Z",
+    "a": "jskule23",
+    "b": "wesley55",
+    "pA": 0.8062778091194956,
+    "aPts": 142.22,
+    "bPts": 121.46,
+    "settled": false
+   },
+   {
+    "at": "2026-11-16T14:43:59.873Z",
+    "a": "chassinator",
+    "b": "moseslin",
+    "pA": 0.00015299133656032637,
+    "aPts": 81.42,
+    "bPts": 145.32,
+    "settled": false
+   },
+   {
+    "at": "2026-11-16T14:43:59.873Z",
+    "a": "saucebossandrew",
+    "b": "victorthompson",
+    "pA": 0.00006618045811934703,
+    "aPts": 86.5,
+    "bPts": 103.52,
+    "settled": false
+   },
+   {
+    "at": "2026-11-16T14:43:59.873Z",
+    "a": "Domo112",
+    "b": "sizzlemc2",
+    "pA": 1,
+    "aPts": 155.14,
+    "bPts": 100.08,
+    "settled": true
+   },
+   {
+    "at": "2026-11-16T14:43:59.873Z",
+    "a": "jadencha",
+    "b": "bradyrife",
+    "pA": 0,
+    "aPts": 174.24,
+    "bPts": 208.78,
+    "settled": true
+   },
+   {
+    "at": "2026-11-16T14:43:59.873Z",
+    "a": "willie12w",
+    "b": "drewkim",
+    "pA": 1,
+    "aPts": 166.92,
+    "bPts": 94.76,
+    "settled": true
+   },
+   {
+    "at": "2026-11-16T19:50:36.308Z",
+    "a": "jskule23",
+    "b": "wesley55",
+    "pA": 0.8062428154660429,
+    "aPts": 142.22,
+    "bPts": 121.46,
+    "settled": false
+   },
+   {
+    "at": "2026-11-16T19:50:36.308Z",
+    "a": "chassinator",
+    "b": "moseslin",
+    "pA": 0.00015299133656032637,
+    "aPts": 81.42,
+    "bPts": 145.32,
+    "settled": false
+   },
+   {
+    "at": "2026-11-16T19:50:36.308Z",
+    "a": "saucebossandrew",
+    "b": "victorthompson",
+    "pA": 0.00006616698875661076,
+    "aPts": 86.5,
+    "bPts": 103.52,
+    "settled": false
+   },
+   {
+    "at": "2026-11-16T19:50:36.308Z",
+    "a": "Domo112",
+    "b": "sizzlemc2",
+    "pA": 1,
+    "aPts": 155.14,
+    "bPts": 100.08,
+    "settled": true
+   },
+   {
+    "at": "2026-11-16T19:50:36.308Z",
+    "a": "jadencha",
+    "b": "bradyrife",
+    "pA": 0,
+    "aPts": 174.24,
+    "bPts": 208.78,
+    "settled": true
+   },
+   {
+    "at": "2026-11-16T19:50:36.308Z",
+    "a": "willie12w",
+    "b": "drewkim",
+    "pA": 1,
+    "aPts": 166.92,
+    "bPts": 94.76,
+    "settled": true
+   },
+   {
+    "at": "2026-11-16T23:22:25.699Z",
+    "a": "jskule23",
+    "b": "wesley55",
+    "pA": 0.8058087370558779,
+    "aPts": 142.22,
+    "bPts": 121.46,
+    "settled": false
+   },
+   {
+    "at": "2026-11-16T23:22:25.699Z",
+    "a": "chassinator",
+    "b": "moseslin",
+    "pA": 0.00015199056334475047,
+    "aPts": 81.42,
+    "bPts": 145.32,
+    "settled": false
+   },
+   {
+    "at": "2026-11-16T23:22:25.699Z",
+    "a": "saucebossandrew",
+    "b": "victorthompson",
+    "pA": 0.0000666188684685376,
+    "aPts": 86.5,
+    "bPts": 103.52,
+    "settled": false
+   },
+   {
+    "at": "2026-11-16T23:22:25.699Z",
+    "a": "Domo112",
+    "b": "sizzlemc2",
+    "pA": 1,
+    "aPts": 155.14,
+    "bPts": 100.08,
+    "settled": true
+   },
+   {
+    "at": "2026-11-16T23:22:25.699Z",
+    "a": "jadencha",
+    "b": "bradyrife",
+    "pA": 0,
+    "aPts": 174.24,
+    "bPts": 208.78,
+    "settled": true
+   },
+   {
+    "at": "2026-11-16T23:22:25.699Z",
+    "a": "willie12w",
+    "b": "drewkim",
+    "pA": 1,
+    "aPts": 166.92,
+    "bPts": 94.76,
+    "settled": true
+   }
+  ],
+  "2026-11": [
+   {
+    "at": "2026-11-20T02:19:57.723Z",
+    "a": "jadencha",
+    "b": "willie12w",
+    "pA": 0.31433340913620383,
+    "aPts": 10.8,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-20T02:19:57.723Z",
+    "a": "jskule23",
+    "b": "victorthompson",
+    "pA": 0.6860006772465683,
+    "aPts": 0,
+    "bPts": 5.3,
+    "settled": false
+   },
+   {
+    "at": "2026-11-20T02:19:57.723Z",
+    "a": "drewkim",
+    "b": "bradyrife",
+    "pA": 0.24248748454602576,
+    "aPts": 2,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-20T02:19:57.723Z",
+    "a": "moseslin",
+    "b": "sizzlemc2",
+    "pA": 0.8914373281622019,
+    "aPts": 14.8,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-20T11:03:12.441Z",
+    "a": "wesley55",
+    "b": "saucebossandrew",
+    "pA": 0.5305789669171206,
+    "aPts": 5.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-20T11:03:12.441Z",
+    "a": "jadencha",
+    "b": "willie12w",
+    "pA": 0.25355535085702735,
+    "aPts": 20.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-20T11:03:12.441Z",
+    "a": "drewkim",
+    "b": "bradyrife",
+    "pA": 0.24348488321181927,
+    "aPts": 6,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-20T11:03:12.441Z",
+    "a": "jskule23",
+    "b": "victorthompson",
+    "pA": 0.857342690845261,
+    "aPts": 0,
+    "bPts": 4.3,
+    "settled": false
+   },
+   {
+    "at": "2026-11-20T11:03:12.441Z",
+    "a": "moseslin",
+    "b": "sizzlemc2",
+    "pA": 0.8692730735878279,
+    "aPts": 16.8,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-20T13:21:44.324Z",
+    "a": "wesley55",
+    "b": "saucebossandrew",
+    "pA": 0.5309227073817226,
+    "aPts": 5.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-20T13:21:44.324Z",
+    "a": "jadencha",
+    "b": "willie12w",
+    "pA": 0.25360412593386994,
+    "aPts": 20.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-20T13:21:44.324Z",
+    "a": "drewkim",
+    "b": "bradyrife",
+    "pA": 0.24471525822386175,
+    "aPts": 6,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-20T13:21:44.324Z",
+    "a": "jskule23",
+    "b": "victorthompson",
+    "pA": 0.8573431313739053,
+    "aPts": 0,
+    "bPts": 4.3,
+    "settled": false
+   },
+   {
+    "at": "2026-11-20T13:21:44.324Z",
+    "a": "moseslin",
+    "b": "sizzlemc2",
+    "pA": 0.8695233247013362,
+    "aPts": 16.8,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-20T14:26:00.380Z",
+    "a": "wesley55",
+    "b": "saucebossandrew",
+    "pA": 0.5309115325998519,
+    "aPts": 5.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-20T14:26:00.380Z",
+    "a": "jadencha",
+    "b": "willie12w",
+    "pA": 0.2536065801642896,
+    "aPts": 20.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-20T14:26:00.380Z",
+    "a": "drewkim",
+    "b": "bradyrife",
+    "pA": 0.2447101042347387,
+    "aPts": 6,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-20T14:26:00.380Z",
+    "a": "jskule23",
+    "b": "victorthompson",
+    "pA": 0.8573431313739053,
+    "aPts": 0,
+    "bPts": 4.3,
+    "settled": false
+   },
+   {
+    "at": "2026-11-20T14:26:00.380Z",
+    "a": "moseslin",
+    "b": "sizzlemc2",
+    "pA": 0.8695233247013362,
+    "aPts": 16.8,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-20T15:31:00.129Z",
+    "a": "wesley55",
+    "b": "saucebossandrew",
+    "pA": 0.5309003577936158,
+    "aPts": 5.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-20T15:31:00.129Z",
+    "a": "jadencha",
+    "b": "willie12w",
+    "pA": 0.25352930587886435,
+    "aPts": 20.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-20T15:31:00.129Z",
+    "a": "jskule23",
+    "b": "victorthompson",
+    "pA": 0.8573513279378392,
+    "aPts": 0,
+    "bPts": 4.3,
+    "settled": false
+   },
+   {
+    "at": "2026-11-20T15:31:00.129Z",
+    "a": "drewkim",
+    "b": "bradyrife",
+    "pA": 0.1314182326559883,
+    "aPts": 6,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-20T15:31:00.129Z",
+    "a": "moseslin",
+    "b": "sizzlemc2",
+    "pA": 0.869580144130127,
+    "aPts": 16.8,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-21T11:02:27.587Z",
+    "a": "wesley55",
+    "b": "saucebossandrew",
+    "pA": 0.5316553496366633,
+    "aPts": 5.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-21T11:02:27.587Z",
+    "a": "jadencha",
+    "b": "willie12w",
+    "pA": 0.2535196021895661,
+    "aPts": 20.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-21T11:02:27.587Z",
+    "a": "drewkim",
+    "b": "bradyrife",
+    "pA": 0.24388020355251988,
+    "aPts": 6,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-21T11:02:27.587Z",
+    "a": "jskule23",
+    "b": "victorthompson",
+    "pA": 0.857402986089375,
+    "aPts": 0,
+    "bPts": 4.3,
+    "settled": false
+   },
+   {
+    "at": "2026-11-21T11:02:27.587Z",
+    "a": "moseslin",
+    "b": "sizzlemc2",
+    "pA": 0.8695115850730677,
+    "aPts": 16.8,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-21T12:31:55.931Z",
+    "a": "wesley55",
+    "b": "saucebossandrew",
+    "pA": 0.5594304245072618,
+    "aPts": 5.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-21T12:31:55.931Z",
+    "a": "moseslin",
+    "b": "sizzlemc2",
+    "pA": 0.5921474876250437,
+    "aPts": 16.8,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-21T12:31:55.931Z",
+    "a": "jadencha",
+    "b": "willie12w",
+    "pA": 0.25337039048366483,
+    "aPts": 20.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-21T12:31:55.931Z",
+    "a": "drewkim",
+    "b": "bradyrife",
+    "pA": 0.25173324950771286,
+    "aPts": 6,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-21T12:31:55.931Z",
+    "a": "jskule23",
+    "b": "victorthompson",
+    "pA": 0.8596256276725843,
+    "aPts": 0,
+    "bPts": 4.3,
+    "settled": false
+   },
+   {
+    "at": "2026-11-21T14:25:06.841Z",
+    "a": "wesley55",
+    "b": "saucebossandrew",
+    "pA": 0.5594378024943009,
+    "aPts": 5.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-21T14:25:06.841Z",
+    "a": "moseslin",
+    "b": "sizzlemc2",
+    "pA": 0.5921537785589527,
+    "aPts": 16.8,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-21T14:25:06.841Z",
+    "a": "jadencha",
+    "b": "willie12w",
+    "pA": 0.25337039048366483,
+    "aPts": 20.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-21T14:25:06.841Z",
+    "a": "drewkim",
+    "b": "bradyrife",
+    "pA": 0.25173324950771286,
+    "aPts": 6,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-21T14:25:06.841Z",
+    "a": "jskule23",
+    "b": "victorthompson",
+    "pA": 0.8596256276725843,
+    "aPts": 0,
+    "bPts": 4.3,
+    "settled": false
+   },
+   {
+    "at": "2026-11-21T15:50:40.259Z",
+    "a": "wesley55",
+    "b": "saucebossandrew",
+    "pA": 0.559403680700266,
+    "aPts": 5.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-21T15:50:40.259Z",
+    "a": "moseslin",
+    "b": "sizzlemc2",
+    "pA": 0.5926590473600218,
+    "aPts": 16.8,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-21T15:50:40.259Z",
+    "a": "jadencha",
+    "b": "willie12w",
+    "pA": 0.25338179157305624,
+    "aPts": 20.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-21T15:50:40.259Z",
+    "a": "drewkim",
+    "b": "bradyrife",
+    "pA": 0.24488776093902226,
+    "aPts": 6,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-21T15:50:40.259Z",
+    "a": "jskule23",
+    "b": "victorthompson",
+    "pA": 0.8597406463783586,
+    "aPts": 0,
+    "bPts": 4.3,
+    "settled": false
+   },
+   {
+    "at": "2026-11-21T22:02:36.796Z",
+    "a": "wesley55",
+    "b": "saucebossandrew",
+    "pA": 0.5534903490336376,
+    "aPts": 5.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-21T22:02:36.796Z",
+    "a": "moseslin",
+    "b": "sizzlemc2",
+    "pA": 0.5927900256493965,
+    "aPts": 16.8,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-21T22:02:36.796Z",
+    "a": "jadencha",
+    "b": "willie12w",
+    "pA": 0.25353307015835785,
+    "aPts": 20.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-21T22:02:36.796Z",
+    "a": "drewkim",
+    "b": "bradyrife",
+    "pA": 0.24473581937608424,
+    "aPts": 6,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-21T22:02:36.796Z",
+    "a": "jskule23",
+    "b": "victorthompson",
+    "pA": 0.8597476165075653,
+    "aPts": 0,
+    "bPts": 4.3,
+    "settled": false
+   },
+   {
+    "at": "2026-11-22T11:02:22.734Z",
+    "a": "wesley55",
+    "b": "saucebossandrew",
+    "pA": 0.5525886034883141,
+    "aPts": 5.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-22T11:02:22.734Z",
+    "a": "moseslin",
+    "b": "sizzlemc2",
+    "pA": 0.5929449414298489,
+    "aPts": 16.8,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-22T11:02:22.734Z",
+    "a": "jadencha",
+    "b": "willie12w",
+    "pA": 0.25370991936831944,
+    "aPts": 20.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-22T11:02:22.734Z",
+    "a": "drewkim",
+    "b": "bradyrife",
+    "pA": 0.24425356076389226,
+    "aPts": 6,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-22T11:02:22.734Z",
+    "a": "jskule23",
+    "b": "victorthompson",
+    "pA": 0.8581939360039177,
+    "aPts": 0,
+    "bPts": 4.3,
+    "settled": false
+   },
+   {
+    "at": "2026-11-22T14:25:07.124Z",
+    "a": "wesley55",
+    "b": "saucebossandrew",
+    "pA": 0.5519126594247518,
+    "aPts": 5.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-22T14:25:07.124Z",
+    "a": "moseslin",
+    "b": "sizzlemc2",
+    "pA": 0.6640582490653504,
+    "aPts": 16.8,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-22T14:25:07.124Z",
+    "a": "jadencha",
+    "b": "willie12w",
+    "pA": 0.2538415455210921,
+    "aPts": 20.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-22T14:25:07.124Z",
+    "a": "drewkim",
+    "b": "bradyrife",
+    "pA": 0.24291375287746186,
+    "aPts": 6,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-22T14:25:07.124Z",
+    "a": "jskule23",
+    "b": "victorthompson",
+    "pA": 0.8587003242802235,
+    "aPts": 0,
+    "bPts": 4.3,
+    "settled": false
+   },
+   {
+    "at": "2026-11-22T15:35:40.628Z",
+    "a": "wesley55",
+    "b": "saucebossandrew",
+    "pA": 0.5531764534192332,
+    "aPts": 5.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-22T15:35:40.628Z",
+    "a": "moseslin",
+    "b": "sizzlemc2",
+    "pA": 0.6642330588040294,
+    "aPts": 16.8,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-22T15:35:40.628Z",
+    "a": "jadencha",
+    "b": "willie12w",
+    "pA": 0.2536408003319774,
+    "aPts": 20.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-22T15:35:40.628Z",
+    "a": "drewkim",
+    "b": "bradyrife",
+    "pA": 0.24617134056120327,
+    "aPts": 6,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-22T15:35:40.628Z",
+    "a": "jskule23",
+    "b": "victorthompson",
+    "pA": 0.8587773572206379,
+    "aPts": 0,
+    "bPts": 4.3,
+    "settled": false
+   },
+   {
+    "at": "2026-11-22T15:50:42.139Z",
+    "a": "moseslin",
+    "b": "sizzlemc2",
+    "pA": 0.4889084335460628,
+    "aPts": 16.8,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-22T15:50:42.139Z",
+    "a": "wesley55",
+    "b": "saucebossandrew",
+    "pA": 0.5534272123426355,
+    "aPts": 5.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-22T15:50:42.139Z",
+    "a": "jadencha",
+    "b": "willie12w",
+    "pA": 0.2537427798723318,
+    "aPts": 20.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-22T15:50:42.139Z",
+    "a": "drewkim",
+    "b": "bradyrife",
+    "pA": 0.2462289686982912,
+    "aPts": 6,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-22T15:50:42.139Z",
+    "a": "jskule23",
+    "b": "victorthompson",
+    "pA": 0.8587960307261199,
+    "aPts": 0,
+    "bPts": 4.3,
+    "settled": false
+   },
+   {
+    "at": "2026-11-22T16:50:43.471Z",
+    "a": "moseslin",
+    "b": "sizzlemc2",
+    "pA": 0.48909754359157914,
+    "aPts": 16.8,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-22T16:50:43.471Z",
+    "a": "wesley55",
+    "b": "saucebossandrew",
+    "pA": 0.441736708807329,
+    "aPts": 5.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-22T16:50:43.471Z",
+    "a": "jadencha",
+    "b": "willie12w",
+    "pA": 0.2537427798723318,
+    "aPts": 20.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-22T16:50:43.471Z",
+    "a": "drewkim",
+    "b": "bradyrife",
+    "pA": 0.24622896869829153,
+    "aPts": 6,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-22T16:50:43.471Z",
+    "a": "jskule23",
+    "b": "victorthompson",
+    "pA": 0.8322894162111766,
+    "aPts": 0,
+    "bPts": 4.3,
+    "settled": false
+   },
+   {
+    "at": "2026-11-22T16:54:24.730Z",
+    "a": "moseslin",
+    "b": "sizzlemc2",
+    "pA": 0.48868965916392776,
+    "aPts": 16.8,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-22T16:54:24.730Z",
+    "a": "wesley55",
+    "b": "saucebossandrew",
+    "pA": 0.5339352663715329,
+    "aPts": 5.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-22T16:54:24.730Z",
+    "a": "jadencha",
+    "b": "willie12w",
+    "pA": 0.25417328174126425,
+    "aPts": 20.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-22T16:54:24.730Z",
+    "a": "drewkim",
+    "b": "bradyrife",
+    "pA": 0.2423221373208,
+    "aPts": 6,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-22T16:54:24.730Z",
+    "a": "jskule23",
+    "b": "victorthompson",
+    "pA": 0.8122662324669678,
+    "aPts": 0,
+    "bPts": 4.3,
+    "settled": false
+   },
+   {
+    "at": "2026-11-22T20:54:47.228Z",
+    "a": "Domo112",
+    "b": "chassinator",
+    "pA": 0.5600194272174652,
+    "aPts": 52.64,
+    "bPts": 81.18,
+    "settled": false
+   },
+   {
+    "at": "2026-11-22T20:54:47.228Z",
+    "a": "wesley55",
+    "b": "saucebossandrew",
+    "pA": 0.39289180530110585,
+    "aPts": 38.7,
+    "bPts": 75.38,
+    "settled": false
+   },
+   {
+    "at": "2026-11-22T20:54:47.228Z",
+    "a": "jskule23",
+    "b": "victorthompson",
+    "pA": 0.630752629489427,
+    "aPts": 72.36,
+    "bPts": 85.3,
+    "settled": false
+   },
+   {
+    "at": "2026-11-22T20:54:47.228Z",
+    "a": "moseslin",
+    "b": "sizzlemc2",
+    "pA": 0.03987741336421524,
+    "aPts": 62.74,
+    "bPts": 122.18,
+    "settled": false
+   },
+   {
+    "at": "2026-11-22T20:54:47.228Z",
+    "a": "drewkim",
+    "b": "bradyrife",
+    "pA": 0.01592889205025838,
+    "aPts": 42.7,
+    "bPts": 63.1,
+    "settled": false
+   },
+   {
+    "at": "2026-11-22T20:54:47.228Z",
+    "a": "jadencha",
+    "b": "willie12w",
+    "pA": 0.004690668010077725,
+    "aPts": 53.46,
+    "bPts": 100.36,
+    "settled": false
+   },
+   {
+    "at": "2026-11-22T21:13:16.302Z",
+    "a": "wesley55",
+    "b": "saucebossandrew",
+    "pA": 0.519427699036008,
+    "aPts": 45.2,
+    "bPts": 83.08,
+    "settled": false
+   },
+   {
+    "at": "2026-11-22T21:13:16.302Z",
+    "a": "Domo112",
+    "b": "chassinator",
+    "pA": 0.32366716389648587,
+    "aPts": 58.74,
+    "bPts": 95.56,
+    "settled": false
+   },
+   {
+    "at": "2026-11-22T21:13:16.302Z",
+    "a": "jskule23",
+    "b": "victorthompson",
+    "pA": 0.8478600564475547,
+    "aPts": 72.36,
+    "bPts": 88.6,
+    "settled": false
+   },
+   {
+    "at": "2026-11-22T21:13:16.302Z",
+    "a": "moseslin",
+    "b": "sizzlemc2",
+    "pA": 0.029279073221755436,
+    "aPts": 70.92,
+    "bPts": 127.18,
+    "settled": false
+   },
+   {
+    "at": "2026-11-22T21:13:16.302Z",
+    "a": "drewkim",
+    "b": "bradyrife",
+    "pA": 0.005855729921529662,
+    "aPts": 50.1,
+    "bPts": 64.8,
+    "settled": false
+   },
+   {
+    "at": "2026-11-22T21:13:16.302Z",
+    "a": "jadencha",
+    "b": "willie12w",
+    "pA": 0.0013479720537811213,
+    "aPts": 53.46,
+    "bPts": 102.46,
+    "settled": false
+   },
+   {
+    "at": "2026-11-23T11:02:38.464Z",
+    "a": "Domo112",
+    "b": "chassinator",
+    "pA": 0.5790579066905768,
+    "aPts": 113.84,
+    "bPts": 113.66,
+    "settled": false
+   },
+   {
+    "at": "2026-11-23T11:02:38.464Z",
+    "a": "wesley55",
+    "b": "saucebossandrew",
+    "pA": 0.789065213201022,
+    "aPts": 68.8,
+    "bPts": 88.08,
+    "settled": false
+   },
+   {
+    "at": "2026-11-23T11:02:38.464Z",
+    "a": "jadencha",
+    "b": "willie12w",
+    "pA": 0.023397867861802257,
+    "aPts": 105.86,
+    "bPts": 113.26,
+    "settled": false
+   },
+   {
+    "at": "2026-11-23T11:02:38.464Z",
+    "a": "jskule23",
+    "b": "victorthompson",
+    "pA": 0.9940785951871548,
+    "aPts": 114.26,
+    "bPts": 110.3,
+    "settled": false
+   },
+   {
+    "at": "2026-11-23T11:02:38.464Z",
+    "a": "moseslin",
+    "b": "sizzlemc2",
+    "pA": 0.0005377100290240855,
+    "aPts": 98.42,
+    "bPts": 127.18,
+    "settled": false
+   },
+   {
+    "at": "2026-11-23T11:02:38.464Z",
+    "a": "drewkim",
+    "b": "bradyrife",
+    "pA": 0,
+    "aPts": 63.7,
+    "bPts": 164.44,
+    "settled": false
+   },
+   {
+    "at": "2026-11-23T14:26:57.984Z",
+    "a": "Domo112",
+    "b": "chassinator",
+    "pA": 0.5789540734873788,
+    "aPts": 113.84,
+    "bPts": 113.66,
+    "settled": false
+   },
+   {
+    "at": "2026-11-23T14:26:57.984Z",
+    "a": "wesley55",
+    "b": "saucebossandrew",
+    "pA": 0.7889387993545875,
+    "aPts": 68.8,
+    "bPts": 88.08,
+    "settled": false
+   },
+   {
+    "at": "2026-11-23T14:26:57.984Z",
+    "a": "jadencha",
+    "b": "willie12w",
+    "pA": 0.02330983196203007,
+    "aPts": 105.86,
+    "bPts": 113.26,
+    "settled": false
+   },
+   {
+    "at": "2026-11-23T14:26:57.984Z",
+    "a": "jskule23",
+    "b": "victorthompson",
+    "pA": 0.9939592540613856,
+    "aPts": 114.26,
+    "bPts": 110.3,
+    "settled": false
+   },
+   {
+    "at": "2026-11-23T14:26:57.984Z",
+    "a": "moseslin",
+    "b": "sizzlemc2",
+    "pA": 0.0005410133704576436,
+    "aPts": 98.42,
+    "bPts": 127.18,
+    "settled": false
+   },
+   {
+    "at": "2026-11-23T14:26:57.984Z",
+    "a": "drewkim",
+    "b": "bradyrife",
+    "pA": 0,
+    "aPts": 63.7,
+    "bPts": 164.44,
+    "settled": false
+   },
+   {
+    "at": "2026-11-23T23:22:17.733Z",
+    "a": "Domo112",
+    "b": "chassinator",
+    "pA": 0.5789728015874622,
+    "aPts": 113.84,
+    "bPts": 113.66,
+    "settled": false
+   },
+   {
+    "at": "2026-11-23T23:22:17.733Z",
+    "a": "wesley55",
+    "b": "saucebossandrew",
+    "pA": 0.7890665080002439,
+    "aPts": 68.8,
+    "bPts": 88.08,
+    "settled": false
+   },
+   {
+    "at": "2026-11-23T23:22:17.733Z",
+    "a": "jadencha",
+    "b": "willie12w",
+    "pA": 0.023314175743756216,
+    "aPts": 105.86,
+    "bPts": 113.26,
+    "settled": false
+   },
+   {
+    "at": "2026-11-23T23:22:17.733Z",
+    "a": "jskule23",
+    "b": "victorthompson",
+    "pA": 0.9939601654025159,
+    "aPts": 114.26,
+    "bPts": 110.3,
+    "settled": false
+   },
+   {
+    "at": "2026-11-23T23:22:17.733Z",
+    "a": "moseslin",
+    "b": "sizzlemc2",
+    "pA": 0.0005408431387995405,
+    "aPts": 98.42,
+    "bPts": 127.18,
+    "settled": false
+   },
+   {
+    "at": "2026-11-23T23:22:17.733Z",
+    "a": "drewkim",
+    "b": "bradyrife",
+    "pA": 0,
+    "aPts": 63.7,
+    "bPts": 164.44,
+    "settled": false
+   }
+  ],
+  "2026-12": [
+   {
+    "at": "2026-11-26T04:55:42.386Z",
+    "a": "jskule23",
+    "b": "saucebossandrew",
+    "pA": 0.5216729552168404,
+    "aPts": 0,
+    "bPts": 10.62,
+    "settled": false
+   },
+   {
+    "at": "2026-11-26T04:55:42.386Z",
+    "a": "jadencha",
+    "b": "drewkim",
+    "pA": 0.5641244520793027,
+    "aPts": 4.9,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-26T04:55:42.386Z",
+    "a": "Domo112",
+    "b": "moseslin",
+    "pA": 0.5964676177792386,
+    "aPts": 0,
+    "bPts": 45,
+    "settled": false
+   },
+   {
+    "at": "2026-11-26T04:55:42.386Z",
+    "a": "chassinator",
+    "b": "sizzlemc2",
+    "pA": 0.6041858845824393,
+    "aPts": 14.5,
+    "bPts": 3.4,
+    "settled": false
+   },
+   {
+    "at": "2026-11-26T11:03:40.927Z",
+    "a": "jskule23",
+    "b": "saucebossandrew",
+    "pA": 0.5217036339328798,
+    "aPts": 0,
+    "bPts": 10.62,
+    "settled": false
+   },
+   {
+    "at": "2026-11-26T11:03:40.927Z",
+    "a": "chassinator",
+    "b": "sizzlemc2",
+    "pA": 0.6035480849328663,
+    "aPts": 14.5,
+    "bPts": 3.4,
+    "settled": false
+   },
+   {
+    "at": "2026-11-26T11:03:40.927Z",
+    "a": "Domo112",
+    "b": "moseslin",
+    "pA": 0.6048497515109803,
+    "aPts": 0,
+    "bPts": 45,
+    "settled": false
+   },
+   {
+    "at": "2026-11-26T11:03:40.927Z",
+    "a": "jadencha",
+    "b": "drewkim",
+    "pA": 0.675606269257257,
+    "aPts": 4.9,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-26T14:26:42.810Z",
+    "a": "jskule23",
+    "b": "saucebossandrew",
+    "pA": 0.5221371538205944,
+    "aPts": 0,
+    "bPts": 10.62,
+    "settled": false
+   },
+   {
+    "at": "2026-11-26T14:26:42.810Z",
+    "a": "chassinator",
+    "b": "sizzlemc2",
+    "pA": 0.6044130229131448,
+    "aPts": 14.5,
+    "bPts": 3.4,
+    "settled": false
+   },
+   {
+    "at": "2026-11-26T14:26:42.810Z",
+    "a": "Domo112",
+    "b": "moseslin",
+    "pA": 0.6091468525435111,
+    "aPts": 0,
+    "bPts": 45,
+    "settled": false
+   },
+   {
+    "at": "2026-11-26T14:26:42.810Z",
+    "a": "jadencha",
+    "b": "drewkim",
+    "pA": 0.6782536277515889,
+    "aPts": 4.9,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-26T20:29:59.983Z",
+    "a": "willie12w",
+    "b": "bradyrife",
+    "pA": 0.4552065050930142,
+    "aPts": 22.6,
+    "bPts": 7,
+    "settled": false
+   },
+   {
+    "at": "2026-11-26T20:29:59.983Z",
+    "a": "jskule23",
+    "b": "saucebossandrew",
+    "pA": 0.45393627878019543,
+    "aPts": 5,
+    "bPts": 24.72,
+    "settled": false
+   },
+   {
+    "at": "2026-11-26T20:29:59.983Z",
+    "a": "Domo112",
+    "b": "moseslin",
+    "pA": 0.6862426548266076,
+    "aPts": 32.7,
+    "bPts": 51,
+    "settled": false
+   },
+   {
+    "at": "2026-11-26T20:29:59.983Z",
+    "a": "chassinator",
+    "b": "sizzlemc2",
+    "pA": 0.7585637372337093,
+    "aPts": 36.4,
+    "bPts": 3.4,
+    "settled": false
+   },
+   {
+    "at": "2026-11-26T20:29:59.983Z",
+    "a": "jadencha",
+    "b": "drewkim",
+    "pA": 0.7625725947909963,
+    "aPts": 21.3,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-26T23:22:17.350Z",
+    "a": "jskule23",
+    "b": "saucebossandrew",
+    "pA": 0.4847997238222722,
+    "aPts": 7.5,
+    "bPts": 28.02,
+    "settled": false
+   },
+   {
+    "at": "2026-11-26T23:22:17.350Z",
+    "a": "chassinator",
+    "b": "sizzlemc2",
+    "pA": 0.4385907734014076,
+    "aPts": 40.2,
+    "bPts": 32.5,
+    "settled": false
+   },
+   {
+    "at": "2026-11-26T23:22:17.350Z",
+    "a": "jadencha",
+    "b": "drewkim",
+    "pA": 0.5685477745874316,
+    "aPts": 26.5,
+    "bPts": 21.5,
+    "settled": false
+   },
+   {
+    "at": "2026-11-26T23:22:17.350Z",
+    "a": "wesley55",
+    "b": "victorthompson",
+    "pA": 0.5888719216789474,
+    "aPts": 0,
+    "bPts": 10.38,
+    "settled": false
+   },
+   {
+    "at": "2026-11-26T23:22:17.350Z",
+    "a": "willie12w",
+    "b": "bradyrife",
+    "pA": 0.6502695733322075,
+    "aPts": 62.52,
+    "bPts": 21.9,
+    "settled": false
+   },
+   {
+    "at": "2026-11-26T23:22:17.350Z",
+    "a": "Domo112",
+    "b": "moseslin",
+    "pA": 0.9180232822846845,
+    "aPts": 75.5,
+    "bPts": 54.7,
+    "settled": false
+   },
+   {
+    "at": "2026-11-27T11:03:07.258Z",
+    "a": "jskule23",
+    "b": "saucebossandrew",
+    "pA": 0.535644420687699,
+    "aPts": 32.26,
+    "bPts": 31.92,
+    "settled": false
+   },
+   {
+    "at": "2026-11-27T11:03:07.258Z",
+    "a": "chassinator",
+    "b": "sizzlemc2",
+    "pA": 0.3562914446345846,
+    "aPts": 40.2,
+    "bPts": 78.7,
+    "settled": false
+   },
+   {
+    "at": "2026-11-27T11:03:07.258Z",
+    "a": "wesley55",
+    "b": "victorthompson",
+    "pA": 0.6462630041793094,
+    "aPts": 20,
+    "bPts": 29.84,
+    "settled": false
+   },
+   {
+    "at": "2026-11-27T11:03:07.258Z",
+    "a": "willie12w",
+    "b": "bradyrife",
+    "pA": 0.7931211893078778,
+    "aPts": 68.52,
+    "bPts": 24.7,
+    "settled": false
+   },
+   {
+    "at": "2026-11-27T11:03:07.258Z",
+    "a": "jadencha",
+    "b": "drewkim",
+    "pA": 0.12942597879395956,
+    "aPts": 32.04,
+    "bPts": 50,
+    "settled": false
+   },
+   {
+    "at": "2026-11-27T11:03:07.258Z",
+    "a": "Domo112",
+    "b": "moseslin",
+    "pA": 0.929040343975249,
+    "aPts": 75.5,
+    "bPts": 54.7,
+    "settled": false
+   },
+   {
+    "at": "2026-11-27T14:25:47.638Z",
+    "a": "jskule23",
+    "b": "saucebossandrew",
+    "pA": 0.5365122690641687,
+    "aPts": 32.26,
+    "bPts": 31.92,
+    "settled": false
+   },
+   {
+    "at": "2026-11-27T14:25:47.638Z",
+    "a": "chassinator",
+    "b": "sizzlemc2",
+    "pA": 0.3548086859580593,
+    "aPts": 40.2,
+    "bPts": 78.7,
+    "settled": false
+   },
+   {
+    "at": "2026-11-27T14:25:47.638Z",
+    "a": "wesley55",
+    "b": "victorthompson",
+    "pA": 0.6470943523634433,
+    "aPts": 20,
+    "bPts": 29.84,
+    "settled": false
+   },
+   {
+    "at": "2026-11-27T14:25:47.638Z",
+    "a": "willie12w",
+    "b": "bradyrife",
+    "pA": 0.7933653703717141,
+    "aPts": 68.52,
+    "bPts": 24.7,
+    "settled": false
+   },
+   {
+    "at": "2026-11-27T14:25:47.638Z",
+    "a": "jadencha",
+    "b": "drewkim",
+    "pA": 0.1277025605966423,
+    "aPts": 32.04,
+    "bPts": 50,
+    "settled": false
+   },
+   {
+    "at": "2026-11-27T14:25:47.638Z",
+    "a": "Domo112",
+    "b": "moseslin",
+    "pA": 0.9283081566020673,
+    "aPts": 75.5,
+    "bPts": 54.7,
+    "settled": false
+   },
+   {
+    "at": "2026-11-27T18:50:26.736Z",
+    "a": "jskule23",
+    "b": "saucebossandrew",
+    "pA": 0.535805930475354,
+    "aPts": 32.26,
+    "bPts": 31.92,
+    "settled": false
+   },
+   {
+    "at": "2026-11-27T18:50:26.736Z",
+    "a": "chassinator",
+    "b": "sizzlemc2",
+    "pA": 0.3574723231965105,
+    "aPts": 40.2,
+    "bPts": 78.7,
+    "settled": false
+   },
+   {
+    "at": "2026-11-27T18:50:26.736Z",
+    "a": "wesley55",
+    "b": "victorthompson",
+    "pA": 0.6469737198729912,
+    "aPts": 20,
+    "bPts": 29.84,
+    "settled": false
+   },
+   {
+    "at": "2026-11-27T18:50:26.736Z",
+    "a": "willie12w",
+    "b": "bradyrife",
+    "pA": 0.7929693189422491,
+    "aPts": 68.52,
+    "bPts": 24.7,
+    "settled": false
+   },
+   {
+    "at": "2026-11-27T18:50:26.736Z",
+    "a": "jadencha",
+    "b": "drewkim",
+    "pA": 0.13016660125854995,
+    "aPts": 32.04,
+    "bPts": 50,
+    "settled": false
+   },
+   {
+    "at": "2026-11-27T18:50:26.736Z",
+    "a": "Domo112",
+    "b": "moseslin",
+    "pA": 0.9289604372169787,
+    "aPts": 75.5,
+    "bPts": 54.7,
+    "settled": false
+   },
+   {
+    "at": "2026-11-28T11:02:43.274Z",
+    "a": "chassinator",
+    "b": "sizzlemc2",
+    "pA": 0.39889184524083826,
+    "aPts": 40.2,
+    "bPts": 78.7,
+    "settled": false
+   },
+   {
+    "at": "2026-11-28T11:02:43.274Z",
+    "a": "wesley55",
+    "b": "victorthompson",
+    "pA": 0.6164411114731589,
+    "aPts": 30.3,
+    "bPts": 29.84,
+    "settled": false
+   },
+   {
+    "at": "2026-11-28T11:02:43.274Z",
+    "a": "jskule23",
+    "b": "saucebossandrew",
+    "pA": 0.6578006646066448,
+    "aPts": 39.26,
+    "bPts": 33.32,
+    "settled": false
+   },
+   {
+    "at": "2026-11-28T11:02:43.274Z",
+    "a": "willie12w",
+    "b": "bradyrife",
+    "pA": 0.8178406393531163,
+    "aPts": 68.52,
+    "bPts": 35.9,
+    "settled": false
+   },
+   {
+    "at": "2026-11-28T11:02:43.274Z",
+    "a": "jadencha",
+    "b": "drewkim",
+    "pA": 0.1462990040476625,
+    "aPts": 32.04,
+    "bPts": 50,
+    "settled": false
+   },
+   {
+    "at": "2026-11-28T11:02:43.274Z",
+    "a": "Domo112",
+    "b": "moseslin",
+    "pA": 0.9277389920695844,
+    "aPts": 75.5,
+    "bPts": 54.7,
+    "settled": false
+   },
+   {
+    "at": "2026-11-28T14:24:53.792Z",
+    "a": "wesley55",
+    "b": "victorthompson",
+    "pA": 0.5522930174983351,
+    "aPts": 30.3,
+    "bPts": 29.84,
+    "settled": false
+   },
+   {
+    "at": "2026-11-28T14:24:53.792Z",
+    "a": "chassinator",
+    "b": "sizzlemc2",
+    "pA": 0.3929007047169107,
+    "aPts": 40.2,
+    "bPts": 78.7,
+    "settled": false
+   },
+   {
+    "at": "2026-11-28T14:24:53.792Z",
+    "a": "jskule23",
+    "b": "saucebossandrew",
+    "pA": 0.6497558477585679,
+    "aPts": 39.26,
+    "bPts": 33.32,
+    "settled": false
+   },
+   {
+    "at": "2026-11-28T14:24:53.792Z",
+    "a": "jadencha",
+    "b": "drewkim",
+    "pA": 0.28531758195931356,
+    "aPts": 32.04,
+    "bPts": 50,
+    "settled": false
+   },
+   {
+    "at": "2026-11-28T14:24:53.792Z",
+    "a": "willie12w",
+    "b": "bradyrife",
+    "pA": 0.8273254951152845,
+    "aPts": 68.52,
+    "bPts": 35.9,
+    "settled": false
+   },
+   {
+    "at": "2026-11-28T14:24:53.792Z",
+    "a": "Domo112",
+    "b": "moseslin",
+    "pA": 0.929886103285019,
+    "aPts": 75.5,
+    "bPts": 54.7,
+    "settled": false
+   },
+   {
+    "at": "2026-11-28T22:02:45.527Z",
+    "a": "wesley55",
+    "b": "victorthompson",
+    "pA": 0.5523662705626111,
+    "aPts": 30.3,
+    "bPts": 29.84,
+    "settled": false
+   },
+   {
+    "at": "2026-11-28T22:02:45.527Z",
+    "a": "chassinator",
+    "b": "sizzlemc2",
+    "pA": 0.3929641905372844,
+    "aPts": 40.2,
+    "bPts": 78.7,
+    "settled": false
+   },
+   {
+    "at": "2026-11-28T22:02:45.527Z",
+    "a": "jskule23",
+    "b": "saucebossandrew",
+    "pA": 0.651131998909811,
+    "aPts": 39.26,
+    "bPts": 33.32,
+    "settled": false
+   },
+   {
+    "at": "2026-11-28T22:02:45.527Z",
+    "a": "jadencha",
+    "b": "drewkim",
+    "pA": 0.28554109072652406,
+    "aPts": 32.04,
+    "bPts": 50,
+    "settled": false
+   },
+   {
+    "at": "2026-11-28T22:02:45.527Z",
+    "a": "willie12w",
+    "b": "bradyrife",
+    "pA": 0.8267735189386178,
+    "aPts": 68.52,
+    "bPts": 35.9,
+    "settled": false
+   },
+   {
+    "at": "2026-11-28T22:02:45.527Z",
+    "a": "Domo112",
+    "b": "moseslin",
+    "pA": 0.9289568369612438,
+    "aPts": 75.5,
+    "bPts": 54.7,
+    "settled": false
+   },
+   {
+    "at": "2026-11-29T11:02:41.748Z",
+    "a": "wesley55",
+    "b": "victorthompson",
+    "pA": 0.47653921548427564,
+    "aPts": 30.3,
+    "bPts": 29.84,
+    "settled": false
+   },
+   {
+    "at": "2026-11-29T11:02:41.748Z",
+    "a": "chassinator",
+    "b": "sizzlemc2",
+    "pA": 0.39719015419471343,
+    "aPts": 40.2,
+    "bPts": 78.7,
+    "settled": false
+   },
+   {
+    "at": "2026-11-29T11:02:41.748Z",
+    "a": "jskule23",
+    "b": "saucebossandrew",
+    "pA": 0.6513909862539262,
+    "aPts": 39.26,
+    "bPts": 33.32,
+    "settled": false
+   },
+   {
+    "at": "2026-11-29T11:02:41.748Z",
+    "a": "jadencha",
+    "b": "drewkim",
+    "pA": 0.28762629188011757,
+    "aPts": 32.04,
+    "bPts": 50,
+    "settled": false
+   },
+   {
+    "at": "2026-11-29T11:02:41.748Z",
+    "a": "willie12w",
+    "b": "bradyrife",
+    "pA": 0.8260746219007977,
+    "aPts": 68.52,
+    "bPts": 35.9,
+    "settled": false
+   },
+   {
+    "at": "2026-11-29T11:02:41.748Z",
+    "a": "Domo112",
+    "b": "moseslin",
+    "pA": 0.929580036370111,
+    "aPts": 75.5,
+    "bPts": 54.7,
+    "settled": false
+   },
+   {
+    "at": "2026-11-29T14:25:08.299Z",
+    "a": "wesley55",
+    "b": "victorthompson",
+    "pA": 0.4769523129250202,
+    "aPts": 30.3,
+    "bPts": 29.84,
+    "settled": false
+   },
+   {
+    "at": "2026-11-29T14:25:08.299Z",
+    "a": "chassinator",
+    "b": "sizzlemc2",
+    "pA": 0.39206193456183946,
+    "aPts": 40.2,
+    "bPts": 78.7,
+    "settled": false
+   },
+   {
+    "at": "2026-11-29T14:25:08.299Z",
+    "a": "jskule23",
+    "b": "saucebossandrew",
+    "pA": 0.650985438772862,
+    "aPts": 39.26,
+    "bPts": 33.32,
+    "settled": false
+   },
+   {
+    "at": "2026-11-29T14:25:08.299Z",
+    "a": "jadencha",
+    "b": "drewkim",
+    "pA": 0.2833551086427696,
+    "aPts": 32.04,
+    "bPts": 50,
+    "settled": false
+   },
+   {
+    "at": "2026-11-29T14:25:08.299Z",
+    "a": "willie12w",
+    "b": "bradyrife",
+    "pA": 0.8253844436830721,
+    "aPts": 68.52,
+    "bPts": 35.9,
+    "settled": false
+   },
+   {
+    "at": "2026-11-29T14:25:08.299Z",
+    "a": "Domo112",
+    "b": "moseslin",
+    "pA": 0.9281956609137019,
+    "aPts": 75.5,
+    "bPts": 54.7,
+    "settled": false
+   },
+   {
+    "at": "2026-11-29T15:35:26.638Z",
+    "a": "wesley55",
+    "b": "victorthompson",
+    "pA": 0.4772790976083568,
+    "aPts": 30.3,
+    "bPts": 29.84,
+    "settled": false
+   },
+   {
+    "at": "2026-11-29T15:35:26.638Z",
+    "a": "chassinator",
+    "b": "sizzlemc2",
+    "pA": 0.4055578515630002,
+    "aPts": 40.2,
+    "bPts": 78.7,
+    "settled": false
+   },
+   {
+    "at": "2026-11-29T15:35:26.638Z",
+    "a": "jskule23",
+    "b": "saucebossandrew",
+    "pA": 0.6511469383298618,
+    "aPts": 39.26,
+    "bPts": 33.32,
+    "settled": false
+   },
+   {
+    "at": "2026-11-29T15:35:26.638Z",
+    "a": "jadencha",
+    "b": "drewkim",
+    "pA": 0.28385794695794003,
+    "aPts": 32.04,
+    "bPts": 50,
+    "settled": false
+   },
+   {
+    "at": "2026-11-29T15:35:26.638Z",
+    "a": "willie12w",
+    "b": "bradyrife",
+    "pA": 0.8242586744471193,
+    "aPts": 68.52,
+    "bPts": 35.9,
+    "settled": false
+   },
+   {
+    "at": "2026-11-29T15:35:26.638Z",
+    "a": "Domo112",
+    "b": "moseslin",
+    "pA": 0.9270378768287283,
+    "aPts": 75.5,
+    "bPts": 54.7,
+    "settled": false
+   },
+   {
+    "at": "2026-11-29T16:54:47.315Z",
+    "a": "wesley55",
+    "b": "victorthompson",
+    "pA": 0.47736480381651936,
+    "aPts": 30.3,
+    "bPts": 29.84,
+    "settled": false
+   },
+   {
+    "at": "2026-11-29T16:54:47.315Z",
+    "a": "chassinator",
+    "b": "sizzlemc2",
+    "pA": 0.40583346474799376,
+    "aPts": 40.2,
+    "bPts": 78.7,
+    "settled": false
+   },
+   {
+    "at": "2026-11-29T16:54:47.315Z",
+    "a": "jskule23",
+    "b": "saucebossandrew",
+    "pA": 0.651547106303543,
+    "aPts": 39.26,
+    "bPts": 33.32,
+    "settled": false
+   },
+   {
+    "at": "2026-11-29T16:54:47.315Z",
+    "a": "jadencha",
+    "b": "drewkim",
+    "pA": 0.28373766873753375,
+    "aPts": 32.04,
+    "bPts": 50,
+    "settled": false
+   },
+   {
+    "at": "2026-11-29T16:54:47.315Z",
+    "a": "willie12w",
+    "b": "bradyrife",
+    "pA": 0.824409507221578,
+    "aPts": 68.52,
+    "bPts": 35.9,
+    "settled": false
+   },
+   {
+    "at": "2026-11-29T16:54:47.315Z",
+    "a": "Domo112",
+    "b": "moseslin",
+    "pA": 0.9269186723425524,
+    "aPts": 75.5,
+    "bPts": 54.7,
+    "settled": false
+   },
+   {
+    "at": "2026-11-29T20:54:37.856Z",
+    "a": "chassinator",
+    "b": "sizzlemc2",
+    "pA": 0.4610807862254233,
+    "aPts": 93.94,
+    "bPts": 119.54,
+    "settled": false
+   },
+   {
+    "at": "2026-11-29T20:54:37.856Z",
+    "a": "jadencha",
+    "b": "drewkim",
+    "pA": 0.6165288133442514,
+    "aPts": 93.84,
+    "bPts": 73.8,
+    "settled": false
+   },
+   {
+    "at": "2026-11-29T20:54:37.856Z",
+    "a": "willie12w",
+    "b": "bradyrife",
+    "pA": 0.6831063476646586,
+    "aPts": 91.52,
+    "bPts": 75.92,
+    "settled": false
+   },
+   {
+    "at": "2026-11-29T20:54:37.856Z",
+    "a": "wesley55",
+    "b": "victorthompson",
+    "pA": 0.7440014492324665,
+    "aPts": 97.74,
+    "bPts": 70.84,
+    "settled": false
+   },
+   {
+    "at": "2026-11-29T20:54:37.856Z",
+    "a": "jskule23",
+    "b": "saucebossandrew",
+    "pA": 0.8297627549673018,
+    "aPts": 74.76,
+    "bPts": 50.02,
+    "settled": false
+   },
+   {
+    "at": "2026-11-29T20:54:37.856Z",
+    "a": "Domo112",
+    "b": "moseslin",
+    "pA": 0.9975602287891345,
+    "aPts": 141.2,
+    "bPts": 103.52,
+    "settled": false
+   },
+   {
+    "at": "2026-11-30T11:03:53.847Z",
+    "a": "wesley55",
+    "b": "victorthompson",
+    "pA": 0.8169452912761598,
+    "aPts": 117.64,
+    "bPts": 105.04,
+    "settled": false
+   },
+   {
+    "at": "2026-11-30T11:03:53.847Z",
+    "a": "jadencha",
+    "b": "drewkim",
+    "pA": 0.11979184635313977,
+    "aPts": 150.94,
+    "bPts": 149.6,
+    "settled": false
+   },
+   {
+    "at": "2026-11-30T11:03:53.847Z",
+    "a": "willie12w",
+    "b": "bradyrife",
+    "pA": 0.9553982720065866,
+    "aPts": 123.82,
+    "bPts": 105.82,
+    "settled": false
+   },
+   {
+    "at": "2026-11-30T11:03:53.847Z",
+    "a": "Domo112",
+    "b": "moseslin",
+    "pA": 1,
+    "aPts": 179.4,
+    "bPts": 116.52,
+    "settled": true
+   },
+   {
+    "at": "2026-11-30T11:03:53.847Z",
+    "a": "chassinator",
+    "b": "sizzlemc2",
+    "pA": 1,
+    "aPts": 159.44,
+    "bPts": 126.62,
+    "settled": true
+   },
+   {
+    "at": "2026-11-30T11:03:53.847Z",
+    "a": "jskule23",
+    "b": "saucebossandrew",
+    "pA": 1,
+    "aPts": 90.46,
+    "bPts": 81.02,
+    "settled": true
+   },
+   {
+    "at": "2026-11-30T14:28:27.308Z",
+    "a": "wesley55",
+    "b": "victorthompson",
+    "pA": 0.8172373318584831,
+    "aPts": 117.64,
+    "bPts": 105.04,
+    "settled": false
+   },
+   {
+    "at": "2026-11-30T14:28:27.308Z",
+    "a": "jadencha",
+    "b": "drewkim",
+    "pA": 0.12035402009554047,
+    "aPts": 150.94,
+    "bPts": 149.6,
+    "settled": false
+   },
+   {
+    "at": "2026-11-30T14:28:27.308Z",
+    "a": "willie12w",
+    "b": "bradyrife",
+    "pA": 0.9559456489187776,
+    "aPts": 123.82,
+    "bPts": 105.82,
+    "settled": false
+   },
+   {
+    "at": "2026-11-30T14:28:27.308Z",
+    "a": "Domo112",
+    "b": "moseslin",
+    "pA": 1,
+    "aPts": 179.4,
+    "bPts": 116.52,
+    "settled": true
+   },
+   {
+    "at": "2026-11-30T14:28:27.308Z",
+    "a": "chassinator",
+    "b": "sizzlemc2",
+    "pA": 1,
+    "aPts": 159.44,
+    "bPts": 126.62,
+    "settled": true
+   },
+   {
+    "at": "2026-11-30T14:28:27.308Z",
+    "a": "jskule23",
+    "b": "saucebossandrew",
+    "pA": 1,
+    "aPts": 90.46,
+    "bPts": 81.02,
+    "settled": true
+   },
+   {
+    "at": "2026-11-30T23:22:44.149Z",
+    "a": "wesley55",
+    "b": "victorthompson",
+    "pA": 0.8174335179823987,
+    "aPts": 117.64,
+    "bPts": 105.04,
+    "settled": false
+   },
+   {
+    "at": "2026-11-30T23:22:44.149Z",
+    "a": "jadencha",
+    "b": "drewkim",
+    "pA": 0.12009627801066208,
+    "aPts": 150.94,
+    "bPts": 149.6,
+    "settled": false
+   },
+   {
+    "at": "2026-11-30T23:22:44.149Z",
+    "a": "willie12w",
+    "b": "bradyrife",
+    "pA": 0.9559428938844434,
+    "aPts": 123.82,
+    "bPts": 105.82,
+    "settled": false
+   },
+   {
+    "at": "2026-11-30T23:22:44.149Z",
+    "a": "Domo112",
+    "b": "moseslin",
+    "pA": 1,
+    "aPts": 179.4,
+    "bPts": 116.52,
+    "settled": true
+   },
+   {
+    "at": "2026-11-30T23:22:44.149Z",
+    "a": "chassinator",
+    "b": "sizzlemc2",
+    "pA": 1,
+    "aPts": 159.44,
+    "bPts": 126.62,
+    "settled": true
+   },
+   {
+    "at": "2026-11-30T23:22:44.149Z",
+    "a": "jskule23",
+    "b": "saucebossandrew",
+    "pA": 1,
+    "aPts": 90.46,
+    "bPts": 81.02,
+    "settled": true
+   }
+  ],
+  "2026-13": [
+   {
+    "at": "2026-12-04T03:32:14.407Z",
+    "a": "sizzlemc2",
+    "b": "victorthompson",
+    "pA": 0.5515045123798561,
+    "aPts": 10.1,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-04T03:32:14.407Z",
+    "a": "chassinator",
+    "b": "wesley55",
+    "pA": 0.5911071524753297,
+    "aPts": 1.7,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-04T03:32:14.407Z",
+    "a": "willie12w",
+    "b": "saucebossandrew",
+    "pA": 0.6136852851258736,
+    "aPts": 0,
+    "bPts": 12.3,
+    "settled": false
+   },
+   {
+    "at": "2026-12-04T03:32:14.407Z",
+    "a": "jskule23",
+    "b": "bradyrife",
+    "pA": 0.2957636218870456,
+    "aPts": 9.88,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-04T03:32:14.407Z",
+    "a": "jadencha",
+    "b": "moseslin",
+    "pA": 0.9602920882956946,
+    "aPts": 0,
+    "bPts": 9.4,
+    "settled": false
+   },
+   {
+    "at": "2026-12-04T07:16:22.645Z",
+    "a": "chassinator",
+    "b": "wesley55",
+    "pA": 0.5252218420057425,
+    "aPts": 2,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-04T07:16:22.645Z",
+    "a": "sizzlemc2",
+    "b": "victorthompson",
+    "pA": 0.5603052731753113,
+    "aPts": 23.9,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-04T07:16:22.645Z",
+    "a": "willie12w",
+    "b": "saucebossandrew",
+    "pA": 0.7197396441557427,
+    "aPts": 0,
+    "bPts": 15.5,
+    "settled": false
+   },
+   {
+    "at": "2026-12-04T07:16:22.645Z",
+    "a": "jskule23",
+    "b": "bradyrife",
+    "pA": 0.25753361082709797,
+    "aPts": 15.2,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-04T07:16:22.645Z",
+    "a": "jadencha",
+    "b": "moseslin",
+    "pA": 0.9663621680750819,
+    "aPts": 0,
+    "bPts": 13,
+    "settled": false
+   },
+   {
+    "at": "2026-12-04T11:03:14.378Z",
+    "a": "chassinator",
+    "b": "wesley55",
+    "pA": 0.5232316701254165,
+    "aPts": 2,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-04T11:03:14.378Z",
+    "a": "sizzlemc2",
+    "b": "victorthompson",
+    "pA": 0.5608404225741567,
+    "aPts": 23.9,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-04T11:03:14.378Z",
+    "a": "willie12w",
+    "b": "saucebossandrew",
+    "pA": 0.7218530136109169,
+    "aPts": 0,
+    "bPts": 15.5,
+    "settled": false
+   },
+   {
+    "at": "2026-12-04T11:03:14.378Z",
+    "a": "jskule23",
+    "b": "bradyrife",
+    "pA": 0.2578568019300614,
+    "aPts": 15.2,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-04T11:03:14.378Z",
+    "a": "jadencha",
+    "b": "moseslin",
+    "pA": 0.9660617574386541,
+    "aPts": 0,
+    "bPts": 13,
+    "settled": false
+   },
+   {
+    "at": "2026-12-04T14:27:05.431Z",
+    "a": "chassinator",
+    "b": "wesley55",
+    "pA": 0.5272887282418693,
+    "aPts": 2,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-04T14:27:05.431Z",
+    "a": "sizzlemc2",
+    "b": "victorthompson",
+    "pA": 0.5603523905628557,
+    "aPts": 23.9,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-04T14:27:05.431Z",
+    "a": "willie12w",
+    "b": "saucebossandrew",
+    "pA": 0.7213337447328005,
+    "aPts": 0,
+    "bPts": 15.5,
+    "settled": false
+   },
+   {
+    "at": "2026-12-04T14:27:05.431Z",
+    "a": "jskule23",
+    "b": "bradyrife",
+    "pA": 0.25661760333011785,
+    "aPts": 15.2,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-04T14:27:05.431Z",
+    "a": "jadencha",
+    "b": "moseslin",
+    "pA": 0.9670400905045362,
+    "aPts": 0,
+    "bPts": 13,
+    "settled": false
+   },
+   {
+    "at": "2026-12-04T17:14:08.512Z",
+    "a": "chassinator",
+    "b": "wesley55",
+    "pA": 0.5271072476556917,
+    "aPts": 2,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-04T17:14:08.512Z",
+    "a": "sizzlemc2",
+    "b": "victorthompson",
+    "pA": 0.5602256799947385,
+    "aPts": 23.9,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-04T17:14:08.512Z",
+    "a": "jskule23",
+    "b": "bradyrife",
+    "pA": 0.25693304596977945,
+    "aPts": 15.2,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-04T17:14:08.512Z",
+    "a": "willie12w",
+    "b": "saucebossandrew",
+    "pA": 0.8419723419276991,
+    "aPts": 0,
+    "bPts": 15.5,
+    "settled": false
+   },
+   {
+    "at": "2026-12-04T17:14:08.512Z",
+    "a": "jadencha",
+    "b": "moseslin",
+    "pA": 0.9669157146805154,
+    "aPts": 0,
+    "bPts": 13,
+    "settled": false
+   },
+   {
+    "at": "2026-12-04T18:33:10.217Z",
+    "a": "chassinator",
+    "b": "wesley55",
+    "pA": 0.5286268064851677,
+    "aPts": 2,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-04T18:33:10.217Z",
+    "a": "sizzlemc2",
+    "b": "victorthompson",
+    "pA": 0.5591460972162385,
+    "aPts": 23.9,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-04T18:33:10.217Z",
+    "a": "willie12w",
+    "b": "saucebossandrew",
+    "pA": 0.7183153422184749,
+    "aPts": 0,
+    "bPts": 15.5,
+    "settled": false
+   },
+   {
+    "at": "2026-12-04T18:33:10.217Z",
+    "a": "jskule23",
+    "b": "bradyrife",
+    "pA": 0.2559304416676314,
+    "aPts": 15.2,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-04T18:33:10.217Z",
+    "a": "jadencha",
+    "b": "moseslin",
+    "pA": 0.9066574110592434,
+    "aPts": 0,
+    "bPts": 13,
+    "settled": false
+   },
+   {
+    "at": "2026-12-04T21:31:00.127Z",
+    "a": "sizzlemc2",
+    "b": "victorthompson",
+    "pA": 0.5593328489968505,
+    "aPts": 23.9,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-04T21:31:00.127Z",
+    "a": "chassinator",
+    "b": "wesley55",
+    "pA": 0.5676833222253462,
+    "aPts": 2,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-04T21:31:00.127Z",
+    "a": "willie12w",
+    "b": "saucebossandrew",
+    "pA": 0.7126487151880135,
+    "aPts": 0,
+    "bPts": 15.5,
+    "settled": false
+   },
+   {
+    "at": "2026-12-04T21:31:00.127Z",
+    "a": "jskule23",
+    "b": "bradyrife",
+    "pA": 0.25572276863295224,
+    "aPts": 15.2,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-04T21:31:00.127Z",
+    "a": "jadencha",
+    "b": "moseslin",
+    "pA": 0.9060751203663313,
+    "aPts": 0,
+    "bPts": 13,
+    "settled": false
+   },
+   {
+    "at": "2026-12-04T22:50:49.448Z",
+    "a": "sizzlemc2",
+    "b": "victorthompson",
+    "pA": 0.5606818958209863,
+    "aPts": 23.9,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-04T22:50:49.448Z",
+    "a": "chassinator",
+    "b": "wesley55",
+    "pA": 0.6736109386764415,
+    "aPts": 2,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-04T22:50:49.448Z",
+    "a": "willie12w",
+    "b": "saucebossandrew",
+    "pA": 0.7233993383930291,
+    "aPts": 0,
+    "bPts": 15.5,
+    "settled": false
+   },
+   {
+    "at": "2026-12-04T22:50:49.448Z",
+    "a": "jskule23",
+    "b": "bradyrife",
+    "pA": 0.25791498542590574,
+    "aPts": 15.2,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-04T22:50:49.448Z",
+    "a": "jadencha",
+    "b": "moseslin",
+    "pA": 0.9438376335739642,
+    "aPts": 0,
+    "bPts": 13,
+    "settled": false
+   },
+   {
+    "at": "2026-12-05T11:02:27.889Z",
+    "a": "sizzlemc2",
+    "b": "victorthompson",
+    "pA": 0.5613097059620838,
+    "aPts": 23.9,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-05T11:02:27.889Z",
+    "a": "chassinator",
+    "b": "wesley55",
+    "pA": 0.6687851227340378,
+    "aPts": 2,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-05T11:02:27.889Z",
+    "a": "willie12w",
+    "b": "saucebossandrew",
+    "pA": 0.7206520600420817,
+    "aPts": 0,
+    "bPts": 15.5,
+    "settled": false
+   },
+   {
+    "at": "2026-12-05T11:02:27.889Z",
+    "a": "jskule23",
+    "b": "bradyrife",
+    "pA": 0.2587693229696613,
+    "aPts": 15.2,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-05T11:02:27.889Z",
+    "a": "jadencha",
+    "b": "moseslin",
+    "pA": 0.9395956951102569,
+    "aPts": 0,
+    "bPts": 13,
+    "settled": false
+   },
+   {
+    "at": "2026-12-05T14:24:32.875Z",
+    "a": "sizzlemc2",
+    "b": "victorthompson",
+    "pA": 0.5608675554512474,
+    "aPts": 23.9,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-05T14:24:32.875Z",
+    "a": "chassinator",
+    "b": "wesley55",
+    "pA": 0.6697125080944033,
+    "aPts": 2,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-05T14:24:32.875Z",
+    "a": "willie12w",
+    "b": "saucebossandrew",
+    "pA": 0.719578366355698,
+    "aPts": 0,
+    "bPts": 15.5,
+    "settled": false
+   },
+   {
+    "at": "2026-12-05T14:24:32.875Z",
+    "a": "jskule23",
+    "b": "bradyrife",
+    "pA": 0.25909470871422086,
+    "aPts": 15.2,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-05T14:24:32.875Z",
+    "a": "jadencha",
+    "b": "moseslin",
+    "pA": 0.9396704259411124,
+    "aPts": 0,
+    "bPts": 13,
+    "settled": false
+   },
+   {
+    "at": "2026-12-05T20:30:02.855Z",
+    "a": "sizzlemc2",
+    "b": "victorthompson",
+    "pA": 0.5599816879858488,
+    "aPts": 23.9,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-05T20:30:02.855Z",
+    "a": "chassinator",
+    "b": "wesley55",
+    "pA": 0.6702886647594177,
+    "aPts": 2,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-05T20:30:02.855Z",
+    "a": "willie12w",
+    "b": "saucebossandrew",
+    "pA": 0.7190651790348699,
+    "aPts": 0,
+    "bPts": 15.5,
+    "settled": false
+   },
+   {
+    "at": "2026-12-05T20:30:02.855Z",
+    "a": "jskule23",
+    "b": "bradyrife",
+    "pA": 0.25871982441322905,
+    "aPts": 15.2,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-05T20:30:02.855Z",
+    "a": "jadencha",
+    "b": "moseslin",
+    "pA": 0.9577845432366363,
+    "aPts": 0,
+    "bPts": 13,
+    "settled": false
+   },
+   {
+    "at": "2026-12-05T22:02:34.795Z",
+    "a": "sizzlemc2",
+    "b": "victorthompson",
+    "pA": 0.573662791793395,
+    "aPts": 23.9,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-05T22:02:34.795Z",
+    "a": "chassinator",
+    "b": "wesley55",
+    "pA": 0.6689419865591753,
+    "aPts": 2,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-05T22:02:34.795Z",
+    "a": "willie12w",
+    "b": "saucebossandrew",
+    "pA": 0.7189456945767643,
+    "aPts": 0,
+    "bPts": 15.5,
+    "settled": false
+   },
+   {
+    "at": "2026-12-05T22:02:34.795Z",
+    "a": "jskule23",
+    "b": "bradyrife",
+    "pA": 0.2578115468838458,
+    "aPts": 15.2,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-05T22:02:34.795Z",
+    "a": "jadencha",
+    "b": "moseslin",
+    "pA": 0.9480805137002208,
+    "aPts": 0,
+    "bPts": 13,
+    "settled": false
+   },
+   {
+    "at": "2026-12-06T11:02:32.820Z",
+    "a": "sizzlemc2",
+    "b": "victorthompson",
+    "pA": 0.5558897974032748,
+    "aPts": 23.9,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-06T11:02:32.820Z",
+    "a": "chassinator",
+    "b": "wesley55",
+    "pA": 0.6683261540774088,
+    "aPts": 2,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-06T11:02:32.820Z",
+    "a": "willie12w",
+    "b": "saucebossandrew",
+    "pA": 0.7185897904743965,
+    "aPts": 0,
+    "bPts": 15.5,
+    "settled": false
+   },
+   {
+    "at": "2026-12-06T11:02:32.820Z",
+    "a": "jskule23",
+    "b": "bradyrife",
+    "pA": 0.2579004540737921,
+    "aPts": 15.2,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-06T11:02:32.820Z",
+    "a": "jadencha",
+    "b": "moseslin",
+    "pA": 0.9482318921556983,
+    "aPts": 0,
+    "bPts": 13,
+    "settled": false
+   },
+   {
+    "at": "2026-12-06T13:50:14.032Z",
+    "a": "sizzlemc2",
+    "b": "victorthompson",
+    "pA": 0.5536361108885652,
+    "aPts": 23.9,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-06T13:50:14.032Z",
+    "a": "chassinator",
+    "b": "wesley55",
+    "pA": 0.6684453731868051,
+    "aPts": 2,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-06T13:50:14.032Z",
+    "a": "willie12w",
+    "b": "saucebossandrew",
+    "pA": 0.7159734809944436,
+    "aPts": 0,
+    "bPts": 15.5,
+    "settled": false
+   },
+   {
+    "at": "2026-12-06T13:50:14.032Z",
+    "a": "jskule23",
+    "b": "bradyrife",
+    "pA": 0.2576775893687119,
+    "aPts": 15.2,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-06T13:50:14.032Z",
+    "a": "jadencha",
+    "b": "moseslin",
+    "pA": 0.9482527848756153,
+    "aPts": 0,
+    "bPts": 13,
+    "settled": false
+   },
+   {
+    "at": "2026-12-06T14:25:10.719Z",
+    "a": "sizzlemc2",
+    "b": "victorthompson",
+    "pA": 0.5534163122422715,
+    "aPts": 23.9,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-06T14:25:10.719Z",
+    "a": "chassinator",
+    "b": "wesley55",
+    "pA": 0.6686138149324545,
+    "aPts": 2,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-06T14:25:10.719Z",
+    "a": "willie12w",
+    "b": "saucebossandrew",
+    "pA": 0.7156042267311423,
+    "aPts": 0,
+    "bPts": 15.5,
+    "settled": false
+   },
+   {
+    "at": "2026-12-06T14:25:10.719Z",
+    "a": "jskule23",
+    "b": "bradyrife",
+    "pA": 0.25821355629248244,
+    "aPts": 15.2,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-06T14:25:10.719Z",
+    "a": "jadencha",
+    "b": "moseslin",
+    "pA": 0.9507594822204949,
+    "aPts": 0,
+    "bPts": 13,
+    "settled": false
+   },
+   {
+    "at": "2026-12-06T15:35:19.195Z",
+    "a": "sizzlemc2",
+    "b": "victorthompson",
+    "pA": 0.5532927856756413,
+    "aPts": 23.9,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-06T15:35:19.195Z",
+    "a": "chassinator",
+    "b": "wesley55",
+    "pA": 0.6672204127962973,
+    "aPts": 2,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-06T15:35:19.195Z",
+    "a": "willie12w",
+    "b": "saucebossandrew",
+    "pA": 0.715423034865955,
+    "aPts": 0,
+    "bPts": 15.5,
+    "settled": false
+   },
+   {
+    "at": "2026-12-06T15:35:19.195Z",
+    "a": "jskule23",
+    "b": "bradyrife",
+    "pA": 0.2578458753750147,
+    "aPts": 15.2,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-06T15:35:19.195Z",
+    "a": "jadencha",
+    "b": "moseslin",
+    "pA": 0.9507019876215864,
+    "aPts": 0,
+    "bPts": 13,
+    "settled": false
+   },
+   {
+    "at": "2026-12-06T16:30:01.450Z",
+    "a": "sizzlemc2",
+    "b": "victorthompson",
+    "pA": 0.5538234147792331,
+    "aPts": 23.9,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-06T16:30:01.450Z",
+    "a": "chassinator",
+    "b": "wesley55",
+    "pA": 0.6676438807760413,
+    "aPts": 2,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-06T16:30:01.450Z",
+    "a": "willie12w",
+    "b": "saucebossandrew",
+    "pA": 0.716299827510372,
+    "aPts": 0,
+    "bPts": 15.5,
+    "settled": false
+   },
+   {
+    "at": "2026-12-06T16:30:01.450Z",
+    "a": "jskule23",
+    "b": "bradyrife",
+    "pA": 0.25741725706155255,
+    "aPts": 15.2,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-06T16:30:01.450Z",
+    "a": "jadencha",
+    "b": "moseslin",
+    "pA": 0.9501324458702156,
+    "aPts": 0,
+    "bPts": 13,
+    "settled": false
+   },
+   {
+    "at": "2026-12-06T16:54:32.731Z",
+    "a": "sizzlemc2",
+    "b": "victorthompson",
+    "pA": 0.5541297799139077,
+    "aPts": 23.9,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-06T16:54:32.731Z",
+    "a": "chassinator",
+    "b": "wesley55",
+    "pA": 0.6628722705784081,
+    "aPts": 2,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-06T16:54:32.731Z",
+    "a": "willie12w",
+    "b": "saucebossandrew",
+    "pA": 0.7165299925457158,
+    "aPts": 0,
+    "bPts": 15.5,
+    "settled": false
+   },
+   {
+    "at": "2026-12-06T16:54:32.731Z",
+    "a": "jskule23",
+    "b": "bradyrife",
+    "pA": 0.2595509667329663,
+    "aPts": 15.2,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-06T16:54:32.731Z",
+    "a": "jadencha",
+    "b": "moseslin",
+    "pA": 0.9544788698511522,
+    "aPts": 0,
+    "bPts": 13,
+    "settled": false
+   },
+   {
+    "at": "2026-12-06T17:30:35.576Z",
+    "a": "chassinator",
+    "b": "wesley55",
+    "pA": 0.4965751253612939,
+    "aPts": 2,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-06T17:30:35.576Z",
+    "a": "sizzlemc2",
+    "b": "victorthompson",
+    "pA": 0.5513514335328271,
+    "aPts": 23.9,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-06T17:30:35.576Z",
+    "a": "willie12w",
+    "b": "saucebossandrew",
+    "pA": 0.7175217669797742,
+    "aPts": 0,
+    "bPts": 15.5,
+    "settled": false
+   },
+   {
+    "at": "2026-12-06T17:30:35.576Z",
+    "a": "jskule23",
+    "b": "bradyrife",
+    "pA": 0.2600117132954816,
+    "aPts": 15.2,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-12-06T17:30:35.576Z",
+    "a": "jadencha",
+    "b": "moseslin",
+    "pA": 0.8172062230365,
+    "aPts": 0,
+    "bPts": 13,
+    "settled": false
+   },
+   {
+    "at": "2026-12-06T20:55:03.158Z",
+    "a": "jskule23",
+    "b": "bradyrife",
+    "pA": 0.3213253332447213,
+    "aPts": 97.6,
+    "bPts": 72.9,
+    "settled": false
+   },
+   {
+    "at": "2026-12-06T20:55:03.158Z",
+    "a": "chassinator",
+    "b": "wesley55",
+    "pA": 0.18825490300919806,
+    "aPts": 24.4,
+    "bPts": 34.18,
+    "settled": false
+   },
+   {
+    "at": "2026-12-06T20:55:03.158Z",
+    "a": "jadencha",
+    "b": "moseslin",
+    "pA": 0.8511498111551922,
+    "aPts": 87.5,
+    "bPts": 99.78,
+    "settled": false
+   },
+   {
+    "at": "2026-12-06T20:55:03.158Z",
+    "a": "Domo112",
+    "b": "drewkim",
+    "pA": 0.9302447336474025,
+    "aPts": 70.4,
+    "bPts": 39,
+    "settled": false
+   },
+   {
+    "at": "2026-12-06T20:55:03.158Z",
+    "a": "sizzlemc2",
+    "b": "victorthompson",
+    "pA": 0.05997354555876189,
+    "aPts": 36.3,
+    "bPts": 72.7,
+    "settled": false
+   },
+   {
+    "at": "2026-12-06T20:55:03.158Z",
+    "a": "willie12w",
+    "b": "saucebossandrew",
+    "pA": 0.9503206817812512,
+    "aPts": 106.22,
+    "bPts": 85.76,
+    "settled": false
+   },
+   {
+    "at": "2026-12-07T11:03:37.488Z",
+    "a": "jskule23",
+    "b": "bradyrife",
+    "pA": 0.1332437120219055,
+    "aPts": 123.4,
+    "bPts": 116.36,
+    "settled": false
+   },
+   {
+    "at": "2026-12-07T11:03:37.488Z",
+    "a": "chassinator",
+    "b": "wesley55",
+    "pA": 0.10545385239754751,
+    "aPts": 72.68,
+    "bPts": 89.14,
+    "settled": false
+   },
+   {
+    "at": "2026-12-07T11:03:37.488Z",
+    "a": "Domo112",
+    "b": "drewkim",
+    "pA": 0.9938254999402946,
+    "aPts": 105.86,
+    "bPts": 76.9,
+    "settled": false
+   },
+   {
+    "at": "2026-12-07T11:03:37.488Z",
+    "a": "sizzlemc2",
+    "b": "victorthompson",
+    "pA": 0.002206282870746923,
+    "aPts": 48.3,
+    "bPts": 128.7,
+    "settled": false
+   },
+   {
+    "at": "2026-12-07T11:03:37.488Z",
+    "a": "jadencha",
+    "b": "moseslin",
+    "pA": 0.9999997371450104,
+    "aPts": 166.38,
+    "bPts": 142.3,
+    "settled": false
+   },
+   {
+    "at": "2026-12-07T11:03:37.488Z",
+    "a": "willie12w",
+    "b": "saucebossandrew",
+    "pA": 0.9999999255263678,
+    "aPts": 134.22,
+    "bPts": 110.06,
+    "settled": false
+   },
+   {
+    "at": "2026-12-07T14:31:25.655Z",
+    "a": "jskule23",
+    "b": "bradyrife",
+    "pA": 0.13444044926989374,
+    "aPts": 123.4,
+    "bPts": 116.36,
+    "settled": false
+   },
+   {
+    "at": "2026-12-07T14:31:25.655Z",
+    "a": "chassinator",
+    "b": "wesley55",
+    "pA": 0.10529833969076074,
+    "aPts": 72.68,
+    "bPts": 89.14,
+    "settled": false
+   },
+   {
+    "at": "2026-12-07T14:31:25.655Z",
+    "a": "Domo112",
+    "b": "drewkim",
+    "pA": 0.9938501974116003,
+    "aPts": 105.86,
+    "bPts": 76.9,
+    "settled": false
+   },
+   {
+    "at": "2026-12-07T14:31:25.655Z",
+    "a": "sizzlemc2",
+    "b": "victorthompson",
+    "pA": 0.0021912846978710543,
+    "aPts": 48.3,
+    "bPts": 128.7,
+    "settled": false
+   },
+   {
+    "at": "2026-12-07T14:31:25.655Z",
+    "a": "jadencha",
+    "b": "moseslin",
+    "pA": 0.9999997630904336,
+    "aPts": 166.38,
+    "bPts": 142.3,
+    "settled": false
+   },
+   {
+    "at": "2026-12-07T14:31:25.655Z",
+    "a": "willie12w",
+    "b": "saucebossandrew",
+    "pA": 0.9999999242430926,
+    "aPts": 134.22,
+    "bPts": 110.06,
+    "settled": false
+   },
+   {
+    "at": "2026-12-07T23:22:18.502Z",
+    "a": "jskule23",
+    "b": "bradyrife",
+    "pA": 0.13442647667966168,
+    "aPts": 123.4,
+    "bPts": 116.36,
+    "settled": false
+   },
+   {
+    "at": "2026-12-07T23:22:18.502Z",
+    "a": "chassinator",
+    "b": "wesley55",
+    "pA": 0.10530071873626795,
+    "aPts": 72.68,
+    "bPts": 89.14,
+    "settled": false
+   },
+   {
+    "at": "2026-12-07T23:22:18.502Z",
+    "a": "Domo112",
+    "b": "drewkim",
+    "pA": 0.9938499927936749,
+    "aPts": 105.86,
+    "bPts": 76.9,
+    "settled": false
+   },
+   {
+    "at": "2026-12-07T23:22:18.502Z",
+    "a": "sizzlemc2",
+    "b": "victorthompson",
+    "pA": 0.002192984470932302,
+    "aPts": 48.3,
+    "bPts": 128.7,
+    "settled": false
+   },
+   {
+    "at": "2026-12-07T23:22:18.502Z",
+    "a": "jadencha",
+    "b": "moseslin",
+    "pA": 0.9999997629525141,
+    "aPts": 166.38,
+    "bPts": 142.3,
+    "settled": false
+   },
+   {
+    "at": "2026-12-07T23:22:18.502Z",
+    "a": "willie12w",
+    "b": "saucebossandrew",
+    "pA": 0.999999924221614,
+    "aPts": 134.22,
+    "bPts": 110.06,
+    "settled": false
    }
   ],
   "2026-2": [
@@ -5274,6 +9377,681 @@
     "aPts": 17,
     "bPts": 21.78,
     "settled": false
+   },
+   {
+    "at": "2026-11-07T23:12:07.492Z",
+    "a": "bradyrife",
+    "b": "sizzlemc2",
+    "pA": 0.4445765821797483,
+    "aPts": 13.58,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-07T23:12:07.492Z",
+    "a": "jadencha",
+    "b": "saucebossandrew",
+    "pA": 0.5835124759285528,
+    "aPts": 8.9,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-07T23:12:07.492Z",
+    "a": "chassinator",
+    "b": "willie12w",
+    "pA": 0.37507709905600634,
+    "aPts": 21.4,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-07T23:12:07.492Z",
+    "a": "Domo112",
+    "b": "wesley55",
+    "pA": 0.8302164305763823,
+    "aPts": 17,
+    "bPts": 21.78,
+    "settled": false
+   },
+   {
+    "at": "2026-11-07T23:50:49.746Z",
+    "a": "bradyrife",
+    "b": "sizzlemc2",
+    "pA": 0.44529712762363816,
+    "aPts": 13.58,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-07T23:50:49.746Z",
+    "a": "jadencha",
+    "b": "saucebossandrew",
+    "pA": 0.5848754238325795,
+    "aPts": 8.9,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-07T23:50:49.746Z",
+    "a": "chassinator",
+    "b": "willie12w",
+    "pA": 0.37482709423178057,
+    "aPts": 21.4,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-07T23:50:49.746Z",
+    "a": "Domo112",
+    "b": "wesley55",
+    "pA": 0.8297696311402891,
+    "aPts": 17,
+    "bPts": 21.78,
+    "settled": false
+   },
+   {
+    "at": "2026-11-08T00:38:10.453Z",
+    "a": "chassinator",
+    "b": "willie12w",
+    "pA": 0.48697088465861393,
+    "aPts": 21.4,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-08T00:38:10.453Z",
+    "a": "bradyrife",
+    "b": "sizzlemc2",
+    "pA": 0.44529712762363816,
+    "aPts": 13.58,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-08T00:38:10.453Z",
+    "a": "jadencha",
+    "b": "saucebossandrew",
+    "pA": 0.5848754238325795,
+    "aPts": 8.9,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-08T00:38:10.453Z",
+    "a": "Domo112",
+    "b": "wesley55",
+    "pA": 0.8297696311402891,
+    "aPts": 17,
+    "bPts": 21.78,
+    "settled": false
+   },
+   {
+    "at": "2026-11-08T05:14:21.889Z",
+    "a": "bradyrife",
+    "b": "sizzlemc2",
+    "pA": 0.44529712762363816,
+    "aPts": 13.58,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-08T05:14:21.889Z",
+    "a": "jadencha",
+    "b": "saucebossandrew",
+    "pA": 0.5848754238325795,
+    "aPts": 8.9,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-08T05:14:21.889Z",
+    "a": "chassinator",
+    "b": "willie12w",
+    "pA": 0.363701552342873,
+    "aPts": 21.4,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-08T05:14:21.889Z",
+    "a": "Domo112",
+    "b": "wesley55",
+    "pA": 0.8297696311402891,
+    "aPts": 17,
+    "bPts": 21.78,
+    "settled": false
+   },
+   {
+    "at": "2026-11-08T11:02:42.872Z",
+    "a": "bradyrife",
+    "b": "sizzlemc2",
+    "pA": 0.44527329347833616,
+    "aPts": 13.58,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-08T11:02:42.872Z",
+    "a": "jadencha",
+    "b": "saucebossandrew",
+    "pA": 0.5847309495228414,
+    "aPts": 8.9,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-08T11:02:42.872Z",
+    "a": "chassinator",
+    "b": "willie12w",
+    "pA": 0.3637111371593569,
+    "aPts": 21.4,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-08T11:02:42.872Z",
+    "a": "Domo112",
+    "b": "wesley55",
+    "pA": 0.8297668131353964,
+    "aPts": 17,
+    "bPts": 21.78,
+    "settled": false
+   },
+   {
+    "at": "2026-11-08T14:25:12.355Z",
+    "a": "bradyrife",
+    "b": "sizzlemc2",
+    "pA": 0.4455318466524898,
+    "aPts": 13.58,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-08T14:25:12.355Z",
+    "a": "jadencha",
+    "b": "saucebossandrew",
+    "pA": 0.5846646472174155,
+    "aPts": 8.9,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-08T14:25:12.355Z",
+    "a": "chassinator",
+    "b": "willie12w",
+    "pA": 0.36375375662605797,
+    "aPts": 21.4,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-08T14:25:12.355Z",
+    "a": "Domo112",
+    "b": "wesley55",
+    "pA": 0.8297754768007104,
+    "aPts": 17,
+    "bPts": 21.78,
+    "settled": false
+   },
+   {
+    "at": "2026-11-08T15:35:22.990Z",
+    "a": "moseslin",
+    "b": "victorthompson",
+    "pA": 0.5403003597543923,
+    "aPts": 4,
+    "bPts": 2.5,
+    "settled": false
+   },
+   {
+    "at": "2026-11-08T15:35:22.990Z",
+    "a": "jadencha",
+    "b": "saucebossandrew",
+    "pA": 0.5544082267130594,
+    "aPts": 10.9,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-08T15:35:22.990Z",
+    "a": "bradyrife",
+    "b": "sizzlemc2",
+    "pA": 0.4175414146159591,
+    "aPts": 18.08,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-08T15:35:22.990Z",
+    "a": "chassinator",
+    "b": "willie12w",
+    "pA": 0.18684695737819207,
+    "aPts": 21.4,
+    "bPts": 25.6,
+    "settled": false
+   },
+   {
+    "at": "2026-11-08T15:35:22.990Z",
+    "a": "Domo112",
+    "b": "wesley55",
+    "pA": 0.8659985712682831,
+    "aPts": 23.4,
+    "bPts": 41.44,
+    "settled": false
+   },
+   {
+    "at": "2026-11-08T15:50:02.212Z",
+    "a": "moseslin",
+    "b": "victorthompson",
+    "pA": 0.5403417419007727,
+    "aPts": 4,
+    "bPts": 2.5,
+    "settled": false
+   },
+   {
+    "at": "2026-11-08T15:50:02.212Z",
+    "a": "jadencha",
+    "b": "saucebossandrew",
+    "pA": 0.5659256873450574,
+    "aPts": 11.9,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-08T15:50:02.212Z",
+    "a": "bradyrife",
+    "b": "sizzlemc2",
+    "pA": 0.4177433965263392,
+    "aPts": 18.08,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-08T15:50:02.212Z",
+    "a": "Domo112",
+    "b": "wesley55",
+    "pA": 0.7765978030803601,
+    "aPts": 26.1,
+    "bPts": 54.24,
+    "settled": false
+   },
+   {
+    "at": "2026-11-08T15:50:02.212Z",
+    "a": "chassinator",
+    "b": "willie12w",
+    "pA": 0.1510219663422977,
+    "aPts": 21.4,
+    "bPts": 30.2,
+    "settled": false
+   },
+   {
+    "at": "2026-11-08T16:55:19.988Z",
+    "a": "bradyrife",
+    "b": "sizzlemc2",
+    "pA": 0.5080890494376035,
+    "aPts": 22.38,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-08T16:55:19.988Z",
+    "a": "moseslin",
+    "b": "victorthompson",
+    "pA": 0.4345307966560712,
+    "aPts": 2,
+    "bPts": 9.5,
+    "settled": false
+   },
+   {
+    "at": "2026-11-08T16:55:19.988Z",
+    "a": "jadencha",
+    "b": "saucebossandrew",
+    "pA": 0.6354013016146774,
+    "aPts": 17.9,
+    "bPts": 0,
+    "settled": false
+   },
+   {
+    "at": "2026-11-08T16:55:19.988Z",
+    "a": "Domo112",
+    "b": "wesley55",
+    "pA": 0.7494703241200077,
+    "aPts": 39.7,
+    "bPts": 70.4,
+    "settled": false
+   },
+   {
+    "at": "2026-11-08T16:55:19.988Z",
+    "a": "chassinator",
+    "b": "willie12w",
+    "pA": 0.1510219663422977,
+    "aPts": 21.4,
+    "bPts": 30.2,
+    "settled": false
+   },
+   {
+    "at": "2026-11-08T20:54:51.357Z",
+    "a": "moseslin",
+    "b": "victorthompson",
+    "pA": 0.5664385524821307,
+    "aPts": 51.48,
+    "bPts": 61.36,
+    "settled": false
+   },
+   {
+    "at": "2026-11-08T20:54:51.357Z",
+    "a": "jskule23",
+    "b": "drewkim",
+    "pA": 0.41495034587408325,
+    "aPts": 49.98,
+    "bPts": 39.3,
+    "settled": false
+   },
+   {
+    "at": "2026-11-08T20:54:51.357Z",
+    "a": "chassinator",
+    "b": "willie12w",
+    "pA": 0.38274819386244263,
+    "aPts": 33.3,
+    "bPts": 56.7,
+    "settled": false
+   },
+   {
+    "at": "2026-11-08T20:54:51.357Z",
+    "a": "jadencha",
+    "b": "saucebossandrew",
+    "pA": 0.7712844501108826,
+    "aPts": 68,
+    "bPts": 38.1,
+    "settled": false
+   },
+   {
+    "at": "2026-11-08T20:54:51.357Z",
+    "a": "bradyrife",
+    "b": "sizzlemc2",
+    "pA": 0.02661264639556543,
+    "aPts": 57.48,
+    "bPts": 113.32,
+    "settled": false
+   },
+   {
+    "at": "2026-11-08T20:54:51.357Z",
+    "a": "Domo112",
+    "b": "wesley55",
+    "pA": 0.9971563785536748,
+    "aPts": 110.5,
+    "bPts": 79.62,
+    "settled": false
+   },
+   {
+    "at": "2026-11-09T11:03:15.208Z",
+    "a": "moseslin",
+    "b": "victorthompson",
+    "pA": 0.9568649471203245,
+    "aPts": 111.68,
+    "bPts": 95.9,
+    "settled": false
+   },
+   {
+    "at": "2026-11-09T11:03:15.208Z",
+    "a": "jadencha",
+    "b": "saucebossandrew",
+    "pA": 0.9599421894116797,
+    "aPts": 128.1,
+    "bPts": 134.08,
+    "settled": false
+   },
+   {
+    "at": "2026-11-09T11:03:15.208Z",
+    "a": "chassinator",
+    "b": "willie12w",
+    "pA": 0.034509736176405015,
+    "aPts": 98.06,
+    "bPts": 101.8,
+    "settled": false
+   },
+   {
+    "at": "2026-11-09T11:03:15.208Z",
+    "a": "Domo112",
+    "b": "wesley55",
+    "pA": 0.9990440306184867,
+    "aPts": 150.96,
+    "bPts": 89.72,
+    "settled": false
+   },
+   {
+    "at": "2026-11-09T11:03:15.208Z",
+    "a": "jskule23",
+    "b": "drewkim",
+    "pA": 0.000010910352758186637,
+    "aPts": 95.58,
+    "bPts": 129.78,
+    "settled": false
+   },
+   {
+    "at": "2026-11-09T11:03:15.208Z",
+    "a": "bradyrife",
+    "b": "sizzlemc2",
+    "pA": 0,
+    "aPts": 97.58,
+    "bPts": 145.42,
+    "settled": false
+   },
+   {
+    "at": "2026-11-09T14:26:31.119Z",
+    "a": "moseslin",
+    "b": "victorthompson",
+    "pA": 0.9569004190972223,
+    "aPts": 111.68,
+    "bPts": 95.9,
+    "settled": false
+   },
+   {
+    "at": "2026-11-09T14:26:31.119Z",
+    "a": "jadencha",
+    "b": "saucebossandrew",
+    "pA": 0.959970480815614,
+    "aPts": 128.1,
+    "bPts": 134.08,
+    "settled": false
+   },
+   {
+    "at": "2026-11-09T14:26:31.119Z",
+    "a": "chassinator",
+    "b": "willie12w",
+    "pA": 0.0345104885969818,
+    "aPts": 98.06,
+    "bPts": 101.8,
+    "settled": false
+   },
+   {
+    "at": "2026-11-09T14:26:31.119Z",
+    "a": "Domo112",
+    "b": "wesley55",
+    "pA": 0.9990435243191118,
+    "aPts": 150.96,
+    "bPts": 89.72,
+    "settled": false
+   },
+   {
+    "at": "2026-11-09T14:26:31.119Z",
+    "a": "jskule23",
+    "b": "drewkim",
+    "pA": 0.00001088470316806811,
+    "aPts": 95.58,
+    "bPts": 129.78,
+    "settled": false
+   },
+   {
+    "at": "2026-11-09T14:26:31.119Z",
+    "a": "bradyrife",
+    "b": "sizzlemc2",
+    "pA": 0,
+    "aPts": 97.58,
+    "bPts": 145.42,
+    "settled": false
+   },
+   {
+    "at": "2026-11-09T20:18:05.459Z",
+    "a": "moseslin",
+    "b": "victorthompson",
+    "pA": 0.9569001022582744,
+    "aPts": 111.68,
+    "bPts": 95.9,
+    "settled": false
+   },
+   {
+    "at": "2026-11-09T20:18:05.459Z",
+    "a": "jadencha",
+    "b": "saucebossandrew",
+    "pA": 0.959997571120413,
+    "aPts": 128.1,
+    "bPts": 134.08,
+    "settled": false
+   },
+   {
+    "at": "2026-11-09T20:18:05.459Z",
+    "a": "chassinator",
+    "b": "willie12w",
+    "pA": 0.03449377342458376,
+    "aPts": 98.06,
+    "bPts": 101.8,
+    "settled": false
+   },
+   {
+    "at": "2026-11-09T20:18:05.459Z",
+    "a": "Domo112",
+    "b": "wesley55",
+    "pA": 0.999043069929267,
+    "aPts": 150.96,
+    "bPts": 89.72,
+    "settled": false
+   },
+   {
+    "at": "2026-11-09T20:18:05.459Z",
+    "a": "jskule23",
+    "b": "drewkim",
+    "pA": 0.000010874901854363017,
+    "aPts": 95.58,
+    "bPts": 129.78,
+    "settled": false
+   },
+   {
+    "at": "2026-11-09T20:18:05.459Z",
+    "a": "bradyrife",
+    "b": "sizzlemc2",
+    "pA": 0,
+    "aPts": 97.58,
+    "bPts": 145.42,
+    "settled": false
+   },
+   {
+    "at": "2026-11-09T23:22:01.167Z",
+    "a": "moseslin",
+    "b": "victorthompson",
+    "pA": 0.9568836484158894,
+    "aPts": 111.68,
+    "bPts": 95.9,
+    "settled": false
+   },
+   {
+    "at": "2026-11-09T23:22:01.167Z",
+    "a": "jadencha",
+    "b": "saucebossandrew",
+    "pA": 0.9600461270236136,
+    "aPts": 128.1,
+    "bPts": 134.08,
+    "settled": false
+   },
+   {
+    "at": "2026-11-09T23:22:01.167Z",
+    "a": "chassinator",
+    "b": "willie12w",
+    "pA": 0.03470514351592002,
+    "aPts": 98.06,
+    "bPts": 101.8,
+    "settled": false
+   },
+   {
+    "at": "2026-11-09T23:22:01.167Z",
+    "a": "Domo112",
+    "b": "wesley55",
+    "pA": 0.9990428836466549,
+    "aPts": 150.96,
+    "bPts": 89.72,
+    "settled": false
+   },
+   {
+    "at": "2026-11-09T23:22:01.167Z",
+    "a": "jskule23",
+    "b": "drewkim",
+    "pA": 0.000010856838898121168,
+    "aPts": 95.58,
+    "bPts": 129.78,
+    "settled": false
+   },
+   {
+    "at": "2026-11-09T23:22:01.167Z",
+    "a": "bradyrife",
+    "b": "sizzlemc2",
+    "pA": 0,
+    "aPts": 97.58,
+    "bPts": 145.42,
+    "settled": false
+   },
+   {
+    "at": "2026-11-10T00:33:52.686Z",
+    "a": "moseslin",
+    "b": "victorthompson",
+    "pA": 0.9568843260656654,
+    "aPts": 111.68,
+    "bPts": 95.9,
+    "settled": false
+   },
+   {
+    "at": "2026-11-10T00:33:52.686Z",
+    "a": "jadencha",
+    "b": "saucebossandrew",
+    "pA": 0.9600503543629983,
+    "aPts": 128.1,
+    "bPts": 134.08,
+    "settled": false
+   },
+   {
+    "at": "2026-11-10T00:33:52.686Z",
+    "a": "chassinator",
+    "b": "willie12w",
+    "pA": 0.03470662837585242,
+    "aPts": 98.06,
+    "bPts": 101.8,
+    "settled": false
+   },
+   {
+    "at": "2026-11-10T00:33:52.686Z",
+    "a": "Domo112",
+    "b": "wesley55",
+    "pA": 0.9990418846040994,
+    "aPts": 150.96,
+    "bPts": 89.72,
+    "settled": false
+   },
+   {
+    "at": "2026-11-10T00:33:52.686Z",
+    "a": "jskule23",
+    "b": "drewkim",
+    "pA": 0.000010855261326436771,
+    "aPts": 95.58,
+    "bPts": 129.78,
+    "settled": false
+   },
+   {
+    "at": "2026-11-10T00:33:52.686Z",
+    "a": "bradyrife",
+    "b": "sizzlemc2",
+    "pA": 0,
+    "aPts": 97.58,
+    "bPts": 145.42,
+    "settled": false
    }
   ]
  },
@@ -5964,6 +10742,350 @@
     "manager": "sizzlemc2",
     "playoff": 0.70735,
     "title": 0.035
+   }
+  ],
+  "2026-9": [
+   {
+    "at": "2026-11-12T23:22:20.259Z",
+    "uid": "850931930408001536",
+    "manager": "jadencha",
+    "playoff": 1,
+    "title": 0.52205
+   },
+   {
+    "at": "2026-11-12T23:22:20.259Z",
+    "uid": "844705266430742528",
+    "manager": "Domo112",
+    "playoff": 0.9927,
+    "title": 0.1744
+   },
+   {
+    "at": "2026-11-12T23:22:20.259Z",
+    "uid": "851564369144852480",
+    "manager": "moseslin",
+    "playoff": 0.0045,
+    "title": 0
+   },
+   {
+    "at": "2026-11-12T23:22:20.259Z",
+    "uid": "646481339029475328",
+    "manager": "drewkim",
+    "playoff": 0.0045,
+    "title": 0.00005
+   },
+   {
+    "at": "2026-11-12T23:22:20.259Z",
+    "uid": "845540882697547776",
+    "manager": "willie12w",
+    "playoff": 0.9509,
+    "title": 0.10695
+   },
+   {
+    "at": "2026-11-12T23:22:20.259Z",
+    "uid": "850946675743793152",
+    "manager": "saucebossandrew",
+    "playoff": 0.01095,
+    "title": 0.00005
+   },
+   {
+    "at": "2026-11-12T23:22:20.259Z",
+    "uid": "851478209852706816",
+    "manager": "bradyrife",
+    "playoff": 0.7477,
+    "title": 0.0408
+   },
+   {
+    "at": "2026-11-12T23:22:20.259Z",
+    "uid": "845119622473699328",
+    "manager": "jskule23",
+    "playoff": 0.00175,
+    "title": 0
+   },
+   {
+    "at": "2026-11-12T23:22:20.259Z",
+    "uid": "980916620434440192",
+    "manager": "wesley55",
+    "playoff": 0.89575,
+    "title": 0.07565
+   },
+   {
+    "at": "2026-11-12T23:22:20.259Z",
+    "uid": "850932093394472960",
+    "manager": "chassinator",
+    "playoff": 0.5696,
+    "title": 0.04735
+   },
+   {
+    "at": "2026-11-12T23:22:20.259Z",
+    "uid": "851570417528332288",
+    "manager": "sizzlemc2",
+    "playoff": 0.8167,
+    "title": 0.0326
+   },
+   {
+    "at": "2026-11-12T23:22:20.259Z",
+    "uid": "851571292711804928",
+    "manager": "victorthompson",
+    "playoff": 0.00495,
+    "title": 0.0001
+   }
+  ],
+  "2026-10": [
+   {
+    "at": "2026-11-19T23:22:43.225Z",
+    "uid": "850931930408001536",
+    "manager": "jadencha",
+    "playoff": 1,
+    "title": 0.5326
+   },
+   {
+    "at": "2026-11-19T23:22:43.225Z",
+    "uid": "844705266430742528",
+    "manager": "Domo112",
+    "playoff": 1,
+    "title": 0.1096
+   },
+   {
+    "at": "2026-11-19T23:22:43.225Z",
+    "uid": "851564369144852480",
+    "manager": "moseslin",
+    "playoff": 0.0602,
+    "title": 0.0012
+   },
+   {
+    "at": "2026-11-19T23:22:43.225Z",
+    "uid": "646481339029475328",
+    "manager": "drewkim",
+    "playoff": 0.00095,
+    "title": 0
+   },
+   {
+    "at": "2026-11-19T23:22:43.225Z",
+    "uid": "845540882697547776",
+    "manager": "willie12w",
+    "playoff": 0.9981,
+    "title": 0.13155
+   },
+   {
+    "at": "2026-11-19T23:22:43.225Z",
+    "uid": "850946675743793152",
+    "manager": "saucebossandrew",
+    "playoff": 0.004,
+    "title": 0.00015
+   },
+   {
+    "at": "2026-11-19T23:22:43.225Z",
+    "uid": "851478209852706816",
+    "manager": "bradyrife",
+    "playoff": 0.98275,
+    "title": 0.10975
+   },
+   {
+    "at": "2026-11-19T23:22:43.225Z",
+    "uid": "845119622473699328",
+    "manager": "jskule23",
+    "playoff": 0.02085,
+    "title": 0.0005
+   },
+   {
+    "at": "2026-11-19T23:22:43.225Z",
+    "uid": "980916620434440192",
+    "manager": "wesley55",
+    "playoff": 0.8656,
+    "title": 0.0677
+   },
+   {
+    "at": "2026-11-19T23:22:43.225Z",
+    "uid": "850932093394472960",
+    "manager": "chassinator",
+    "playoff": 0.2179,
+    "title": 0.0146
+   },
+   {
+    "at": "2026-11-19T23:22:43.225Z",
+    "uid": "851570417528332288",
+    "manager": "sizzlemc2",
+    "playoff": 0.8296,
+    "title": 0.03145
+   },
+   {
+    "at": "2026-11-19T23:22:43.225Z",
+    "uid": "851571292711804928",
+    "manager": "victorthompson",
+    "playoff": 0.02005,
+    "title": 0.0009
+   }
+  ],
+  "2026-11": [
+   {
+    "at": "2026-11-26T00:55:49.764Z",
+    "uid": "850931930408001536",
+    "manager": "jadencha",
+    "playoff": 1,
+    "title": 0.4867
+   },
+   {
+    "at": "2026-11-26T00:55:49.764Z",
+    "uid": "844705266430742528",
+    "manager": "Domo112",
+    "playoff": 1,
+    "title": 0.1317
+   },
+   {
+    "at": "2026-11-26T00:55:49.764Z",
+    "uid": "851564369144852480",
+    "manager": "moseslin",
+    "playoff": 0.0017,
+    "title": 0.00005
+   },
+   {
+    "at": "2026-11-26T00:55:49.764Z",
+    "uid": "646481339029475328",
+    "manager": "drewkim",
+    "playoff": 0,
+    "title": 0
+   },
+   {
+    "at": "2026-11-26T00:55:49.764Z",
+    "uid": "845540882697547776",
+    "manager": "willie12w",
+    "playoff": 1,
+    "title": 0.15335
+   },
+   {
+    "at": "2026-11-26T00:55:49.764Z",
+    "uid": "851478209852706816",
+    "manager": "bradyrife",
+    "playoff": 0.997,
+    "title": 0.1059
+   },
+   {
+    "at": "2026-11-26T00:55:49.764Z",
+    "uid": "850946675743793152",
+    "manager": "saucebossandrew",
+    "playoff": 0,
+    "title": 0
+   },
+   {
+    "at": "2026-11-26T00:55:49.764Z",
+    "uid": "845119622473699328",
+    "manager": "jskule23",
+    "playoff": 0.02305,
+    "title": 0.00055
+   },
+   {
+    "at": "2026-11-26T00:55:49.764Z",
+    "uid": "980916620434440192",
+    "manager": "wesley55",
+    "playoff": 0.91775,
+    "title": 0.0684
+   },
+   {
+    "at": "2026-11-26T00:55:49.764Z",
+    "uid": "850932093394472960",
+    "manager": "chassinator",
+    "playoff": 0.08895,
+    "title": 0.0071
+   },
+   {
+    "at": "2026-11-26T00:55:49.764Z",
+    "uid": "851570417528332288",
+    "manager": "sizzlemc2",
+    "playoff": 0.97155,
+    "title": 0.04625
+   },
+   {
+    "at": "2026-11-26T00:55:49.764Z",
+    "uid": "851571292711804928",
+    "manager": "victorthompson",
+    "playoff": 0,
+    "title": 0
+   }
+  ],
+  "2026-12": [
+   {
+    "at": "2026-12-03T23:26:35.431Z",
+    "uid": "850931930408001536",
+    "manager": "jadencha",
+    "playoff": 1,
+    "title": 0.36235
+   },
+   {
+    "at": "2026-12-03T23:26:35.431Z",
+    "uid": "844705266430742528",
+    "manager": "Domo112",
+    "playoff": 1,
+    "title": 0.2451
+   },
+   {
+    "at": "2026-12-03T23:26:35.431Z",
+    "uid": "851564369144852480",
+    "manager": "moseslin",
+    "playoff": 0,
+    "title": 0
+   },
+   {
+    "at": "2026-12-03T23:26:35.431Z",
+    "uid": "646481339029475328",
+    "manager": "drewkim",
+    "playoff": 0,
+    "title": 0
+   },
+   {
+    "at": "2026-12-03T23:26:35.431Z",
+    "uid": "845540882697547776",
+    "manager": "willie12w",
+    "playoff": 1,
+    "title": 0.1759
+   },
+   {
+    "at": "2026-12-03T23:26:35.431Z",
+    "uid": "851478209852706816",
+    "manager": "bradyrife",
+    "playoff": 0.9898,
+    "title": 0.0923
+   },
+   {
+    "at": "2026-12-03T23:26:35.431Z",
+    "uid": "850946675743793152",
+    "manager": "saucebossandrew",
+    "playoff": 0,
+    "title": 0
+   },
+   {
+    "at": "2026-12-03T23:26:35.431Z",
+    "uid": "845119622473699328",
+    "manager": "jskule23",
+    "playoff": 0.01235,
+    "title": 0.0003
+   },
+   {
+    "at": "2026-12-03T23:26:35.431Z",
+    "uid": "980916620434440192",
+    "manager": "wesley55",
+    "playoff": 0.8493,
+    "title": 0.0552
+   },
+   {
+    "at": "2026-12-03T23:26:35.431Z",
+    "uid": "850932093394472960",
+    "manager": "chassinator",
+    "playoff": 0.20285,
+    "title": 0.01375
+   },
+   {
+    "at": "2026-12-03T23:26:35.431Z",
+    "uid": "851570417528332288",
+    "manager": "sizzlemc2",
+    "playoff": 0.9457,
+    "title": 0.0551
+   },
+   {
+    "at": "2026-12-03T23:26:35.431Z",
+    "uid": "851571292711804928",
+    "manager": "victorthompson",
+    "playoff": 0,
+    "title": 0
    }
   ]
  }
