@@ -1,11 +1,11 @@
 {
  "_comment": "Written by build-pulse.mjs. A current, factual picture of the league for the story watch to judge. It records what is true; it does not decide what is interesting.",
- "generated": "2026-12-07T11:03:07.651Z",
- "at": 1796641387651,
+ "generated": "2026-12-08T04:30:30.219Z",
+ "at": 1796704230219,
  "season": "2026",
  "nfl_week": 13,
  "season_type": "regular",
- "week_in_progress": true,
+ "week_in_progress": false,
  "standings": [
   {
    "manager": "Domo112",
@@ -89,7 +89,9 @@
    "points_for": 1579.28,
    "points_against": 1569.24,
    "faab_spent": 77,
-   "starters_hurt": []
+   "starters_hurt": [
+    "Kyren Williams (Questionable)"
+   ]
   },
   {
    "manager": "moseslin",
@@ -99,6 +101,7 @@
    "points_against": 1693.9,
    "faab_spent": 28,
    "starters_hurt": [
+    "Jordan Addison (Questionable)",
     "Keenan Allen (Questionable)"
    ]
   },
@@ -139,20 +142,20 @@
   {
    "a": {
     "manager": "Domo112",
-    "points": 105.86,
-    "startersLeftToPlay": 1
+    "points": 122.46,
+    "startersLeftToPlay": 0
    },
    "b": {
     "manager": "drewkim",
-    "points": 76.9,
-    "startersLeftToPlay": 1
+    "points": 103.4,
+    "startersLeftToPlay": 0
    }
   },
   {
    "a": {
     "manager": "jadencha",
-    "points": 166.38,
-    "startersLeftToPlay": 1
+    "points": 171.58,
+    "startersLeftToPlay": 0
    },
    "b": {
     "manager": "moseslin",
@@ -163,8 +166,8 @@
   {
    "a": {
     "manager": "chassinator",
-    "points": 72.68,
-    "startersLeftToPlay": 1
+    "points": 84.68,
+    "startersLeftToPlay": 0
    },
    "b": {
     "manager": "wesley55",
@@ -175,8 +178,8 @@
   {
    "a": {
     "manager": "willie12w",
-    "points": 134.22,
-    "startersLeftToPlay": 1
+    "points": 138.22,
+    "startersLeftToPlay": 0
    },
    "b": {
     "manager": "saucebossandrew",
@@ -192,20 +195,20 @@
    },
    "b": {
     "manager": "bradyrife",
-    "points": 116.36,
-    "startersLeftToPlay": 1
+    "points": 121.66,
+    "startersLeftToPlay": 0
    }
   },
   {
    "a": {
     "manager": "sizzlemc2",
-    "points": 48.3,
-    "startersLeftToPlay": 3
+    "points": 83.58,
+    "startersLeftToPlay": 0
    },
    "b": {
     "manager": "victorthompson",
-    "points": 128.7,
-    "startersLeftToPlay": 1
+    "points": 138.52,
+    "startersLeftToPlay": 0
    }
   }
  ],
