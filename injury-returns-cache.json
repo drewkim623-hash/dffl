@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-08T15:50:19.827Z",
+ "generated": "2026-12-08T23:50:02.737Z",
  "week": 14,
  "entries": {
   "421": {
@@ -85,6 +85,16 @@
    "retEstimated": true,
    "retNote": "https://www.espn.com/nfl/player/_/id/3126486/deebo-samuel-sr — Hamstring strain. Shanahan: miss at least a couple weeks; SF bye Week 8, return Week 9 likely. Consensus: matches audit; uncertain (audit tiebreak wk 13).",
    "retChecked": "2026-12-05"
+  },
+  "6786": {
+   "n": "CeeDee Lamb",
+   "s": "Questionable",
+   "ret": "2026-12-20",
+   "retWeeks": null,
+   "retSource": "espn-return-date",
+   "retEstimated": false,
+   "retNote": "ESPN return date",
+   "retChecked": "2026-12-08"
   },
   "6801": {
    "n": "Tee Higgins",
