@@ -8130,7 +8130,7 @@ group("Injury odds: healthy optimal minus available remaining roster, weighted b
     const { spawnSync } = await import("node:child_process");
     const fs = await import("node:fs"), os = await import("node:os");
     const dir = fs.mkdtempSync(join(os.tmpdir(), "inj-ret-"));
-    for (const f of ["injury-returns.mjs", "fetch-json.mjs"]) fs.copyFileSync(join(ROOT, f), join(dir, f));
+    for (const f of ["injury-returns.mjs", "fetch-json.mjs", "week-dates.mjs"]) fs.copyFileSync(join(ROOT, f), join(dir, f));
     const env = { ...process.env, ESPN_INJURIES_URL: "http://127.0.0.1:9/injuries" };
     const run = () => spawnSync(process.execPath, ["injury-returns.mjs"], { cwd: dir, env, encoding: "utf8", timeout: 60000 });
     const none = run();
@@ -8166,7 +8166,7 @@ group("Injury odds: healthy optimal minus available remaining roster, weighted b
     const { spawnSync } = await import("node:child_process");
     const fs = await import("node:fs"), os = await import("node:os");
     const dir = fs.mkdtempSync(join(os.tmpdir(), "inj-irs-"));
-    for (const f of ["injury-returns.mjs", "fetch-json.mjs"]) fs.copyFileSync(join(ROOT, f), join(dir, f));
+    for (const f of ["injury-returns.mjs", "fetch-json.mjs", "week-dates.mjs"]) fs.copyFileSync(join(ROOT, f), join(dir, f));
     fs.mkdirSync(join(dir, "data"));
     fs.writeFileSync(join(dir, "data", "projections.json"), JSON.stringify({ current_week: 6, playoff_week_start: 15,
       sundays: { 5: "2026-10-11", 6: "2026-10-18", 7: "2026-10-25", 8: "2026-11-01" } }));
@@ -8473,6 +8473,66 @@ group("Injury odds: healthy optimal minus available remaining roster, weighted b
       old.retSource === "default" && /ignored: weeks_list/.test(old.retNote) && oldW.retSource === "default" && /ignored/.test(oldW.retNote)
       && live.retSource === "report" && JSON.stringify(live.retWeeksList) === "[11]",
       JSON.stringify([old, oldW, live]));
+  }
+  {
+    // week-dates.mjs: every week's Sunday, from the first Sunday on/after season_start_date.
+    const WD = await import(new URL("./week-dates.mjs", import.meta.url));
+    const day = s => new Date(`${s}T12:00:00Z`);
+    const chain = (m, lo, hi) => { const bad = [];
+      for (let w = lo; w <= hi; w++) {
+        if (!m[w]) { bad.push(`wk ${w} missing`); continue; }
+        if (day(m[w]).getUTCDay() !== 0) bad.push(`wk ${w} ${m[w]} not a Sunday`);
+        if (w > lo && m[w - 1] && (day(m[w]) - day(m[w - 1])) !== 7 * 864e5) bad.push(`wk ${w - 1}->${w} not 7 days`);
+      }
+      return bad; };
+    const ws = WD.weekSundays("2026-09-10", 1, 17);
+    const onSun = WD.weekSundays("2026-09-13", 1, 2), onSat = WD.weekSundays("2026-09-12", 1, 1);
+    check("week dates: weekSundays(2026-09-10) -> weeks 1..17, all Sundays 7 days apart, wk 1 2026-09-13, wk 13 2026-12-06; a Sunday start is its own week 1",
+      Object.keys(ws).length === 17 && chain(ws, 1, 17).length === 0 && ws[1] === "2026-09-13" && ws[13] === "2026-12-06" && ws[14] === "2026-12-13"
+        && onSun[1] === "2026-09-13" && onSun[2] === "2026-09-20" && onSat[1] === "2026-09-13",
+      JSON.stringify({ ws, onSun, onSat, bad: chain(ws, 1, 17) }));
+
+    // The committed projections.json carries every week's Sunday, not just the projected ones.
+    const PJ = JSON.parse(await readFile(join(ROOT, "data", "projections.json"), "utf8"));
+    const S = PJ.sundays || {}, C = Number(PJ.current_week), pws = Number(PJ.playoff_week_start);
+    const badS = chain(S, 1, pws + 2), noSun = Object.keys(PJ.weeks || {}).filter(w => !S[w]);
+    check("week dates: data/projections.json sundays covers weeks 1 .. playoff_week_start+2 (all Sundays, 7 days apart) and every projected week",
+      pws > 1 && badS.length === 0 && noSun.length === 0,
+      JSON.stringify({ pws, keys: Object.keys(S), bad: badS.slice(0, 5), noSun }));
+
+    // Expiry of hand entries with the real sundays map (week = its current_week).
+    const rr = (sun, report, wk = C) => IR.resolveReturn({ rec: { s: "Out", t: "NYJ" }, report, week: wk, lastReg: pws - 1,
+      sundayOf: w => sun[w] || null, today: S[C] || "2026-12-06" });
+    const plus = (iso, n) => { const d = day(iso); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+    const early = { kind: "report", weeks: 2, checked: "2026-10-20" };
+    const oldShape = { [C]: S[C], [C + 1]: S[C + 1] };
+    const e1 = rr(S, early), e2 = rr(S, { kind: "report", weeks: 2, checked: S[C] });
+    const e3 = rr(S, { kind: "report", ret: S[C - 3], checked: S[C - 5] });
+    const e4 = rr(S, { kind: "report", ret: plus(S[C], 1), checked: S[C - 1] });
+    // A ret in playoff week pws, seen from (fake) week pws+2: mapped to its week and expired.
+    const e5 = rr(S, { kind: "report", ret: S[pws], checked: S[pws - 2] }, pws + 2);
+    check("week dates: with the real sundays, a weeks:2 entry checked 2026-10-20 has expired; one checked this week is live",
+      e1.retSource === "default" && /ignored: return wk \d+ has passed/.test(e1.retNote || "")
+        && e2.retSource === "report" && e2.retWeeks === 2,
+      JSON.stringify({ e1, e2 }));
+    check("week dates: a ret in an earlier week is ignored; one after this week's Sunday is live; a playoff-week ret maps to its week",
+      e3.retSource === "default" && /ignored: return .* has passed/.test(e3.retNote || "")
+        && e4.retSource === "report" && e4.ret === plus(S[C], 1)
+        && e5.retSource === "default" && new RegExp(`ignored: return .*\\(wk ${pws}\\) has passed`).test(e5.retNote || ""),
+      JSON.stringify({ e3, e4, e5 }));
+    // Regression note: the old shape (only current..pws-1) counted that early entry from this
+    // week, so it never expired, and a playoff-week ret had no week at all.
+    const o1 = rr(oldShape, early);
+    const o5 = rr(oldShape, { kind: "report", ret: S[pws], checked: S[pws - 2] }, pws + 2);
+    check("week dates: regression - the old sundays shape (current..pws-1 only) left those entries live",
+      o1.retSource === "report" && o5.retSource === "report", JSON.stringify({ o1, o5 }));
+
+    // irSince from an injury start date: its real week, not the first published one.
+    check("week dates: weekOfStart maps an early-October IR start to its week (2026-10-05 -> wk 5), not current_week; past the last Sunday -> null",
+      IR.weekOfStart(S, "2026-10-05") === 5 && IR.weekOfStart(S, S[pws + 2]) === pws + 2 && IR.weekOfStart(S, plus(S[pws + 2], 1)) === null
+        && IR.weekOfStart(oldShape, "2026-10-05") === C
+        && (await readFile(join(ROOT, "injury-returns.mjs"), "utf8")).includes("weekOfStart(proj.sundays, start)"),
+      JSON.stringify({ full: IR.weekOfStart(S, "2026-10-05"), old: IR.weekOfStart(oldShape, "2026-10-05") }));
   }
   {
     // consensus.mjs: importing it does not run it; the decision rules; a dead feed -> stale cache, exit 0.
