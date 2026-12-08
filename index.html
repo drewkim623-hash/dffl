@@ -1156,7 +1156,7 @@
   .pa-rows{border-radius:16px;background:rgba(255,255,255,.025);border:1px solid var(--ring);overflow:hidden}
   .pa-row{display:grid;grid-template-columns:minmax(0,1fr) auto 42px;align-items:center;gap:8px;padding:8px 10px}
   .pa-row+.pa-row{border-top:1px solid rgba(255,255,255,.05)}
-  .pa-rb{display:flex;align-items:center;gap:8px;min-width:0;min-height:40px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+  .pa-rb{display:flex;align-items:center;gap:8px;min-width:0;min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
   .pa-rb .pp-nm{display:block;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .pa-rb .pp-sub{font:11px var(--mono);color:var(--muted)}
   .pa-rb:focus-visible,.pa-c:focus-visible{outline:2px solid var(--a);outline-offset:2px}
@@ -1199,6 +1199,76 @@
   .pa-more[open]>summary{margin-bottom:6px}
   .pa-more>div{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
   .pa-lines li.pa-hl{box-shadow:0 0 0 2px var(--a)}
+  /* Path to Playoffs: points + how realistic. Realism chips: word + pips + border style, never colour alone. */
+  .rc[data-pips]{display:inline-flex;align-items:center;gap:6px;min-height:22px;padding:2px 9px 2px 7px;border-radius:999px;font-size:11.5px;font-weight:800;line-height:1.3;border:1px solid;white-space:nowrap;vertical-align:middle}
+  .rc[data-pips] .pips{display:inline-flex;gap:2px}
+  .rc[data-pips] .pips i{display:block;width:4px;height:10px;border-radius:1px;background:currentColor;opacity:.28}
+  .rc[data-pips] .pips i.on{opacity:1}
+  .rc[data-pips].locked{color:#0b0710;background:#6ee7a6;border-color:#6ee7a6}
+  .rc[data-pips].nearlock{color:#6ee7a6;background:rgba(58,208,127,.14);border-color:rgba(58,208,127,.6)}
+  .rc[data-pips].likely{color:#8de8b6;background:rgba(58,208,127,.07);border-color:rgba(58,208,127,.4)}
+  .rc[data-pips].coin{color:#ffc23d;background:rgba(255,194,61,.12);border-color:rgba(255,194,61,.55)}
+  .rc[data-pips].long{color:#ffd27a;background:transparent;border:1px dashed rgba(255,194,61,.55)}
+  .rc[data-pips].very{color:#e66767;background:rgba(230,103,103,.10);border-color:rgba(230,103,103,.55)}
+  .rc[data-pips].impossible{color:#c9bfd8;background:rgba(255,255,255,.04);border:1px dashed rgba(212,203,224,.45)}
+  .pr-legend{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:10px;font-size:12px;color:var(--ink-2)}
+  .pr-lgh{flex:1 0 100%;font-size:12px;color:var(--ink-2)}
+  .pr-lg{display:inline-flex;align-items:center;gap:5px;min-width:0}
+  .pr-lg small{font-size:11px;color:var(--ink-2)}
+  .pr-strip{grid-column:1/-1;margin:2px 0 0;min-width:0}
+  .pr-sb{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:6px 10px;border-radius:12px;border:1px solid var(--ring);background:rgba(255,255,255,.035);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+  .pr-sb:focus-visible,.pr-lt:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .pr-st{flex:1 1 auto;min-width:0;font-size:12.5px;line-height:1.4;color:var(--ink-2)}
+  .pr-st b{color:var(--ink)}
+  .pr-chev{flex:none;font-size:20px;line-height:1;color:var(--ink-2);transition:transform .15s}
+  .pr-sb[aria-expanded="true"] .pr-chev,.pr-lt[aria-expanded="true"] .pr-chev{transform:rotate(90deg)}
+  @media (prefers-reduced-motion:reduce){.pr-chev{transition:none}}
+  .pa-lines li.pr-line{display:block;padding:10px 11px}
+  .pr-line .pa-res{display:block;margin-top:6px}
+  .pr-line .pa-res>b{font-size:13px}
+  .pr-lh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px}
+  .pr-when{color:var(--ink);min-width:0}
+  .pr-chance{margin-left:auto;font:600 12px var(--mono);color:var(--ink-2)}
+  .pr-from{display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;margin-left:8px;font-size:12px;color:var(--ink-2)}
+  .pr-p{font:800 13px var(--mono);font-variant-numeric:tabular-nums;color:var(--ink)}
+  .pr-p2{max-width:74ch;margin:8px 0 0;font-size:12.5px;line-height:1.5;color:var(--ink-2)}
+  .pr-p2 b{color:var(--ink)}
+  .pr-tog{margin-top:12px;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+  .pr-mut{letter-spacing:0;text-transform:none;font-weight:400}
+  .pr-mut .pr-p{font-size:11.5px;font-weight:600}
+  .pr-or{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+  .pa-lines .pr-or li.pr-it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:8px 10px;background:rgba(255,255,255,.04);border-left:0;border-radius:10px;font-size:12.5px;line-height:1.4}
+  .pr-it .pr-t{min-width:0;overflow-wrap:anywhere}
+  .pr-it .rc[data-pips]{grid-column:1/-1;justify-self:start}
+  .pr-sum{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:12.5px;color:var(--ink-2)}
+  .pr-way{margin-top:8px;padding:10px;border-radius:12px;border:1px solid var(--ring);background:rgba(11,7,16,.45)}
+  .pr-wh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:13px}
+  .pr-wt{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+  .pr-wh>.pr-p{flex:none}
+  .pr-p,.pr-chance,.pr-gl{white-space:nowrap}
+  .pr-wt>b{display:inline-block;min-width:20px;margin-right:4px;padding:0 5px;border-radius:5px;background:var(--raised);text-align:center;font-family:var(--mono)}
+  .pr-lt{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;margin-top:10px;padding:6px 12px;border-radius:12px;border:1px dashed rgba(212,203,224,.45);background:none;color:var(--ink-2);font:600 13px/1.3 Inter,system-ui,sans-serif;cursor:pointer;text-align:left}
+  .pr-long{margin-top:6px}
+  .pr-long[hidden]{display:none}
+  .pr-gauge{margin-top:10px;min-width:0}
+  .pr-gtop{position:relative;height:32px;font:600 11px/1.3 var(--mono);color:var(--ink-2)}
+  .pr-gl{position:absolute;top:0;white-space:nowrap}
+  .pr-gl.need{top:15px;color:var(--ink)}
+  .pr-gl.r{transform:translateX(5px)}
+  .pr-gl.l{transform:translateX(calc(-100% - 5px))}
+  .pr-gsvg{position:relative;height:40px;border-bottom:1px solid var(--grid)}
+  .pr-gsvg svg{display:block;width:100%;height:40px}
+  .pr-gsvg .a{fill:rgba(255,255,255,.06)}
+  .pr-gsvg .l{fill:none;stroke:#d4cbe0;stroke-width:1.3;vector-effect:non-scaling-stroke}
+  .pr-gauge.good .s{fill:rgba(58,208,127,.55)}
+  .pr-gauge.bad .s{fill:rgba(230,103,103,.6)}
+  .pr-gsvg i{position:absolute;top:0;bottom:0;width:0}
+  .pr-gm0{border-left:1px dotted rgba(255,255,255,.35)}
+  .pr-gmp{border-left:2px dashed #fff}
+  .pr-gmn{border-left:2px solid #ffc23d}
+  .pr-gax{display:flex;justify-content:space-between;gap:8px;margin-top:3px;font-size:11px;color:var(--ink-2)}
+  .pr-gnote{margin-top:6px;font-size:12px;line-height:1.45;color:var(--ink-2)}
+  .pr-line .pa-wk,.pr-it .pa-wk{color:var(--ink-2)}
   .pa-tv[data-mode="bowl"] .pp-hero{background:linear-gradient(135deg,rgba(230,103,103,.22),rgba(230,103,103,.04) 55%,rgba(255,255,255,.02));
     border-color:rgba(230,103,103,.35);box-shadow:0 12px 40px -16px rgba(230,103,103,.6)}
   .pa-tv[data-mode="bowl"] .pp-hero .av{box-shadow:0 0 0 2px var(--red),0 0 18px rgba(230,103,103,.6)}
@@ -9343,7 +9413,7 @@ function gameLine(A, B, hold = ODDS_HOLD) {
   const even = roundOdds(americanOdds(addVig([0.5, 0.5], hold)[0]));
   const spread = halfPt(A.expected - B.expected) || 0;   // || 0 folds −0 into 0
   return {
-    pA, pB: 1 - pA, decided, offBoard, expA: A.expected, expB: B.expected,
+    pA, pB: 1 - pA, decided, offBoard, expA: A.expected, expB: B.expected, sdA, sdB,
     ml, spread, total: halfPt(A.expected + B.expected), spreadPrice: even, totalPrice: even,
   };
 }
@@ -12969,6 +13039,10 @@ function pathResHTML(x, PS, i, name, M = {}) {
     ptsOr: "Or level on wins: needs more points for than", ptsThen: "Then needs more points for than", ...M };
   const kk = l => `${l[0]}:${l[1]}`;
   const phr = lits => pathPhrases(lits, PS, name);
+  // Chances (playoff / bye, last week, lines known): each listed result set with its exact chance and chip.
+  const CX = M.ch || null, LS = CX && x._k != null ? CX.T.lines[x._k] : null;
+  const pSet = lits => lits.reduce((s, l) => s * CX.CH.pLit(l), 1);
+  const prItem = (p, attr = "") => `<li class="pr-it${attr ? " pa-alt" : ""}"${attr}><span class="pr-t">${p.html}</span>${prPct(p.p)}${rcChip(p.p)}</li>`;
   const rivalSet = new Set(x.rivals || []);
   const weight = p => p.lits.reduce((s, [g]) => { const [a, b] = PS.remaining[g]; return s + (rivalSet.has(a) ? 1 : 0) + (rivalSet.has(b) ? 1 : 0); }, 0);
   let nAlts = 0, collapsed = false, core = [];
@@ -12988,6 +13062,14 @@ function pathResHTML(x, PS, i, name, M = {}) {
       const key = ps.length <= PATH_KEY ? ps : ps.map((p, k) => ({ p, k, w: weight(p) })).sort((a, b) => b.w - a.w || a.k - b.k)
         .slice(0, PATH_KEY).sort((a, b) => a.k - b.k).map(o => o.p);
       room -= key.length;
+      if (LS) {
+        const head = x.kind === "pts" ? "All of these, then points:" : alts.length ? (key.length > 1 ? "Needs all of:" : "Needs:") : "In if:";
+        h += `<div class="pr-tog">${head}</div><ul class="pr-or" data-req="needs">${key.map(p => prItem({ html: p.html, p: pSet(p.lits) })).join("")}</ul>${ps.length > key.length ? `<span class="pa-need">…</span>` : ""}`;
+        if (x.kind === "pts" && x.of) {
+          const own = x.wins === x.of ? (x.of === 1 ? "win" : "wins") : "results";
+          h += `<div class="pr-sum">${core.length > 1 ? "All of these" : "This"} and its own ${own}: ${prPct(pSet(core) * LS.pL)}</div>`;
+        }
+      } else
       h += `<span class="pa-need" data-req="needs">${w.need} ${key.map(p => p.html).join(" · ")}${ps.length > key.length ? " …" : ""}</span>`;
       if (ps.length > key.length)
         h += `<details class="pa-all" data-req="needs-all"><summary>All ${core.length} ${w.needAll}</summary><ul>${ps.map(p =>
@@ -12995,7 +13077,13 @@ function pathResHTML(x, PS, i, name, M = {}) {
     }
     const altPh = alts.map(c => c.ph);
     const inline = !x.uncovered && alts.length > 0 && altPh.reduce((s, p) => s + p.length, 0) <= room;
-    if (inline) {
+    if (inline && LS) {
+      const lab = core.length ? "And one of:" : x.kind === "pts" ? (alts.length === 2 ? "Level on wins if either of:" : "Level on wins if one of:")
+        : alts.length === 1 ? "In if:" : alts.length === 2 ? "In if either of:" : "In if one of:";
+      h += `<div class="pr-tog">${lab}</div><ul class="pr-or" data-req="oneof">${alts.map((c, k) =>
+        prItem({ html: altPh[k].map(p => p.html).join(" and "), p: pSet(c.lits) }, ` data-alt="${pathLitAttr(c.lits)}"`)).join("")}</ul>`;
+      if (alts.length > 1) { const u = CX.CH.union(alts.map(c => c.lits)); h += `<div class="pr-sum">${alts.length === 2 ? "Either" : "Any of them"}: ${prPct(u)} ${rcChip(u)}</div>`; }
+    } else if (inline) {
       h += `<span class="pa-help" data-req="oneof">${core.length ? "and one of" : w.one0}: ${alts.map((c, k) =>
         `<span class="pa-alt" data-alt="${pathLitAttr(c.lits)}">${altPh[k].map(p => p.html).join(" and ")}</span>`).join(" / ")}</span>`;
     } else if (alts.length) {
@@ -13004,6 +13092,7 @@ function pathResHTML(x, PS, i, name, M = {}) {
       if (top.length) h += `<span class="pa-help" data-req="helps">${W.helpsW} ${phr(top.map(([g, w]) => [g, w])).map(p => p.html).join(" · ")}</span>`;
       h += `<details class="pa-all" data-req="all"><summary>All ${alts.length} ways it ${w.goal}</summary><ul>${alts.map((c, k) =>
         `<li data-alt="${pathLitAttr(c.lits)}">${altPh[k].map(p => p.html).join(" and ")}</li>`).join("")}</ul>${x.uncovered ? `<p>and ${x.uncovered.toLocaleString()} more ${W.more}${x.uncovered === 1 ? "" : "s"} not listed</p>` : ""}</details>`;
+      if (LS) { const u = CX.CH.union(alts.map(c => c.lits)); h += `<div class="pr-sum">Any of them: ${prPct(u)} ${rcChip(u)}</div>`; }
     }
     if (!core.length && !alts.length) h += `<span class="pa-need">whatever else happens</span>`;
     return h;
@@ -13013,6 +13102,17 @@ function pathResHTML(x, PS, i, name, M = {}) {
   const rivals = !rn.length ? "" : rn.length === 1 ? rn[0]
     : `${shownR.slice(0, -1).join(", ")}${rn.length > PATH_RIVALS ? `, ${shownR[shownR.length - 1]} or others` : ` or ${shownR[shownR.length - 1]}`} — whoever it ends level with`;
   let res, cls;
+  if (LS) {
+    // Chance layout: the verdict, "From here X% [chip]", the result sets with their chances,
+    // then the points-for ways with the deciding rival and the real gap (no "whoever it ends level with").
+    const from = x.kind === "no" ? "" : `<span class="pr-from">From here ${prPct(LS.pInL)} ${rcChip(LS.pInL, x.kind === "yes")}</span>`;
+    const pts = prPointsHTML(x, LS, CX.CH, i, PS, CX.PP, name, M, `${CX.idBase}-${x._k}`);
+    if (x.kind === "yes") { res = `<b>${W.yes}</b>${from}<p class="pr-p2">However everything else goes.</p>`; cls = "y"; }
+    else if (x.kind === "no") { res = `<b>${W.no}</b><p class="pr-p2">No result left gets it ${M.key === "bye" ? "a bye" : "in"}.</p>`; cls = "n"; }
+    else if (x.kind === "pts") { res = `<b>${W.pts}</b>${from}${x.cubes.length ? reqHTML(x.cubes, { need: W.need, one0: "One of", needAll: W.needAll, goal: "gets level" }) : ""}${pts}`; cls = "p"; }
+    else { res = `<b>${W.help}</b>${from}${reqHTML(x.cubes, { need: W.need, one0: W.one0, needAll: W.needAll, goal: W.goal })}${pts}`; cls = "m"; }
+    return { res, cls, nAlts, core };
+  }
   if (x.kind === "yes") { res = `<b>${W.yes}</b> — however everything else goes`; cls = "y"; }
   else if (x.kind === "no") { res = `<b>${W.no}</b> — ${W.noTail}`; cls = "n"; }
   else if (x.kind === "pts") {
@@ -13068,6 +13168,16 @@ function pathLineHTML(xs, idx, PS, i, name, M = {}, nRec = 0) {
     }
   }
   const { res, cls, nAlts, core } = pathResHTML(x, PS, i, name, M);
+  if (M.ch && x._k != null && M.ch.T.lines[x._k]) {
+    // This line's own chance (every record it stands for), and what the record is in words.
+    const pL = xs.reduce((s, y) => s + ((M.ch.T.lines[y._k] || {}).pL || 0), 0);
+    let when = "";
+    if (x.of === 1 && xs.length === 1) {
+      const [a, b, wk] = PS.remaining[PS.own[i][0]], opp = esc(name(a === i ? b : a));
+      when = `<span class="pr-when">${x.wins ? `<b>${esc(name(i))}</b> beats ${opp}` : `loses to <b>${opp}</b>`} <span class="pa-wk">wk ${wk}</span></span>`;
+    }
+    return `<li class="pa-${cls} pr-line" data-wins="${xs.map(y => y.wins).join(" ")}" data-of="${x.of}" data-kind="${x.kind}" data-li="${idx.join(" ")}"${byRec ? ` data-merge="record"` : ""} data-alts="${nAlts}" data-core="${pathLitAttr(core)}"><div class="pr-lh"><span class="pa-rec">${lab}</span>${when}<span class="pr-chance" data-chance>${fmtChance(pL)} chance</span></div><div class="pa-res">${res}</div></li>`;
+  }
   return `<li class="pa-${cls}" data-wins="${xs.map(y => y.wins).join(" ")}" data-of="${x.of}" data-kind="${x.kind}" data-li="${idx.join(" ")}"${byRec ? ` data-merge="record"` : ""} data-alts="${nAlts}" data-core="${pathLitAttr(core)}"><span class="pa-rec">${lab}</span><span class="pa-res">${res}</span></li>`;
 }
 
@@ -13133,12 +13243,12 @@ const PATH_TIERS = {
   playoff: [["lock", "Clinched", "In however everything else goes.", "gold"],
     ["control", "In control", "Win out and it's in, whatever else happens.", "blue"],
     ["help", "Needs help", "Even winning out, it needs other results.", ""],
-    ["long", "Long shot", "Only a points-for tiebreak gets it in.", ""],
+    ["long", "Down to points", "Only a points-for tiebreak gets it in.", ""],
     ["out", "Out", "No result left gets it in.", ""]],
   bye: [["lock", "Clinched", "A first-round bye however everything else goes.", "gold"],
     ["control", "In control", "Win out and it's a bye, whatever else happens.", "blue"],
     ["help", "Needs help", "Even winning out, it needs other results for a bye.", ""],
-    ["long", "Long shot", "Only a points-for tiebreak gets it a bye.", ""],
+    ["long", "Down to points", "Only a points-for tiebreak gets it a bye.", ""],
     ["out", "Out", "No result left gets it a bye.", ""]],
   bowl: [["lock", "Locked into the bottom two", "In the bottom two however everything else goes.", "red"],
     ["danger", "Danger zone", "Losing out puts it in the bottom two in every outcome.", "red"],
@@ -13301,6 +13411,387 @@ function renderPathGames(host, PS, PP, mode, sw) {
     box.querySelectorAll(".pa-root").forEach(r => { r.hidden = r.dataset.i !== b.dataset.i; });
   };
 }
+/*
+ * Path to Playoffs: points and "how realistic". Only on the playoff and bye
+ * races, and only in the last regular-season week (every remaining game in one
+ * week) with a game line for each game. Chances come from one seeded draw loop
+ * over that week's scores (pathChances); everything a pure result decides is
+ * worked out exactly, and the draws only settle the points-for tiebreaks.
+ */
+const PATH_RISK = [
+  [0.98, "nearlock", "Near lock", 6], [0.60, "likely", "Likely", 5], [0.35, "coin", "Coin flip", 4],
+  [0.10, "long", "Long shot", 3], [0.02, "very", "Very unlikely", 2], [-Infinity, "impossible", "Basically impossible", 1],
+];
+const PATH_RISK_WORDS = ["Locked in", ...PATH_RISK.map(r => r[2])];
+/** The realism label for a chance p: a boundary value goes to the higher label; "Locked in" only for a certain p of exactly 1. */
+function riskBucket(p, locked = false) {
+  if (locked && p === 1) return { key: "locked", word: "Locked in", pips: 6 };
+  const r = PATH_RISK.find(x => p >= x[0]);
+  return { key: r[1], word: r[2], pips: r[3] };
+}
+/** A chance to one decimal: 100%, >99.9%, 97.1%, <0.1%, 0% (0 only when it cannot happen). */
+function fmtChance(p) {
+  if (!(p > 0)) return "0%";
+  if (p >= 1) return "100%";
+  if (p >= 0.9995) return ">99.9%";
+  if (p < 0.0005) return "<0.1%";
+  return `${(p * 100).toFixed(1)}%`;
+}
+/** Realism chip: the word, 6 pips (n lit) and a border style — never colour alone. */
+function rcChip(p, locked = false) {
+  const b = riskBucket(p, locked);
+  return `<span class="rc ${b.key}" data-pips="${b.pips}"><span class="pips" aria-hidden="true">${[0, 1, 2, 3, 4, 5].map(k => `<i${k < b.pips ? ` class="on"` : ""}></i>`).join("")}</span>${b.word}</span>`;
+}
+const prPct = p => `<b class="pr-p" data-chance>${fmtChance(p)}</b>`;
+const prPF = x => x.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const PR_NUMW = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+const prNum = n => PR_NUMW[n] || String(n);
+/* About 40,000 draws in all, split evenly over the outcomes where points for can matter (500–4,000 each). */
+const PATH_DRAWS = 40000, PATH_DRAW_SEED = 20261214;
+/** Inverse of the standard normal CDF (Acklam's rational approximation, relative error < 1.2e-9). */
+function normInv(p) {
+  const a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.357751867269, -30.66479806614716, 2.506628277459239];
+  const b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572];
+  const c = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783];
+  const d = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416];
+  const lo = 0.02425;
+  if (p < lo) { const q = Math.sqrt(-2 * Math.log(p)); return (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1); }
+  if (p > 1 - lo) { const q = Math.sqrt(-2 * Math.log(1 - p)); return -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1); }
+  const q = p - 0.5, r = q * q;
+  return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+}
+
+/**
+ * This week's game lines for the walk's remaining games, by team index: each
+ * team's expected score and sd, and each game's win chance for its first-named
+ * side. Null unless every remaining game is in one week and has a line (the
+ * Odds tab's window.__LINES, or the same gameLinesData built here when that
+ * tab hasn't been opened). A game under way uses its live line; otherwise the
+ * pregame one.
+ */
+function pathLinesFor(PS) {
+  if (!PS || !PS.remaining || !PS.remaining.length || !PS.teams) return null;
+  const wk = PS.remaining[0][2];
+  if (PS.remaining.some(g => g[2] !== wk)) return null;
+  let L = window.__LINES;
+  if (!L || L.week !== wk) {
+    try { L = window.__RACEDATA ? gameLinesData(window.__RACEDATA, null) : null; } catch (e) { console.warn("path lines", e); L = null; }
+  }
+  if (!L || L.week !== wk || L.status === "final" || !L.games || !L.games.length) return null;
+  const N = PS.teams.length, rid = PS.teams.map(t => String(t.rid));
+  const exp = new Float64Array(N), sd = new Float64Array(N), pA = [];
+  for (const [a, b] of PS.remaining) {
+    const G = L.games.find(x => (String(x.a.rid) === rid[a] && String(x.b.rid) === rid[b]) || (String(x.a.rid) === rid[b] && String(x.b.rid) === rid[a]));
+    const ln = G && (G.started && G.now ? G.now : G.open);
+    if (!ln || !isFinite(ln.expA) || !isFinite(ln.expB) || !isFinite(ln.sdA) || !isFinite(ln.sdB) || !isFinite(ln.pA)) return null;
+    const fwd = String(G.a.rid) === rid[a];
+    exp[a] = fwd ? ln.expA : ln.expB; sd[a] = fwd ? ln.sdA : ln.sdB;
+    exp[b] = fwd ? ln.expB : ln.expA; sd[b] = fwd ? ln.sdB : ln.sdA;
+    pA.push(fwd ? ln.pA : 1 - ln.pA);
+  }
+  const r6 = x => Math.round(x * 1e6) / 1e6;
+  return { week: wk, exp, sd, pA, key: JSON.stringify([wk, [...exp].map(r6), [...sd].map(r6), pA.map(r6)]) };
+}
+
+/**
+ * The seeded draw loop. N = PATH_DRAWS draws of every playing team's score
+ * (independent normals off its line's expected score and sd); a game goes to
+ * the higher score. An outcome the exact walk calls in (cls 2) or out (cls 0)
+ * is taken as such; a "down to points" one (cls 1) is seeded with each team's
+ * points for plus this draw's score through makePathSeeder, the walk's own
+ * tiebreak. Result-only probabilities are exact sums over the 2^R outcomes.
+ * Returns, per race ("playoff", "bye"), per team: pIn and, for every worked-
+ * out line of its card (det index), the line's chance, the chance from there,
+ * the exact chances of its result sets and its points-for ways.
+ */
+async function pathChances(PS, PP, lines, det) {
+  const N = PS.teams.length, R = PS.games, rem = PS.remaining, total = 1 << R, D = PATH_DRAWS;
+  const T0 = PP.pathIn.teams, P = PP.rules.playoffTeams, B = PS.byes || 0;
+  const keys = B ? ["playoff", "bye"] : ["playoff"];
+  const div = T0.map(t => t.div), pf0 = T0.map(t => t.pf), { exp, sd, pA } = lines;
+  const pm = new Float64Array(total);
+  for (let m = 0; m < total; m++) { let p = 1; for (let g = 0; g < R; g++) p *= (m >> g) & 1 ? pA[g] : 1 - pA[g]; pm[m] = p; }
+  const H0 = new Float64Array(N * N);
+  for (let a = 0; a < N; a++) for (let b = 0; b < N; b++) H0[a * N + b] = (PP.pathIn.H && PP.pathIn.H[a] && PP.pathIn.H[a][b]) || 0;
+  const Wof = m => { const W = new Float64Array(N); for (let i = 0; i < N; i++) W[i] = T0[i].w; for (let g = 0; g < R; g++) W[(m >> g) & 1 ? rem[g][0] : rem[g][1]]++; return W; };
+  const Hof = m => { const H = H0.slice(); for (let g = 0; g < R; g++) { const [a, b] = rem[g]; if ((m >> g) & 1) H[a * N + b]++; else H[b * N + a]++; } return H; };
+  const Wm = Array.from({ length: total }, (_, m) => Wof(m));
+  const seed = makePathSeeder(N, div, P, B);
+  const inS = new Uint8Array(N), byS = new Uint8Array(N), tpS = new Uint8Array(N);
+  const anyPts = keys.map(k => { const a = new Uint8Array(total); for (let i = 0; i < N; i++) { const C = PS.cls[k][i]; for (let m = 0; m < total; m++) if (C[m] === 1) a[m] = 1; } return a; });
+  // Stratified draws: only the outcomes where points for can matter (some team is "down to points"
+  // in some race), K draws each, every draw conditioned on that outcome's results. Each draw-based
+  // number is then Σ_m pm[m] × (share of outcome m's draws), so an outcome's exact probability is never
+  // mixed with a raw draw count (no sampling noise in which results happen, only in the points).
+  const Ms = [];
+  for (let m = 0; m < total; m++) if (pm[m] > 0 && keys.some((_, t) => anyPts[t][m])) Ms.push(m);
+  const K = Ms.length ? Math.max(500, Math.min(4000, Math.ceil(D / Ms.length))) : 0;
+  const rand = rng(PATH_DRAW_SEED);
+  const S = new Float32Array(Ms.length * K * N), start = new Int32Array(total).fill(-1);
+  const cnt = keys.map(() => new Uint32Array(total * N));   // cnt[t][m·N + i]: outcome m's draws with team i in
+  const pf = new Float64Array(N), idx = [...Array(N).keys()], Hm = [];
+  // One game's two scores, conditioned on the result: the margin from its normal truncated to the
+  // winner's side (inverse CDF), then the first side's score from its regression on the margin.
+  const gameDraw = (a, b, aWins, o) => {
+    const mu = exp[a] - exp[b], v = sd[a] ** 2 + sd[b] ** 2, s = Math.sqrt(v);
+    if (!(s > 1e-9)) { S[o + a] = exp[a]; S[o + b] = exp[b]; return; }
+    const q = normCdf(-mu / s), u0 = rand(), u = aWins ? q + (1 - q) * u0 : q * u0;
+    let M = mu + s * normInv(Math.min(1 - 1e-15, Math.max(1e-15, u)));
+    if (aWins ? M <= 0 : M >= 0) M = aWins ? 1e-9 : -1e-9;   // the inverse's last digits never flip the result
+    const z = Math.sqrt(-2 * Math.log(rand() || 1e-300)) * Math.cos(2 * Math.PI * rand());
+    const sA = exp[a] + (sd[a] ** 2 / v) * (M - mu) + z * (sd[a] * sd[b] / s);
+    S[o + a] = sA; S[o + b] = sA - M;
+  };
+  let nDraws = 0;
+  for (let k = 0; k < Ms.length; k++) {
+    const m = Ms[k], H = Hm[m] || (Hm[m] = Hof(m));
+    start[m] = k * K;
+    for (let d = 0; d < K; d++, nDraws++) {
+      if (nDraws && !(nDraws % 4000)) await new Promise(r => setTimeout(r, 0));
+      const o = (k * K + d) * N;
+      for (let g = 0; g < R; g++) gameDraw(rem[g][0], rem[g][1], (m >> g) & 1, o);
+      for (let i = 0; i < N; i++) pf[i] = pf0[i] + S[o + i];
+      const order = idx.slice().sort((x, y) => pf[y] - pf[x] || x - y);
+      seed(order, Wm[m], H, inS, byS, tpS);
+      for (let i = 0; i < N; i++) { if (inS[i]) cnt[0][m * N + i]++; if (cnt[1] && tpS[i]) cnt[1][m * N + i]++; }
+    }
+  }
+  const frac = (t, m, i) => (start[m] < 0 ? 0 : cnt[t][m * N + i] / K);
+  // Outcome m's share of draws where `trail` outscores `lead` by more than `need`.
+  const fracMargin = (m, trail, lead, need) => {
+    if (start[m] < 0) return 0;
+    let c = 0; for (let d = 0; d < K; d++) { const o = (start[m] + d) * N; if (S[o + trail] - S[o + lead] > need) c++; }
+    return c / K;
+  };
+  // Which teams are in at today's points for an outcome, with some teams' points moved.
+  const pfBase = idx.slice().sort((x, y) => pf0[y] - pf0[x] || x - y);
+  const inAt = (t, m, pfv) => {
+    const order = pfv ? idx.slice().sort((x, y) => pfv[y] - pfv[x] || x - y) : pfBase;
+    seed(order, Wm[m], Hm[m] || (Hm[m] = Hof(m)), inS, byS, tpS);
+    return t === 0 ? inS.slice() : tpS.slice();
+  };
+  const litOk = (m, [g, w]) => (((m >> g) & 1) === 1) === (w === rem[g][0]);
+  const pLit = ([g, w]) => (w === rem[g][0] ? pA[g] : 1 - pA[g]);
+  const union = sets => { let s = 0; for (let m = 0; m < total; m++) if (sets.some(ls => ls.every(l => litOk(m, l)))) s += pm[m]; return s; };
+  const out = { keys, pm, pLit, union, lines, draws: nDraws, perOutcome: K, outcomes: Ms.length };
+  keys.forEach((k, t) => {
+    out[k] = PS.teams.map((_, i) => {
+      const C = PS.cls[k][i], own = PS.own[i];
+      const ownBits = m => { let o = 0; own.forEach((g, q) => { o |= ((m >> g) & 1) << q; }); return o; };
+      let yes = 0, pts = 0;
+      for (let m = 0; m < total; m++) { if (C[m] === 2) yes += pm[m]; else if (C[m] === 1) pts += pm[m]; }
+      let ptsIn = 0;
+      for (let m = 0; m < total; m++) if (C[m] === 1) ptsIn += pm[m] * frac(t, m, i);
+      // Never "0%" or "100%" for something that can still happen (a draw count of zero is not impossible),
+      // and exactly 1 / 0 when the walk says so (no float sum standing in for certainty).
+      const clamp = (p, canIn, canOut) => Math.min(canOut ? 1 - 1e-9 : 1, Math.max(canIn ? 1e-9 : 0, p));
+      const snap = (p, y, q, tot) => (q === 0 && y >= tot * (1 - 1e-9) ? 1 : y === 0 && q === 0 ? 0 : clamp(p, true, q > 0 || y < tot * (1 - 1e-9)));
+      const pIn = snap(yes + ptsIn, yes, pts, 1);
+      const D0 = det && det[k] && det[k][i];
+      const L = (D0 || []).map((x, kx) => {
+        const owns = new Set(x.owns), inL = m => owns.has(ownBits(m));
+        let pL = 0, yL = 0, qL = 0, qIn = 0;
+        const ptsMs = [];
+        for (let m = 0; m < total; m++) if (inL(m)) { pL += pm[m]; if (C[m] === 2) yL += pm[m]; else if (C[m] === 1) { qL += pm[m]; qIn += pm[m] * frac(t, m, i); ptsMs.push(m); } }
+        const pInL = pL > 0 ? snap((yL + qIn) / pL, yL, qL, pL) : 0;
+        // The points-for ways: the line's "down to points" outcomes, grouped by who it ends level with.
+        const ownG = new Set(own), outsG = [...Array(R).keys()].filter(g => !ownG.has(g));
+        const constLits = ms => outsG.filter(g => ms.every(m => ((m >> g) & 1) === ((ms[0] >> g) & 1))).map(g => [g, (ms[0] >> g) & 1 ? rem[g][0] : rem[g][1]]);
+        const core = ptsMs.length ? constLits(ptsMs) : [];
+        const coreK = new Set(core.map(l => l.join(":")));
+        const rivSet = new Set(x.rivals || []);
+        const groups = new Map();
+        for (const m of ptsMs) {
+          const W = Wm[m];
+          const lv = [...Array(N).keys()].filter(j => j !== i && W[j] === W[i] && (!rivSet.size || rivSet.has(j)));
+          const gk = lv.join(",");
+          if (!groups.has(gk)) groups.set(gk, { level: lv, ms: [] });
+          groups.get(gk).ms.push(m);
+        }
+        const ways = [...groups.values()].map(G => {
+          let pW = 0, inW = 0;
+          for (const m of G.ms) { pW += pm[m]; inW += pm[m] * frac(t, m, i); }
+          const lits = constLits(G.ms).filter(l => !coreK.has(l.join(":")));
+          // The deciding rival(s): the cheapest set of level teams whose points must cross i's to flip it.
+          const rep = G.ms.reduce((a, b) => (pm[b] > pm[a] ? b : a));
+          const baseIn = !!inAt(t, rep)[i];
+          const cand = G.level.filter(j => (baseIn ? pf0[j] <= pf0[i] : pf0[j] >= pf0[i]));
+          let best = null;
+          for (let s = 1; s < 1 << cand.length && cand.length <= 8; s++) {
+            const set = cand.filter((_, q) => (s >> q) & 1);
+            const pfv = Float64Array.from(pf0);
+            if (baseIn) set.forEach((j, q) => { pfv[j] = pf0[i] + 1e-6 * (1 + q); });
+            else pfv[i] = Math.max(...set.map(j => pf0[j])) + 1e-6;
+            if (!!inAt(t, rep, pfv)[i] === baseIn) continue;
+            const cost = Math.max(...set.map(j => Math.abs(pf0[j] - pf0[i])));
+            if (!best || cost < best.cost - 1e-9 || (Math.abs(cost - best.cost) < 1e-9 && set.length < best.set.length)) best = { set, cost };
+          }
+          let gauge = null;
+          if (best) {
+            const r = best.set.reduce((a, b) => (Math.abs(pf0[b] - pf0[i]) > Math.abs(pf0[a] - pf0[i]) ? b : a));
+            const lead = baseIn ? i : r, trail = baseIn ? r : i, need = Math.abs(pf0[r] - pf0[i]);
+            const sdM = Math.sqrt(sd[i] ** 2 + sd[r] ** 2), proj = exp[trail] - exp[lead];
+            const alone = sdM > 0 ? 1 - normCdf((need - proj) / sdM) : (proj > need ? 1 : 0);
+            const given = pW > 0 ? G.ms.reduce((s, m) => s + pm[m] * fracMargin(m, trail, lead, need), 0) / pW : alone;
+            gauge = { r, lead, trail, need, proj, sdM, alone, given, reach: need <= 3 * sdM };
+          }
+          const miss = Math.max(0, pW - inW);
+          return { level: G.level, ms: G.ms, pW, inW, lits, baseIn, best, gauge, rep, inCond: pW > 0 ? clamp(inW / pW, true, true) : 0,
+            real: clamp(baseIn ? miss : inW, true, false) };
+        }).sort((a, b) => b.real - a.real || b.pW - a.pW);
+        return { kx, pL, yL, qL, pInL, core, ways };
+      });
+      return { pIn, yes, pts, locked: yes >= 1 - 1e-12 && pts === 0 && C.every(v => v === 2), lines: L };
+    });
+  });
+  return out;
+}
+let PATH_CHANCE = null;
+/** The chances for this walk and board, if already worked out (renderPaths reads this; it never computes). */
+const pathChancesNow = (PS, PP) => (PATH_CHANCE && PATH_CHANCE.PS === PS && PS && PS._det && PATH_CHANCE.det === PS._det && PATH_CHANCE.pk === pathKeyOf(PP) ? PATH_CHANCE.v : null);
+/** Work the chances out (cached by the board's path key + the lines); null when there are no lines to use. */
+async function pathChancesFor(PS, PP) {
+  if (!PS || !PS._det) return null;
+  const lines = pathLinesFor(PS);
+  if (!lines) { PATH_CHANCE = null; return null; }
+  const pk = pathKeyOf(PP);
+  if (PATH_CHANCE && PATH_CHANCE.PS === PS && PATH_CHANCE.det === PS._det && PATH_CHANCE.pk === pk && PATH_CHANCE.lk === lines.key) return PATH_CHANCE.v;
+  const v = await pathChances(PS, PP, lines, PS._det);
+  PATH_CHANCE = { PS, det: PS._det, pk, lk: lines.key, v };
+  window.__PATH_CHANCES = v;
+  return v;
+}
+
+/** The margin gauge: trailer's score minus leader's, normal around the projection, the needed margin marked and its tail shaded. */
+function prGaugeHTML(g, name, tone, caption) {
+  const lo = -90, hi = 90, Wd = 300, Hd = 40, X = x => (x - lo) / (hi - lo) * Wd;
+  const pdf = x => Math.exp(-0.5 * ((x - g.proj) / (g.sdM || 1)) ** 2);
+  const ys = x => Hd - 3 - (Hd - 6) * pdf(x);
+  const pts = []; for (let x = lo; x <= hi; x += 2) pts.push(`${X(x).toFixed(1)},${ys(x).toFixed(1)}`);
+  const line = "M" + pts.join(" L"), area = `${line} L${Wd},${Hd} L0,${Hd} Z`;
+  const off = g.need > hi;
+  let shade = "";
+  if (!off) {
+    const sp = [g.need]; for (let x = Math.ceil(g.need / 2) * 2; x <= hi; x += 2) if (x > g.need) sp.push(x);
+    shade = `M${X(g.need).toFixed(1)},${Hd} L${sp.map(x => `${X(x).toFixed(1)},${ys(x).toFixed(1)}`).join(" L")} L${Wd},${Hd} Z`;
+  }
+  const cl = v => Math.min(100, Math.max(0, v));
+  const pl = cl((g.proj - lo) / (hi - lo) * 100), nl = cl((g.need - lo) / (hi - lo) * 100);
+  // Each label hangs off its marker toward the middle, on its own row: no overlap, no overflow.
+  const lab = (cls, at, txt) => `<span class="pr-gl ${cls} ${at > 50 ? "l" : "r"}" style="left:${at.toFixed(1)}%">${txt}</span>`;
+  const sg = v => `${v < 0 ? "−" : "+"}${Math.abs(v).toFixed(2)}`;
+  const A = esc(name(g.lead)), Bn = esc(name(g.trail));
+  return `<div class="pr-gauge ${tone}" role="img" aria-label="Margin of ${Bn} over ${A} this week: projected ${sg(g.proj)}; ${Bn} needs ${sg(g.need)} or more; ${fmtChance(g.alone)} on its own.">
+    <div class="pr-gtop">${lab("proj", pl, `proj ${sg(g.proj)}`)}${lab("need", nl, `needs ${sg(g.need)}${off ? " ›" : ""}`)}</div>
+    <div class="pr-gsvg"><svg viewBox="0 0 ${Wd} ${Hd}" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="a" d="${area}"/>${shade ? `<path class="s" d="${shade}"/>` : ""}<path class="l" d="${line}"/></svg>
+      <i class="pr-gm0" style="left:${cl((0 - lo) / (hi - lo) * 100).toFixed(1)}%"></i><i class="pr-gmp" style="left:${pl.toFixed(1)}%"></i><i class="pr-gmn" style="left:${nl.toFixed(1)}%"></i></div>
+    <div class="pr-gax"><span>‹ ${A} ahead</span><span>${Bn} ahead ›</span></div>
+    <div class="pr-gnote">${caption}</div></div>`;
+}
+
+/**
+ * One way a line comes down to points, in words: who it is level with, why
+ * points for decides, the deciding rival and the real gap (rivals more than
+ * 3 sd of the game margin away are called out of reach), the gauge and the
+ * chance. `solo`: the line's only way (no letter, no heading of its own).
+ */
+function prWayHTML(w, x, LS, CH, i, PS, PP, name, M, letter) {
+  const pf0 = PP.pathIn.teams.map(t => t.pf), N = PS.teams.length, nm = j => `<b>${esc(name(j))}</b>`, plain = j => esc(name(j));
+  const lv = w.level, all = [i, ...lv];
+  const W = PP.pathIn.teams.map(t => t.w); for (let g = 0; g < PS.games; g++) W[(w.rep >> g) & 1 ? PS.remaining[g][0] : PS.remaining[g][1]]++;
+  const divs = new Set(all.map(j => PP.pathIn.teams[j].div));
+  let why;
+  if (all.length >= 3 && divs.size > 1) why = `A ${prNum(all.length)}-way tie on ${W[i]} wins (${all.map(plain).join(", ")}) goes straight to points for.`;
+  else if (all.length === 2) {
+    const j = lv[0], H = PP.pathIn.H.map(r => r.slice());
+    for (let g = 0; g < PS.games; g++) { const [a, b] = PS.remaining[g]; if ((w.rep >> g) & 1) H[a][b]++; else H[b][a]++; }
+    const hij = H[i][j], hji = H[j][i];
+    if (divs.size === 1) {
+      const dr = k => { let a = 0, b = 0; for (let q = 0; q < N; q++) if (q !== k && PP.pathIn.teams[q].div === PP.pathIn.teams[k].div) { a += H[k][q]; b += H[q][k]; } return `${a}–${b}`; };
+      why = `Level on ${W[i]} wins with ${plain(j)}. They split head to head ${hij}–${hji} and would both finish ${dr(i)} in the division, so points for decides.`;
+    } else why = `Level on ${W[i]} wins with ${plain(j)}${hij + hji ? `; they split head to head ${hij}–${hji}` : ""}, so points for decides.`;
+  } else why = `A ${prNum(all.length)}-way tie on ${W[i]} wins (${all.map(plain).join(", ")}) in one division: points for decides.`;
+  const g = w.gauge;
+  const far = lv.filter(j => !(w.best && w.best.set.includes(j)) && Math.abs(pf0[j] - pf0[i]) > 3 * Math.sqrt(CH.lines.sd[i] ** 2 + CH.lines.sd[j] ** 2))
+    .map(j => `${plain(j)} is ${prPF(Math.abs(pf0[j] - pf0[i]))} ${pf0[j] > pf0[i] ? "clear" : "behind"} — out of reach.`);
+  let need = "";
+  if (g) {
+    const set = w.best.set;
+    if (w.baseIn && set.length > 1)
+      need = `${nm(i)} leads ${set.map(j => `${plain(j)} <b>${prPF(pf0[i])}–${prPF(pf0[j])}</b>`).join(" and ")}. To miss, ${set.map(plain).join(" and ")} would ${set.length === 2 ? "both" : "all"} have to outscore it: by <b>${set.map(j => prPF(Math.abs(pf0[j] - pf0[i]))).join("+</b> and <b>")}+</b> this week.`;
+    else if (w.baseIn) need = `${nm(i)} leads ${plain(g.r)} <b>${prPF(pf0[i])}–${prPF(pf0[g.r])}</b>. Holds the spot on points unless ${plain(g.r)} outscores it by <b>${prPF(g.need)}+</b> this week.`;
+    else need = `${plain(g.r)} leads ${plain(i)} <b>${prPF(pf0[g.r])}–${prPF(pf0[i])}</b>, so ${nm(i)} needs to outscore ${plain(g.r)} by <b>${prPF(g.need)}+</b> this week.`;
+    if (!g.reach) need += ` That is more than three times the game margin's spread (±${g.sdM.toFixed(1)}): out of reach.`;
+  }
+  const cap = !g ? "" : g.need > 90
+    ? `Off the scale: a ${prPF(g.need)}-point swing in one week.`
+    : `On its own that's ${prPct(g.alone)}. Given the results above it's ${prPct(g.given)}${g.given > g.alone + 0.05 ? ": winning those games usually takes a big score" : ""}.`;
+  const gauge = g ? prGaugeHTML(g, name, g.trail === i ? "good" : "bad", cap) : "";
+  // w.real is the realistic event's chance (a miss when it holds the spot today, getting in otherwise), never 0 while possible.
+  const sum = w.baseIn && w.real < 0.02
+    ? `<div class="pr-sum">Chance it misses this way: ${prPct(w.real)} ${rcChip(w.real)}</div>`
+    : w.baseIn ? `<div class="pr-sum">Holds on: ${prPct(w.inCond)} ${rcChip(w.inCond)}</div>`
+    : `<div class="pr-sum">All of it together: ${prPct(w.real)} ${rcChip(w.real)}</div>`;
+  const body = `<p class="pr-p2">${why} ${far.join(" ")} ${need}</p>${gauge}${sum}`;
+  if (!letter) return body;
+  const head = w.lits.length ? pathPhrases(w.lits, PS, name).map(p => p.html).join(" and ") : `level with ${lv.map(plain).join(", ")}`;
+  return `<div class="pr-way"><div class="pr-wh"><span class="pr-wt"><b>${letter}</b> ${head}</span>${w.lits.length ? prPct(w.lits.reduce((s, l) => s * CH.pLit(l), 1)) : ""}</div>${body}</div>`;
+}
+/** A line's points-for section: the realistic ways shown, the basically impossible ones behind "Show long shots (n)". */
+function prPointsHTML(x, LS, CH, i, PS, PP, name, M, idBase) {
+  if (!LS || !LS.ways.length) return "";
+  const ways = LS.ways, vis = ways.filter(w => w.real >= 0.02), hid = ways.filter(w => w.real < 0.02);
+  const multi = ways.length > 1, letters = "ABCDEFGHIJKLMNOP";
+  let h = "";
+  if (x.kind === "help") h += `<div class="pr-tog">Otherwise: down to points <span class="pr-mut">(${prPct(LS.qL / LS.pL)} of this record)</span></div>`;
+  else if (multi) h += `<div class="pr-tog">Then it splits ${ways.length} ways:</div>`;
+  else h += `<div class="pr-tog">Then points:</div>`;
+  h += vis.map(w => prWayHTML(w, x, LS, CH, i, PS, PP, name, M, multi ? letters[ways.indexOf(w)] : "")).join("");
+  if (!vis.length) {
+    const costs = hid.map(w => (w.best ? w.best.cost : Infinity)).filter(isFinite);
+    h += `<p class="pr-p2">${costs.length ? `Points would settle it, but the gap is ${prPF(Math.min(...costs))}+ points: out of reach.` : "Points would settle it, but it is basically impossible from here."}</p>`;
+  }
+  if (hid.length) {
+    const id = `${idBase}-ls`;
+    h += `<button type="button" class="pr-lt" aria-expanded="false" aria-controls="${esc(id)}"><span class="pr-ltx">Show long shots (${hid.length})</span><span class="pr-chev" aria-hidden="true">›</span></button><div class="pr-long" id="${esc(id)}" hidden>${hid
+      .map(w => prWayHTML(w, x, LS, CH, i, PS, PP, name, M, multi ? letters[ways.indexOf(w)] : "")).join("")}</div>`;
+  }
+  return `<div class="pr-pts" data-ways="${ways.length}">${h}</div>`;
+}
+/** The one-line strip under a contender's row: the thing that matters, from the same numbers as its card. */
+function prStripText(t, tier, T, PS, PP, name, M) {
+  const i = t.i, pf0 = PP.pathIn.teams.map(z => z.pf), plain = j => esc(name(j)), D = T.lines;
+  const miss = M.key === "bye" ? "Misses the bye" : "Misses", what = M.key === "bye" ? "it's a bye" : "it's in";
+  const det = PS._det[M.key][i];
+  const lineOf = LS => det[LS.kx];
+  if (tier === "control") {
+    const bad = D.filter(LS => lineOf(LS).kind !== "yes");
+    if (bad.some(LS => lineOf(LS).kind === "no")) return `Win and ${what}; a loss ends it.`;
+    const outMass = bad.reduce((s, LS) => s + LS.pL - LS.yL - LS.qL, 0);
+    const ws = bad.flatMap(LS => LS.ways.map(w => ({ w, LS })));
+    if (outMass < 1e-12 && ws.length) {
+      const { w, LS } = ws.reduce((a, b) => (b.w.real > a.w.real ? b : a));
+      const n = (lineOf(LS).of - lineOf(LS).wins) + LS.core.length + w.lits.length;
+      if (w.gauge && w.gauge.reach && w.best.set.length === 1) return `${miss} only if ${prNum(n)} results go wrong <b>and</b> ${plain(w.gauge.r)} outscores it by <b>${prPF(w.gauge.need)}+</b>.`;
+      const costs = ws.map(z => (z.w.best ? z.w.best.cost : Infinity)).filter(isFinite);
+      if (costs.length) return `${miss} only on a <b>${prPF(Math.min(...costs))}-point</b> swing in one week.`;
+    }
+    return `Win and ${what}; a loss leaves it needing help.`;
+  }
+  if (tier === "long") {
+    const ws = D.flatMap(LS => LS.ways.map(w => ({ w, LS })));
+    if (!ws.length) return "Only a points-for tiebreak gets it there.";
+    const { w, LS } = ws.reduce((a, b) => (b.w.inW > a.w.inW ? b : a));
+    const n = lineOf(LS).wins + LS.core.length + w.lits.length, res = `${prNum(n)} result${n === 1 ? "" : "s"}`;
+    const g = w.gauge;
+    if (!g) return `Needs ${res}, then points for.`;
+    if (!g.reach) return `Needs ${res} and a <b>${prPF(g.need)}-point</b> swing in one week.`;
+    return w.baseIn ? `Needs ${res}, then to stay ahead of ${plain(g.r)} on points (by ${prPF(pf0[i] - pf0[g.r])}).`
+      : `Needs ${res}, then to outscore ${plain(g.r)} by <b>${prPF(g.need)}+</b>.`;
+  }
+  return `Needs a win and help from other games.`;
+}
+
 function renderPaths(host, PS, PP, mode, det = null) {
   if (!host) return;
   host.innerHTML = "";
@@ -13335,6 +13826,11 @@ function renderPaths(host, PS, PP, mode, det = null) {
   const simWord = mode === "bye" ? "Bye" : mode === "bowl" ? "Bottom two" : "Playoffs";
   const tiers = PATH_TIERS[mode], V = PATH_VERD[mode], sw = PS._sw || null;
   const tierOf = t => pathTierOf(t[key], mode);
+  // Chances: playoff and bye only (the bowl tab renders exactly as before), once worked out for this walk.
+  const CH = (mode === "playoff" || mode === "bye") && det && det === PS._det ? pathChancesNow(PS, PP) : null;
+  // Only contenders (not clinched, not out) carry chances; a race with none renders exactly as before.
+  const isCont = tier => tier !== "lock" && tier !== "out";
+  const CT = CH && CH[key] && list.some(t => isCont(tierOf(t))) ? CH[key] : null;
   const tk = pathTallyKind;
   const recLab = (w, m) => `${w}–${m - w}`;
   // Own records in reading order: win out first (the bowl: lose out first — losing is the bad direction).
@@ -13369,14 +13865,21 @@ function renderPaths(host, PS, PP, mode, det = null) {
     return `<div class="pp-hero">${avatarHTML(r.uid)}<div class="pp-who"><div class="pa-hpct"><span class="vh">${simWord} </span><b>${pctf(simOf(t))}</b><span class="pa-hs"> in the sim</span></div>
       <div class="pp-nm">${esc(name(t.i))}</div><div class="pp-sub">${recStr(r.w, r.l, r.t)} · seed ${r.todaySeed}</div>${tierBadge(tier)}</div>
       <div class="pa-ob" aria-hidden="true">${bar}</div>
-      ${mu ? `<div class="pa-mus"><span class="pa-mul">${mode === "bowl" ? "Results elsewhere that keep it out most" : "Results elsewhere that help most"}</span>${mu}</div>` : ""}</div>`;
+      ${mu && !(CT && isCont(tier)) ?`<div class="pa-mus"><span class="pa-mul">${mode === "bowl" ? "Results elsewhere that keep it out most" : "Results elsewhere that help most"}</span>${mu}</div>` : ""}</div>`;
   };
   const cardHTML = (t, tier) => {
     const r = rowsBy.get(t.rid);
-    const left = t.left.map(([a, b, wk]) => `wk ${wk} v ${esc(name(a === t.i ? b : a))}`).join(" · ");
+    const L = CT && isCont(tier) ? CH.lines : null, sg = v => v.toFixed(1);
+    const left = t.left.map(([a, b, wk]) => {
+      const o = a === t.i ? b : a, base = `wk ${wk} v ${esc(name(o))}`;
+      if (!L) return base;
+      const g = PS.remaining.findIndex(q => q[0] === a && q[1] === b && q[2] === wk), p = a === t.i ? L.pA[g] : 1 - L.pA[g];
+      return `${base}<span data-chance> · proj ${sg(L.exp[t.i])}–${sg(L.exp[o])} (±${sg(L.sd[t.i])}) · win ${Math.round(p * 100)}%</span>`;
+    }).join(" · ");
     let lines = det ? det[key][t.i].map((x, k) => ({ ...x, _k: k })) : null;
     if (lines && M.verb === "Lose") lines = lines.reverse();
-    const body = lines ? pathLinesHTML(lines, PS, t.i, name, M)
+    const MC = CT && lines && isCont(tier) ? { ...M, ch: { CH, T: CT[t.i], PP, idBase: `prl-${mode}-${t.rid}` } } : M;
+    const body = lines ? pathLinesHTML(lines, PS, t.i, name, MC)
       : `<li class="pa-p pa-wait"><span class="pa-res">Working out the results each record needs…</span></li>`;
     const st = tier === "lock" ? M.locked : tier === "out" ? M.none : status(t[key]);
     return `<div class="card pa-card">
@@ -13392,6 +13895,7 @@ function renderPaths(host, PS, PP, mode, det = null) {
       <button type="button" class="pa-rb" aria-expanded="${open}" aria-controls="${esc(id)}">${avatarHTML(r.uid, "sm")}<span class="pp-who"><span class="pp-nm">${esc(name(t.i))}</span><span class="pp-sub">${recStr(r.w, r.l, r.t)} · seed ${r.todaySeed}</span></span></button>
       <span class="pa-cells${xs.length > 5 ? " many" : ""}">${xs.map(x => cellHTML(t, x)).join("")}</span>
       <span class="pa-pct"><span class="vh">${simWord} </span>${pctf(simOf(t))}<span class="vh"> in the sim</span></span>
+      ${CT && tier !== "lock" && tier !== "out" ? `<div class="pr-strip"><button type="button" class="pr-sb" aria-expanded="${open}" aria-controls="${esc(id)}">${rcChip(CT[t.i].pIn, CT[t.i].locked)}<span class="pr-st">${prStripText(t, tier, CT[t.i], PS, PP, name, M)}</span><span class="pr-chev" aria-hidden="true">›</span></button></div>` : ""}
       <div class="pa-x" id="${esc(id)}"${open ? "" : " hidden"}>${heroHTML(t, tier, xs)}${cardHTML(t, tier)}</div></div>`;
   };
   const groups = new Map(tiers.map(z => [z[0], []]));
@@ -13399,6 +13903,8 @@ function renderPaths(host, PS, PP, mode, det = null) {
   const box = el("div", "ppv pa-tv");
   box.dataset.mode = mode;
   box.innerHTML = `<div class="pp-legend pa-leg">${["yes", "help", "pts", "no"].map(k => `<span><i class="pa-sw k-${k}"></i>${V[k]}</span>`).join("")}<span>Split cell: it depends on which game is ${M.verb === "Lose" ? "won" : "lost"} · tap a team or a record</span></div>`
+    + (CT ? `<div class="pr-legend" data-chance><span class="pr-lgh">How likely, by the game lines:</span>${[[1, true, "no way to miss"], [0.99, false, "98–100%"], [0.8, false, "60–98%"], [0.5, false, "35–60%"],
+      [0.2, false, "10–35%"], [0.05, false, "2–10%"], [0.001, false, "under 2%"]].map(([p, lk, rng]) => `<span class="pr-lg">${rcChip(p, lk)}<small data-chance>${rng}</small></span>`).join("")}</div>` : "")
     + tiers.filter(z => groups.get(z[0]).length).map(([id, label, sub]) => `<section class="pa-tier${id === "long" ? " pa-long" : ""}" data-tier="${id}">
       <span class="pp-eye">${esc(label)} · ${groups.get(id).length}</span><p class="pa-tsub">${esc(sub)}</p>
       <div class="pa-rows">${groups.get(id).map(t => rowHTML(t, id)).join("")}</div></section>`).join("");
@@ -13407,11 +13913,24 @@ function renderPaths(host, PS, PP, mode, det = null) {
     host.appendChild(el("div", "empty", `<b>Nothing left to settle</b>${po ? "Every playoff spot is decided." : mode === "bye" ? "Both first-round byes are decided." : "The bottom two are decided."}`));
   // Tap a team: its hero and full card open under the row. Tap a record: the same, scrolled to that record's line.
   host.onclick = e => {
-    const c = e.target.closest(".pa-c"), b = e.target.closest(".pa-rb"), row = (c || b) && (c || b).closest(".pa-row");
+    // "Show long shots (n)": the basically-impossible ways inside a card line.
+    const lt = e.target.closest(".pr-lt");
+    if (lt) {
+      const t = document.getElementById(lt.getAttribute("aria-controls"));
+      if (!t) return;
+      const open = t.hidden;
+      t.hidden = !open;
+      lt.setAttribute("aria-expanded", String(open));
+      const tx = lt.querySelector(".pr-ltx");
+      if (tx) tx.textContent = tx.textContent.replace(open ? "Show" : "Hide", open ? "Hide" : "Show");
+      return;
+    }
+    const c = e.target.closest(".pa-c"), b = e.target.closest(".pa-rb, .pr-sb"), row = (c || b) && (c || b).closest(".pa-row");
     if (!row) return;
     const x = row.querySelector(".pa-x"), open = c ? true : x.hidden;
     x.hidden = !open;
-    row.querySelector(".pa-rb").setAttribute("aria-expanded", String(open));
+    // The row button and its strip open the same card: keep both in step.
+    row.querySelectorAll(".pa-rb, .pr-sb").forEach(q => q.setAttribute("aria-expanded", String(open)));
     PATH_OPEN[mode][open ? "add" : "delete"](row.dataset.rid);
     if (!c) return;
     const sl = e.target.closest(".pa-sl");
@@ -13425,7 +13944,8 @@ function renderPaths(host, PS, PP, mode, det = null) {
   const how = mode === "bowl"
     ? `"Bottom two if" is what every combination of other results that puts it there shares; "one of" (or the full list under "All … ways it lands there") gives the alternatives, and "Hurts most" the results that push it there most often.`
     : `"Needs" is what every guaranteeing combination of other results shares; "one of" (or the full list under "All … ways") gives the alternatives, and "Helps most" the results that open the most of them.`;
-  host.appendChild(el("p", "st-note", `Exact: all ${PS.outcomes.toLocaleString()} ways the last ${PS.games} regular-season games can go, each seeded on the league's tiebreakers — two teams level: head to head, then division record if they share a division, then points for; three or more level: straight to points for, even if all share a division — one pass, no head to head among them and no going back to an earlier step. ${how} A record whose lines say the same thing whichever game is lost (or won) shows once ("any loss", or "loses to A or B"). The only percentage shown is the simulation's odds. A future tied game is left out. "Down to points" means only a points-for tiebreak decides it.`));
+  host.appendChild(el("p", "st-note", `Exact: all ${PS.outcomes.toLocaleString()} ways the last ${PS.games} regular-season games can go, each seeded on the league's tiebreakers — two teams level: head to head, then division record if they share a division, then points for; three or more level: straight to points for, even if all share a division — one pass, no head to head among them and no going back to an earlier step. ${how} A record whose lines say the same thing whichever game is lost (or won) shows once ("any loss", or "loses to A or B"). ${CT ? "" : "The only percentage shown is the simulation's odds. "}A future tied game is left out. "Down to points" means only a points-for tiebreak decides it.${CT
+    ? ` Chances (one decimal, with a How-likely label) use each game's win odds, and points-for ties are judged on projected Week ${CH.lines.week} scores (each team ±${CH.lines.sd[PS.remaining[0][0]].toFixed(1)}, ${CH.draws.toLocaleString()} seeded draws). A chance can differ from the sim's figure by a few tenths of a point.` : ""}`));
 }
 
 /**
@@ -13566,6 +14086,10 @@ const longShotsFor = PP => PATH_LONG && PP && PP.pathIn && PATH_LONG.key === pat
  * draw overtaken by a newer one stops at its next await and writes nothing.
  */
 let PATH_SEQ = 0;
+/** pathChancesFor that never breaks the tab: no chances (today's rendering) on any failure. */
+async function pathChancesSafe(PS, PP) {
+  try { return await pathChancesFor(PS, PP); } catch (e) { console.warn("path chances", e); PATH_CHANCE = null; return null; }
+}
 async function drawPaths(PP) {
   const hosts = [$("#playoffPathHost"), $("#byePathHost"), $("#bowlPathHost")];
   const modes = ["playoff", "bye", "bowl"];
@@ -13586,6 +14110,7 @@ async function drawPaths(PP) {
       for (const h of hosts) if (h) h.dataset.pathsSeq = String(seq);
       document.body.dataset.pathsReady = "1";
       document.body.dataset.pathsFinal = "1";
+      document.body.dataset.pathChances = "none";
       document.body.dataset.pathsSeq = String(seq);
       document.body.dataset.pathsDetail = "1";
       return;
@@ -13606,9 +14131,18 @@ async function drawPaths(PP) {
       if (seq !== PATH_SEQ) return;
       const sw = await pathSwings(PS);
       if (seq !== PATH_SEQ) return;
+      await pathChancesSafe(PS, PP);
+      if (seq !== PATH_SEQ) return;
       hosts.forEach((h, k) => renderPaths(h, PS, PP, modes[k], det));
       gameHosts.forEach((h, k) => renderPathGames(h, PS, PP, gameModes[k], sw));
+    } else if (PS) {
+      // Cached walk: new board or new lines redraw the chances only (playoff and bye hosts; the bowl is untouched).
+      const before = pathChancesNow(PS, PP);
+      const ch = await pathChancesSafe(PS, PP);
+      if (seq !== PATH_SEQ) return;
+      if (ch !== before) hosts.forEach((h, k) => { if (modes[k] !== "bowl") renderPaths(h, PS, PP, modes[k], PS._det); });
     }
+    document.body.dataset.pathChances = PS && pathChancesNow(PS, PP) ? "1" : "none";
     window.__PATH_DETAIL = PS ? PS._det : null;
     window.__PATH_DRAW = { seq, PS, det: PS ? PS._det : null };
     for (const h of hosts) if (h) h.dataset.pathsSeq = String(seq);
@@ -15532,7 +16066,7 @@ async function boot() {
       positionRooms: roomsOnce().rows, positionRoomsOf, roomsOnce, roomsSection, ROOMS,
       raceData, raceAsOf, seedField, tieOrder, h2hFrom, pairSchedule, standingsData, ensureStandings,
       pathScenarios, pathFinal, finalClinch, renderPathsFinal, renderToiletEscape, pathPhrases, pathPhraseKey, PATH_TABS, PICTURE_TABS,
-      makePathSeeder, pathDetail, pathDetails, pathCubes, pathKeyOf, pathLongShots, longShotsFor, renderPaths, drawPaths, PATH_MAX_GAMES, PATH_KEYS, ppMagicHTML, bowlMagicHTML, tieReason,
+      makePathSeeder, pathDetail, pathDetails, pathCubes, pathKeyOf, riskBucket, fmtChance, rcChip, PATH_RISK_WORDS, pathLinesFor, pathChances, pathChancesFor, pathChancesNow, PATH_DRAWS, pathLongShots, longShotsFor, renderPaths, drawPaths, PATH_MAX_GAMES, PATH_KEYS, ppMagicHTML, bowlMagicHTML, tieReason,
       ensurePicture, renderPicture, pictureBoard, pictureEmpty, computePicture, exactClinch, magicNumbers, settledStandings, leagueRules, pictureJob, pictureRun, pictureSig, drawToiletPicture, settledToiletPicture, toiletChipMap, toiletEscapes,
       runPicture, runPictureWorker, runPictureMain, pictureWorkerSource, whatIfOf, swingBoard,
       currentGames, WHATIF_SIMS, ENUM_WEEKS,
