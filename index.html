@@ -6571,12 +6571,10 @@ function seedField(rank, divOfIdx, playoffTeams, order = null) {
  * in tiebreak.js (shared with the data writers and the chat worker): wins (a
  * tie half); two teams level go to head to head, then — when the two share a
  * division — division record over all their division games, then points for;
- * three or more level: if all share a division, combined head to head (win %
- * in games among the tied teams only; none played = .500), then division
- * record, then points for — otherwise straight to points for. A step that
- * separates some (points for included) places them and restarts the rule (by
- * size) for each group still level; a step that separates nobody passes to the
- * next step. Applied to whichever subset
+ * three or more level go straight to points for, which orders them all in one
+ * pass (even if all share a division) — no head to head among them, no
+ * division record, and teams still exactly level keep their incoming order
+ * rather than going back to an earlier step. Applied to whichever subset
  * is being ranked (a division, the wild-card pool, the division winners), so
  * the tie is sized inside that subset; division record always counts the full
  * season's division games, whoever else is in the subset.
@@ -12240,9 +12238,8 @@ async function computePicture(model, live, R, season, { main = false, whatIfSims
   const final = new Set(currentGames(job.model, job.live).filter(g => g.final).flatMap(g => [g.a, g.b]));
   // Seeds as of today: the standings the simulator ranks by (wins; two teams
   // level: head to head, then division record if they share a division, then
-  // points for; three or more: if all share a division, combined head to head,
-  // then division record, then points for — otherwise straight to points for)
-  // through the same seedField every
+  // points for; three or more: straight to points for, one pass, no going
+  // back) through the same seedField every
   // simulated season uses.
   const tOrd = list => tieOrder(list, live.W0, live.PF0, live.H2H0, i => live.teams[i].div);
   const rank = tOrd(live.teams.map((_, i) => i));
@@ -12455,7 +12452,7 @@ function pictureBoard(PP) {
 
   const note = `Seeds = today, odds = full season. Seeds are today's standings — division leaders first,
     then the best records left; two teams level go to head to head, then division record if they share a division, then points for, and three or more
-    level go, if all share a division, to combined head to head among them, then division record, then points for, otherwise straight to points for — so the odds won't always follow
+    level go straight to points for, even if all share a division (no head to head among them, no going back) — so the odds won't always follow
     seed order. Every percentage is the Odds tab's ${PP.sims.toLocaleString()}-season run: Playoff % is
     the Odds tab's number, and Bye % is how often that run finishes a team in the top ${B} seed${B === 1 ? "" : "s"}.
     The sims still reseed after round one, which affects only playoff-round and title odds, not Bye % or Playoff %.`;
@@ -12567,12 +12564,9 @@ function renderPicture(host, PP) {
     <p><b>League rule:</b> standings go by wins (a tie counts half). Two teams level go to head to head;
        if still level and the two share a division, division record (every division game of the season);
        then points for. Two teams from different divisions: head to head, then points for. Three or more
-       level, all in one division: combined head to head — each team's win % in games among the tied teams only
-       (ties half; a team that hasn't played any of the others counts .500) — then division record, then points
-       for. Three or more level, not all in one division: straight to points for. When a step (points for
-       included) separates some but not all, those it separates are placed and each group still level starts the
-       rule over by its own size (two left: the two-team rule; three or more: the three-or-more rule for just
-       them). The same rule ranks division winners, seeds, wild cards, the
+       level: straight to points for, even if all share a division — points for orders all of them in one
+       pass, with no head to head or division record among them and no going back to an earlier step (two
+       exactly level on points keep their order). The same rule ranks division winners, seeds, wild cards, the
        toilet-bowl order and last place.
        Division winners are seeded first, in record order, then the best records left — the rule
        DFFL's past seasons were actually seeded by. The bracket above is drawn fixed; the sims still
@@ -12632,9 +12626,8 @@ function makePathSeeder(N, div, P, B = 0) {
   };
   // Order the teams flagged in `mem` (taken in pfOrder): sorted on wins here,
   // and every group level on wins handed to the shared tieOrder (the whole
-  // rule: for 3+ all in one division, combined head to head, division record,
-  // points for; for 3+ across divisions, points for — restarting on each
-  // still-level subgroup), so the walk can't drift from the rest of the site.
+  // rule: two level: head to head, division record if same division, points
+  // for; 3+ level: points for only, one pass, no going back), so the walk can't drift from the rest of the site.
   const ord = (pfOrder, W, H) => {
     const s = [];
     for (const i of pfOrder) if (mem[i]) {
@@ -12684,10 +12677,8 @@ function makePathSeeder(N, div, P, B = 0) {
  * other (2^R outcomes; a future tied game is left out), and every outcome is
  * seeded on the league's rule (the shared tieOrder): wins; two teams level go
  * to head to head, then (two teams in the same division) division record, then
- * points for; three or more level: all in one division, combined head to head
- * among them, then division record, then points for; otherwise straight to
- * points for — each still-level
- * subgroup starting over. Head to head and division record are known exactly
+ * points for; three or more level: straight to points for, one pass, even in
+ * one division (no going back to an earlier step). Head to head and division record are known exactly
  * inside an outcome; points for are not. Points for is the last step of every
  * branch and the earlier steps never look at it, so a team's own points only
  * move it inside the win-level group it sits in: when a team's spot could
@@ -13076,7 +13067,7 @@ function pathResHTML(x, PS, i, name, M = {}) {
         h += `<div class="pr-tog">${head}</div><ul class="pr-or" data-req="needs">${key.map(p => prItem({ html: p.html, p: pSet(p.lits) })).join("")}</ul>${ps.length > key.length ? `<span class="pa-need">…</span>` : ""}`;
         if (x.kind === "pts" && x.of) {
           const own = x.wins === x.of ? (x.of === 1 ? "win" : "wins") : "results";
-          h += `<div class="pr-sum">${core.length > 1 ? "All of these" : "Both this"} and its own ${own}: ${prPct(pSet(core) * LS.pL)}</div>`;
+          h += `<div class="pr-sum">${core.length > 1 ? "All of these" : "This"} and its own ${own}: ${prPct(pSet(core) * LS.pL)}</div>`;
         }
       } else
       h += `<span class="pa-need" data-req="needs">${w.need} ${key.map(p => p.html).join(" · ")}${ps.length > key.length ? " …" : ""}</span>`;
@@ -13452,7 +13443,7 @@ function rcChip(p, locked = false) {
   return `<span class="rc ${b.key}" data-pips="${b.pips}"><span class="pips" aria-hidden="true">${[0, 1, 2, 3, 4, 5].map(k => `<i${k < b.pips ? ` class="on"` : ""}></i>`).join("")}</span>${b.word}</span>`;
 }
 const prPct = p => `<b class="pr-p" data-chance>${fmtChance(p)}</b>`;
-const prPF = x => x.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const prPF = x => x.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const PR_NUMW = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 const prNum = n => PR_NUMW[n] || String(n);
 /* About 40,000 draws in all, split evenly over the outcomes where points for can matter (500–4,000 each). */
@@ -13688,7 +13679,7 @@ function prGaugeHTML(g, name, tone, caption) {
   const pl = cl((g.proj - lo) / (hi - lo) * 100), nl = cl((g.need - lo) / (hi - lo) * 100);
   // Each label hangs off its marker toward the middle, on its own row: no overlap, no overflow.
   const lab = (cls, at, txt) => `<span class="pr-gl ${cls} ${at > 50 ? "l" : "r"}" style="left:${at.toFixed(1)}%">${txt}</span>`;
-  const sg = v => `${v < 0 ? "−" : "+"}${Math.abs(v).toFixed(1)}`;
+  const sg = v => `${v < 0 ? "−" : "+"}${Math.abs(v).toFixed(2)}`;
   const A = esc(name(g.lead)), Bn = esc(name(g.trail));
   return `<div class="pr-gauge ${tone}" role="img" aria-label="Margin of ${Bn} over ${A} this week: projected ${sg(g.proj)}; ${Bn} needs ${sg(g.need)} or more; ${fmtChance(g.alone)} on its own.">
     <div class="pr-gtop">${lab("proj", pl, `proj ${sg(g.proj)}`)}${lab("need", nl, `needs ${sg(g.need)}${off ? " ›" : ""}`)}</div>
@@ -13728,12 +13719,12 @@ function prWayHTML(w, x, LS, CH, i, PS, PP, name, M, letter) {
     const set = w.best.set;
     if (w.baseIn && set.length > 1)
       need = `${nm(i)} leads ${set.map(j => `${plain(j)} <b>${prPF(pf0[i])}–${prPF(pf0[j])}</b>`).join(" and ")}. To miss, ${set.map(plain).join(" and ")} would ${set.length === 2 ? "both" : "all"} have to outscore it: by <b>${set.map(j => prPF(Math.abs(pf0[j] - pf0[i]))).join("+</b> and <b>")}+</b> this week.`;
-    else if (w.baseIn) need = `${nm(i)} leads ${plain(g.r)} <b>${prPF(pf0[i])}–${prPF(pf0[g.r])}</b>. Holds the spot on points unless ${plain(g.r)} outscores it by <b>${g.need.toFixed(1)}+</b> this week.`;
-    else need = `${plain(g.r)} leads ${plain(i)} <b>${prPF(pf0[g.r])}–${prPF(pf0[i])}</b>, so ${nm(i)} needs to outscore ${plain(g.r)} by <b>${g.need.toFixed(1)}+</b> this week.`;
+    else if (w.baseIn) need = `${nm(i)} leads ${plain(g.r)} <b>${prPF(pf0[i])}–${prPF(pf0[g.r])}</b>. Holds the spot on points unless ${plain(g.r)} outscores it by <b>${prPF(g.need)}+</b> this week.`;
+    else need = `${plain(g.r)} leads ${plain(i)} <b>${prPF(pf0[g.r])}–${prPF(pf0[i])}</b>, so ${nm(i)} needs to outscore ${plain(g.r)} by <b>${prPF(g.need)}+</b> this week.`;
     if (!g.reach) need += ` That is more than three times the game margin's spread (±${g.sdM.toFixed(1)}): out of reach.`;
   }
   const cap = !g ? "" : g.need > 90
-    ? `Off the scale: a ${Math.round(g.need)}-point swing in one week.`
+    ? `Off the scale: a ${prPF(g.need)}-point swing in one week.`
     : `On its own that's ${prPct(g.alone)}. Given the results above it's ${prPct(g.given)}${g.given > g.alone + 0.05 ? ": winning those games usually takes a big score" : ""}.`;
   const gauge = g ? prGaugeHTML(g, name, g.trail === i ? "good" : "bad", cap) : "";
   // w.real is the realistic event's chance (a miss when it holds the spot today, getting in otherwise), never 0 while possible.
@@ -13781,9 +13772,9 @@ function prStripText(t, tier, T, PS, PP, name, M) {
     if (outMass < 1e-12 && ws.length) {
       const { w, LS } = ws.reduce((a, b) => (b.w.real > a.w.real ? b : a));
       const n = (lineOf(LS).of - lineOf(LS).wins) + LS.core.length + w.lits.length;
-      if (w.gauge && w.gauge.reach && w.best.set.length === 1) return `${miss} only if ${prNum(n)} results go wrong <b>and</b> ${plain(w.gauge.r)} outscores it by <b>${w.gauge.need.toFixed(1)}+</b>.`;
+      if (w.gauge && w.gauge.reach && w.best.set.length === 1) return `${miss} only if ${prNum(n)} results go wrong <b>and</b> ${plain(w.gauge.r)} outscores it by <b>${prPF(w.gauge.need)}+</b>.`;
       const costs = ws.map(z => (z.w.best ? z.w.best.cost : Infinity)).filter(isFinite);
-      if (costs.length) return `${miss} only on a <b>${Math.round(Math.min(...costs))}-point</b> swing in one week.`;
+      if (costs.length) return `${miss} only on a <b>${prPF(Math.min(...costs))}-point</b> swing in one week.`;
     }
     return `Win and ${what}; a loss leaves it needing help.`;
   }
@@ -13794,9 +13785,9 @@ function prStripText(t, tier, T, PS, PP, name, M) {
     const n = lineOf(LS).wins + LS.core.length + w.lits.length, res = `${prNum(n)} result${n === 1 ? "" : "s"}`;
     const g = w.gauge;
     if (!g) return `Needs ${res}, then points for.`;
-    if (!g.reach) return `Needs ${res} and a <b>${Math.round(g.need)}-point</b> swing in one week.`;
+    if (!g.reach) return `Needs ${res} and a <b>${prPF(g.need)}-point</b> swing in one week.`;
     return w.baseIn ? `Needs ${res}, then to stay ahead of ${plain(g.r)} on points (by ${prPF(pf0[i] - pf0[g.r])}).`
-      : `Needs ${res}, then to outscore ${plain(g.r)} by <b>${g.need.toFixed(1)}+</b>.`;
+      : `Needs ${res}, then to outscore ${plain(g.r)} by <b>${prPF(g.need)}+</b>.`;
   }
   return `Needs a win and help from other games.`;
 }
@@ -13953,7 +13944,7 @@ function renderPaths(host, PS, PP, mode, det = null) {
   const how = mode === "bowl"
     ? `"Bottom two if" is what every combination of other results that puts it there shares; "one of" (or the full list under "All … ways it lands there") gives the alternatives, and "Hurts most" the results that push it there most often.`
     : `"Needs" is what every guaranteeing combination of other results shares; "one of" (or the full list under "All … ways") gives the alternatives, and "Helps most" the results that open the most of them.`;
-  host.appendChild(el("p", "st-note", `Exact: all ${PS.outcomes.toLocaleString()} ways the last ${PS.games} regular-season games can go, each seeded on the league's tiebreakers — two teams level: head to head, then division record if they share a division, then points for; three or more level: if all share a division, combined head to head among them, then division record, then points for — otherwise straight to points for (a step that separates some restarts the rule for those still level). ${how} A record whose lines say the same thing whichever game is lost (or won) shows once ("any loss", or "loses to A or B"). ${CT ? "" : "The only percentage shown is the simulation's odds. "}A future tied game is left out. "Down to points" means only a points-for tiebreak decides it.${CT
+  host.appendChild(el("p", "st-note", `Exact: all ${PS.outcomes.toLocaleString()} ways the last ${PS.games} regular-season games can go, each seeded on the league's tiebreakers — two teams level: head to head, then division record if they share a division, then points for; three or more level: straight to points for, even if all share a division — one pass, no head to head among them and no going back to an earlier step. ${how} A record whose lines say the same thing whichever game is lost (or won) shows once ("any loss", or "loses to A or B"). ${CT ? "" : "The only percentage shown is the simulation's odds. "}A future tied game is left out. "Down to points" means only a points-for tiebreak decides it.${CT
     ? ` Chances (one decimal, with a How-likely label) use each game's win odds, and points-for ties are judged on projected Week ${CH.lines.week} scores (each team ±${CH.lines.sd[PS.remaining[0][0]].toFixed(1)}, ${CH.draws.toLocaleString()} seeded draws). A chance can differ from the sim's figure by a few tenths of a point.` : ""}`));
 }
 
@@ -13976,7 +13967,7 @@ function renderPathsFinal(host, F, PP, mode) {
     ? `<div class="pa-settled">${set.map(i => `<span class="nmcell" data-rid="${esc(String(PP.rows[i].rid))}" data-seed="${seedOf(i)}">${avatarHTML(PP.rows[i].uid, "sm")}<span class="nm">${esc(nameOf(PP.rows[i].uid))}</span><span class="badge ${mode === "bowl" ? "blue" : "gold"}">Seed ${seedOf(i)}</span></span>`).join("")}</div>`
     : `<div class="empty">Nobody.</div>`}`;
   host.appendChild(box);
-  host.appendChild(el("p", "st-note", "Seeded on the league's tiebreakers with every result final — division winners first; two teams level: head to head, then division record if they share a division, then points for; three or more level: if all share a division, combined head to head among them, then division record, then points for — otherwise straight to points for."));
+  host.appendChild(el("p", "st-note", "Seeded on the league's tiebreakers with every result final — division winners first; two teams level: head to head, then division record if they share a division, then points for; three or more level: straight to points for, even if all share a division (no head to head among them, no going back to an earlier step)."));
 }
 
 /** No board to map (season not started, or no divisions): each path section says so. */
@@ -14347,7 +14338,7 @@ function drawToiletPicture(host, PP, lsim, season = null, games = [], settled = 
   const bowlLine=`6 teams · seeds 7–12 · weeks ${rules.playoffWeekStart}–${rules.playoffWeekStart+2}`;
   const header=`<div class="pp-meta"><span class="pp-pill">${settled?"Field settled · odds not modelled":"Seeds = today · odds = full season"}</span><span class="pp-pill">Losers advance</span>${settled?"":`<span class="pp-pill">${PP.sims.toLocaleString()} simulations</span>`}</div>${settled?"":`<p class="pp-mgh"><span class="pp-mg">Magic <b>N</b></span>losses needed to lock into the toilet bowl — lose any N more and you're in it, no matter what anyone else does. <span class="pp-mg help">Can still escape</span>even losing out doesn't lock it into the bowl — it could still make the playoffs. Locked into the bowl means no result gets it a playoff spot. Safe from last means it can no longer finish last; every other bowl team could finish last.</p>`}`;
   const heroes=data.filter(d=>d.seed>=11).map(d=>`<div class="pp-hero">${avatarHTML(d.uid,"lg")}<div class="pp-who"><div class="pp-eye">${d.seed} seed · bottom two</div><div class="pp-nm"><span class="tb-name-text" title="${esc(d.name)}">${esc(d.name)}</span></div></div><div class="pp-bars">${[["Bottom two",d.bowlByePct,"by","bye"],["Last",d.lastPct,"","last"]].map(([label,v,cls,k])=>`<div class="pp-pb ${cls}" data-k="${k}"><span>${label}</span><b>${pct(v)}</b><div class="pp-bar"><i style="width:${Math.max(0,Math.min(1,v||0))*100}%"></i></div></div>`).join("")}</div></div>`).join("");
-  host.innerHTML=`<section class="tbv ppv"><div class="pp-eye">${esc(eye)}</div><div class="tb-head">Toilet Bowl Picture</div><p class="pp-lede">If the season ended today, the teams that miss the six-team playoffs enter the toilet bowl. You advance by losing; the loser of the week-${rules.playoffWeekStart+2} final finishes last.</p>${header}<div class="pp-heros">${heroes}</div><div class="pp-lay"><div><h3 class="pp-h">The bracket</h3>${bracket}</div><div><h3 class="pp-h">In the bowl · ${esc(bowlLine)}</h3><div class="pp-lst">${data.map((d,i)=>`${i===4?'<div class="pp-cut byl"><span>Bottom-two line · seeds 11–12 skip round one</span></div>':''}${row(d)}`).join("")}<div class="pp-cut pol"><span>Toilet bowl line</span></div>${bubbles.length?`<div class="pp-hh">On the bubble</div>${bubbles.map(d=>row({...d,bowlByePct:null,seed:d.seed})).join("")}`:""}</div></div></div><p class="pp-note">Last place is the week-${rules.playoffWeekStart+2} final loser, not the worst regular-season record. Seeds 7–12 are everyone missing the playoffs after division winners are seeded first, ordered on the league tiebreak (two teams level: head to head, then division record if they share a division, then points for; three or more: if all share a division, combined head to head among them, then division record, then points for — otherwise straight to points for). ${settled?"The regular season field is settled; percentages are not modelled.":"Bowl % is the miss rate, Bottom two % is the share of runs seeded 11th or 12th, and Last % is C.last from that run."} Clinched chips are exact. Only Last place is identified; 7th–11th place odds are not shown.${data.some(d=>d.chip)||safe.length?"":" None clinched yet."}</p>${safe.length?`<div class="tb-safe" data-safe-from-last><span class="tb-safe-h">Safe from last</span>${safe.map(d=>`<span class="tb-safe-i" data-rid="${esc(String(d.rid))}">${esc(d.name)}${ppBadge("blue","Safe from last","Safe")}</span>`).join("")}</div>`:""}</section>`;
+  host.innerHTML=`<section class="tbv ppv"><div class="pp-eye">${esc(eye)}</div><div class="tb-head">Toilet Bowl Picture</div><p class="pp-lede">If the season ended today, the teams that miss the six-team playoffs enter the toilet bowl. You advance by losing; the loser of the week-${rules.playoffWeekStart+2} final finishes last.</p>${header}<div class="pp-heros">${heroes}</div><div class="pp-lay"><div><h3 class="pp-h">The bracket</h3>${bracket}</div><div><h3 class="pp-h">In the bowl · ${esc(bowlLine)}</h3><div class="pp-lst">${data.map((d,i)=>`${i===4?'<div class="pp-cut byl"><span>Bottom-two line · seeds 11–12 skip round one</span></div>':''}${row(d)}`).join("")}<div class="pp-cut pol"><span>Toilet bowl line</span></div>${bubbles.length?`<div class="pp-hh">On the bubble</div>${bubbles.map(d=>row({...d,bowlByePct:null,seed:d.seed})).join("")}`:""}</div></div></div><p class="pp-note">Last place is the week-${rules.playoffWeekStart+2} final loser, not the worst regular-season record. Seeds 7–12 are everyone missing the playoffs after division winners are seeded first, ordered on the league tiebreak (two teams level: head to head, then division record if they share a division, then points for; three or more: straight to points for, even if all share a division — no head to head among them, no going back). ${settled?"The regular season field is settled; percentages are not modelled.":"Bowl % is the miss rate, Bottom two % is the share of runs seeded 11th or 12th, and Last % is C.last from that run."} Clinched chips are exact. Only Last place is identified; 7th–11th place odds are not shown.${data.some(d=>d.chip)||safe.length?"":" None clinched yet."}</p>${safe.length?`<div class="tb-safe" data-safe-from-last><span class="tb-safe-h">Safe from last</span>${safe.map(d=>`<span class="tb-safe-i" data-rid="${esc(String(d.rid))}">${esc(d.name)}${ppBadge("blue","Safe from last","Safe")}</span>`).join("")}</div>`:""}</section>`;
 }
 
 function panelPicture() {
@@ -14422,9 +14413,8 @@ function panelToiletPath() {
  * The order is DFFL's rule, the same tieOrder/seedField the simulator seeds
  * every season with (tiebreak.js): wins; two teams level go to head to head,
  * then division record if the two share a division, then points for; three
- * or more level: if all share a division, combined head to head among them,
- * then division record, then points for — otherwise straight to points for
- * (still-level subgroups start the rule over). A tie is sized inside the
+ * or more level: straight to points for, one pass, even if all share a
+ * division (no head to head among them, no going back). A tie is sized inside the
  * group being ranked — a division, the division winners, the wild-card pool.
  */
 function standingsData(season, upcoming = []) {
@@ -14530,31 +14520,18 @@ function tieReason(S, group, _unused = false) {
     }
     return { how: "Points for", text: `${even}, so it goes to points for: ${pts(a)} to ${pts(b)}.${more}` };
   }
-  // Three or more: replay the shared rule with a trace and say each step taken.
-  // All in one division: combined head to head first. Not all in one division:
-  // straight to points for (a pair left exactly level then takes the two-team rule).
+  // Three or more: straight to points for, one pass over all of them (even if
+  // all share a division). Teams it leaves exactly level keep their order — no
+  // head to head, no going back to an earlier step. Replayed through the
+  // shared rule so the note can't drift from the ranking.
   const trace = [];
-  const oneDiv = ts => ts.every(i => S.teams[i].div != null && S.teams[i].div === S.teams[ts[0]].div);
-  const cross = t => t.step === "pf" && t.teams.length > 2 && !oneDiv(t.teams);
   tieOrder(group, S.Wt, S.PF, S.H, i => S.teams[i].div, S.teams.map((_, i) => i), trace);
-  const pct = v => v.toFixed(3).replace(/^0/, "");
-  const label = { h2h: "Head to head", div: "Division record", pf: "Points for" };
-  const used = [];
-  const parts = trace.map((t, k) => {
-    const who = t.teams.length === group.length ? "" : `Between ${t.teams.map(nm).join(" and ")}: `;
-    const val = i => t.step === "pf" ? pts(i) : t.step === "div" ? `${recStr(S.teams[i].dw, S.teams[i].dl, S.teams[i].dt)}` : pct(t.vals.get(i));
-    const list = t.teams.slice().sort((a, b) => t.vals.get(b) - t.vals.get(a)).map(i => `${nm(i)} ${val(i)}`).join(", ");
-    if (!t.level && !used.includes(label[t.step])) used.push(label[t.step]);
-    const name = t.step === "h2h" ? (t.teams.length === 2 ? "head to head" : "combined head to head (win % in games among them; none played = .500)")
-      : t.step === "div" ? (t.teams.length === 2 ? "same division, so division record" : "all in one division, so division record")
-      : cross(t) ? "not all in one division, so it goes to points for" : "points for";
-    const lvl = t.level ? (cross(t) ? ", which is level" : " is level") : "";
-    // The opening cross-division step reads on from the "A 3-way tie" header.
-    if (!k && !who && cross(t)) return `, ${name}${lvl}: ${list}.`;
-    const s = `${k ? who || "Then " : who}${name}${lvl}: ${list}.`;
-    return (k ? " " : ". ") + s[0].toUpperCase() + s.slice(1);
-  });
-  return { how: used.join(" → ") || "Points for", text: `A ${group.length}-way tie${parts.join("")}` };
+  const pass = trace.find(t => t.step === "pf" && t.teams.length === group.length);
+  const parts = pass ? pass.parts : [group];
+  const list = parts.flat().map(i => `${nm(i)} ${pts(i)}`).join(", ");
+  const even = parts.filter(p => p.length > 1).map(p => `${p.slice(0, -1).map(nm).join(", ")} and ${nm(p[p.length - 1])}`);
+  const lvl = even.length ? ` ${even.join("; ")} are exactly level on points, so they keep their order — no head to head and no going back to an earlier step.` : "";
+  return { how: "Points for", text: `A ${group.length}-way tie, so it goes straight to points for (three or more level never use head to head or division record): ${list}.${lvl}` };
 }
 
 function standingsNote(S) {
@@ -14621,9 +14598,7 @@ function renderTiebreakers(host, S) {
       <li><b>Two teams tied:</b> head to head — their record against each other this regular season.</li>
       <li><b>Still level, and the two are in the same division:</b> division record — their record in every division game this regular season. This applies to any two division rivals level on wins, for the division lead, a wild card or anywhere else.</li>
       <li><b>Still level</b> (series split or not played yet, and division records level — or two teams from different divisions): points for.</li>
-      <li><b>Three or more tied, all in the same division:</b> combined head to head — each team's win percentage in its games against the other tied teams only (a tied game counts half; a team that hasn't played any of the others counts as .500). Then division record. Then points for.</li>
-      <li><b>Three or more tied, not all in the same division:</b> straight to points for — no combined head to head.</li>
-      <li><b>Partly separated:</b> when a step (points for included) separates some teams but not all, the ones it separates are placed in order and each group still level starts the rule over by its own size — two left go to the two-team rule (head to head, division record if they share a division, points for); three or more go to the three-or-more rule for just them (combined head to head only if all of them share a division, otherwise points for). A step that separates nobody passes the group to the next step.</li>
+      <li><b>Three or more tied:</b> straight to points for — even if they are all in the same division. Points for orders all of them in one pass: no combined head to head, no division record, and no restart — teams never drop back to head to head or any earlier step, even if head to head would order them differently. Two teams exactly level on points for keep their order.</li>
     </ol>
     <p>The same rule decides division titles, playoff seeding, wild cards, the standings table, the toilet bowl field and last place. A tie is
       sized inside the group being ranked: two teams level inside a division is a two-way tie even if a
@@ -14704,7 +14679,7 @@ function ensureStandings() {
 
 function panelStandings() {
   const p = el("div", "panel"); p.dataset.panel = "standings";
-  p.appendChild(sechead("Division Standings", "Every division, then the league table as it would seed today — wins, then for two teams level head to head, then division record if they share a division, then points for; three or more level: if all share a division, combined head to head among them, then division record, then points for — otherwise straight to points for."));
+  p.appendChild(sechead("Division Standings", "Every division, then the league table as it would seed today — wins, then for two teams level head to head, then division record if they share a division, then points for; three or more level: straight to points for, even if all share a division (no head to head among them, no going back)."));
   const host = el("div"); host.id = "standingsHost";
   host.appendChild(el("div", "empty", "<b>Building the standings…</b>"));
   p.appendChild(host);

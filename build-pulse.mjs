@@ -72,9 +72,8 @@ const thisWeek = [...byId.values()].filter(a => a.length === 2).map(([x, y]) => 
 
 // Ordered on the league tiebreak (tiebreak.js): wins; two teams level go to
 // head to head, then division record if they share a division, then points
-// for; three or more level: if all share a division, combined head to head
-// among them, then division record, then points for — otherwise straight to
-// points for (still-level subgroups start the rule over). Head to head needs the decided
+// for; three or more level: straight to points for, one pass, even if all
+// share a division (no head to head among them, no going back). Head to head needs the decided
 // regular-season games the records cover, so those weeks' matchups are read.
 const played = r => ((r.settings || {}).wins || 0) + ((r.settings || {}).losses || 0) + ((r.settings || {}).ties || 0);
 const lastReg = (Number(league.settings && league.settings.playoff_week_start) || 15) - 1;
