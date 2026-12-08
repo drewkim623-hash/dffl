@@ -4145,7 +4145,7 @@ group("Path to Playoffs: points and how realistic");
   const st = await page.evaluate(() => ({ ch: document.body.dataset.pathChances || null, final: document.body.dataset.pathsFinal === "1" }));
   if (st.ch !== "1") {
     console.log(`  (live chances not shown: ${st.final ? "season over" : st.ch === "none" ? "no game lines for a single remaining week" : "never finished"} — the tab renders as before)`);
-    const plain = await page.evaluate(() => ({ rc: document.querySelectorAll("#playoffPathHost .rc, #playoffPathHost .pr-sb, #byePathHost .rc").length }));
+    const plain = await page.evaluate(() => ({ rc: document.querySelectorAll("#playoffPathHost .rc[data-pips], #playoffPathHost .pr-sb, #byePathHost .rc[data-pips]").length }));
     check("without chances the playoff path tab carries no realism markup", plain.rc === 0, JSON.stringify(plain));
   } else {
     const L = await page.evaluate(async () => {
@@ -4158,7 +4158,7 @@ group("Path to Playoffs: points and how realistic");
           ctl: sb ? sb.getAttribute("aria-controls") : null, rbCtl: rb.getAttribute("aria-controls"), sbExp: sb ? sb.getAttribute("aria-expanded") : null, rbExp: rb.getAttribute("aria-expanded"),
           text: sb ? sb.textContent.trim() : "" };
       });
-      const chips = [...document.querySelectorAll("#playoffPathHost .rc, #byePathHost .rc")].map(c => ({ w: c.textContent.trim(), on: c.querySelectorAll(".pips i.on").length, all: c.querySelectorAll(".pips i").length }));
+      const chips = [...document.querySelectorAll("#playoffPathHost .rc[data-pips], #byePathHost .rc[data-pips]")].map(c => ({ w: c.textContent.trim(), on: c.querySelectorAll(".pips i.on").length, all: c.querySelectorAll(".pips i").length }));
       const badChips = chips.filter(c => !words.has(c.w) || c.on !== pipsOf[c.w] || c.all !== 6);
       const fmtRe = /^(100%|>99\.9%|<0\.1%|0%|\d{1,2}\.\d%)$/;
       const badPct = [...document.querySelectorAll("#playoffPathHost .pr-p, #byePathHost .pr-p")].map(e => e.textContent.trim()).filter(t => !fmtRe.test(t));
@@ -4260,14 +4260,14 @@ group("Path to Playoffs: points and how realistic");
       host.querySelectorAll(".pa-x").forEach(x => { x.hidden = false; });
       host.querySelectorAll(".pr-long").forEach(x => { x.hidden = false; });
       const out = [...host.querySelectorAll("*")].filter(e => e.getBoundingClientRect().right > innerWidth + 1).map(e => e.className.baseVal != null ? e.tagName : e.className).slice(0, 6);
-      const prs = [...host.querySelectorAll('.rc, [class*="pr-"]')].filter(e => e.offsetParent !== null || e.closest("svg"));
+      const prs = [...host.querySelectorAll('.rc[data-pips], [class*="pr-"]')].filter(e => e.offsetParent !== null || e.closest("svg"));
       const small = prs.filter(e => !(e instanceof SVGElement) && [...e.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim()) && parseFloat(getComputedStyle(e).fontSize) < 11).map(e => e.className).slice(0, 6);
       const rgba = s => { const m = s.match(/rgba?\(([^)]+)\)/); if (!m) return [0, 0, 0, 0]; const v = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return [v[0], v[1], v[2], v.length > 3 ? v[3] : 1]; };
       const over = (top, bot) => { const a = top[3]; return [0, 1, 2].map(k => top[k] * a + bot[k] * (1 - a)).concat(1); };
       const bgOf = e => { const st = []; for (let n = e; n && n.nodeType === 1; n = n.parentElement) { const c = rgba(getComputedStyle(n).backgroundColor); if (c[3] > 0) st.push(c); if (c[3] >= 1) break; } let b = [11, 7, 16, 1]; for (let k = st.length - 1; k >= 0; k--) b = over(st[k], b); return b; };
       const lum = c => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
       const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
-      const lowC = [...host.querySelectorAll(".rc, .pr-st, .pr-p2, .pr-tog, .pr-chance, .pr-gnote, .pr-gax, .pr-lt, .pr-sum")].filter(e => e.offsetParent !== null).map(e => ({ c: e.className, r: ratio(over(rgba(getComputedStyle(e).color), bgOf(e)), bgOf(e)) })).filter(x => x.r < 4.5).slice(0, 6);
+      const lowC = [...host.querySelectorAll(".rc[data-pips], .pr-st, .pr-p2, .pr-tog, .pr-chance, .pr-gnote, .pr-gax, .pr-lt, .pr-sum")].filter(e => e.offsetParent !== null).map(e => ({ c: e.className, r: ratio(over(rgba(getComputedStyle(e).color), bgOf(e)), bgOf(e)) })).filter(x => x.r < 4.5).slice(0, 6);
       return { out, small, lowC, doc: document.documentElement.scrollWidth, inner: innerWidth };
     });
     check("live: at 390px the playoff path with every card and long shot open has no sideways overflow", !m390.out.length && m390.doc <= m390.inner, JSON.stringify(m390.out) + ` doc ${m390.doc}/${m390.inner}`);
@@ -4284,9 +4284,22 @@ group("Path to Playoffs: points and how realistic");
   // The toilet-bowl path tab shares renderPaths and must carry none of it.
   await page.click('#tabs button[data-tab="toilet-path"]');
   await page.waitForTimeout(300);
-  const bowl = await page.evaluate(() => { const h = document.querySelector("#bowlPathHost"); return h ? h.querySelectorAll('.rc, .pr-strip, .pr-line, .pr-legend, [data-chance]').length : -1; });
+  const bowl = await page.evaluate(() => { const h = document.querySelector("#bowlPathHost"); return h ? h.querySelectorAll('.rc[data-pips], .pr-strip, .pr-line, .pr-legend, [data-chance]').length : -1; });
   check("the toilet-bowl path tab has no realism chips, strips or chances", bowl === 0, String(bowl));
   await page.click('#tabs button[data-tab="toilet"]');
+  // The realism chip styles are scoped to .rc[data-pips]: the Matchups tab's plain
+  // .rc record labels must stay unstyled text (no pill border or background).
+  {
+    const mp = await ctx.newPage();
+    await mp.goto(BASE + "#matchups", { waitUntil: "domcontentloaded" });
+    const mpr = await mp.waitForSelector(".mpc .mpt .rc", { timeout: 90000 }).then(() => mp.evaluate(() => {
+      const rs = [...document.querySelectorAll(".mpc .mpt .rc")];
+      const bad = rs.map(e => getComputedStyle(e)).filter(c => ["Top", "Right", "Bottom", "Left"].some(k => parseFloat(c[`border${k}Width`]) > 0 && c[`border${k}Style`] !== "none") || c.borderRadius !== "0px" || c.display !== "block");
+      return { n: rs.length, bad: bad.length };
+    })).catch(e => ({ err: String(e) }));
+    check("Matchups records (.mpc .mpt .rc) keep their plain style — no realism-chip border, radius or pill layout", mpr.n > 0 && mpr.bad === 0, JSON.stringify(mpr));
+    await mp.close();
+  }
 }
 
 group("Toilet Bowl Picture: section and chip proofs");

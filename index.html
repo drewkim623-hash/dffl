@@ -1200,17 +1200,17 @@
   .pa-more>div{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
   .pa-lines li.pa-hl{box-shadow:0 0 0 2px var(--a)}
   /* Path to Playoffs: points + how realistic. Realism chips: word + pips + border style, never colour alone. */
-  .rc{display:inline-flex;align-items:center;gap:6px;min-height:22px;padding:2px 9px 2px 7px;border-radius:999px;font-size:11.5px;font-weight:800;line-height:1.3;border:1px solid;white-space:nowrap;vertical-align:middle}
-  .rc .pips{display:inline-flex;gap:2px}
-  .rc .pips i{display:block;width:4px;height:10px;border-radius:1px;background:currentColor;opacity:.28}
-  .rc .pips i.on{opacity:1}
-  .rc.locked{color:#0b0710;background:#6ee7a6;border-color:#6ee7a6}
-  .rc.nearlock{color:#6ee7a6;background:rgba(58,208,127,.14);border-color:rgba(58,208,127,.6)}
-  .rc.likely{color:#8de8b6;background:rgba(58,208,127,.07);border-color:rgba(58,208,127,.4)}
-  .rc.coin{color:#ffc23d;background:rgba(255,194,61,.12);border-color:rgba(255,194,61,.55)}
-  .rc.long{color:#ffd27a;background:transparent;border:1px dashed rgba(255,194,61,.55)}
-  .rc.very{color:#e66767;background:rgba(230,103,103,.10);border-color:rgba(230,103,103,.55)}
-  .rc.impossible{color:#c9bfd8;background:rgba(255,255,255,.04);border:1px dashed rgba(212,203,224,.45)}
+  .rc[data-pips]{display:inline-flex;align-items:center;gap:6px;min-height:22px;padding:2px 9px 2px 7px;border-radius:999px;font-size:11.5px;font-weight:800;line-height:1.3;border:1px solid;white-space:nowrap;vertical-align:middle}
+  .rc[data-pips] .pips{display:inline-flex;gap:2px}
+  .rc[data-pips] .pips i{display:block;width:4px;height:10px;border-radius:1px;background:currentColor;opacity:.28}
+  .rc[data-pips] .pips i.on{opacity:1}
+  .rc[data-pips].locked{color:#0b0710;background:#6ee7a6;border-color:#6ee7a6}
+  .rc[data-pips].nearlock{color:#6ee7a6;background:rgba(58,208,127,.14);border-color:rgba(58,208,127,.6)}
+  .rc[data-pips].likely{color:#8de8b6;background:rgba(58,208,127,.07);border-color:rgba(58,208,127,.4)}
+  .rc[data-pips].coin{color:#ffc23d;background:rgba(255,194,61,.12);border-color:rgba(255,194,61,.55)}
+  .rc[data-pips].long{color:#ffd27a;background:transparent;border:1px dashed rgba(255,194,61,.55)}
+  .rc[data-pips].very{color:#e66767;background:rgba(230,103,103,.10);border-color:rgba(230,103,103,.55)}
+  .rc[data-pips].impossible{color:#c9bfd8;background:rgba(255,255,255,.04);border:1px dashed rgba(212,203,224,.45)}
   .pr-legend{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:10px;font-size:12px;color:var(--ink-2)}
   .pr-lgh{flex:1 0 100%;font-size:12px;color:var(--ink-2)}
   .pr-lg{display:inline-flex;align-items:center;gap:5px;min-width:0}
@@ -1239,7 +1239,7 @@
   .pr-or{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
   .pa-lines .pr-or li.pr-it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:8px 10px;background:rgba(255,255,255,.04);border-left:0;border-radius:10px;font-size:12.5px;line-height:1.4}
   .pr-it .pr-t{min-width:0;overflow-wrap:anywhere}
-  .pr-it .rc{grid-column:1/-1;justify-self:start}
+  .pr-it .rc[data-pips]{grid-column:1/-1;justify-self:start}
   .pr-sum{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:12.5px;color:var(--ink-2)}
   .pr-way{margin-top:8px;padding:10px;border-radius:12px;border:1px solid var(--ring);background:rgba(11,7,16,.45)}
   .pr-wh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:13px}
