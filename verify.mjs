@@ -12,6 +12,7 @@ import { chromium } from "playwright";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, join, resolve } from "node:path";
+import "./tiebreak.js";   // globalThis.DFFLTiebreak: the shared rule, for the node-side brute forces and unit checks
 
 const ROOT = resolve(new URL(".", import.meta.url).pathname);
 const HEADED = process.argv.includes("--headed");
@@ -77,13 +78,36 @@ check("twelve managers known", meta.managers >= 12, `${meta.managers}`);
 check("__DFFL internals exposed", await page.evaluate(() => !!window.__DFFL));
 
 group("Tabs");
-const EXPECT = ["home", "scores", "managers", "records", "stats", "matchups", "power", "odds", "injuries", "picture", "toilet", "draft", "trades", "rankings", "recaps", "ask"];
+const EXPECT = ["home", "scores", "managers", "records", "stats", "matchups", "power", "odds", "injuries", "standings", "tiebreakers", "picture", "toilet", "playoff-path", "toilet-path", "draft", "trades", "rankings", "recaps", "ask"];
 check("every tab present and in order", JSON.stringify(meta.tabs) === JSON.stringify(EXPECT), meta.tabs.join(","));
 const toiletNav = await page.evaluate(() => {
   const p=document.querySelector('#tabs button[data-tab="picture"]'),t=document.querySelector('#tabs button[data-tab="toilet"]');
   return {label:t?.textContent.trim(),next:p?.nextElementSibling===t,role:t?.getAttribute("role"),tablist:t?.parentElement?.getAttribute("role"),selected:t?.getAttribute("aria-selected")};
 });
 check("Toilet Bowl tab follows Playoff Picture with matching tab semantics",toiletNav.label==="Toilet Bowl"&&toiletNav.next&&toiletNav.role==="tab"&&toiletNav.tablist==="tablist",JSON.stringify(toiletNav));
+// The two path tabs sit right after Toilet Bowl, in this order, as ordinary tabs;
+// the path hosts live only there, and each board links to its path tab.
+const pathNav = await page.evaluate(() => {
+  const t = document.querySelector('#tabs button[data-tab="toilet"]');
+  const a = document.querySelector('#tabs button[data-tab="playoff-path"]'), b = document.querySelector('#tabs button[data-tab="toilet-path"]');
+  const panel = id => document.querySelector(`[data-panel="${id}"]`);
+  const has = (id, sel) => !!(panel(id) && panel(id).querySelector(sel));
+  const link = id => { const l = panel(id) && panel(id).querySelector("[data-path-link] a"); return l ? { href: l.getAttribute("href"), text: l.textContent.trim() } : null; };
+  return { a: a?.textContent.trim(), b: b?.textContent.trim(), order: t?.nextElementSibling === a && a?.nextElementSibling === b,
+    roles: [a, b].every(x => x && x.getAttribute("role") === "tab"),
+    pictureHosts: ["#playoffPathHost", "#byePathHost", "#bowlPathHost"].filter(s => has("picture", s) || has("toilet", s)),
+    playoffTab: has("playoff-path", "#playoffPathHost") && has("playoff-path", "#byePathHost") && !has("playoff-path", "#bowlPathHost"),
+    toiletTab: has("toilet-path", "#bowlPathHost") && has("toilet-path", "#toiletEscapeHost") && !has("toilet-path", "#playoffPathHost"),
+    pictureLink: link("picture"), toiletLink: link("toilet") };
+});
+check('nav: "Path to Playoffs" then "Path to Toilet Bowl" come right after Toilet Bowl, as tabs',
+  pathNav.a === "Path to Playoffs" && pathNav.b === "Path to Toilet Bowl" && pathNav.order && pathNav.roles, JSON.stringify(pathNav));
+check("the Playoff Picture and Toilet Bowl panels no longer hold any path section", pathNav.pictureHosts.length === 0, pathNav.pictureHosts.join(","));
+check("Path to Playoffs holds the playoff and first-round-bye paths; Path to Toilet Bowl the bottom-two path and the last-place block",
+  pathNav.playoffTab && pathNav.toiletTab, JSON.stringify(pathNav));
+check("each board links to its path tab through the normal hash route",
+  pathNav.pictureLink?.href === "#playoff-path" && /See every path → Path to Playoffs/.test(pathNav.pictureLink?.text || "")
+  && pathNav.toiletLink?.href === "#toilet-path" && /See every path → Path to Toilet Bowl/.test(pathNav.toiletLink?.text || ""), JSON.stringify(pathNav));
 for (const id of EXPECT) {
   await page.click(`#tabs button[data-tab="${id}"]`);
   const shown = await page.evaluate(t => {
@@ -2125,7 +2149,12 @@ const lazyState = await lazyPage.evaluate(() => ({
   picture: document.body.dataset.pictureReady || null,
   tradeHost: !!document.querySelector("#tradesHost"),
   pictureHost: !!document.querySelector("#pictureHost"),
+  // The path walk (and its first-round-bye section) is lazy too.
+  paths: document.body.dataset.pathsReady || null, pathsObj: window.__PATHS !== undefined, detail: window.__PATH_DETAIL !== undefined,
+  byeHost: !!document.querySelector("#byePathHost"), byeEmpty: !(document.querySelector("#byePathHost") || {}).childElementCount,
 }));
+check("the path walk, its bye section and the Needs-help detail have not run at boot",
+  lazyState.paths === null && !lazyState.pathsObj && !lazyState.detail && lazyState.byeHost && lazyState.byeEmpty, JSON.stringify(lazyState));
 check("booting fetches no transactions, no player file and no draft detail", heavy.length === 0, heavy.slice(0, 3).join(", "));
 check("neither lazy tab has run at boot", lazyState.trades === null && lazyState.picture === null, JSON.stringify(lazyState));
 check("both lazy panels are on the page regardless", lazyState.tradeHost && lazyState.pictureHost);
@@ -2140,7 +2169,48 @@ const raceLink = await lazyPage.evaluate(() => ({
   visible: !!document.querySelector('[data-panel="picture"]') && !document.querySelector('[data-panel="picture"]').hidden,
 }));
 check("#race opens the Playoff Picture", raceLink.hash === "#picture" && raceLink.selected === "picture" && raceLink.visible, JSON.stringify(raceLink));
+// The Playoff Picture alone no longer walks the paths: they belong to the path tabs.
+await lazyPage.waitForFunction(() => document.body.dataset.pictureReady, null, { timeout: 180000 }).catch(() => {});
+await lazyPage.waitForTimeout(400);
+// (It does run the cheap tally in the background for its Long shot chips — never the detail pass.)
+const pictureOnly = await lazyPage.evaluate(() => ({ paths: document.body.dataset.pathsReady || null, PS: window.__PATHS !== undefined, detail: document.body.dataset.pathsDetail || null }));
+check("opening Playoff Picture alone draws no path tab and runs no detail pass", (pictureOnly.paths === null || pictureOnly.paths === "empty") && !pictureOnly.PS && !pictureOnly.detail, JSON.stringify(pictureOnly));
+// Its link opens Path to Playoffs through the normal hash route.
+await lazyPage.click('[data-panel="picture"] [data-path-link] a');
+await lazyPage.waitForTimeout(300);
+const viaLink = await lazyPage.evaluate(() => ({ hash: location.hash,
+  selected: (document.querySelector('#tabs button[aria-selected="true"]') || {}).dataset?.tab || null,
+  visible: !document.querySelector('[data-panel="playoff-path"]').hidden }));
+check("the Playoff Picture's path link opens Path to Playoffs", viaLink.hash === "#playoff-path" && viaLink.selected === "playoff-path" && viaLink.visible, JSON.stringify(viaLink));
 await lazyPage.close();
+
+// Fresh pages booted straight on each path tab's hash: the tab opens, and the
+// paths are computed without the Playoff Picture ever being visited.
+for (const [hash, hostSel, head] of [["playoff-path", "#byePathHost", /Path to a first-round bye/], ["toilet-path", "#bowlPathHost", /Path to the bottom two/]]) {
+  const direct = await ctx.newPage();
+  await direct.goto(BASE + "#" + hash, { waitUntil: "domcontentloaded" });
+  await direct.waitForFunction(() => document.body.dataset.ready === "1", null, { timeout: 90000 });
+  const opened = await direct.evaluate(h => ({ hash: location.hash,
+    selected: (document.querySelector('#tabs button[aria-selected="true"]') || {}).dataset?.tab || null,
+    visible: !document.querySelector(`[data-panel="${h}"]`).hidden,
+    pictureVisited: !document.querySelector('[data-panel="picture"]').hidden }), hash);
+  check(`a direct load of #${hash} opens that tab`, opened.hash === "#" + hash && opened.selected === hash && opened.visible && !opened.pictureVisited, JSON.stringify(opened));
+  // Opening the tab is what starts the walk; once it lands, the section is drawn
+  // and its only percentages are the simulation's ("Bye N% in the sim").
+  const drawn = await direct.waitForFunction(() => document.body.dataset.pathsDetail === "1" || document.body.dataset.pathsReady === "empty" || document.body.dataset.pictureReady === "error", null, { timeout: 180000 })
+    .then(() => direct.evaluate(([sel, src]) => {
+      const h = document.querySelector(sel), txt = h ? h.textContent : "";
+      return { ready: document.body.dataset.pathsReady || null, detail: document.body.dataset.pathsDetail || null, final: document.body.dataset.pathsFinal === "1",
+        head: new RegExp(src).test(txt), PS: window.__PATHS !== undefined,
+        stray: txt.replace(/(Bye|Playoffs|Bowl bye|Bottom two) [<>]?[\d.]+% in the sim/g, "").match(/[^ ]*%[^ ]*/g) };
+    }, [hostSel, head.source])).catch(e => ({ err: String(e) }));
+  if (drawn.ready === "empty") console.log(`  (#${hash}: no board to map — season not started)`);
+  else {
+    check(`#${hash} computes and draws its paths on a fresh page, no Playoff Picture visit needed`, drawn.ready === "1" && drawn.detail === "1" && drawn.head && drawn.PS, JSON.stringify(drawn));
+    check(`#${hash}: the path shows no percentage but the simulation's`, !drawn.stray, JSON.stringify(drawn.stray));
+  }
+  await direct.close();
+}
 
 group("Playoff Picture: the tab");
 const ppTab = await page.evaluate(() => ({
@@ -2187,12 +2257,17 @@ const ppV4 = await page.evaluate(() => {
   if (document.body.dataset.pictureReady !== "1" || !P || !L || !live || !board) return { skip: true };
   const pctf = v => v <= 0 ? "0%" : v >= 1 ? "100%" : v < 0.005 ? "<1%" : v > 0.995 ? ">99%" : `${(v * 100).toFixed(0)}%`;
   const N = live.teams.length, PT = P.rules.playoffTeams, B = P.rules.byes;
-  // Today's seeding, worked out here from scratch: rank on wins then points for,
-  // division leaders first in rank order, then everyone else in rank order.
-  const rank = live.teams.map((_, i) => i).sort((a, b) => live.W0[b] - live.W0[a] || live.PF0[b] - live.PF0[a]);
-  const champs = [...new Set(live.teams.map(t => t.div))].map(d => rank.find(i => live.teams[i].div === d));
-  champs.sort((a, b) => rank.indexOf(a) - rank.indexOf(b));
-  const expect = [...champs, ...rank.filter(i => !champs.includes(i))].map(i => String(live.teams[i].rid));
+  // Today's seeding, worked out here from the raw records and the shared rule
+  // (DFFLTiebreak.tieOrder: wins; two level: head to head, then division record
+  // if they share a division, then points for; three or more: if all share one
+  // division, combined head to head among them, then division record, then
+  // points for — otherwise straight to points for), not
+  // read off the board: each division's winner is the top of its own division,
+  // the winners are ordered among themselves, then everyone else in league order.
+  const TB = window.DFFLTiebreak, all = live.teams.map((_, i) => i), divOf = i => live.teams[i].div;
+  const ord = list => TB.tieOrder(list, live.W0, live.PF0, live.H2H0, divOf, all);
+  const champs = ord([...new Set(all.map(divOf))].map(d => ord(all.filter(i => divOf(i) === d))[0]));
+  const expect = [...champs, ...ord(all.filter(i => !champs.includes(i)))].map(i => String(live.teams[i].rid));
   const idx = new Map(P.rids.map((rid, i) => [String(rid), i]));
   const listRows = [...board.querySelectorAll(".pp-seeds .pp-li, .pp-elim .pp-li")];
   const bySeed = listRows.slice().sort((a, b) => a.dataset.seed - b.dataset.seed);
@@ -2250,7 +2325,7 @@ if (ppV4.skip) {
     JSON.stringify(ppV4.heroSeeds) === JSON.stringify(Array.from({ length: ppV4.B }, (_, k) => k + 1))
     && JSON.stringify(ppV4.heroRids) === JSON.stringify(ppV4.expectTop), `${ppV4.heroSeeds} / ${ppV4.heroRids}`);
   check("v4: one list row per team, seeds 1..N shown in order", ppV4.rows === ppV4.N && ppV4.seedsShown, `${ppV4.rows} rows`);
-  check("v4: the list order is today's seeding (division leaders, then records, ties on points for)",
+  check("v4: the list order is today's seeding (division winners first, then the league tiebreak: head to head, division record for a same-division pair, points for; 3+ level all in one division: combined head to head, division record, points for; 3+ level across divisions: points for)",
     JSON.stringify(ppV4.order) === JSON.stringify(ppV4.expect) && ppV4.sameAsPicture && ppV4.sectionsAscend, `${ppV4.order} vs ${ppV4.expect}`);
   check("v4: every Bye % is the sim's seed-1 + seed-2 share, exactly", ppV4.badBye.length === 0 && ppV4.checked >= ppV4.N, ppV4.badBye.join(","));
   check("v4: every Playoff % is the Odds tab's number", ppV4.badPo.length === 0, ppV4.badPo.join(","));
@@ -2554,6 +2629,298 @@ check("every game this week gets a what-if", ppEng.games > 0 && ppEng.whatIfN ==
 check("forced runs use the requested simulation count", ppEng.forcedSims);
 check("winning this week is never worth less than losing it", ppEng.whatIfOk && ppEng.forcedWinner, `worst ${ppEng.worst}`);
 
+group("Standings tiebreak: wins, head to head (two-way), points for");
+const tb = await page.evaluate(() => {
+  const D = window.__DFFL;
+  // 0 and 1 tied on wins; 1 has more points, 0 won the meeting.
+  const H = [[0, 1, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]];
+  const two = D.tieOrder([0, 1, 2, 3], [8, 8, 5, 3], [1300, 1600, 1500, 1000], H);
+  // Split series 1-1: back to points.
+  const H2 = [[0, 1, 0, 0], [1, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]];
+  const split = D.tieOrder([0, 1, 2, 3], [8, 8, 5, 3], [1300, 1600, 1500, 1000], H2);
+  // Three-way tie, no divisions (so not all in one): straight to points for,
+  // though combined head to head (0 2-0, 1 1-1, 2 0-2) says the reverse.
+  const H3 = [[0, 1, 1], [0, 0, 1], [0, 0, 0]];
+  const three = D.tieOrder([0, 1, 2], [7, 7, 7], [1000, 1200, 1100], H3);
+  // The same three all in one division: combined head to head beats the points order.
+  const threeSame = D.tieOrder([0, 1, 2], [7, 7, 7], [1000, 1200, 1100], H3, () => 1);
+  // Division: 0 and 1 tie inside div 1 while 4 (div 2) is on the same wins —
+  // a three-way league tie, but two-way in the division, so head to head names the winner.
+  const W = [9, 9, 4, 3, 9, 2], PF = [1300, 1600, 1100, 1000, 1700, 900];
+  const Hd = Array.from({ length: 6 }, () => new Array(6).fill(0)); Hd[0][1] = 1;
+  const ord = l => D.tieOrder(l, W, PF, Hd), rank = ord([0, 1, 2, 3, 4, 5]);
+  const f = D.seedField(rank, i => (i < 4 ? 1 : 2), 3, ord);
+  return { two, split, three, threeSame, champs: f.champs, seeds: f.seeds };
+});
+check("a two-way tie goes to head to head over points", tb.two.join() === "0,1,2,3", tb.two.join());
+check("a split series falls back to points for", tb.split.join() === "1,0,2,3", tb.split.join());
+check("a three-way tie not all in one division goes straight to points for", tb.three.join() === "1,2,0", tb.three.join());
+check("a three-way tie all in one division goes to combined head to head first", tb.threeSame.join() === "0,1,2", tb.threeSame.join());
+check("a division tie is sized inside the division", tb.champs.includes(0) && !tb.champs.includes(1), JSON.stringify(tb));
+
+group("Final tiebreak rule: division record for ANY two same-division teams, everywhere");
+const tb2 = await page.evaluate(() => {
+  const D = window.__DFFL, TB = window.DFFLTiebreak;
+  // Divisions: 0,1,2 = div 1; 3,4,5 = div 2. 3 and 0 win the divisions, 4 is the
+  // first wild card, 1 and 2 tie for the LAST wild card (not a division lead).
+  // Their series is 1-1; 1 also beat 0 while 2 lost to 0, so 1's division
+  // record (2-1) beats 2's (1-2) — and 2 has MORE points for.
+  const N = 6, div = [1, 1, 1, 2, 2, 2], divOf = i => div[i];
+  const W = [9, 6, 6, 10, 8, 3], PF = [1500, 1200, 1400, 1600, 1450, 1000];
+  const H = Array.from({ length: N }, () => new Array(N).fill(0));
+  H[1][2] = 1; H[2][1] = 1; H[1][0] = 1; H[0][2] = 1;
+  const ord = l => D.tieOrder(l, W, PF, H, divOf);
+  const rank = ord([0, 1, 2, 3, 4, 5]);
+  const f = D.seedField(rank, divOf, 4, ord);
+  const flat = new Float64Array(N * N); for (let a = 0; a < N; a++) for (let b = 0; b < N; b++) flat[a * N + b] = H[a][b];
+  const seeder = D.makePathSeeder(N, div, 4, 2);
+  const inSet = new Uint8Array(N), bye = new Uint8Array(N), top = new Uint8Array(N);
+  seeder([0, 1, 2, 3, 4, 5].sort((a, b) => PF[b] - PF[a]), Float64Array.from(W), flat, inSet, bye, top);
+  // Cross-division pair 1 (div 1) and 4 (div 2) level: head to head, then points — never division record.
+  const W2 = [9, 7, 2, 10, 7, 3];
+  const Hx = Array.from({ length: N }, () => new Array(N).fill(0)); Hx[4][1] = 1; Hx[1][0] = 2;   // 4 beat 1; 1 has the better division record
+  const crossH2H = D.tieOrder([1, 4], W2, [1000, 1700, 0, 0, 900, 0], Hx, divOf);
+  const Hy = Array.from({ length: N }, () => new Array(N).fill(0)); Hy[1][0] = 2;                 // never met: points, despite 1's division record
+  const crossPF = D.tieOrder([1, 4], W2, [0, 900, 0, 0, 1700, 0], Hy, divOf);
+  // Three level (mixed divisions): straight to points for (2 1300, 4 1200, 1 1100), though
+  // combined head to head (1 2-0, 4 none = .500, 2 0-2) would say 1, 4, 2.
+  const Hz = Array.from({ length: N }, () => new Array(N).fill(0)); Hz[1][2] = 2; Hz[1][0] = 1;
+  const three = D.tieOrder([1, 2, 4], [0, 6, 6, 0, 6, 0], [0, 1100, 1300, 0, 1200, 0], Hz, divOf);
+  // The shared module agrees with the page, and the old rule would have said otherwise.
+  const shared = TB.tieOrder([1, 2], W, PF, H, divOf).join();
+  return { rank, seeds: f.seeds, wildPair: f.rest.slice(0, 2), inSet: [...inSet], top: [...top], crossH2H, crossPF, three, shared,
+    worker: D.pictureWorkerSource().includes("const DFFLTiebreak = { tieOrder:") };
+});
+check("two same-division teams tied for a WILD CARD, series even: division record beats points for (tieOrder)",
+  tb2.rank.indexOf(1) < tb2.rank.indexOf(2) && tb2.shared === "1,2", JSON.stringify(tb2));
+check("…and seedField seeds the better division record, not the higher points", tb2.seeds.includes(1) && !tb2.seeds.includes(2), JSON.stringify(tb2.seeds));
+check("…and the path seeder agrees (in set and top-two set)", tb2.inSet[1] === 1 && tb2.inSet[2] === 0 && tb2.seeds.every(i => tb2.inSet[i] === 1)
+  && tb2.top[3] === 1 && tb2.top[0] === 1 && tb2.top.reduce((a, b) => a + b, 0) === 2, JSON.stringify(tb2));
+check("a two-team cross-division tie goes head to head, then points for (no division record)",
+  tb2.crossH2H.join() === "4,1" && tb2.crossPF.join() === "4,1", JSON.stringify([tb2.crossH2H, tb2.crossPF]));
+check("a three-team cross-division tie goes straight to points for (no combined head to head)", tb2.three.join() === "2,4,1", tb2.three.join());
+check("the picture worker gets the same shared tieOrder", tb2.worker);
+
+// Synthetic multi-team ties, each run through the page's tieOrder, the shared
+// module in the page, the path seeder's ordering (as a one-division /
+// whole-league seeding) and — in the writers group — node's DFFLTiebreak.
+// games: [winner, loser] pairs; div per team; want = expected order.
+const TB_CASES = [
+  { name: "(a) 3 tied, same division: combined head to head separates all (points for says the reverse)",
+    N: 3, W: [5, 5, 5], PF: [100, 200, 300], div: [1, 1, 1], games: [[0, 1], [0, 2], [1, 2]], list: [0, 1, 2], want: "0,1,2" },
+  { name: "(b) 3 tied, same division, head to head a .500 cycle: division record decides",
+    N: 4, W: [5, 5, 5, 0], PF: [300, 200, 100, 0], div: [1, 1, 1, 1], games: [[0, 1], [1, 2], [2, 0], [2, 3], [1, 3], [3, 1], [3, 0]], list: [0, 1, 2], want: "2,1,0" },
+  { name: "(b2) 3 tied, same division, .500 cycle and division records level: points for",
+    N: 3, W: [5, 5, 5], PF: [100, 300, 200], div: [1, 1, 1], games: [[0, 1], [1, 2], [2, 0]], list: [0, 1, 2], want: "1,2,0" },
+  { name: "(c) 3 tied, mixed divisions: straight to points for (head to head would have put 0 first)",
+    N: 4, W: [5, 5, 5, 0], PF: [100, 300, 200, 0], div: [1, 2, 2, 2], games: [[0, 1], [0, 2], [1, 2], [2, 1], [2, 3]], list: [0, 1, 2], want: "1,2,0" },
+  { name: "(c2) 3 tied, mixed divisions: points for leaves a cross-division pair exactly level, which goes to the two-team rule — head to head, against the incoming order (combined head to head would say 2,1,0)",
+    N: 3, W: [5, 5, 5], PF: [200, 200, 100], div: [1, 2, 3], games: [[1, 0], [2, 0], [2, 1]], list: [0, 1, 2], want: "1,0,2" },
+  { name: "(c3) 3 tied, mixed divisions: points for places one and leaves a same-division pair exactly level — series split, so division record",
+    N: 4, W: [5, 5, 5, 0], PF: [200, 200, 300, 0], div: [1, 1, 2, 1], games: [[0, 1], [1, 0], [1, 3], [3, 0]], list: [0, 1, 2], want: "2,1,0" },
+  { name: "(d) 3 tied, mixed divisions, no games among them: points for",
+    N: 3, W: [5, 5, 5], PF: [100, 300, 200], div: [1, 2, 3], games: [], list: [0, 1, 2], want: "1,2,0" },
+  { name: "(e) 4 tied, same division: combined head to head splits 2+2, each pair then goes head to head",
+    N: 4, W: [5, 5, 5, 5], PF: [400, 300, 200, 100], div: [1, 1, 1, 1], games: [[0, 2], [0, 3], [1, 0], [1, 2], [3, 1], [2, 3]], list: [0, 1, 2, 3], want: "1,0,2,3" },
+  { name: "(e2) 4 tied, mixed divisions: straight to points for (combined head to head would say 1,0,2,3)",
+    N: 4, W: [5, 5, 5, 5], PF: [400, 300, 200, 100], div: [1, 2, 3, 4], games: [[0, 2], [0, 3], [1, 0], [1, 2], [3, 1], [2, 3]], list: [0, 1, 2, 3], want: "0,1,2,3" },
+  { name: "(f) 3 tied, NOT all one division, combined head to head and points for disagree: points for decides",
+    N: 3, W: [5, 5, 5], PF: [100, 200, 300], div: [1, 1, 2], games: [[0, 1], [0, 2], [1, 2]], list: [0, 1, 2], want: "2,1,0" },
+  { name: "(g) 3 tied, ALL one division, combined head to head and points for disagree: combined head to head decides",
+    N: 3, W: [5, 5, 5], PF: [100, 200, 300], div: [2, 2, 2], games: [[0, 1], [0, 2], [1, 2]], list: [0, 1, 2], want: "0,1,2" },
+];
+const tbCaseH = c => { const H = Array.from({ length: c.N }, () => new Array(c.N).fill(0)); for (const [w, l] of c.games) H[w][l]++; return H; };
+const tbCases = await page.evaluate(cases => cases.map(c => {
+  const D = window.__DFFL, TB = window.DFFLTiebreak;
+  const H = Array.from({ length: c.N }, () => new Array(c.N).fill(0)); for (const [w, l] of c.games) H[w][l]++;
+  const divOf = i => c.div[i];
+  const page = D.tieOrder(c.list, c.W, c.PF, H, divOf).join();
+  const shared = TB.tieOrder(c.list, c.W, c.PF, H, divOf).join();
+  // The path seeder, everyone in one big tie: with all but the first team in
+  // the set "playoffs" (P = list length - 1) the one left out must be the
+  // rule's last; with the top-1 set its first (when no division title splits them).
+  const flat = new Float64Array(c.N * c.N); for (let a = 0; a < c.N; a++) for (let b = 0; b < c.N; b++) flat[a * c.N + b] = H[a][b];
+  const pfOrd = [...Array(c.N).keys()].sort((a, b) => c.PF[b] - c.PF[a]);
+  let seeder = null;
+  if (new Set(c.div).size === 1 && c.list.length === c.N) {
+    const inS = new Uint8Array(c.N), by = new Uint8Array(c.N), top = new Uint8Array(c.N);
+    D.makePathSeeder(c.N, c.div, c.N - 1, 1)(pfOrd, Float64Array.from(c.W), flat, inS, by, top);
+    const want = c.want.split(",").map(Number);
+    seeder = !inS[want[want.length - 1]] && !!top[want[0]];
+  }
+  return { page, shared, seeder };
+}), TB_CASES);
+TB_CASES.forEach((c, k) => {
+  const r = tbCases[k];
+  check(`tiebreak ${c.name}`, r.page === c.want && r.shared === c.want && r.seeder !== false, `${JSON.stringify(r)} want ${c.want}`);
+});
+// Random outcomes: the fast path seeder and tieOrder + seedField agree on every seed, the bye seeds and the bowl byes.
+const seederAgree = await page.evaluate(() => {
+  const D = window.__DFFL;
+  let seed = 7, bad = 0, trials = 0, divTies = 0;
+  const rnd = n => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return (seed >>> 16) % n; };
+  for (let t = 0; t < 1500; t++) {
+    const N = 12, div = Array.from({ length: N }, (_, i) => 1 + (i % 3)), P = 6, B = 2;
+    const W = Array.from({ length: N }, () => 3 + rnd(5)), PF = Array.from({ length: N }, (_, i) => 1000 + rnd(400) + i / 100);   // distinct points: no exact-PF ties
+    const H = new Float64Array(N * N);
+    for (let g = 0; g < 30; g++) { const a = rnd(N); let b = rnd(N - 1); if (b >= a) b++; H[a * N + b]++; }
+    const ord = l => D.tieOrder(l, W, PF, H, i => div[i]);
+    const rank = ord([...Array(N).keys()]), f = D.seedField(rank, i => div[i], P, ord);
+    const inS = new Uint8Array(N), by = new Uint8Array(N), top = new Uint8Array(N);
+    D.makePathSeeder(N, div, P, B)([...Array(N).keys()].sort((a, b) => PF[b] - PF[a]), Float64Array.from(W), H, inS, by, top);
+    const bowl = f.rest.slice(f.wilds);
+    trials++;
+    for (let a = 0; a < N; a++) for (let b = a + 1; b < N; b++) if (W[a] === W[b] && div[a] === div[b] && H[a * N + b] === H[b * N + a]) divTies++;
+    if (![...Array(N).keys()].every(i => !!inS[i] === f.seeds.includes(i) && !!top[i] === f.seeds.slice(0, B).includes(i)
+      && !!by[i] === (bowl.length >= 4 && bowl.slice(-2).includes(i)))) bad++;
+  }
+  return { bad, trials, divTies };
+});
+check("the path seeder matches tieOrder + seedField on random outcomes (seeds, byes, bowl byes)",
+  seederAgree.bad === 0 && seederAgree.divTies > 100, JSON.stringify(seederAgree));
+
+group("Tiebreak: the data writers share the rule (tiebreak.js)");
+{
+  const fs = await import("node:fs");
+  await import("./tiebreak.js");
+  const { rankStandings } = globalThis.DFFLTiebreak;
+  const { foldWeekIntoStandings } = await import("./week-final.mjs");
+  const row = (id, w, l, pf, division) => ({ roster_id: id, wins: w, losses: l, ties: 0, points_for: pf, ...(division ? { division } : {}) });
+  const ids = rows => rows.map(r => r.roster_id).join();
+  // H2H decides a two-way tie (cross-division): 2 beat 1 though 1 has more points.
+  const h2h = rankStandings([row(1, 8, 3, 1500, 1), row(2, 8, 3, 1400, 2), row(3, 5, 6, 1600, 1)], [{ a: 1, b: 2, a_pts: 90, b_pts: 100 }]);
+  // Same division, series split: division record (3's 2-1 vs 4's 1-2) over points.
+  const divGames = [{ a: 3, b: 4, a_pts: 100, b_pts: 90 }, { a: 4, b: 3, a_pts: 100, b_pts: 90 }, { a: 3, b: 5, a_pts: 100, b_pts: 90 }, { a: 5, b: 4, a_pts: 100, b_pts: 90 }];
+  const sameDiv = rankStandings([row(3, 6, 5, 1200, 7), row(4, 6, 5, 1300, 7), row(5, 9, 2, 1400, 7)], divGames);
+  // Three level (1 and 3 div 1, 2 div 2), so not all in one division: straight to points for —
+  // 2 (1300), 3 (1200), 1 (1100) — though combined head to head (1 is 2-0) would put 1 first.
+  const three = rankStandings([row(1, 7, 4, 1100, 1), row(2, 7, 4, 1300, 2), row(3, 7, 4, 1200, 1)], [{ a: 1, b: 2, a_pts: 120, b_pts: 100 }, { a: 1, b: 3, a_pts: 120, b_pts: 100 }]);
+  // No divisions: H2H then PF; the division step is skipped (3 would win it, but nobody has a division).
+  const noDiv = rankStandings([row(3, 6, 5, 1200), row(4, 6, 5, 1300), row(5, 9, 2, 1400)], divGames);
+  const noDivH2H = rankStandings([row(1, 8, 3, 1500), row(2, 8, 3, 1400)], [{ a: 1, b: 2, a_pts: 90, b_pts: 100 }]);
+  check("rankStandings: head to head decides a two-way tie", ids(h2h) === "2,1,3", ids(h2h));
+  check("rankStandings: division record decides a same-division pair level on H2H", ids(sameDiv) === "5,3,4", ids(sameDiv));
+  check("rankStandings: a three-way cross-division tie goes straight to points for", ids(three) === "2,3,1", ids(three));
+  // Node-side unit test of the shared tieOrder (the module the writers import), on the synthetic cases.
+  {
+    const { tieOrder, RULE_TEXT } = globalThis.DFFLTiebreak;
+    const bad = TB_CASES.filter(c => tieOrder(c.list, c.W, c.PF, tbCaseH(c), i => c.div[i]).join() !== c.want)
+      .map(c => `${c.name}: ${tieOrder(c.list, c.W, c.PF, tbCaseH(c), i => c.div[i]).join()} want ${c.want}`);
+    // Same answers with a flat N×N head-to-head array and with a function.
+    const flatBad = TB_CASES.filter(c => {
+      const H = tbCaseH(c), flat = H.flat(), fn = (a, b) => H[a][b];
+      return tieOrder(c.list, c.W, c.PF, flat, i => c.div[i]).join() !== c.want || tieOrder(c.list, c.W, c.PF, fn, i => c.div[i]).join() !== c.want;
+    }).map(c => c.name);
+    // A trace records each step: (e) is head to head on all four, then head to head on each pair.
+    const e = TB_CASES.find(c => c.name.startsWith("(e)")), tr = [];
+    tieOrder(e.list, e.W, e.PF, tbCaseH(e), i => e.div[i], null, tr);
+    const steps = tr.map(t => `${t.step}:${t.teams.length}${t.level ? "=" : ""}`).join(" ");
+    // (c2): points for on all three (no combined head to head), then the exactly-level pair restarts on head to head.
+    const c2 = TB_CASES.find(x => x.name.startsWith("(c2)")), tr2 = [];
+    tieOrder(c2.list, c2.W, c2.PF, tbCaseH(c2), i => c2.div[i], null, tr2);
+    const steps2 = tr2.map(t => `${t.step}:${t.teams.length}${t.level ? "=" : ""}`).join(" ");
+    // rankStandings on (c): rows with divisions + games give the same order.
+    const c = TB_CASES.find(x => x.name.startsWith("(c)"));
+    const rs = rankStandings(c.list.map(i => ({ roster_id: i + 1, wins: c.W[i], losses: 0, ties: 0, points_for: c.PF[i], division: c.div[i] }))
+      .concat([{ roster_id: 4, wins: 0, losses: 5, ties: 0, points_for: 0, division: 2 }]),
+      c.games.map(([w, l]) => ({ a: w + 1, b: l + 1, a_pts: 100, b_pts: 90 }))).map(r => r.roster_id - 1).filter(i => i < 3).join();
+    check("node: DFFLTiebreak.tieOrder passes every synthetic multi-team case", !bad.length, bad.join("; "));
+    check("node: tieOrder gives the same order for row, flat and function head to head", !flatBad.length, flatBad.join("; "));
+    check("node: tieOrder's trace shows the 2+2 split re-run from the start on each pair", steps === "h2h:4 h2h:2 h2h:2", steps);
+    check("node: a cross-division 3-way trace is points for only, then the level pair's head to head", steps2 === "pf:3 h2h:2", steps2);
+    check("node: rankStandings applies the same rule (case c)", rs === c.want, rs);
+    check("node: RULE_TEXT states combined head to head only if all share a division, otherwise points for, and the restart",
+      /if all share a division, combined head to head/.test(RULE_TEXT) && /otherwise straight to points for/.test(RULE_TEXT) && /starts the rule over/.test(RULE_TEXT), RULE_TEXT);
+  }
+  check("rankStandings: missing divisions → head to head, then points for", ids(noDiv) === "5,4,3" && ids(noDivH2H) === "2,1", `${ids(noDiv)} ${ids(noDivH2H)}`);
+  // foldWeekIntoStandings: week 3 folded in, then ordered on the league rule.
+  const side = (rid, points) => ({ roster_id: rid, points });
+  const behind = [row(1, 1, 1, 200, 1), row(2, 1, 1, 210, 1), row(3, 2, 0, 230, 2), row(4, 0, 2, 180, 2)];
+  const wk3 = [{ sides: [side(1, 120), side(4, 90)] }, { sides: [side(2, 80), side(3, 100)] }];
+  const earlier = [{ a: 1, b: 2, a_pts: 110, b_pts: 100 }, { a: 2, b: 1, a_pts: 111, b_pts: 90 }, { a: 1, b: 3, a_pts: 90, b_pts: 115 }, { a: 2, b: 4, a_pts: 99, b_pts: 90 }];
+  const plain = foldWeekIntoStandings({ standings: behind, games: wk3, week: 3 });
+  const ruled = foldWeekIntoStandings({ standings: behind, games: wk3, week: 3, h2hGames: earlier, divisionOf: rid => (rid <= 2 ? 1 : 2) });
+  // After week 3: 3 is 3-0, 1 is 2-1, 2 is 1-2, 4 is 0-3 — no ties, so both orders agree.
+  check("foldWeekIntoStandings without h2hGames keeps wins, then points for", plain.folded && ids(plain.standings) === "3,1,2,4", ids(plain.standings));
+  const tie = foldWeekIntoStandings({ standings: [row(1, 1, 1, 300, 1), row(2, 1, 1, 200, 1), row(3, 0, 2, 100, 2), row(4, 2, 0, 50, 2)],
+    games: [{ sides: [side(1, 100), side(3, 110)] }, { sides: [side(2, 100), side(4, 90)] }], week: 3,
+    h2hGames: [{ a: 1, b: 2, a_pts: 100, b_pts: 90 }, { a: 2, b: 1, a_pts: 100, b_pts: 90 }, { a: 2, b: 3, a_pts: 100, b_pts: 90 }, { a: 4, b: 1, a_pts: 100, b_pts: 90 }],
+    divisionOf: rid => (rid <= 2 ? 1 : 2) });
+  // After week 3: 2 and 4 are 2-1 (different divisions) and 2 beat 4 this week → 2 first; 1 and 3 are 1-2 and
+  // 3 beat 1 this week → 3 ahead of 1 despite 210 points to 400 (this week's game counts as head to head).
+  check("foldWeekIntoStandings with h2hGames ranks on the league rule", ruled.folded && ids(ruled.standings) === "3,1,2,4" && tie.folded && ids(tie.standings) === "2,4,3,1", `${ids(ruled.standings)} ${ids(tie.standings)}`);
+  const sameDivFold = foldWeekIntoStandings({ standings: [row(1, 1, 1, 300, 1), row(2, 1, 1, 200, 1), row(3, 0, 2, 100, 2), row(4, 0, 2, 50, 2)],
+    games: [{ sides: [side(1, 100), side(3, 90)] }, { sides: [side(2, 100), side(4, 90)] }], week: 3,
+    h2hGames: [{ a: 1, b: 2, a_pts: 100, b_pts: 90 }, { a: 2, b: 1, a_pts: 100, b_pts: 90 }, { a: 2, b: 3, a_pts: 100, b_pts: 90 }, { a: 4, b: 1, a_pts: 100, b_pts: 90 }],
+    divisionOf: rid => (rid <= 2 ? 1 : 2) });
+  // 1 and 2 both 2-1, same division, series 1-1, division record 1-1 each → points: 1 (400) over 2 (300).
+  check("foldWeekIntoStandings: same-division pair with an even series and level division record falls to points", sameDivFold.folded && ids(sameDivFold.standings).startsWith("1,2"), ids(sameDivFold.standings));
+  const src = f => fs.readFileSync(join(ROOT, f), "utf8");
+  for (const f of ["build-week.mjs", "build-pulse.mjs", "chat-worker/src/tools.js"]) {
+    const t = src(f);
+    check(`${f} imports the shared tiebreak.js and ranks with rankStandings`, /import\s+"(\.\/|\.\.\/\.\.\/)tiebreak\.js"/.test(t) && /rankStandings\(/.test(t)
+      && !/standings[^\n]*\.sort\(\(a, b\) => b\.wins - a\.wins \|\| b\.points_for - a\.points_for\)/.test(t), f);
+  }
+  check("build-week.mjs passes the season's games to foldWeekIntoStandings", /h2hGames:\s*regGamesThrough\(target - 1\)/.test(src("build-week.mjs")));
+  check("chat-worker's ../../tiebreak.js resolves to the repo's tiebreak.js", fs.existsSync(join(ROOT, "chat-worker/src", "../../tiebreak.js")));
+}
+
+group("Standings and Tiebreakers tabs");
+await page.evaluate(() => show("standings"));
+await page.waitForFunction(() => document.body.dataset.standingsReady, null, { timeout: 60000 });
+const stTab = await page.evaluate(() => {
+  const S = window.__STANDINGS, D = window.__DFFL;
+  const tables = document.querySelectorAll('#standingsHost table').length;
+  // Same order the simulator seeds by: rebuild it independently from the raw games.
+  const season = D.DB.seasons[0], rids = season.rosters.map(r => r.roster_id), ix = new Map(rids.map((r, i) => [r, i]));
+  const W = rids.map(() => 0), PF = rids.map(() => 0);
+  for (const g of season.games.filter(g => !g.playoff)) { const a = ix.get(g.a.rid), b = ix.get(g.b.rid);
+    PF[a] += g.a.pts; PF[b] += g.b.pts; if (g.a.pts > g.b.pts) W[a]++; else if (g.b.pts > g.a.pts) W[b]++; else { W[a] += .5; W[b] += .5; } }
+  const H = D.h2hFrom(season.games.filter(g => !g.playoff), r => ix.get(r), rids.length);
+  // With divisions: the division-record step now applies to any two same-division teams level on wins.
+  const ord = l => D.tieOrder(l, W, PF, H, i => season.divOf.get(rids[i])), f = D.seedField(ord(rids.map((_, i) => i)), i => season.divOf.get(rids[i]), S.playoffTeams, ord);
+  return { tables, divs: S.divs.size, same: f.seeds.join() === S.field.seeds.join(), wins: S.teams.every((t, i) => t.wt === W[i]) };
+});
+check("Standings draws a table per division plus the league table", stTab.tables === stTab.divs + 1, JSON.stringify(stTab));
+check("Standings seeds match the simulator's tie rule on the raw games", stTab.same && stTab.wins, JSON.stringify(stTab));
+await page.evaluate(() => show("tiebreakers"));
+const tbTab = await page.evaluate(() => ({ rules: !!document.querySelector('#tiebreakHost .tb-rules'),
+  h2h: document.querySelectorAll('#tiebreakHost .tb-h2h').length, ties: document.querySelectorAll('#tiebreakHost .tb-tie, #tiebreakHost .empty').length,
+  ruleText: (document.querySelector('#tiebreakHost .tb-rules') || {}).textContent || "",
+  // Every multi-team tie shown opens with exactly one path: all in one division → combined head to head;
+  // otherwise → straight to points for. Never the old "skips head to head".
+  multiOk: [...document.querySelectorAll('#tiebreakHost .tb-tie .tb-why')].every(w => {
+    const t = w.textContent;
+    if (!/-way tie/.test(t)) return true;
+    const same = /-way tie\. Combined head to head/.test(t), cross = /-way tie, not all in one division, so it goes to points for/.test(t);
+    return same !== cross;
+  }),
+  // tieReason on synthetic ties (real team names): the wording follows the division question.
+  reason: (() => {
+    const D = window.__DFFL, R = window.__STANDINGS;
+    const mk = (div, H, PF) => ({ teams: div.map((d, k) => ({ uid: R.teams[k].uid, div: d, dw: 0, dl: 0, dt: 0 })),
+      H, Wt: div.map(() => 5), PF, meetLeft: () => [] });
+    const H3 = [[0, 1, 1], [0, 0, 1], [0, 0, 0]];
+    const cross = D.tieReason(mk([1, 1, 2], H3, [100, 200, 300]), [0, 1, 2]);
+    const same = D.tieReason(mk([1, 1, 1], H3, [100, 200, 300]), [0, 1, 2]);
+    const pair = D.tieReason(mk([1, 2, 3], [[0, 0, 0], [1, 0, 0], [1, 1, 0]], [200, 200, 100]), [0, 1, 2]);
+    return { cross, same, pair };
+  })() }));
+check("tie note: a 3-way tie not all in one division says it goes to points for (no combined head to head), labelled Points for",
+  /^A 3-way tie, not all in one division, so it goes to points for: /.test(tbTab.reason.cross.text) && !/combined/i.test(tbTab.reason.cross.text)
+  && tbTab.reason.cross.how === "Points for", JSON.stringify(tbTab.reason.cross));
+check("tie note: a 3-way tie all in one division still leads with combined head to head",
+  /^A 3-way tie\. Combined head to head/.test(tbTab.reason.same.text) && tbTab.reason.same.how === "Head to head", JSON.stringify(tbTab.reason.same));
+check("tie note: points for leaving a pair exactly level hands the pair to head to head",
+  /not all in one division, so it goes to points for/.test(tbTab.reason.pair.text) && / Between .+ and .+: head to head: /.test(tbTab.reason.pair.text)
+  && tbTab.reason.pair.how === "Points for → Head to head", JSON.stringify(tbTab.reason.pair));
+check("Tiebreakers shows the rule, the ties (or none), and a head-to-head grid per division", tbTab.rules && tbTab.h2h >= 1 && tbTab.ties >= 1, JSON.stringify({ ...tbTab, ruleText: undefined }));
+check("Tiebreakers states the rule: combined head to head only for 3+ all in one division, otherwise straight to points for, restart for those still level",
+  /Three or more tied, all in the same division: combined head to head/i.test(tbTab.ruleText)
+  && /Three or more tied, not all in the same division: straight to points for/i.test(tbTab.ruleText) && /starts the rule over/i.test(tbTab.ruleText)
+  && !/Head to head is skipped/.test(tbTab.ruleText) && tbTab.multiOk, tbTab.ruleText.slice(0, 300));
+await page.evaluate(() => show("home"));
+
 group("Playoff Picture: exact clinch and elimination");
 const ppClinch = await page.evaluate(() => {
   const D = window.__DFFL;
@@ -2833,42 +3200,920 @@ check("magic: 2025 at week 13 no eliminated team has a certificate",
 check("magic: 2025 final standings — exactly the six seeded teams are clinched, the rest need help",
   MG.m14 && MG.m14.filter(m => m === 0).length === MG.seeds14.length && MG.seeds14.every(i => MG.m14[i] === 0)
     && MG.m14.every(m => m === 0 || m === null), JSON.stringify({ m: MG.m14, seeds: MG.seeds14 }));
-// The live board: every chip is the exact table's number, and a zero is a clinch.
-const mgLive = await page.evaluate(() => {
-  const P = window.__PICTURE, host = document.querySelector("#pictureHost .ppv");
-  if (document.body.dataset.pictureReady !== "1" || !P || !host) return { skip: true };
-  const byRid = new Map(P.clinch.map(c => [String(c.rid), c]));
-  let n = 0, ok = true;
-  for (const li of host.querySelectorAll(".pp-li[data-rid], .pp-hero[data-rid]")) {
-    const c = byRid.get(li.dataset.rid), chip = li.querySelector(".pp-mg");
-    const want = !c || c.clinchedPlayoff || c.eliminated ? null
-      : c.magic == null ? (c.magicExact === false ? "unknown" : "help")
-      : c.magicExact ? String(c.magic) : `<=${c.magic}`;
-    const got = chip ? chip.dataset.magic : null;
-    if (got) n++;
-    if (got !== want) ok = false;
+// The live board's Magic chips. The chip is "wins needed": the fewest k such that
+// winning ANY k of a team's own remaining games (losing the rest) guarantees the
+// playoff spot however every other game goes — wins, losses or ties. The
+// toilet-bowl chip mirrors it: the fewest k such that losing ANY k (winning the
+// rest) means the team can't make the field however everything else goes.
+// Ties on wins count against the team for the playoff chip and for it on the bowl
+// chip, except between two teams with nothing left, split on actual points.
+// Both are recomputed here from the very inputs the page fed its magic table,
+// by a different method from the page's search: for each own-result vector, a
+// set of rivals can all finish ahead (or all stay behind) iff a Hall condition
+// holds on the games among the others — checked over every subset, so exact,
+// ties included. The solver itself is first held to a brute force over every
+// win/loss/tie outcome on random small leagues.
+function ownMagicExact({ teams, remaining, playoffTeams }) {
+  const N = teams.length, div = teams.map(t => t.div);
+  const slots = playoffTeams - new Set(div).size;
+  const left = new Array(N).fill(0);
+  for (const [a, b] of remaining) { left[a]++; left[b]++; }
+  const W2 = teams.map(t => Math.round(t.w * 2));
+  const pop = x => { let c = 0; while (x) { x &= x - 1; c++; } return c; };
+  return teams.map((t, i) => {
+    const others = [...Array(N).keys()].filter(j => j !== i), M = others.length, S = 1 << M;
+    const bit = new Map(others.map((j, k) => [j, k]));
+    const own = remaining.filter(([a, b]) => a === i || b === i);
+    const gm = remaining.filter(([a, b]) => a !== i && b !== i).map(([a, b]) => [1 << bit.get(a), 1 << bit.get(b)]);
+    const touch = new Int32Array(S), inside = new Int32Array(S), makes = new Uint8Array(S);
+    for (let U = 0; U < S; U++) {
+      for (const [x, y] of gm) { if ((x | y) & U) touch[U]++; if ((x & U) && (y & U)) inside[U]++; }
+      // i makes the field with exactly the teams in U ahead of it: it wins its
+      // division (no division-mate ahead) or fewer than `slots` non-leaders are.
+      let champ = true; const ds = new Set();
+      for (let k = 0; k < M; k++) if (U >> k & 1) { ds.add(div[others[k]]); if (div[others[k]] === div[i]) champ = false; }
+      makes[U] = champ || pop(U) - ds.size < slots ? 1 : 0;
+    }
+    const sumOver = vals => { const s = new Float64Array(S); for (let U = 1; U < S; U++) { const k = 31 - Math.clz32(U & -U); s[U] = s[U & (U - 1)] + vals[k]; } return s; };
+    // Hall over every subset: good[U] = cond(U) and good for every U minus one team.
+    const hall = cond => { const g = new Uint8Array(S); g[0] = 1;
+      for (let U = 1; U < S; U++) { let ok = cond(U); for (let r = U; ok && r; r &= r - 1) ok = g[U & ~(r & -r)] === 1; g[U] = ok ? 1 : 0; }
+      return g; };
+    const result = winMask => {   // bit m of winMask: i wins own game m
+      const base = W2.slice();
+      own.forEach(([a, b], m) => { if (winMask >> m & 1) base[i] += 2; else base[a === i ? b : a] += 2; });
+      const F = base[i], done = j => !left[i] && !left[j];
+      // Playoff: can the others push a set T ahead with !makes(T)? need_j half-wins each.
+      const need = others.map(j => Math.max(0, (done(j) && teams[i].pf > teams[j].pf ? F + 1 : F) - base[j]));
+      const needS = sumOver(need), canPush = hall(U => needS[U] <= 2 * touch[U]);
+      let beaten = false;
+      for (let T = 0; T < S && !beaten; T++) if (!makes[T] && canPush[T]) beaten = true;
+      // Bowl: can everything else go so that only a set A is ahead with makes(A)?
+      // Teams outside A take at most cap_j half-wins; games touching A drain into A.
+      const cap = others.map(j => (done(j) && teams[j].pf > teams[i].pf ? F : F + 1) - 1 - base[j]);
+      const capS = sumOver(cap), canHold = hall(U => { for (let r = U; r; r &= r - 1) if (cap[31 - Math.clz32(r & -r)] < 0) return false; return 2 * inside[U] <= capS[U]; });
+      let gets = false;
+      for (let A = 0; A < S && !gets; A++) if (makes[A] && canHold[(S - 1) & ~A]) gets = true;
+      return { safe: !beaten, gets };
+    };
+    const G = own.length, byMask = [];
+    for (let m = 0; m < 1 << G; m++) byMask[m] = result(m);
+    let wins = null, losses = null;
+    for (let k = 0; k <= G && wins === null; k++) if (byMask.every((r, m) => pop(m) !== k || r.safe)) wins = k;
+    for (let k = 0; k <= G && losses === null; k++) if (byMask.every((r, m) => G - pop(m) !== k || !r.gets)) losses = k;
+    return { rid: t.rid, wins, losses };
+  });
+}
+// The definition, by brute force over every win/loss/tie of every other game.
+function ownMagicBrute({ teams, remaining, playoffTeams }) {
+  const N = teams.length, div = teams.map(t => t.div), slots = playoffTeams - new Set(div).size;
+  const left = new Array(N).fill(0);
+  for (const [a, b] of remaining) { left[a]++; left[b]++; }
+  const W2 = teams.map(t => Math.round(t.w * 2));
+  const fieldWith = (i, aheadOf) => { let n = 0, champ = true; const ds = new Set();
+    for (let j = 0; j < N; j++) if (j !== i && aheadOf(j)) { n++; ds.add(div[j]); if (div[j] === div[i]) champ = false; }
+    return champ || n - ds.size < slots; };
+  return teams.map((t, i) => {
+    const own = remaining.filter(([a, b]) => a === i || b === i), rest = remaining.filter(([a, b]) => a !== i && b !== i);
+    const G = own.length, safe = [], gets = [];
+    for (let m = 0; m < 1 << G; m++) {
+      safe[m] = true; gets[m] = false;
+      for (let o = 0; o < 3 ** rest.length; o++) {
+        const W = W2.slice();
+        own.forEach(([a, b], g) => { if (m >> g & 1) W[i] += 2; else W[a === i ? b : a] += 2; });
+        let x = o;
+        for (const [a, b] of rest) { const r = x % 3; x = (x - r) / 3; if (r === 0) W[a] += 2; else if (r === 1) W[b] += 2; else { W[a]++; W[b]++; } }
+        const done = j => !left[i] && !left[j], F = W[i];
+        if (!fieldWith(i, j => W[j] > F || (W[j] === F && !(done(j) && teams[i].pf > teams[j].pf)))) safe[m] = false;
+        if (fieldWith(i, j => W[j] > F || (W[j] === F && done(j) && teams[j].pf > teams[i].pf))) gets[m] = true;
+      }
+    }
+    const pop = x => x.toString(2).replace(/0/g, "").length;
+    let wins = null, losses = null;
+    for (let k = 0; k <= G && wins === null; k++) if (safe.every((s, m) => pop(m) !== k || s)) wins = k;
+    for (let k = 0; k <= G && losses === null; k++) if (gets.every((g, m) => G - pop(m) !== k || !g)) losses = k;
+    return { rid: t.rid, wins, losses };
+  });
+}
+const mgSelf = (() => {
+  let seed = 20261127;
+  const rnd = n => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return (seed >>> 16) % n; };
+  let trials = 0, agree = 0, firstBad = "", nonTrivial = 0, withTies = 0;
+  for (let t = 0; t < 250; t++) {
+    const N = 6, nDiv = 2 + rnd(2), P = nDiv + 1 + rnd(2);
+    const teams = [...Array(N).keys()].map(i => ({ rid: `r${i}`, div: i % nDiv, w: rnd(9) + (rnd(5) === 0 ? 0.5 : 0), pf: 1000 + rnd(4) * 10 }));
+    if (teams.some(x => x.w % 1)) withTies++;
+    const remaining = [];
+    const G = 3 + rnd(5);
+    for (let g = 0; g < G; g++) { const a = rnd(N); let b = rnd(N - 1); if (b >= a) b++; remaining.push([a, b]); }
+    const inp = { teams, remaining, playoffTeams: P }, x = ownMagicExact(inp), y = ownMagicBrute(inp);
+    trials++;
+    if (JSON.stringify(x) === JSON.stringify(y)) agree++; else if (!firstBad) firstBad = JSON.stringify({ inp, x, y });
+    if (x.some(r => r.wins > 0 || r.losses > 0)) nonTrivial++;
   }
+  return { trials, agree, firstBad, nonTrivial, withTies };
+})();
+check("magic: the chip solver matches a brute force over every win/loss/tie on random leagues",
+  mgSelf.agree === mgSelf.trials && mgSelf.nonTrivial > 50,
+  `${mgSelf.agree}/${mgSelf.trials}, ${mgSelf.nonTrivial} non-trivial, ${mgSelf.withTies} with past ties ${mgSelf.firstBad.slice(0, 400)}`);
+// Both boards have to be drawn before they are read.
+await page.click('#tabs button[data-tab="toilet"]');
+const mgLive = await page.evaluate(() => {
+  const P = window.__PICTURE, full = P && P.full;
+  const host = document.querySelector("#pictureHost .ppv"), bowlHost = document.querySelector("#toiletHost");
+  if (document.body.dataset.pictureReady !== "1" || !P || !full || !full.pathIn || !host || !bowlHost) return { skip: true };
+  const chips = (root, sel, key) => [...root.querySelectorAll(sel)].map(li => {
+    const c = li.querySelector(`.pp-mg[data-${key}]`);
+    return { rid: li.dataset.rid, got: c ? c.getAttribute(`data-${key}`) : null, stray: !!li.querySelector(`.pp-mg:not([data-${key}])`) };
+  });
   // The certificate list: a bound reads "≤U (at least L)", an exact number never does.
+  const byRid = new Map(P.clinch.map(c => [String(c.rid), c]));
   let certLines = 0, certOk = true;
   for (const li of host.querySelectorAll(".pp-mgc li[data-rid]")) {
     const c = byRid.get(li.dataset.rid), t = li.textContent;
     certLines++;
     if (!c || !c.cert || (c.magicExact ? /≤|at least/.test(t) : !t.includes(`≤${c.magic} (at least ${c.magicLower})`))) certOk = false;
   }
-  return { n, ok, certLines, certOk, help: !!host.querySelector(".pp-mgh"),
+  return {
+    inputs: { teams: full.pathIn.teams.map(t => ({ rid: String(t.rid), div: t.div, w: t.w, pf: t.pf })),
+      remaining: full.pathIn.remaining.map(g => [g[0], g[1]]), playoffTeams: full.rules.playoffTeams },
+    table: P.clinch.map(c => ({ rid: String(c.rid), winsNeeded: c.winsNeeded, lossesNeeded: c.lossesNeeded,
+      clinchedPlayoff: !!c.clinchedPlayoff, eliminated: !!c.eliminated })),
+    playoffChips: chips(host, ".pp-li[data-rid], .pp-hero[data-rid]", "magic"),
+    bowlChips: chips(bowlHost, ".pp-li[data-rid]", "bowl-magic"),
+    certLines, certOk, help: !!host.querySelector(".pp-mgh"),
     // Both ways: a playoff clinch on the board is exactly a magic 0 (the walk that admits ties).
     zeroIsClinch: P.clinch.every(c => (c.magic === 0) === !!c.clinchedPlayoff),
     elimHasNoNumber: P.clinch.every(c => !c.eliminated || c.magic == null) };
 });
 if (!mgLive.skip) {
-  check("live: every Magic chip on the board is the exact table's number", mgLive.ok, `${mgLive.n} chips`);
+  const exact = ownMagicExact(mgLive.inputs), exactBy = new Map(exact.map(e => [e.rid, e]));
+  const tableBy = new Map(mgLive.table.map(c => [c.rid, c]));
+  const bad = [];
+  // The table: every team's number is the exact one. The bowl walk may decline
+  // (undefined, no chip) only when it is too large to finish; a number is never wrong.
+  for (const c of mgLive.table) {
+    const e = exactBy.get(c.rid);
+    if (!e) { bad.push(`${c.rid}: not in the inputs`); continue; }
+    if (c.winsNeeded !== e.wins) bad.push(`${c.rid} winsNeeded ${c.winsNeeded} != ${e.wins}`);
+    if (c.lossesNeeded !== undefined && c.lossesNeeded !== e.losses) bad.push(`${c.rid} lossesNeeded ${c.lossesNeeded} != ${e.losses}`);
+  }
+  if (mgLive.table.length !== exact.length) bad.push(`table has ${mgLive.table.length} teams, inputs ${exact.length}`);
+  const undecidedBowl = mgLive.table.filter(c => c.lossesNeeded === undefined).length;
+  if (undecidedBowl && mgLive.inputs.remaining.length <= 12) bad.push(`${undecidedBowl} bowl numbers left undecided with only ${mgLive.inputs.remaining.length} games left`);
+  // Every chip on each board says exactly what the exact number says, and a row with no chip is one that shouldn't have one.
+  const want = (c, n, zeroShows) => !c || c.clinchedPlayoff || c.eliminated || n === undefined ? null
+    : n === null ? "help" : !zeroShows && n === 0 ? null : String(n);
+  // A null number is "Needs help" (never "Eliminated"); once the path walk has
+  // run, a points-for-only team may read "Long shot" instead (checked exactly below).
+  for (const r of mgLive.playoffChips) {
+    const c = tableBy.get(r.rid), w = want(c, exactBy.get(r.rid)?.wins, true);
+    if ((r.got !== w && !(w === "help" && r.got === "longshot")) || r.stray) bad.push(`playoff chip ${r.rid}: ${r.got} != ${w}${r.stray ? " (stray chip)" : ""}`);
+  }
+  for (const r of mgLive.bowlChips) {
+    const c = tableBy.get(r.rid), e = exactBy.get(r.rid);
+    // On the bowl board a null number reads "Can still escape", not "Needs help".
+    const w0 = want(c, c && c.lossesNeeded === undefined ? undefined : e?.losses, false), w = w0 === "help" ? "escape" : w0;
+    if (r.got !== w || r.stray) bad.push(`bowl chip ${r.rid}: ${r.got} != ${w}${r.stray ? " (stray chip)" : ""}`);
+  }
+  const nP = mgLive.playoffChips.filter(r => r.got).length, nB = mgLive.bowlChips.filter(r => r.got).length;
+  const openRows = mgLive.table.filter(c => !c.clinchedPlayoff && !c.eliminated).length;
+  if (!mgLive.playoffChips.length || !mgLive.bowlChips.length) bad.push(`board rows: ${mgLive.playoffChips.length} playoff, ${mgLive.bowlChips.length} bowl`);
+  check("live: every Magic chip on the board is the exact table's number", bad.length === 0,
+    `${nP} playoff chips, ${nB} bowl chips, ${openRows} open teams, ${mgLive.inputs.remaining.length} games left ${bad.slice(0, 6).join("; ")}`);
   check("live: the Magic help line is on the board", mgLive.help);
   check("live: each certificate line shows a bound with its proven floor, an exact number without one",
     mgLive.certOk, `${mgLive.certLines} lines`);
   check("live: a playoff clinch is exactly a magic 0, and no eliminated team carries a number", mgLive.zeroIsClinch && mgLive.elimHasNoNumber);
 }
+/* Independent brute force over every win/loss outcome: the final tiebreak rule,
+ * points for unknown (each team re-seeded with its own points first and last).
+ * res[k][i][m] = 2 yes either way, 1 only with the best points, 0 no; k = 0 playoff, 1 bye, 2 bowl bye. */
+function pathBrute({ teams, H, remaining, playoffTeams: P, byes: B }) {
+  const N = teams.length, R = remaining.length, total = 2 ** R, div = teams.map(t => t.div);
+  const res = [0, 1, 2].map(() => teams.map(() => new Uint8Array(total)));
+  const W = new Float64Array(N), Hf = new Float64Array(N * N), PF = new Float64Array(N);
+  const H0 = new Float64Array(N * N);
+  for (let a = 0; a < N; a++) for (let b = 0; b < N; b++) H0[a * N + b] = (H[a] && H[a][b]) || 0;
+  const all = [...Array(N).keys()], byDiv = [...new Set(div)].map(d => all.filter(i => div[i] === d));
+  // The shared rule itself (tiebreak.js, imported at the top), on this outcome's
+  // wins, head to head and points — so the tallies are held to the site's rule.
+  const TBN = globalThis.DFFLTiebreak, divFn = i => div[i];
+  const ord = list => TBN.tieOrder(list.slice().sort((a, b) => a - b), W, PF, Hf, divFn, all);
+  const seedOf = () => {
+    const champs = ord(byDiv.map(l => ord(l)[0]));
+    const rest = ord(all.filter(i => !champs.includes(i)));
+    const wilds = Math.max(0, P - champs.length), seeds = champs.concat(rest.slice(0, wilds)), bowl = rest.slice(wilds);
+    const o = [new Uint8Array(N), new Uint8Array(N), new Uint8Array(N)];
+    for (const i of seeds) o[0][i] = 1;
+    for (const i of seeds.slice(0, B)) o[1][i] = 1;
+    if (bowl.length >= 4) for (const i of bowl.slice(-2)) o[2][i] = 1;
+    return o;
+  };
+  for (let m = 0; m < total; m++) {
+    for (let i = 0; i < N; i++) { W[i] = teams[i].w; PF[i] = teams[i].pf; }
+    Hf.set(H0);
+    for (let g = 0; g < R; g++) { const [a, b] = remaining[g]; if ((m >> g) & 1) { W[a]++; Hf[a * N + b]++; } else { W[b]++; Hf[b * N + a]++; } }
+    const base = seedOf();
+    for (let i = 0; i < N; i++) {
+      let level = false;
+      for (let j = 0; j < N; j++) if (j !== i && W[j] === W[i]) { level = true; break; }
+      if (!level) { for (let k = 0; k < 3; k++) res[k][i][m] = base[k][i] ? 2 : 0; continue; }
+      const keep = PF[i];
+      PF[i] = Infinity; const hi = seedOf();
+      PF[i] = -Infinity; const lo = seedOf();
+      PF[i] = keep;
+      for (let k = 0; k < 3; k++) res[k][i][m] = hi[k][i] && lo[k][i] ? 2 : hi[k][i] || lo[k][i] ? 1 : 0;
+    }
+  }
+  return res;
+}
+
+group("Eliminated, Needs help and Long shot: a points-for-only team (synthetic)");
+const lsSyn = await page.evaluate(async () => {
+  const D = window.__DFFL;
+  // A, C lead the divisions; B (3 wins) and D (2) chase the one wild card. D can only
+  // draw level — D beats A while B loses to C — and they never meet: then it is points for.
+  const teams = [{ rid: 1, div: 1, w: 5, pf: 1000 }, { rid: 2, div: 1, w: 3, pf: 900 }, { rid: 3, div: 2, w: 5, pf: 950 }, { rid: 4, div: 2, w: 2, pf: 800 }];
+  const remaining = [[3, 0, 12], [1, 2, 12]];
+  const c = D.exactClinch({ teams, remaining: remaining.map(g => g.slice(0, 2)), playoffTeams: 3, byes: 1 })[3];
+  const mg = D.magicNumbers({ teams, remaining: remaining.map(g => g.slice(0, 2)), playoffTeams: 3 })[3];
+  const chipBefore = D.ppMagicHTML({ ...c, winsNeeded: mg.wins });
+  const PS = await D.pathScenarios({ teams, H: teams.map(() => [0, 0, 0, 0]), remaining, playoffTeams: 3, byes: 1 });
+  const longs = D.pathLongShots(PS);
+  const chipAfter = D.ppMagicHTML({ ...c, winsNeeded: mg.wins }, longs.has("4"));
+  const uids = [...D.DB.seasons[0].uidOf.values()];
+  const PP = { rules: { playoffTeams: 3, byes: 1 }, order: [0, 2, 1, 3],
+    rows: teams.map((t, i) => ({ rid: t.rid, uid: uids[i], w: t.w, l: 0, t: 0, todaySeed: [1, 3, 2, 4][i], playoff: 0.5, bye: 0.2, bowlBye: 0 })) };
+  const host = document.createElement("div");
+  D.renderPaths(host, PS, PP, "playoff", await D.pathDetails(PS));
+  return { elim: c.eliminated, wins: mg.wins, chipBefore, chipAfter, longs: [...longs], listed: !!host.querySelector('.pa-long [data-rid="4"]'),
+    noWord: !/Eliminated/.test(chipBefore + chipAfter + host.textContent), lines: PS.teams[3].playoff };
+});
+check("synthetic: a team alive only through a points-for tie is not eliminated", lsSyn.elim === false && lsSyn.wins === null, JSON.stringify(lsSyn));
+check("synthetic: its chip reads Needs help before the paths, Long shot after", /data-magic="help"[^>]*>Needs help</.test(lsSyn.chipBefore) && /data-magic="longshot"[^>]*>Long shot</.test(lsSyn.chipAfter), JSON.stringify([lsSyn.chipBefore, lsSyn.chipAfter]));
+check("synthetic: the path lists it as a long shot, and never says Eliminated", lsSyn.longs.join() === "4" && lsSyn.listed && lsSyn.noWord, JSON.stringify(lsSyn));
+
+{
+  // A points-for tie is open, never settled: teams 0 and 1 share a division, are level
+  // on wins, never met (division record 0.5 each) and have the SAME points for, with
+  // no games left. One wins the division (the only other seed is division 2's winner),
+  // but nothing here says which — so neither may read clinched or eliminated.
+  const pfTie = await page.evaluate(async () => {
+    const D = window.__DFFL;
+    const teams = [{ rid: 1, div: 1, w: 5, pf: 1000 }, { rid: 2, div: 1, w: 5, pf: 1000 }, { rid: 3, div: 2, w: 5, pf: 1000 }, { rid: 4, div: 2, w: 1, pf: 1000 }];
+    const c = D.exactClinch({ teams, remaining: [], playoffTeams: 2, byes: 1 });
+    const PS = await D.pathScenarios({ teams, H: teams.map(() => [0, 0, 0, 0]), remaining: [], playoffTeams: 2, byes: 1 });
+    return { c: c.slice(0, 2).map(x => ({ e: !!x.eliminated, p: !!x.clinchedPlayoff })), po: PS.teams.slice(0, 2).map(t => t.playoff[0]) };
+  });
+  check("synthetic: a points-for tie (equal points for) is open — neither team is clinched or eliminated on it, and the path calls it points",
+    pfTie.c.every(x => !x.e && !x.p) && pfTie.po.every(t => t && t.pts === 1 && t.yes === 0 && t.no === 0), JSON.stringify(pfTie));
+}
+
+group("Weekly updating: paths and chips come from the live state only (synthetic, no network)");
+{
+  // A 12-team league fed straight to the same functions the page uses:
+  // settledStandings (the board's own definition of a finished game: no players
+  // left on either side), then the path walk / the clinch logic. Weeks 9-10 on
+  // purpose — nothing may assume the season ends in weeks 12-14.
+  const wk = await page.evaluate(async () => {
+    const D = window.__DFFL, N = 12, P = 6, B = 2;
+    const rids = Array.from({ length: N }, (_, i) => 101 + i), idx = new Map(rids.map((r, i) => [r, i]));
+    const div = i => (i % 2) + 1;
+    const W0 = [8, 8, 7, 7, 6, 6, 5, 5, 4, 4, 3, 3], PF0 = W0.map((w, i) => 1200 + w * 20 - i);
+    const H = () => rids.map(() => new Array(N).fill(0));
+    const P1 = [[0, 1], [2, 3], [4, 5], [6, 7], [8, 9], [10, 11]], P2 = [[0, 2], [1, 3], [4, 6], [5, 7], [8, 10], [9, 11]];
+    const key = (a, b) => (a < b ? `${a}-${b}` : `${b}-${a}`);
+    const run = async (label, liveWeek, cur, later, states) => {
+      // states[k]: "final" (no players left either side), "live" (in progress) or "pre" (not started).
+      const pending = cur.map(([a, b], k) => states[k] === "final" ? { a, b, eA: 110 + k, eB: 90 + k, sdA: 0, sdB: 0 }
+        : { a, b, eA: 100 + k, eB: 95, sdA: states[k] === "live" ? 8 : 25, sdB: states[k] === "live" ? 8 : 25 });
+      const live = { W0, PF0, pending, liveWeek, idx, weeks: later.map(([w, pairs]) => ({ week: w, pairs })) };
+      const R = { decided: [], upcoming: [...cur.map(([a, b]) => ({ week: liveWeek, a: rids[a], b: rids[b] })),
+        ...later.flatMap(([w, ps]) => ps.map(([a, b]) => ({ week: w, a: rids[a], b: rids[b] })))] };
+      const S = D.settledStandings(live, R);
+      const teams = rids.map((rid, i) => ({ rid, div: div(i), w: S.W[i], pf: S.PF[i] }));
+      const remaining = S.remaining.map(([a, b], k) => [a, b, S.remWeeks[k]]);
+      const remKeys = new Set(remaining.filter(g => g[2] === liveWeek).map(([a, b]) => key(a, b)));
+      const isFinal = k => states[k] === "final";
+      const PS = remaining.length ? await D.pathScenarios({ teams, H: H(), remaining, playoffTeams: P, byes: B }) : null;
+      const F = remaining.length ? null : D.pathFinal({ teams, H: H(), playoffTeams: P, byes: B });
+      const C = D.exactClinch({ teams, remaining: S.remaining, playoffTeams: P, byes: B });
+      if (F) D.finalClinch(C, F);
+      return { label, games: remaining.length, expect: cur.filter((_, k) => !isFinal(k)).length + later.reduce((s, [, ps]) => s + ps.length, 0),
+        outcomes: PS ? PS.outcomes : F.outcomes, walked: !!PS, done: S.done.length, finals: states.filter(s => s === "final").length,
+        weeks: [...new Set(remaining.map(g => g[2]))].sort((a, b) => a - b),
+        leftWeeks: PS ? [...new Set(PS.teams.flatMap(t => t.left.map(g => g[2])))].sort((a, b) => a - b) : [],
+        decidedRemain: cur.filter(([a, b], k) => isFinal(k) && remKeys.has(key(a, b))).length,
+        openRemain: cur.every(([a, b], k) => isFinal(k) || remKeys.has(key(a, b))),
+        inProgress: states.includes("live"),
+        locked: cur.every(([a, b], k) => isFinal(k)
+          ? S.W[a] === W0[a] + 1 && S.W[b] === W0[b] && S.PF[a] === PF0[a] + 110 + k && S.PF[b] === PF0[b] + 90 + k
+          : S.W[a] === W0[a] && S.W[b] === W0[b] && S.PF[a] === PF0[a] && S.PF[b] === PF0[b]),
+        final: F && { inN: F.playoff.length, byeN: F.bye.length, botN: F.bowlBye.length, games: F.games, outcomes: F.outcomes },
+        chipsFinal: F ? C.every(c => !!c.clinchedPlayoff !== !!c.eliminated && c.method === "final") : null };
+    };
+    return [
+      await run("2 weeks left, mid-week (2 final, 1 in progress, 3 to play)", 9, P1, [[10, P2]], ["final", "final", "live", "pre", "pre", "pre"]),
+      await run("2 weeks left, before kickoff", 9, P1, [[10, P2]], ["pre", "pre", "pre", "pre", "pre", "pre"]),
+      await run("1 week left, before kickoff", 10, P2, [], ["pre", "pre", "pre", "pre", "pre", "pre"]),
+      await run("1 week left, mid-week (3 final, 1 in progress)", 10, P2, [], ["final", "final", "final", "live", "pre", "pre"]),
+      await run("0 left: every game final", 10, P2, [], ["final", "final", "final", "final", "final", "final"]),
+    ];
+  });
+  for (const s of wk.filter(x => x.games)) {
+    check(`synthetic (${s.label}): remaining is exactly the unfinished games — ${s.expect}, walked as 2^${s.expect} outcomes`,
+      s.games === s.expect && s.walked && s.outcomes === 2 ** s.games, JSON.stringify(s));
+    check(`synthetic (${s.label}): a finished game is locked — never remaining, its result in W and PF; unfinished ones are not credited`,
+      s.decidedRemain === 0 && s.done === s.finals && s.locked && s.openRemain, JSON.stringify(s));
+  }
+  const mid = wk[0], one = wk[2], oneMid = wk[3], zero = wk[4];
+  check("synthetic: a game in progress stays remaining until it is final", mid.inProgress && mid.openRemain && oneMid.openRemain, JSON.stringify([mid, oneMid]));
+  check("synthetic: the remaining weeks come from the data (9-10 here), never a fixed 12-14", JSON.stringify(mid.weeks) === "[9,10]" && JSON.stringify(mid.leftWeeks) === "[9,10]", JSON.stringify(mid.weeks));
+  check("synthetic: with 1 week left the paths list only that week's games", JSON.stringify(one.weeks) === "[10]" && JSON.stringify(one.leftWeeks) === "[10]" && one.outcomes === 64, JSON.stringify(one));
+  check("synthetic: outcomes scale as 2^games (12 → 4096, 10 → 1024, 6 → 64, 3 → 8)",
+    wk[1].outcomes === 4096 && mid.outcomes === 1024 && one.outcomes === 64 && oneMid.outcomes === 8, wk.map(s => s.outcomes).join(","));
+  check("synthetic: 0 games left is the Final state — nothing walked, 6 in / 2 byes / bottom two, and every chip final (clinched or eliminated)",
+    zero.games === 0 && !zero.walked && zero.final && zero.final.inN === 6 && zero.final.byeN === 2 && zero.final.botN === 2 && zero.final.outcomes === 1 && zero.chipsFinal, JSON.stringify(zero));
+}
+{
+  // The path tabs' Final state, drawn by drawPaths itself on a throwaway page: no walk, no cards, the lists.
+  const fin = await ctx.newPage();
+  await fin.goto(BASE, { waitUntil: "domcontentloaded" });
+  await fin.waitForFunction(() => document.body.dataset.ready === "1", null, { timeout: 90000 });
+  const r = await fin.evaluate(async () => {
+    const D = window.__DFFL, se = D.DB.seasons[0], N = 12;
+    const rows = se.rosters.slice(0, N).map((ro, i) => ({ i, rid: ro.roster_id, uid: se.uidOf.get(ro.roster_id) }));
+    const teams = rows.map((x, i) => ({ rid: x.rid, div: (i % 2) + 1, w: 12 - i, pf: 1500 - i }));
+    const PP = { rows, rules: { playoffTeams: 6, byes: 2, playoffWeekStart: 15 }, clinch: [], order: rows.map((_, i) => i),
+      pathIn: { teams, H: rows.map(() => new Array(N).fill(0)), remaining: [], byes: 2 } };
+    await D.drawPaths(PP);
+    const ids = sel => [...document.querySelectorAll(`${sel} .pa-final [data-rid]`)].map(e => e.dataset.rid);
+    return { final: document.body.dataset.pathsFinal || null, ready: document.body.dataset.pathsReady || null, detail: document.body.dataset.pathsDetail || null,
+      drawFinal: !!(window.__PATH_DRAW && window.__PATH_DRAW.final), outcomes: window.__PATHS && window.__PATHS.outcomes,
+      cards: document.querySelectorAll(".pa-host ul.pa-lines").length,
+      heads: ["#playoffPathHost", "#byePathHost", "#bowlPathHost"].map(s => /· Final/.test(document.querySelector(s).textContent)),
+      playoff: ids("#playoffPathHost"), bye: ids("#byePathHost"), bowl: ids("#bowlPathHost"),
+      want: { playoff: rows.slice(0, 6).map(x => String(x.rid)), bye: rows.slice(0, 2).map(x => String(x.rid)), bowl: rows.slice(10, 12).map(x => String(x.rid)) } };
+  });
+  check("Final state: drawPaths with 0 games left walks nothing and draws no path cards", r.final === "1" && r.ready === "1" && r.detail === "1" && r.drawFinal && r.outcomes === 1 && r.cards === 0, JSON.stringify(r));
+  check("Final state: the path tabs list who made the playoffs, who got the byes and who landed in the bottom two",
+    r.heads.every(Boolean) && JSON.stringify(r.playoff) === JSON.stringify(r.want.playoff) && JSON.stringify(r.bye) === JSON.stringify(r.want.bye) && JSON.stringify(r.bowl) === JSON.stringify(r.want.bowl), JSON.stringify(r));
+  await fin.close();
+}
+{
+  // Phrases: one per team, by week; the ways in a fixed order.
+  const ph = await page.evaluate(() => {
+    const D = window.__DFFL;
+    // Literals are [game, winner]. Games: 0 wk12 0v1, 1 wk13 0v2, 2 wk14 0v3, 3 wk13 1v3, 4 wk12 4v5, 5 wk13 2v3.
+    const PS = { remaining: [[0, 1, 12], [0, 2, 13], [0, 3, 14], [1, 3, 13], [4, 5, 12], [2, 3, 13]] };
+    const nm = ["moseslin", "alpha", "beta", "drewkim", "gamma", "zed"], name = i => nm[i];
+    const txt = ps => ps.map(p => p.html.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&"));
+    return {
+      grouped: txt(D.pathPhrases([[0, 1], [1, 2], [2, 0]], PS, name)),       // moseslin loses wk12 and wk13, beats drewkim wk14
+      single: txt(D.pathPhrases([[3, 3]], PS, name)),                        // drewkim beats alpha wk 13
+      order: txt(D.pathPhrases([[5, 2], [4, 5], [0, 0]], PS, name)),         // three disjoint results: by week, then name
+      lits: D.pathPhrases([[0, 1], [1, 2], [2, 0]], PS, name).flatMap(p => p.lits).map(l => l.join(":")).sort(),
+    };
+  });
+  check('phrases: one team\'s results group into one phrase by week ("moseslin loses wk 12 & 13, beats drewkim wk 14")',
+    JSON.stringify(ph.grouped) === JSON.stringify(["moseslin loses wk 12 & 13, beats drewkim wk 14"]), JSON.stringify(ph.grouped));
+  check('phrases: a team that appears once reads "A beats B wk N"', JSON.stringify(ph.single) === JSON.stringify(["drewkim beats alpha wk 13"]), JSON.stringify(ph.single));
+  check("phrases: ordered by earliest week, then team name", JSON.stringify(ph.order) === JSON.stringify(["moseslin beats alpha wk 12", "zed beats gamma wk 12", "beta beats drewkim wk 13"]), JSON.stringify(ph.order));
+  check("phrases: a grouped phrase still stands for every one of its results", JSON.stringify(ph.lits) === JSON.stringify(["0:1", "1:2", "2:0"].sort()), JSON.stringify(ph.lits));
+}
+
+group("Paths, eliminations and Needs-help cards (live board, exact)");
+// Live refreshes can start a new path draw at any moment. Read only a finished
+// draw: dataset.pathsDetail is "1" once a draw's detail render is on the page,
+// and the DOM, window.__PATH_DRAW and every host carry that draw's number.
+// The board is built on the Playoff Picture tab, then Path to Playoffs is open
+// so a pending board's paths are drawn, not parked.
+await page.click('#tabs button[data-tab="picture"]');
+await page.waitForFunction(() => document.body.dataset.pictureReady, null, { timeout: 180000 }).catch(() => {});
+await page.click('#tabs button[data-tab="playoff-path"]');
+let pathLive = { stale: true }, pathTries = 0;
+for (; pathTries < 6 && pathLive.stale; pathTries++) {
+  await page.waitForFunction(() => document.body.dataset.pathsDetail === "1" || document.body.dataset.pictureReady !== "1", null, { timeout: 150000 }).catch(() => {});
+  pathLive = await page.evaluate(() => {
+  const P = window.__PICTURE, full = P && P.full, draw = window.__PATH_DRAW;
+  if (document.body.dataset.pictureReady !== "1" || !full || !full.pathIn) return { skip: "no live board" };
+  const pathHosts = ["#playoffPathHost", "#byePathHost", "#bowlPathHost"].map(s => document.querySelector(s)).filter(Boolean);
+  if (document.body.dataset.pathsDetail !== "1" || !draw || String(draw.seq) !== document.body.dataset.pathsSeq
+    || pathHosts.some(h => h.dataset.pathsSeq !== String(draw.seq))) return { stale: true };
+  if (draw.final) return { skip: "no games left — the path tabs show the Final state (checked synthetically)" };
+  const PS = draw.PS, DET = draw.det;
+  const hosts = ["#pictureHost", "#toiletHost", "#playoffPathHost", "#byePathHost", "#bowlPathHost"].map(s => document.querySelector(s)).filter(Boolean);
+  // Every "Eliminated" on these tabs: the row it sits on, or whether it is prose (legend, method, heading).
+  const elimText = [];
+  for (const h of hosts) {
+    const tw = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
+    for (let n; (n = tw.nextNode());) if (/Eliminated/.test(n.nodeValue)) {
+      const e = n.parentElement, row = e.closest("[data-rid]");
+      elimText.push({ rid: row ? row.dataset.rid : null, prose: !!e.closest("p, h1, h2, h3, h4, summary, .pp-empty, .method, .pp-mgh"), text: n.nodeValue.trim().slice(0, 60) });
+    }
+  }
+  const elimAttr = hosts.flatMap(h => [...h.querySelectorAll('[title*="Eliminated"], [aria-label*="Eliminated"]')].map(e => (e.closest("[data-rid]") || { dataset: {} }).dataset.rid || null));
+  const chips = [...document.querySelectorAll("#pictureHost .pp-li[data-rid], #pictureHost .pp-hero[data-rid]")]
+    .map(li => ({ rid: li.dataset.rid, got: (li.querySelector(".pp-mg[data-magic]") || { dataset: {} }).dataset.magic || null }));
+  const bowlChips = [...document.querySelectorAll("#toiletHost .pp-li[data-rid]")]
+    .map(li => ({ rid: li.dataset.rid, got: (li.querySelector(".pp-mg[data-bowl-magic]") || { dataset: {} }).dataset.bowlMagic || null }));
+  // One row per record, several records merged into one In / Out row (data-wins="1 0"), or
+  // several lines of ONE record with identical outcomes (data-merge="record", data-wins="2 2");
+  // data-li = the rows' indices in the team's worked-out lines.
+  const cards = [...document.querySelectorAll(".pa-host ul.pa-lines[data-rid]")].map(ul => ({ rid: ul.dataset.rid, mode: ul.dataset.mode,
+    status: ((ul.closest(".pa-card") || ul).querySelector(".pa-st") || {}).textContent || "",
+    rows: [...ul.querySelectorAll(":scope > li[data-wins]")].map(li => ({ wins: li.dataset.wins.split(" ").map(Number), li: li.dataset.li.split(" ").map(Number),
+      merge: li.dataset.merge || null, lab: (li.querySelector(".pa-rec") || {}).textContent || "",
+      verdict: (li.querySelector(".pa-res > b") || {}).textContent || "", text: (li.querySelector(".pa-res") || {}).textContent || "",
+      kind: li.dataset.kind, alts: +li.dataset.alts, shown: li.querySelectorAll("[data-alt]").length,
+      inline: li.querySelectorAll(".pa-alt[data-alt]").length, listed: li.querySelectorAll("details [data-alt]").length,
+      // The full sets as the markup states them, collapsed <details> included.
+      core: li.dataset.core || "", altSets: [...li.querySelectorAll("[data-alt]")].map(e => e.dataset.alt),
+      coreItems: [...li.querySelectorAll("details [data-core-item]")].map(e => e.dataset.coreItem),
+      needsAll: li.querySelectorAll('[data-req="needs-all"]').length,
+      // Inline phrases (one .pa-ph per team phrase): the Needs line, "one of" and Helps most.
+      inlineWk: [...li.querySelectorAll('[data-req="needs"] .pa-ph, [data-req="oneof"] .pa-ph, [data-req="helps"] .pa-ph')].filter(e => !e.closest("details")).length,
+      // No team named twice inside one phrase list (a way, or the Needs line).
+      dupName: [...li.querySelectorAll('[data-req="needs"], .pa-alt, details li')].map(e => [...e.querySelectorAll(".pa-ph")].map(p => p.dataset.who))
+        .filter(ns => new Set(ns).size < ns.length).length,
+      tooSmall: [...li.querySelectorAll("*")].filter(e => e.offsetParent !== null && parseFloat(getComputedStyle(e).fontSize) < 11).length })),
+    wait: !!ul.querySelector(".pa-wait"), pct: /\d%/.test(ul.textContent),
+    needs: ul.querySelectorAll('[data-req="needs"], [data-req="oneof"], [data-req="all"], [data-req="helps"], [data-req="needs-all"]').length }));
+  const longs = [...document.querySelectorAll("#playoffPathHost .pa-long [data-rid]")].map(e => e.dataset.rid);
+  const hostText = Object.fromEntries(["playoff", "bye", "bowl"].map(m => [m, (document.querySelector(`#${m}PathHost`) || {}).textContent || ""]));
+  const ser = PS && { own: PS.own, teams: PS.teams.map(t => ({ rid: String(t.rid), playoff: t.playoff, bye: t.bye, bowlBye: t.bowlBye })) };
+  const det = DET && Object.fromEntries(Object.entries(DET).map(([k, arr]) => [k, arr.map(lines => lines.map(x =>
+    ({ wins: x.wins, of: x.of, owns: x.owns, lost: x.lost, kind: x.kind, target: x.target, cubes: x.cubes.map(c => c.lits),
+      uncovered: x.uncovered || 0, rivals: (x.rivals || []).slice().sort((a, b) => a - b) })))]));
+  return {
+    inputs: { teams: full.pathIn.teams.map(t => ({ rid: String(t.rid), div: t.div, w: t.w, pf: t.pf })), H: full.pathIn.H,
+      remaining: full.pathIn.remaining, playoffTeams: full.rules.playoffTeams, byes: full.rules.byes },
+    clinch: full.clinch.map(c => ({ rid: String(c.rid), eliminated: !!c.eliminated, clinchedPlayoff: !!c.clinchedPlayoff, winsNeeded: c.winsNeeded, lossesNeeded: c.lossesNeeded })),
+    elimText, elimAttr, chips, bowlChips, cards, longs, hostText, PS: ser, det, ready: document.body.dataset.pathsReady || null, longReady: document.body.dataset.longShotsReady || null,
+  };
+  });
+}
+if (pathLive.stale) check("live: a finished path draw could be read", false, `still mid-redraw after ${pathTries} tries`);
+if (pathLive.stale) { /* reported above */ }
+else if (pathLive.skip) console.log(`  (skipped: ${pathLive.skip})`);
+else if (pathLive.inputs.remaining.length > 18 || !pathLive.PS) console.log(`  (skipped: ${pathLive.inputs.remaining.length} games left — the exact walk starts at 18)`);
+else {
+  const inp = pathLive.inputs, N = inp.teams.length, R = inp.remaining.length, total = 2 ** R;
+  const BR = pathBrute(inp);
+  const ridIdx = new Map(inp.teams.map((t, i) => [t.rid, i]));
+  const noPath = new Set(inp.teams.filter((_, i) => !BR[0][i].some(v => v >= 1)).map(t => t.rid));
+  const longShot = new Set(inp.teams.filter((_, i) => BR[0][i].some(v => v === 1) && !BR[0][i].some(v => v === 2)).map(t => t.rid));
+  const elim = new Set(pathLive.clinch.filter(c => c.eliminated).map(c => c.rid));
+  const setEq = (a, b) => a.size === b.size && [...a].every(x => b.has(x));
+  check("live: clinch.eliminated is exactly the set with no path (brute force over every win/loss, points for best or worst)",
+    setEq(noPath, elim), `no path [${[...noPath]}] eliminated [${[...elim]}], ${R} games left`);
+  const strayRow = pathLive.elimText.filter(t => t.rid ? !elim.has(t.rid) : !t.prose);
+  const strayAttr = pathLive.elimAttr.filter(r => !r || !elim.has(r));
+  check("live: \"Eliminated\" appears only on eliminated teams' rows, or in legend / method / heading text",
+    !strayRow.length && !strayAttr.length, JSON.stringify({ strayRow: strayRow.slice(0, 4), strayAttr: strayAttr.slice(0, 4) }));
+  const byRid = new Map(pathLive.clinch.map(c => [c.rid, c]));
+  const chipBad = [];
+  for (const r of pathLive.chips) {
+    const c = byRid.get(r.rid);
+    if (!c || c.eliminated || c.clinchedPlayoff || c.winsNeeded !== null) continue;
+    const want = pathLive.ready === "1" || pathLive.longReady ? (longShot.has(r.rid) ? "longshot" : "help") : "help";
+    if (r.got !== want) chipBad.push(`${r.rid}: ${r.got} != ${want}`);
+  }
+  for (const r of pathLive.bowlChips) {
+    const c = byRid.get(r.rid);
+    if (c && !c.eliminated && !c.clinchedPlayoff && c.lossesNeeded === null && r.got !== "escape") chipBad.push(`bowl ${r.rid}: ${r.got} != escape`);
+  }
+  check("live: every open team that can't clinch on its own shows Needs help (Long shot exactly when only points for gets it in); a bowl team losing out can't lock reads Can still escape",
+    !chipBad.length, `${chipBad.slice(0, 5).join("; ")} long shots [${[...longShot]}]`);
+  check("live: the playoff path's long-shot list is exactly the points-for-only teams",
+    setEq(new Set(pathLive.longs), longShot), `${pathLive.longs} vs ${[...longShot]}`);
+  // A fresh page that opens ONLY Playoff Picture (never a path tab): the board
+  // runs the cheap tally in the background and its chips come out right anyway —
+  // Long shot exactly for the points-for-only teams — with no detail pass run.
+  {
+    const fresh = await ctx.newPage();
+    await fresh.goto(BASE + "#picture", { waitUntil: "domcontentloaded" });
+    await fresh.waitForFunction(() => document.body.dataset.pictureReady, null, { timeout: 180000 }).catch(() => {});
+    await fresh.waitForFunction(() => document.body.dataset.longShotsReady || document.body.dataset.pictureReady !== "1", null, { timeout: 180000 }).catch(() => {});
+    const fr = await fresh.evaluate(() => ({
+      ready: document.body.dataset.pictureReady, longReady: document.body.dataset.longShotsReady || null,
+      tab: (document.querySelector('#tabs button[aria-selected="true"]') || {}).dataset?.tab || null,
+      detail: document.body.dataset.pathsDetail || null, pathDraw: !!window.__PATH_DRAW,
+      chips: [...document.querySelectorAll("#pictureHost .pp-li[data-rid], #pictureHost .pp-hero[data-rid]")]
+        .map(li => ({ rid: li.dataset.rid, got: (li.querySelector(".pp-mg[data-magic]") || { dataset: {} }).dataset.magic || null })),
+    }));
+    await fresh.close();
+    const freshBad = [];
+    for (const r of fr.chips) {
+      const c = byRid.get(r.rid);
+      if (!c || c.eliminated || c.clinchedPlayoff || c.winsNeeded !== null) continue;
+      const want = longShot.has(r.rid) ? "longshot" : "help";
+      if (r.got !== want) freshBad.push(`${r.rid}: ${r.got} != ${want}`);
+    }
+    check("live: a fresh page that opens only Playoff Picture shows the Long shot chips (background tally, no path-tab visit, no detail pass)",
+      fr.ready === "1" && fr.tab === "picture" && !!fr.longReady && !fr.detail && !fr.pathDraw && !freshBad.length,
+      `${JSON.stringify({ ready: fr.ready, tab: fr.tab, longReady: !!fr.longReady, detail: fr.detail, pathDraw: fr.pathDraw })} ${freshBad.slice(0, 5).join("; ")} long shots [${[...longShot]}]`);
+  }
+  // Tallies per own record, all three races, against the brute force.
+  const keys = ["playoff", "bye", "bowlBye"], own = pathLive.PS.own;
+  const tallyBad = [];
+  for (let k = 0; k < 3; k++) for (let i = 0; i < N; i++) {
+    const t = Array.from({ length: own[i].length + 1 }, () => [0, 0, 0]);
+    for (let m = 0; m < total; m++) {
+      let w = 0; for (const g of own[i]) if (((m >> g) & 1) === (inp.remaining[g][0] === i ? 1 : 0)) w++;
+      t[w][BR[k][i][m]]++;
+    }
+    pathLive.PS.teams[i][keys[k]].forEach((x, w) => {
+      if (x.yes !== t[w][2] || x.pts !== t[w][1] || x.no !== t[w][0]) tallyBad.push(`${keys[k]} ${inp.teams[i].rid} ${w}W: ${x.yes}/${x.pts}/${x.no} vs ${t[w]}`);
+    });
+  }
+  check("live: the first-round-bye path tallies (yes / points / no per own record) equal the brute force",
+    !tallyBad.filter(s => s.startsWith("bye")).length, tallyBad.filter(s => s.startsWith("bye")).slice(0, 4).join("; "));
+  check("live: the playoff and toilet-bowl-bye path tallies equal the brute force", !tallyBad.length, tallyBad.slice(0, 4).join("; "));
+  // Cards: a line for every possible record, no percentages, and every requirement set really guarantees it.
+  const modeKey = { playoff: "playoff", bye: "bye", bowl: "bowlBye" };
+  const cardBad = [];
+  let cubes = 0, needLines = 0;
+  const domFull = [];
+  for (const c of pathLive.cards) {
+    const i = ridIdx.get(c.rid), key = modeKey[c.mode], m = own[i].length, lines = pathLive.det && pathLive.det[key][i];
+    if (c.wait || !lines) { cardBad.push(`${c.mode} ${c.rid}: detail never drawn`); continue; }
+    const recs = new Set(c.rows.flatMap(r => r.wins));
+    for (let w = 0; w <= m; w++) if (!recs.has(w)) cardBad.push(`${c.mode} ${c.rid}: no line for ${w}-${m - w}`);
+    // Every worked-out line is on exactly one row, under its own record and verdict;
+    // across records only plain In / Out rows merge; within one record only lines with
+    // the same verdict and the same sets merge; a row shows every alternative it has.
+    const used = c.rows.flatMap(r => r.li);
+    if (used.length !== lines.length || new Set(used).size !== lines.length || used.some(k => !lines[k]))
+      cardBad.push(`${c.mode} ${c.rid}: rows cover lines [${used}] of ${lines.length}`);
+    for (const r of c.rows) {
+      if (r.li.length !== r.wins.length) cardBad.push(`${c.mode} ${c.rid}: row records ${r.wins} vs lines ${r.li}`);
+      r.li.forEach((k, d) => { const x = lines[k]; if (x && (x.wins !== r.wins[d] || x.kind !== r.kind)) cardBad.push(`${c.mode} ${c.rid}: row ${r.wins} shows line ${k} wrongly`); });
+      const recRow = r.merge === "record";
+      if (r.li.length > 1 && !recRow && (!["yes", "no"].includes(r.kind) || r.li.some(k => lines[k] && lines[k].lost))) cardBad.push(`${c.mode} ${c.rid}: a ${r.kind} row was merged`);
+      if (recRow) {
+        // A merged record row: one record, split lines only, identical verdict and sets (as sets);
+        // labelled "any loss / any win" exactly when it stands for every line of that record.
+        const ls = r.li.map(k => lines[k]).filter(Boolean), kk = l => l.join(":");
+        const setKey = y => y.cubes.map(cb => cb.map(kk).sort().join(" ")).sort().join("|");
+        if (r.li.length < 2 || new Set(r.wins).size !== 1 || ls.length !== r.li.length || ls.some(y => !y.lost || y.kind !== ls[0].kind || setKey(y) !== setKey(ls[0])
+          || y.uncovered !== ls[0].uncovered || y.rivals.join() !== ls[0].rivals.join()))
+          cardBad.push(`${c.mode} ${c.rid}: merged record row ${r.wins} joins lines that differ`);
+        const every = lines.filter(y => y.wins === r.wins[0]).length === r.li.length;
+        const anyLab = /\(any (loss|win|\d+ losses|\d+ wins)\)\s*$/.test(r.lab), listLab = /\((loses to|beats) .+ or .+\)\s*$/.test(r.lab);
+        if (every ? !anyLab : !listLab) cardBad.push(`${c.mode} ${c.rid}: merged record row label "${r.lab}" (${r.li.length} of ${lines.filter(y => y.wins === r.wins[0]).length} lines)`);
+      }
+      // Each own-outcome variant the row stands for is checked on its own (a merged row's data is every variant's).
+      for (const x of (r.li.length === 1 || recRow ? r.li.map(k => lines[k]).filter(Boolean) : [])) {
+        const kk = l => l.join(":");
+        const common = x.cubes.length ? x.cubes[0].filter(l => x.cubes.every(cb => cb.some(q => kk(q) === kk(l)))) : [];
+        const alts = x.cubes.filter(cb => cb.some(l => !common.some(q => kk(q) === kk(l)))).length;
+        if (r.alts !== alts || r.shown !== alts || (r.inline && r.listed)) cardBad.push(`${c.mode} ${c.rid} ${x.wins}W: ${alts} alternatives, row says ${r.alts}, shows ${r.shown}`);
+        if (r.inline && (r.inline > 3)) cardBad.push(`${c.mode} ${c.rid} ${x.wins}W: ${r.inline} alternatives inline`);
+        // Scannable: at most 3 key results inline; the rest only inside a collapsed list.
+        if (r.inlineWk > 3) cardBad.push(`${c.mode} ${c.rid} ${x.wins}W: ${r.inlineWk} results inline`);
+        if (r.dupName) cardBad.push(`${c.mode} ${c.rid} ${x.wins}W: a team named twice in one way`);
+        if (r.tooSmall) cardBad.push(`${c.mode} ${c.rid} ${x.wins}W: ${r.tooSmall} elements under 11px`);
+        // The FULL sets, read from the markup (data-core + each data-alt, collapsed lists
+        // included), are exactly the worked-out sets, and each is brute-forced below.
+        const parse = s => (s ? s.split(" ").map(t => t.split(":").map(Number)) : []);
+        const domCore = parse(r.core), ck = new Set(domCore.map(kk)), domKey = ls => ls.map(kk).sort().join(" ");
+        const coreKey = domKey(domCore);
+        if (coreKey !== domKey(common)) cardBad.push(`${c.mode} ${c.rid} ${x.wins}W: data-core [${r.core}] is not the shared results`);
+        if (r.needsAll && domKey(r.coreItems.flatMap(parse)) !== coreKey) cardBad.push(`${c.mode} ${c.rid} ${x.wins}W: "All results needed" lists [${r.coreItems}] not [${r.core}]`);
+        if (!r.needsAll && r.coreItems.length) cardBad.push(`${c.mode} ${c.rid} ${x.wins}W: core items outside an "All results needed" list`);
+        const domSets = r.altSets.length ? r.altSets.map(a => [...domCore, ...parse(a).filter(l => !ck.has(kk(l)))]) : x.cubes.length ? [domCore] : [];
+        const want = new Set(x.cubes.map(domKey)), got = new Set(domSets.map(domKey));
+        if (want.size !== got.size || [...want].some(s => !got.has(s))) cardBad.push(`${c.mode} ${c.rid} ${x.wins}W: the markup's sets differ from the worked-out ones`);
+        for (const lits of domSets) domFull.push({ c, i, key, x, lits });
+      }
+    }
+    // And nothing that should merge is left apart: two rows of one record, split by game,
+    // with the same verdict, sets, points-for rivals and text are one row.
+    {
+      const kk = l => l.join(":"), setKey = y => y.cubes.map(cb => cb.map(kk).sort().join(" ")).sort().join("|");
+      const split = c.rows.filter(r => r.li.every(k => lines[k] && lines[k].lost));
+      split.forEach((a, p) => split.slice(p + 1).forEach(b => {
+        const x = lines[a.li[0]], y = lines[b.li[0]];
+        if (x.wins === y.wins && x.kind === y.kind && setKey(x) === setKey(y) && x.uncovered === y.uncovered && x.rivals.join() === y.rivals.join() && a.text === b.text)
+          cardBad.push(`${c.mode} ${c.rid}: identical record rows "${a.lab}" and "${b.lab}" not merged`);
+      }));
+    }
+    if (c.pct) cardBad.push(`${c.mode} ${c.rid}: a percentage inside the lines`);
+    needLines += c.needs;
+    for (const x of lines) {
+      if ((x.kind === "help") !== (x.target === "firm") || (x.kind === "help" && !x.cubes.length)) cardBad.push(`${c.mode} ${c.rid}: ${x.kind} line with target ${x.target}, ${x.cubes.length} sets`);
+      for (const lits of x.cubes) for (const o of x.owns) {
+        let fixed = 0, val = 0;
+        own[i].forEach((g, kk) => { fixed |= 1 << g; if ((o >> kk) & 1) val |= 1 << g; });
+        for (const [g, w] of lits) { fixed |= 1 << g; if (w === inp.remaining[g][0]) val |= 1 << g; }
+        const free = (total - 1) & ~fixed;
+        let s = 0; cubes++;
+        do {
+          const v = BR[["playoff", "bye", "bowlBye"].indexOf(key)][i][val | s];
+          if (x.target === "firm" ? v !== 2 : v < 1) { cardBad.push(`${c.mode} ${c.rid} ${x.wins}W: a listed set doesn't guarantee it`); break; }
+          s = (s - free) & free;
+        } while (s);
+      }
+      // A line's verdict is the brute force's, for each own result it covers.
+      for (const o of x.owns) {
+        let fixed = 0, val = 0;
+        own[i].forEach((g, kk) => { fixed |= 1 << g; if ((o >> kk) & 1) val |= 1 << g; });
+        const free = (total - 1) & ~fixed, seen = [0, 0, 0];
+        let s = 0;
+        do { seen[BR[["playoff", "bye", "bowlBye"].indexOf(key)][i][val | s]]++; s = (s - free) & free; } while (s);
+        const kind = !seen[0] && !seen[1] ? "yes" : !seen[1] && !seen[2] ? "no" : !seen[2] ? "pts" : "help";
+        if (kind !== x.kind) cardBad.push(`${c.mode} ${c.rid} ${x.wins}W: says ${x.kind}, brute force ${kind}`);
+      }
+    }
+  }
+  // Every full set as the markup states it (core + alternative, collapsed ones too),
+  // brute-forced on its own, for every own result its line covers.
+  let domSetsChecked = 0;
+  for (const { c, i, key, x, lits } of domFull) for (const o of x.owns) {
+    let fixed = 0, val = 0;
+    own[i].forEach((g, kk) => { fixed |= 1 << g; if ((o >> kk) & 1) val |= 1 << g; });
+    for (const [g, w] of lits) { fixed |= 1 << g; if (w === inp.remaining[g][0]) val |= 1 << g; }
+    const free = (total - 1) & ~fixed;
+    let s = 0; domSetsChecked++;
+    do {
+      const v = BR[["playoff", "bye", "bowlBye"].indexOf(key)][i][val | s];
+      if (x.target === "firm" ? v !== 2 : v < 1) { cardBad.push(`${c.mode} ${c.rid} ${x.wins}W: a set in the markup doesn't guarantee it`); break; }
+      s = (s - free) & free;
+    } while (s);
+  }
+  // Wording: each row's verdict word is its section's word for its kind; the bottom-two
+  // (toilet-bowl bye) section reads as a bad outcome — nothing there needs help or gets a bye.
+  const VERD = { playoff: { yes: "In", no: "Out", help: "Needs help", pts: "Down to points" },
+    bye: { yes: "Bye", no: "No bye", help: "Needs help", pts: "Down to points" },
+    bowl: { yes: "Bottom two", no: "Safe", help: "Could land there", pts: "Down to points" } };
+  const wordBad = [];
+  let mergedRows = 0;
+  for (const c of pathLive.cards) {
+    for (const r of c.rows) {
+      if (r.merge) mergedRows++;
+      if (r.verdict !== VERD[c.mode][r.kind]) wordBad.push(`${c.mode} ${c.rid} ${r.lab}: verdict "${r.verdict}" for ${r.kind}`);
+      if (c.mode === "bowl" && r.kind === "help" && !/^Could land there( — depends on other results)?(Bottom two if|Hurts most:|All \d+ ways it lands there)/.test(r.text)) wordBad.push(`bowl ${c.rid} ${r.lab}: "${r.text.slice(0, 60)}"`);
+      if (c.mode === "bowl" && r.kind === "pts" && !/^Down to points — a points-for tiebreak decides it/.test(r.text)) wordBad.push(`bowl ${c.rid} ${r.lab}: "${r.text.slice(0, 60)}"`);
+      if (c.mode === "bowl" && /points for than/.test(r.text) && !/lands there if it has fewer points for than/.test(r.text)) wordBad.push(`bowl ${c.rid} ${r.lab}: points line "${r.text.slice(0, 80)}"`);
+    }
+    if (c.mode === "bowl" && !/^(Could land in the bottom two( — losing out puts it there)?|Down to points — a points-for tiebreak decides it|Locked into the bottom two|Safe from the bottom two)$/.test(c.status.trim()))
+      wordBad.push(`bowl ${c.rid}: status "${c.status}"`);
+  }
+  const bowlTxt = pathLive.hostText.bowl;
+  if (bowlTxt && !/Path to the bottom two \(toilet-bowl bye\)/.test(bowlTxt)) wordBad.push("bowl section title");
+  const bowlStray = bowlTxt && bowlTxt.match(/Needs help|Needs:|Helps most|gets the bye|No bye|\bBye\b|good outcome|results needed(?! to get level)/g);
+  if (bowlStray) wordBad.push(`bowl section says ${[...new Set(bowlStray)]}`);
+  if (/Bottom two|Could land there/.test(pathLive.hostText.playoff + pathLive.hostText.bye)) wordBad.push("bottom-two words on a playoff section");
+  check("live: path verdicts use each section's words; the bottom-two (toilet-bowl bye) section reads as a bad outcome (Bottom two / Could land there / Safe, never Needs help or a bye)",
+    !wordBad.length, `${mergedRows} merged rows ${wordBad.slice(0, 5).join("; ")}`);
+  check("live: the cards' full sets as rendered (data-core + every data-alt, collapsed lists included) are the worked-out sets and each guarantees the outcome",
+    domSetsChecked > 0 && !cardBad.some(s => /markup|data-core|results needed|core items/.test(s)), `${domSetsChecked} rendered sets checked ${cardBad.filter(s => /markup|data-core|results needed|core items/.test(s)).slice(0, 4).join("; ")}`);
+  check("live: no card line shows more than 3 results inline, and nothing on the cards is under 11px",
+    !cardBad.some(s => /results inline|under 11px/.test(s)), cardBad.filter(s => /results inline|under 11px/.test(s)).slice(0, 4).join("; "));
+  check("live: each way names a team once — all of its results in one phrase (\"X loses wk 12 & 13, beats Y wk 14\")",
+    !cardBad.some(s => /named twice/.test(s)), cardBad.filter(s => /named twice/.test(s)).slice(0, 4).join("; "));
+  check("live: every open card has a line for every possible record, no percentages, and verdicts match the brute force",
+    pathLive.cards.length > 0 && !cardBad.filter(s => !/guarantee|markup|data-core|results needed|core items|results inline|under 11px|named twice/.test(s)).length, `${pathLive.cards.length} cards ${cardBad.slice(0, 5).join("; ")}`);
+  check("live: every listed requirement set (Needs / one of / every \"All N ways\" entry) really guarantees the outcome",
+    cubes > 0 && !cardBad.some(s => /guarantee/.test(s)) && needLines > 0, `${cubes} sets checked, ${needLines} requirement lines`);
+  // The Games sections' week <details> as drawn (read before the 390px pass opens every <details>).
+  const wkState = await page.evaluate(() => Object.fromEntries([["playoff", "#playoffGamesHost"], ["bowl", "#bowlGamesHost"]].map(([m, s]) =>
+    [m, { outer: !!document.querySelector(`${s} details.pa-gms[open]`), weeks: [...document.querySelectorAll(`${s} details.pa-gw[data-wk]`)].map(d => ({ wk: +d.dataset.wk, open: d.open })) }])));
+  // Phone width: no path section runs off the screen.
+  const vp0 = page.viewportSize();
+  await page.setViewportSize({ width: 390, height: 844 });
+  const ov = [];
+  for (const tab of ["playoff-path", "toilet-path"]) {
+    await page.click(`#tabs button[data-tab="${tab}"]`);
+    await page.waitForTimeout(400);
+    // Measured with every "All N ways" list, every team's expanded hero + card and every week of Games that matter opened.
+    ov.push(await page.evaluate(() => { document.querySelectorAll(".pa-host details").forEach(d => { d.open = true; }); document.querySelectorAll(".pa-host .pa-x").forEach(x => { x.hidden = false; });
+      return ["#playoffPathHost", "#byePathHost", "#bowlPathHost", "#playoffGamesHost", "#bowlGamesHost"].map(s => document.querySelector(s))
+      .filter(h => h && h.offsetParent && h.childElementCount).map(h => ({ id: h.id, sw: h.scrollWidth, cw: h.clientWidth,
+        out: [...h.querySelectorAll("*")].filter(e => e.getBoundingClientRect().right > innerWidth + 1 && !e.closest(".pa-pick")).length,
+        // Text under 11px anywhere visible (the Root for… chip row scrolls sideways on purpose; its box must still fit).
+        small: [...h.querySelectorAll("*")].filter(e => e.offsetParent !== null && [...e.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim()) && !e.closest(".vh")
+          && parseFloat(getComputedStyle(e).fontSize) < 11).map(e => e.className || e.tagName).slice(0, 4),
+        pick: [...h.querySelectorAll(".pa-pick")].every(p => p.getBoundingClientRect().right <= innerWidth + 1) })); }));
+    // Back to closed rows for what follows.
+    await page.evaluate(() => document.querySelectorAll(".pa-host .pa-x").forEach(x => { x.hidden = !(x.closest(".pa-row").querySelector(".pa-rb").getAttribute("aria-expanded") === "true"); }));
+  }
+  if (vp0) await page.setViewportSize(vp0);
+  const flat = ov.flat();
+  check("live: at 390px the path sections (grid, every expanded team, Games that matter) don't overflow horizontally and nothing is under 11px",
+    flat.length >= 4 && flat.every(o => o.sw <= o.cw + 1 && !o.out && !o.small.length && o.pick), JSON.stringify(flat));
+  // ---- The redesigned tabs: tier grid, expand, toggle, Games that matter, Root for… ----
+  {
+    const G = await page.evaluate(() => {
+      const rows = [...document.querySelectorAll(".pa-host .pa-row[data-rid]")].map(r => ({ mode: r.dataset.mode, rid: r.dataset.rid, tier: r.dataset.tier, i: +r.dataset.i,
+        name: ((r.querySelector(".pa-rb .pp-nm") || {}).textContent || "").trim(),
+        cells: [...r.querySelectorAll(":scope > .pa-cells > .pa-c")].map(c => ({ wins: +c.dataset.wins, kind: c.dataset.kind,
+          sl: [...c.querySelectorAll(".pa-sl")].map(s => ({ kind: s.dataset.kind, owns: (s.dataset.owns || "").split(" ").filter(Boolean).map(Number) })) })),
+        card: r.querySelectorAll(":scope > .pa-x ul.pa-lines[data-rid]").length, hero: !!r.querySelector(":scope > .pa-x .pp-hero"),
+        pcts: (r.textContent.match(/\d%/g) || []).length }));
+      const gm = Object.fromEntries([["playoff", "#playoffGamesHost"], ["bowl", "#bowlGamesHost"]].map(([m, s]) => { const h = document.querySelector(s); return [m, h && h.childElementCount ? {
+        outer: !!h.querySelector("details.pa-gms[open]"),
+        weeks: [...h.querySelectorAll("details.pa-gw[data-wk]")].map(d => ({ wk: +d.dataset.wk, open: d.open })),
+        games: [...h.querySelectorAll(".pa-game[data-g]")].map(c => +c.dataset.g),
+        // One merged chip per team per side (inline or under "+N more"); every reason inside it is checked.
+        chips: [...h.querySelectorAll(".pa-game .pa-why .pa-wr[data-race]")].map(x => { const c = x.closest(".pa-why");
+          return { g: +c.closest(".pa-game").dataset.g, w: +c.closest(".pa-side").dataset.w, i: +c.dataset.i, race: x.dataset.race, str: x.dataset.str }; }),
+        sides: [...h.querySelectorAll(".pa-game .pa-side")].map(s => {
+          const team = c => ({ i: +c.dataset.i, strs: [...c.querySelectorAll(".pa-wr")].map(x => x.dataset.str) });
+          return { inl: [...s.querySelectorAll(":scope > .pa-why")].map(team), more: [...s.querySelectorAll(":scope > .pa-more .pa-why")].map(team),
+            moreLab: ((s.querySelector(":scope > .pa-more > summary") || {}).textContent || "").trim() }; }),
+        roots: [...h.querySelectorAll(".pa-root[data-i]")].map(r => ({ i: +r.dataset.i, items: [...r.querySelectorAll("li[data-g]")].map(li => ({ g: +li.dataset.g, w: +li.dataset.w,
+          rs: [...li.querySelectorAll(".pa-rr[data-race]")].map(x => ({ race: x.dataset.race, str: x.dataset.str, w: +x.dataset.w })) })) })),
+        pct: /\d%/.test(h.textContent),
+      } : null]; }));
+      return { rows, gm };
+    });
+    const KEYS = ["playoff", "bye", "bowlBye"], MODES = { playoff: 0, bye: 1, bowl: 2 }, half = total / 2;
+    const tallyOf = (k, i) => {
+      const t = Array.from({ length: own[i].length + 1 }, () => [0, 0, 0]);
+      for (let m = 0; m < total; m++) { let w = 0; for (const g of own[i]) if (((m >> g) & 1) === (inp.remaining[g][0] === i ? 1 : 0)) w++; t[w][BR[k][i][m]]++; }
+      return t;
+    };
+    const kindOf = x => { const tot = x[0] + x[1] + x[2]; return x[2] === tot ? "yes" : x[1] + x[2] === 0 ? "no" : x[2] === 0 ? "pts" : "help"; };
+    const tierOf = (T, mode) => {
+      const tot = x => x[0] + x[1] + x[2];
+      if (T.every(x => x[2] === tot(x))) return "lock";
+      if (T.every(x => x[1] + x[2] === 0)) return "out";
+      if (mode === "bowl") return T[0][2] === tot(T[0]) ? "danger" : "could";
+      if (T.every(x => x[2] === 0)) return "long";
+      return T[T.length - 1][2] === tot(T[T.length - 1]) ? "control" : "help";
+    };
+    // Independent swing counts off the brute force: per race, team, game — sum of values per side (bottom two: 2 − value).
+    const swingOf = (k, i) => {
+      const C = BR[k][i], bad = k === 2;
+      let S = 0, P = 0, F = 0; const SA = new Array(R).fill(0), PA = new Array(R).fill(0), FA = new Array(R).fill(0);
+      for (let m = 0; m < total; m++) { const v = C[m]; if (!v) continue; S += v; P++; if (v === 2) F++; for (let g = 0; g < R; g++) if ((m >> g) & 1) { SA[g] += v; PA[g]++; if (v === 2) FA[g]++; } }
+      if (P === 0 || F === total || (P === total && F === 0)) return null;
+      const out = new Map();
+      for (let g = 0; g < R; g++) {
+        let sA = SA[g], sB = S - SA[g], qA = PA[g], qB = P - PA[g];
+        if (bad) { sA = 2 * half - sA; sB = 2 * half - sB; qA = half - FA[g]; qB = half - (F - FA[g]); }
+        const d = sA - sB; if (!d) continue;
+        // MUST exactly when the other result leaves no qualifying outcome (checked on the brute force's own counts).
+        out.set(g, { w: d > 0 ? inp.remaining[g][0] : inp.remaining[g][1], d: Math.abs(d), str: (d > 0 ? qB : qA) === 0 ? "must" : Math.abs(d) >= 0.25 * 2 * half ? "big" : "some" });
+      }
+      return out;
+    };
+    const SW = KEYS.map((_, k) => inp.teams.map((_, i) => swingOf(k, i)));
+    const gridBad = [];
+    for (const mode of ["playoff", "bye", "bowl"]) {
+      if (mode === "bye" && !inp.byes) continue;
+      const k = MODES[mode], rs = G.rows.filter(r => r.mode === mode);
+      if (rs.length !== N || new Set(rs.map(r => r.rid)).size !== N) gridBad.push(`${mode}: ${rs.length} rows for ${N} teams`);
+      for (const r of rs) {
+        const i = ridIdx.get(r.rid), T = tallyOf(k, i), m = own[i].length;
+        if (r.tier !== tierOf(T, mode)) gridBad.push(`${mode} ${r.rid}: tier ${r.tier}, tallies say ${tierOf(T, mode)}`);
+        if (!r.card || !r.hero) gridBad.push(`${mode} ${r.rid}: no hero / full card under the row`);
+        if (r.pcts !== 1 + 2) gridBad.push(`${mode} ${r.rid}: ${r.pcts} percentages on the row (grid, hero and card header each carry the sim % only)`);
+        const want = [...Array(m + 1).keys()]; if (mode !== "bowl") want.reverse();
+        if (r.cells.map(c => c.wins).join() !== want.join()) gridBad.push(`${mode} ${r.rid}: cells ${r.cells.map(c => c.wins)} not ${want}`);
+        for (const c of r.cells) {
+          if (c.kind !== kindOf(T[c.wins])) gridBad.push(`${mode} ${r.rid} ${c.wins}W: cell ${c.kind}, brute force ${kindOf(T[c.wins])}`);
+          if (c.sl.length === 1 && c.sl[0].kind !== c.kind) gridBad.push(`${mode} ${r.rid} ${c.wins}W: single slice ${c.sl[0].kind} vs cell ${c.kind}`);
+          if (c.sl.length > 1) {
+            // Split cell: each slice's verdict is the brute force's over the own results it stands for, and together they cover the record.
+            const covered = [];
+            for (const s of c.sl) {
+              const seen = [0, 0, 0];
+              for (const o of s.owns) {
+                let fixed = 0, val = 0, w = 0;
+                own[i].forEach((g, kk) => { fixed |= 1 << g; const b = (o >> kk) & 1; if (b) val |= 1 << g; if ((inp.remaining[g][0] === i) === !!b) w++; });
+                if (w !== c.wins) gridBad.push(`${mode} ${r.rid} ${c.wins}W: slice own ${o} is a ${w}-win result`);
+                covered.push(o);
+                const free = (total - 1) & ~fixed; let x = 0;
+                do { seen[BR[k][i][val | x]]++; x = (x - free) & free; } while (x);
+              }
+              const kind = !seen[0] && !seen[1] ? "yes" : !seen[1] && !seen[2] ? "no" : !seen[2] ? "pts" : "help";
+              if (!s.owns.length || kind !== s.kind) gridBad.push(`${mode} ${r.rid} ${c.wins}W: slice says ${s.kind}, brute force ${kind}`);
+            }
+            const need = [...Array(1 << m).keys()].filter(o => own[i].reduce((w, g, kk) => w + ((inp.remaining[g][0] === i) === !!((o >> kk) & 1) ? 1 : 0), 0) === c.wins);
+            if (covered.length !== need.length || new Set(covered).size !== need.length) gridBad.push(`${mode} ${r.rid} ${c.wins}W: slices cover ${covered.length} of ${need.length} results`);
+          }
+        }
+      }
+    }
+    check("live: the tier grid has one row per team in its tier (rule off the tallies), each cell's verdict — and each split slice's — equals the brute force, every row carries its hero and full card, and the only percentages are the sim's",
+      !gridBad.length, gridBad.slice(0, 6).join("; "));
+    // Interactions: the Playoffs / First-round bye toggle, tapping a row, tapping a cell.
+    await page.click('#tabs button[data-tab="playoff-path"]');
+    await page.waitForTimeout(200);
+    const ui = await page.evaluate(() => {
+      const q = s => document.querySelector(s), vis = s => { const h = q(s); return !!h && !h.hidden && !!h.offsetParent; };
+      const before = [vis("#playoffPathHost"), vis("#byePathHost")];
+      q('.pa-tog button[data-race="bye"]').click();
+      const bye = [vis("#playoffPathHost"), vis("#byePathHost"), q('.pa-tog button[data-race="bye"]').getAttribute("aria-pressed")];
+      q('.pa-tog button[data-race="playoff"]').click();
+      const back = [vis("#playoffPathHost"), vis("#byePathHost")];
+      const row = q("#playoffPathHost .pa-row"), x = row && row.querySelector(".pa-x"), rb = row && row.querySelector(".pa-rb");
+      if (!row) return { before, bye, back, noRow: true };
+      if (!x.hidden) rb.click();
+      const wasHidden = x.hidden;
+      rb.click();
+      const opened = !x.hidden && !!x.offsetParent && !!x.querySelector(".pp-hero .pa-hpct") && x.querySelectorAll("ul.pa-lines > li[data-wins]").length > 0 && rb.getAttribute("aria-expanded") === "true";
+      rb.click();
+      const closed = x.hidden && rb.getAttribute("aria-expanded") === "false";
+      const c = row.querySelectorAll(".pa-c")[1] || row.querySelector(".pa-c");
+      c.click();
+      const hl = x.querySelector("ul.pa-lines > li.pa-hl");
+      const cellOk = !x.hidden && !!hl && hl.dataset.wins.split(" ").includes(c.dataset.wins);
+      rb.click();
+      return { before, bye, back, wasHidden, opened, closed, cellOk };
+    });
+    check("live: the Playoffs / First-round bye toggle switches the grid and cards between the two races",
+      ui.before.join() === "true,false" && ui.bye.join() === "false,true,true" && ui.back.join() === "true,false", JSON.stringify(ui));
+    check("live: tapping a team row opens its hero and full card under it (and closes it again); tapping a record opens it on that record's line",
+      ui.wasHidden && ui.opened && ui.closed && ui.cellOk, JSON.stringify(ui));
+    // Games that matter / Bottom-two watch: weeks, chips, Root for….
+    const gmBad = [], rootBad = [];
+    const nameIdx = new Map(G.rows.filter(r => r.mode === "playoff").map(r => [r.name, r.i]));
+    for (const [mode, races] of [["playoff", inp.byes ? [0, 1, 2] : [0, 2]], ["bowl", [2]]]) {
+      const h = G.gm[mode];
+      if (!h) { gmBad.push(`${mode}: no Games section`); continue; }
+      const wks = [...new Set(inp.remaining.map(x => x[2]))].sort((a, b) => a - b);
+      const ws = wkState[mode];
+      if (!ws.outer || ws.weeks.map(w => w.wk).join() !== wks.join() || ws.weeks.some((w, k) => w.open !== (k === 0))) gmBad.push(`${mode}: weeks ${JSON.stringify(ws)} (only week ${wks[0]} open)`);
+      if (h.games.slice().sort((a, b) => a - b).join() !== [...Array(R).keys()].join()) gmBad.push(`${mode}: games listed ${h.games}`);
+      if (h.pct) gmBad.push(`${mode}: a percentage in the Games section`);
+      const want = new Set(), got = new Set(h.chips.map(c => `${c.g}|${c.w}|${c.i}|${KEYS.indexOf(c.race)}|${c.str}`));
+      for (const k of races) SW[k].forEach((mp, i) => { if (mp) for (const [g, e] of mp) want.add(`${g}|${e.w}|${i}|${k}|${e.str}`); });
+      const miss = [...want].filter(x => !got.has(x)), extra = [...got].filter(x => !want.has(x));
+      if (miss.length || extra.length || got.size !== h.chips.length) gmBad.push(`${mode}: chips missing [${miss.slice(0, 3)}] extra [${extra.slice(0, 3)}]`);
+      // Merged chips: one per team per side; inline = up to 4 teams with a MUST/▲▲ reason (else the first two); the rest behind "+N more".
+      const strong = t => t.strs.some(s => s === "must" || s === "big");
+      for (const s of h.sides) {
+        const all = [...s.inl, ...s.more], ids = all.map(t => t.i);
+        if (new Set(ids).size !== ids.length) { gmBad.push(`${mode}: a team has two chips on one side`); continue; }
+        const nStrong = all.filter(strong).length;
+        const okInl = nStrong ? s.inl.length === Math.min(4, nStrong) && s.inl.every(strong) : s.inl.length === Math.min(2, all.length);
+        if (!okInl) gmBad.push(`${mode}: inline chips ${JSON.stringify(s.inl)} of ${JSON.stringify(all)}`);
+        if (s.more.length ? s.moreLab !== `+${s.more.length} more` : s.moreLab) gmBad.push(`${mode}: "+N more" label "${s.moreLab}" for ${s.more.length}`);
+      }
+      // Root for…: every team, every race it is still live in, every game that moves one; the side is its strongest effect's.
+      if (h.roots.length !== N) rootBad.push(`${mode}: ${h.roots.length} root lists`);
+      for (const rt of h.roots) {
+        const i = rt.i, exp = new Map();
+        for (const k of races) if (SW[k][i]) for (const [g, e] of SW[k][i]) { if (!exp.has(g)) exp.set(g, []); exp.get(g).push({ race: KEYS[k], ...e }); }
+        if (rt.items.length !== exp.size) rootBad.push(`${mode} ${i}: ${rt.items.length} items, ${exp.size} games move its races`);
+        for (const it of rt.items) {
+          const es = exp.get(it.g);
+          if (!es) { rootBad.push(`${mode} ${i}: game ${it.g} moves none of its races`); continue; }
+          const rk = e => ({ must: 3, big: 2, some: 1 })[e.str];
+          const best = Math.max(...es.map(e => rk(e) * 1e9 + e.d));
+          if (!es.some(e => rk(e) * 1e9 + e.d === best && e.w === it.w)) rootBad.push(`${mode} ${i}: game ${it.g} roots for ${it.w}, strongest effect says otherwise`);
+          const a = new Set(es.map(e => `${e.race}|${e.str}|${e.w}`)), b = new Set(it.rs.map(e => `${e.race}|${e.str}|${e.w}`));
+          if (a.size !== b.size || [...a].some(x => !b.has(x))) rootBad.push(`${mode} ${i}: game ${it.g} reasons [${[...b]}] vs [${[...a]}]`);
+        }
+        const liveRaces = races.filter(k => SW[k][i] && SW[k][i].size);
+        for (const k of liveRaces) if (!rt.items.some(it => it.rs.some(x => x.race === KEYS[k]))) rootBad.push(`${mode} ${i}: live race ${KEYS[k]} not in its list`);
+      }
+    }
+    check("live: Games that matter / Bottom-two watch — this week open, later weeks closed, every game listed, and every reason and strength chip equals the brute-force scenario counts (MUST only when the other result leaves no qualifying outcome)",
+      !gmBad.length, gmBad.slice(0, 5).join("; "));
+    // Clinched a playoff spot but not a bye: its Root for… list still carries the bye.
+    const clinchNoBye = inp.byes ? inp.teams.map((_, i) => i).filter(i => BR[0][i].every(v => v === 2) && SW[1][i] && SW[1][i].size) : [];
+    const cnbBad = clinchNoBye.filter(i => !G.gm.playoff || !G.gm.playoff.roots.find(r => r.i === i)?.items.some(it => it.rs.some(x => x.race === "bye")));
+    check("live: Root for… covers every race a team is still live in (playoff spot, bye, bottom two) — a team in the playoffs but not yet a bye still roots for bye results",
+      !rootBad.length && !cnbBad.length, `${clinchNoBye.length} clinched-without-bye teams; ${[...rootBad, ...cnbBad.map(i => `team ${i} has no bye rooting`)].slice(0, 5).join("; ")}`);
+    {
+      const d = nameIdx.get("Domo112"), dk = nameIdx.get("drewkim"), jc = nameIdx.get("jadencha");
+      const g = d == null || dk == null || jc == null ? -1 : inp.remaining.findIndex(([a, b]) => (a === dk && b === jc) || (a === jc && b === dk));
+      if (g < 0) console.log("  (Domo112 / drewkim v jadencha not on this schedule — skipped)");
+      else {
+        const e = SW[1][d] && SW[1][d].get(g), item = G.gm.playoff && G.gm.playoff.roots.find(r => r.i === d)?.items.find(it => it.g === g);
+        const has = !!item && item.rs.some(x => x.race === "bye" && x.w === (e && e.w));
+        check("live: Domo112's Root for… list has drewkim v jadencha exactly when the data says that result moves its bye (and on the side it favours)",
+          e ? has : !item || !item.rs.some(x => x.race === "bye"),
+          `bye effect ${JSON.stringify(e || null)} (drewkim ${dk}), listed ${JSON.stringify(item || null)}`);
+        if (e) console.log(`  Domo112 bye: ${e.w === dk ? "drewkim" : "jadencha"} over the other, ${e.str} (d ${e.d})`);
+      }
+    }
+  }
+  // Synthetic: a team clinched into the playoffs but not a bye gets bye-driven rooting.
+  {
+    const syn = await page.evaluate(async () => {
+      const D = window.__DFFL, R = 2, size = 4;
+      const z = () => new Uint8Array(size);
+      // Team 0: playoffs in every outcome; bye only when team 2 wins game 1 (bit 1 set).
+      const PS = { games: R, remaining: [[0, 1, 13], [2, 3, 13]], teams: [0, 1, 2, 3].map(i => ({ i })),
+        cls: { playoff: [Uint8Array.from([2, 2, 2, 2]), z(), z(), z()], bye: [Uint8Array.from([0, 0, 2, 2]), z(), z(), z()], bowlBye: [z(), z(), z(), z()] } };
+      const sw = await D.pathSwings(PS);
+      return { pl: sw.playoff[0], bye: sw.bye[0], root: D.pathRootFor(sw, D.pathRaces("playoff", 2), 0) };
+    });
+    check("synthetic: clinched playoffs (settled, ignored) but no bye yet — Root for… roots for team 2 in game 1 for the bye, MUST",
+      syn.pl === null && syn.root.length === 1 && syn.root[0].g === 1 && syn.root[0].w === 2 && syn.root[0].es.length === 1 && syn.root[0].es[0].race === "bye" && syn.root[0].es[0].str === "must",
+      JSON.stringify(syn));
+  }
+  await page.click('#tabs button[data-tab="toilet"]');
+}
+
 group("Toilet Bowl Picture: section and chip proofs");
-await page.click('#tabs button[data-tab="toilet"]');
 const tbNameLines = await page.evaluate(() => {
   const host=document.querySelector("#toiletHost"), cells=[...(host?.querySelectorAll(".pp-tnm,.pp-nm .tb-name-text,.tb-slotname")||[])];
   return {width:innerWidth,hidden:!host||!!host.closest('[hidden]'),multi:cells.flatMap(el=>{
@@ -2894,7 +4139,7 @@ const tbProof = await page.evaluate(() => {
   return {ready:!!T&&!!P&&!!host,notInPicture:!!host&&!host.closest('[data-panel="picture"]')&&!document.querySelector('[data-panel="picture"] #toiletHost'),
     six:T?.seeds.length===6,seedOrder:T?.seeds.map(x=>x.rid).join(",")===seedOrder.join(","),
     labels:host?[...host.querySelectorAll(".pp-lb")].map(x=>x.textContent):[],text:host?.textContent||"",
-    odds:T?.seeds.every(d=>{const r=P.full.rows.find(x=>x.rid===d.rid),i=P.rids.indexOf(d.rid),txt=shown(d);return d.bowlPct===r?.miss&&d.bowlByePct===r?.bowlBye&&txt?.includes(`Bowl${fmt(r.miss)}`)&&txt?.includes(`Bye${fmt(r.bowlBye)}`)&&(!L||L.sims!==P.sims||(d.lastPct===L.last[i]/L.sims&&txt.includes(`Last${fmt(d.lastPct)}`)))}),
+    odds:T?.seeds.every(d=>{const r=P.full.rows.find(x=>x.rid===d.rid),i=P.rids.indexOf(d.rid),txt=shown(d);return d.bowlPct===r?.miss&&d.bowlByePct===r?.bowlBye&&txt?.includes(`Bowl${fmt(r.miss)}`)&&txt?.includes(`Bottom two${fmt(r.bowlBye)}`)&&(!L||L.sims!==P.sims||(d.lastPct===L.last[i]/L.sims&&txt.includes(`Last${fmt(d.lastPct)}`)))}),
     byeTotal:T?.seeds.reduce((a,d)=>a+d.bowlByePct,0),
     liveChips:T?.seeds.every(d=>d.chip===(chipMap.get(d.rid)?.label||"")&&(!d.chip||!!d.provingSource)),liveChipDetails:T?.seeds.map(x=>({rid:x.rid,chip:x.chip,source:x.provingSource})),
     fixture,escaped,escapeGate,oddsLabels:host?[...host.querySelector(".pp-li .pp-bars")?.querySelectorAll(".pp-pb span")||[]].map(x=>x.textContent.trim()):[],
@@ -2905,10 +4150,24 @@ const tbProof = await page.evaluate(() => {
 check("toilet section is outside the Playoff Picture panel",tbProof.ready&&tbProof.notInPicture,JSON.stringify(tbProof));
 check("the six seeds match the playoff picture's non-playoff order",tbProof.six&&tbProof.seedOrder,JSON.stringify(tbProof));
 check("graphic bracket has week 15 pairs, seeded week 16 semis, and centered week 17 final",["7 v 10","8 v 9","12 v loser of 8/9","11 v loser of 7/10","7th/8th","9th/10th"].every(x=>tbProof.labels.some(y=>y.includes(x)))&&tbProof.bracket,JSON.stringify(tbProof.labels));
-check("bowl rows include the Bye probability column",tbProof.byeColumn,JSON.stringify(tbProof.oddsLabels));
+check("bowl rows include the Bottom two probability column",tbProof.byeColumn,JSON.stringify(tbProof.oddsLabels));
+const tbWords = await page.evaluate(() => {
+  const host = document.querySelector("#toiletHost"), heroes = [...(host?.querySelectorAll(".pp-hero") || [])];
+  return { n: heroes.length,
+    bars: heroes.map(h => [...h.querySelectorAll(".pp-pb span")].map(s => s.textContent.trim()).join(",")),
+    heroKey: heroes.every(h => (h.querySelector('.pp-pb[data-k="bye"] span') || {}).textContent === "Bottom two"),
+    eyes: heroes.map(h => (h.querySelector(".pp-eye") || {}).textContent || ""),
+    line: (host?.querySelector(".pp-cut.byl span") || {}).textContent || "",
+    note: (host?.querySelector(".pp-note") || {}).textContent || "", settled: !!window.__TOILET?.settled,
+    stale: /Bye line|seed · bye|Bye % is/.test(host?.textContent || "") };
+});
+check('toilet heroes read "Bottom two" (bar and "N seed · bottom two" eyebrow), never "Bye"',
+  tbWords.n === 2 && tbWords.heroKey && tbWords.bars.every(b => b === "Bottom two,Last") && tbWords.eyes.every(e => /^\d+ seed · bottom two$/.test(e)) && !tbWords.stale, JSON.stringify(tbWords));
+check('toilet divider reads "Bottom-two line · seeds 11–12 skip round one"', tbWords.line === "Bottom-two line · seeds 11–12 skip round one", tbWords.line);
+if (!tbWords.settled) check('toilet note reads "Bottom two % is the share of runs seeded 11th or 12th"', /Bottom two % is the share of runs seeded 11th or 12th/.test(tbWords.note), tbWords.note.slice(0, 200));
 check("Bye chances sum to the two bowl byes",near(tbProof.byeTotal,2,0.002),String(tbProof.byeTotal));
 check("bowl and last place odds come from the picture's same simulation",tbProof.odds,"displayed values should match PP miss and same-run C.last");
-check("the final is labelled Final and shows no punishment or lower-place distribution",tbProof.labels.some(x=>x.includes("Wk 17 · Final"))&&tbProof.noPunishment&&tbProof.oddsLabels.join(",")==="Bye,Bowl,Last",JSON.stringify(tbProof.oddsLabels));
+check("the final is labelled Final and shows no punishment or lower-place distribution",tbProof.labels.some(x=>x.includes("Wk 17 · Final"))&&tbProof.noPunishment&&tbProof.oddsLabels.join(",")==="Bottom two,Bowl,Last",JSON.stringify(tbProof.oddsLabels));
 check("chip helper maps only exact clinch/elimination and completed escape proofs",tbProof.fixture[0].label==="Safe from last"&&tbProof.fixture[0].provingSource==="exactClinch.clinchedPlayoff"&&tbProof.fixture[1].label==="Locked into the bowl"&&tbProof.fixture[1].provingSource==="exactClinch.eliminated"&&!tbProof.fixture[2].label&&tbProof.escaped[0].label==="Safe from last"&&tbProof.escaped[0].provingSource==="completed inverted bracket",JSON.stringify({fixture:tbProof.fixture,escaped:tbProof.escaped}));
 check("scored bowl winners escape without placements; placements-only and last-place teams do not",tbProof.escapeGate.length===1&&String(tbProof.escapeGate[0])==="40"&&!tbProof.escapeGate.includes(41)&&!tbProof.escapeGate.includes(42),JSON.stringify(tbProof.escapeGate));
 check("every live chip is backed by the exposed exact or completed-bracket proof",tbProof.liveChips,JSON.stringify(tbProof.liveChipDetails));
@@ -3255,12 +4514,14 @@ group("Trades: v2 grade chips");
   const fs = await import("node:fs");
   const G = JSON.parse(fs.readFileSync("data/trade-grades.json", "utf8"));
   const K = JSON.parse(fs.readFileSync("keepers.json", "utf8"));
-  const sides = Object.values(G.trades).flatMap(t => t.sides);
+  // A linked follow-up trade (data/trade-links.json) is graded inside its parent, not on its own.
+  const own = Object.values(G.trades).filter(t => !t.partOf);
+  const sides = own.flatMap(t => t.sides);
   const share = l => sides.filter(s => s.tradeDay.letter === l).length / sides.length;
   check("every trade side has a trade-day letter", sides.every(s => /^(A\+|A|B|C|D|F|F-)$/.test(s.tradeDay.letter)));
   check("C is the biggest band (about the middle 40%)", share("C") > 0.3 && share("C") < 0.55, share("C").toFixed(2));
   check("A+ and F- are rare (under 6% each)", share("A+") < 0.06 && share("F-") < 0.06, `${share("A+").toFixed(3)} / ${share("F-").toFixed(3)}`);
-  check("margins cancel within each trade", Object.values(G.trades).every(t => Math.abs(t.sides.reduce((a, s) => a + s.tradeDay.marginPts, 0)) < 0.5));
+  check("margins cancel within each trade", own.every(t => Math.abs(t.sides.reduce((a, s) => a + s.tradeDay.marginPts, 0)) < 0.5));
   check("an unresolved pick leaves hindsight Pending", Object.values(G.trades).some(t => t.sides.some(s => s.hindsight === "Pending")));
   const pierce = G.trades["1014788370771537920"];
   check("2023 Pierce-for-R5 resolves the pick to Jordan Addison in hindsight", pierce && pierce.sides.some(s => s.assets.some(a => a.became === "Jordan Addison")));
@@ -3277,10 +4538,25 @@ group("Trades: v2 grade chips");
   const overflow390 = await page.evaluate(() => [...document.querySelectorAll('[data-panel="trades"] .tside')].filter(e => e.scrollWidth > e.clientWidth + 1).length);
   check("chips don't overflow a trade side at 390px", overflow390 === 0, `${overflow390}`);
   if (vp) await page.setViewportSize(vp);
-  const small = Object.values(G.trades).filter(t => t.sides.reduce((a, s) => a + s.total, 0) < 25);
+  const small = own.filter(t => t.sides.reduce((a, s) => a + s.total, 0) < 25);
   check("trades under 25 VOR total grade C · small trade, both sides, point margin kept",
     small.length > 0 && small.every(t => t.sides.every(s => s.tradeDay.letter === "C" && s.tradeDay.small && typeof s.tradeDay.marginPts === "number")), `${small.length} trades`);
   check("every grade stays within ±100%", sides.every(s => Math.abs(s.tradeDay.marginPct) <= 100 && (typeof s.hindsight === "string" || Math.abs(s.hindsight.marginPct) <= 100)));
+  const LK = JSON.parse(fs.readFileSync("data/trade-links.json", "utf8")).links;
+  check("every linked part points at its parent, and the parent lists it",
+    LK.every(L => L.parts.every(id => G.trades[id] && G.trades[id].partOf === L.parent && !G.trades[id].sides.some(s => s.tradeDay))
+      && G.trades[L.parent] && G.trades[L.parent].includes.map(x => x.id).join() === L.parts.join()));
+  const puka = G.trades["1416097731843260416"], pukaSide = r => puka.sides.find(s => s.manager === r);
+  check("the Puka trade is graded with its clause trades folded in (Chig, the R3 and R8 on Joe's side)",
+    ["Chig Okonkwo", "2027 R3", "2027 R8"].every(a => pukaSide("jskule23").assets.some(x => x.asset === a && x.viaWeek))
+      && pukaSide("Domo112").assets.some(x => x.asset === "Marvin Harrison Jr." && x.viaWeek === 8));
+  const linkedCard = await page.evaluate(() => {
+    const L = window.__TRADES, P = L.trades.find(t => t.id === "1416097731843260416");
+    const parts = L.trades.filter(t => t.partOf === P);
+    return { parts: parts.length, ungraded: parts.every(t => !t.graded), net: P.sides.reduce((a, s) => a + s.net, 0) };
+  });
+  check("on the site the clause trades fold into the Puka trade and are not judged alone",
+    linkedCard.parts === 3 && linkedCard.ungraded && Math.abs(linkedCard.net) < 1e-6, JSON.stringify(linkedCard));
   const keptPicks = Object.values(G.trades).flatMap(t => t.sides.flatMap(s => s.assets)).filter(a => a.kept);
   const M0 = await import("./build-trade-grades.mjs");
   check("a pick spent on a keeper is valued at its slot's curve value and labelled Kept: <player>",
@@ -3726,9 +5002,16 @@ const avail = await page.evaluate(() => {
   const t0 = shareOf(two, st[0]), t1 = shareOf(two, st[1]);
   return {
     starters: n, basis: one.basis, finishedWeeks: (season.finalWeeks || new Set()).size,
-    oneMult: one.mult, oneExpect: 1 - s0 * (1 - D.REPLACEMENT),
+    oneMult: one.mult, oneExpect: Math.max(D.INJ_FLOOR, 1 - s0),
+    oneLoss: (one.hurt.find(h => h.pid === st[0]) || {}).loss, oneShare: s0,
     twoMult: two.mult,
-    twoExpect: 1 - (t0 * (1 - D.REPLACEMENT) + t1 * (1 - D.INJ_AVAIL.Questionable) * (1 - D.REPLACEMENT)),
+    twoExpect: Math.max(D.INJ_FLOOR, 1 - (t0 + t1 * (1 - D.INJ_AVAIL.Questionable))),
+    noReplacement: !("REPLACEMENT" in D),
+    // A bench player ruled out is not charged: availability reads starters only.
+    benchOut: (() => {
+      const bench = (r0.players || []).map(String).find(p => p && p !== "0" && !st.map(String).includes(p));
+      return bench ? D.availability(season, mk([[bench, "Out"]])).get(r0.roster_id).mult : 1;
+    })(),
     sharesSumToOne: Math.abs([...one.hurt, ...one.detail || []].length ? 0 : 0) === 0,
     weirdMult: weird.mult, weirdHurt: weird.hurt.length,
     allOutMult: allOut.mult, floor: D.INJ_FLOOR,
@@ -3742,8 +5025,11 @@ const avail = await page.evaluate(() => {
 check("every designation that means 'not playing' is priced at zero", avail.ruledOut);
 check("doubtful and questionable are the only partial ones", avail.coinFlips);
 check("no injuries means every team at full strength", avail.everyoneHealthy);
-check("one starter ruled out costs the replacement gap, not the player",
-  near(avail.oneMult, avail.oneExpect, 1e-9), `${avail.oneMult} vs ${avail.oneExpect}`);
+check("one starter ruled out costs his full share, no bench replacement credited",
+  near(avail.oneMult, avail.oneExpect, 1e-9) && near(avail.oneLoss, avail.oneShare, 1e-12),
+  `${avail.oneMult} vs ${avail.oneExpect}, loss ${avail.oneLoss} share ${avail.oneShare}`);
+check("the replacement constant is gone", avail.noReplacement);
+check("an injured bench player costs his team nothing in the multiplier", avail.benchOut === 1, String(avail.benchOut));
 check("a questionable starter costs a quarter of that again",
   near(avail.twoMult, avail.twoExpect, 1e-9), `${avail.twoMult} vs ${avail.twoExpect}`);
 check("an injury to one team does not touch another", avail.othersUntouched);
@@ -4183,10 +5469,12 @@ const injPlan = await page.evaluate(() => {
   const inj = rows => ({ map: new Map(Object.entries(rows)), at: now.getTime(), source: "test" });
   const P = (season, rows) => D.injuryPlan(season, inj(rows), model, { now });
   const H = (plan, pid) => plan.teams.get(1).hurt.find(h => h.pid === pid);
-  const gap = 1 - D.REPLACEMENT;
+  // No replacement offset: a ruled-out starter costs his whole share.
+  const gap = 1;
 
-  // 1. One starter out, no return date: next week only.
-  const p1 = P(mkSeason(four), { a1: { s: "Out", n: "De'Von Achane" } });
+  // 1. One starter out, no return date: next week only. Ten men, so his full
+  // share (a tenth) sits above the floor and the cut is the formula's, not INJ_FLOOR's.
+  const p1 = P(mkSeason(ten), { a1: { s: "Out", n: "De'Von Achane" } });
   const h1 = H(p1, "a1");
   // 2. Back in ten days: Sunday 4 Oct and Sunday 11 Oct kick off before 12 Oct.
   const p2 = P(mkSeason(four), { a1: { s: "Out", n: "X", ret: iso(10) } });
@@ -4200,7 +5488,7 @@ const injPlan = await page.evaluate(() => {
   const s4 = mkSeason(four, [1, 2, 3], { a1: [20, 0, 0] });
   const p4 = P(s4, { a1: { s: "Out", n: "X" } });
   const h4 = H(p4, "a1");
-  const p4h = P(mkSeason(four, [1, 2, 3]), { a1: { s: "Out", n: "X" } });
+  const p4h = P(mkSeason(ten, [1, 2, 3]), { a1: { s: "Out", n: "X" } });
   const h4h = H(p4h, "a1");
   const pp = 1 / (15 * 15), op = 1 / (30 * 30);
   // 5. The whole lineup out.
@@ -4228,12 +5516,25 @@ const injPlan = await page.evaluate(() => {
   const fin = { byTeam: new Map([["AAA", { rem: 0, state: "complete" }]]) };
   const even = [0.25, 0.25, 0.25, 0.25], lu = ["q1", "q2", "q3", "q4"];
   const L = (games, pts, hurt) => D.lineupState(lu, pts, 100, 30, rostered, games, even, hurt);
-  // hurt maps carry each starter's cut in team terms: share × (1 − avail) × 0.45 × scale.
-  const cutOut = 0.25 * 1 * gap, cutQ = 0.25 * (1 - D.INJ_AVAIL.Questionable) * gap;
+  // hurt maps carry each starter's cut in team terms: share × (1 − avail) × scale.
+  // The Out cut is a tenth-of-the-lineup starter's, to stay above the floor.
+  const cutOut = 0.1 * 1 * gap, cutQ = 0.25 * (1 - D.INJ_AVAIL.Questionable) * gap;
   const healthy = L(pre, 0), outL = L(pre, 0, new Map([["q1", cutOut]]));
   const qL = L(pre, 0, new Map([["q1", cutQ]]));
   const allOutL = L(pre, 0, new Map(lu.map(p => [p, cutOut])));
   const playedL = L(fin, 50, new Map([["q1", cutOut]]));
+  // A charged player on Sleeper's bench (q5): cut until his club kicks off, then not.
+  rostered.map.set("q5", { n: "q5", p: "WR", t: "AAA" });
+  const benchPre = L(pre, 0, new Map([["q5", cutOut]])), benchFin = D.lineupState(lu, 0, 100, 30, rostered,
+    { byTeam: new Map([["AAA", { rem: 1, state: "pre_game" }]]) }, even, new Map([["q9", cutOut]]));
+  const benchKicked = D.lineupState(lu, 0, 100, 30, { map: new Map([...rostered.map, ["q5", { n: "q5", p: "WR", t: "BBB" }]]) },
+    { byTeam: new Map([["AAA", { rem: 1, state: "pre_game" }], ["BBB", { rem: 0, state: "in" }]]) }, even, new Map([["q5", cutOut]]));
+  // Fallback: an explicit rest-of-season record with no date runs through the playoffs.
+  const ros = (rec) => H(P(mkSeason(ten), { a1: { n: "X", ...rec } }), "a1");
+  const rosPlan = P(mkSeason(ten), { a1: { s: "IR", n: "X", retWeeks: 99 } });
+  const fbRos = { r99: ros({ s: "IR", retWeeks: 99 }), out99: ros({ s: "Out", retWeeks: 99 }), r3: ros({ s: "Out", retWeeks: 3 }),
+    q99: ros({ s: "Questionable", retWeeks: 99 }), none: ros({ s: "IR" }), lastWeek: rosPlan.lastWeek,
+    mPlayoff: D.injuryMult(rosPlan, 1, rosPlan.lastWeek) };
 
   // 9. Kickoff equals the opener: the shrunk injury from case 4, fed through the
   // same helper the live board uses, with the whole lineup still to play.
@@ -4294,7 +5595,9 @@ const injPlan = await page.evaluate(() => {
     floorMult: D.injuryMult(p5, 1, 1), floorRaw: 1 - four.length * 0.25 * gap,
     live: { healthy: healthy.expected, out: outL.expected, q: qL.expected, allOut: allOutL.expected,
       sdSame: healthy.sd === outL.sd, played: playedL.expected, playedHealthy: L(fin, 50).expected,
-      hurtLeft: outL.hurtLeft, injCut: outL.injCut },
+      hurtLeft: outL.hurtLeft, injCut: outL.injCut,
+      benchPre: benchPre.expected, benchLeft: benchPre.hurtLeft, benchUnknown: benchFin.expected, benchKicked: benchKicked.expected },
+    fbRos,
     label: { text: lab && lab.text, cut: lab && lab.cut, names: lab && lab.names,
       mix: labMix && labMix.text, q: labQ && labQ.text,
       small: (D.injuryLabelText(0.0072, [{ name: "Kelce", status: "Questionable" }]) || {}).text,
@@ -4305,8 +5608,8 @@ const injPlan = await page.evaluate(() => {
   };
 });
 const IP = injPlan;
-check("an Out starter cuts his team by share × 0.45 in the next week",
-  IP.one.W0 === 1 && near(IP.one.m1, 1 - IP.one.share * IP.gap, 1e-12) && near(1 - IP.one.m1, 0.25 * 0.45, 1e-12),
+check("an Out starter cuts his team by his full share in the next week",
+  IP.one.W0 === 1 && near(IP.one.m1, 1 - IP.one.share, 1e-12) && near(1 - IP.one.m1, 0.1, 1e-12),
   `${IP.one.m1} (share ${IP.one.share})`);
 check("with no return date, the week after is uncut and the other team untouched",
   IP.one.m2 === 1 && IP.one.other === 1 && JSON.stringify(IP.one.weeks) === "[1]", JSON.stringify(IP.one));
@@ -4350,17 +5653,30 @@ check("with no weeks missed the cut is not shrunk",
   JSON.stringify(IP.shrink));
 check("the 0.80 floor holds with the whole lineup out",
   IP.floorRaw < IP.floor && IP.floorMult === IP.floor, `${IP.floorMult}`);
-check("in-game, an Out starter still to play is 55% of his slot",
-  near(IP.live.healthy - IP.live.out, 100 * 0.25 * IP.gap, 1e-9) && IP.live.sdSame
+check("in-game, an Out starter still to play costs his whole cut, nothing credited back",
+  near(IP.live.healthy - IP.live.out, 100 * 0.1 * IP.gap, 1e-9) && IP.live.sdSame
     && JSON.stringify(IP.live.hurtLeft) === '["q1"]', `${IP.live.healthy} → ${IP.live.out}`);
 check("a questionable one keeps his availability weight",
   near(IP.live.healthy - IP.live.q, 100 * 0.25 * (1 - 0.75) * IP.gap, 1e-9), `${IP.live.q}`);
+check("in-game, a charged player on Sleeper's bench keeps his cut until his club kicks off; an uncharged one costs nothing",
+  near(IP.live.healthy - IP.live.benchPre, 100 * 0.1, 1e-9) && JSON.stringify(IP.live.benchLeft) === '["q5"]'
+    && IP.live.benchUnknown === IP.live.healthy && IP.live.benchKicked === IP.live.healthy,
+  JSON.stringify([IP.live.benchPre, IP.live.benchUnknown, IP.live.benchKicked]));
+{
+  const R = IP.fbRos, all = Array.from({ length: R.lastWeek }, (_, i) => i + 1).join(",");
+  check("fallback: an explicit rest-of-season record (retWeeks 99, no date) is charged every week through the playoffs",
+    R.r99.weeks.join(",") === all && R.r99.seasonEnding === true && R.out99.weeks.join(",") === all && R.mPlayoff < 1,
+    JSON.stringify([R.r99.weeks, R.mPlayoff]));
+  check("fallback: other no-date records keep the one-week rule (retWeeks 3, Questionable 99, IR alone)",
+    R.r3.weeks.join(",") === "1" && R.q99.weeks.join(",") === "1" && R.none.weeks.join(",") === "1",
+    JSON.stringify([R.r3.weeks, R.q99.weeks, R.none.weeks]));
+}
 check("the in-game cut respects the floor", near(IP.live.allOut, 100 * IP.floor, 1e-9), `${IP.live.allOut}`);
 check("once his game is over, the injury changes nothing", IP.live.played === IP.live.playedHealthy && IP.live.played === 50);
 check("the label reads like a book's",
-  IP.label.text === "Injuries: −9% (Achane, Hall out)", IP.label.text);
+  IP.label.text === "Injuries: −20% (Achane, Hall out)", IP.label.text);
 check("statuses are grouped and suffixes dropped",
-  IP.label.mix === "Injuries: −8% (Achane out, Smith doubtful)" && IP.label.q === "Injuries: −1% (Kelce questionable)"
+  IP.label.mix === "Injuries: −18% (Achane out, Smith doubtful)" && IP.label.q === "Injuries: −3% (Kelce questionable)"
     && IP.label.suffix === "Walker", `${IP.label.mix} | ${IP.label.q} | ${IP.label.suffix}`);
 check("under 1% gets a decimal, under half a percent gets nothing",
   IP.label.small === "Injuries: −0.7% (Kelce questionable)" && IP.label.tiny === null, `${IP.label.small}`);
@@ -5780,7 +7096,7 @@ const PL_NAMES = [
   "points lost: the source label reads Sleeper projections, ESPN return dates",
   "injuries tab: rows are injuryLossPlan's rows, the ones the odds worker measures",
   "injuries tab: each row leads with its playoff odds impact as a hero −X.X% labelled playoff odds, ~0% under 0.5",
-  "injuries tab: title odds and lineup points are secondary: −X.X% title, pts/wk in lineup × wks = total pts",
+  "injuries tab: title odds and lineup points are secondary: −X.X% title, pts/wk lineup drop × wks = total pts",
   "injuries tab: bench players are tagged bench; players who wouldn't start cost 0 pts",
   "injuries tab: the return source and its checked date are shown beside the return",
   "injuries tab: with injuryPlayoffDeltas() null every row reads calculating…",
@@ -5805,7 +7121,7 @@ const PL_NAMES = [
   "points lost: the stand-in is who enters the rebuilt lineup, never an injured player; else lineup shuffle",
   "points lost: this week is the same best-lineup drop as rest of season, so both figures on a row mean the same thing",
   "points lost: splitLineupDrop shares the drop by (with - with minus just him), scaled to the drop; all 0 -> even",
-  "points lost: IR with no date reads season (IR), not no estimate",
+  "points lost: IR without a date or estimate does not claim a season absence",
   "points lost: retWeeks without a date reads ~N wk (est.) with its source, never no estimate",
   "odds fallback: without projections the old multiplier path is origin/main's, byte for byte"];
 // With the tab missing or never ready, name every check below as failed
@@ -5855,11 +7171,13 @@ const injData = await injPage.evaluate(async () => {
     if (row.closest(".injteam").dataset.rid !== w.rid) out.misplaced.push(w.rec.n);
     const ret = row.querySelector(".ret").textContent.trim();
     const rw = !/^\d{4}-\d{2}-\d{2}/.test(String(w.rec.ret || "")) && Number(w.rec.retWeeks) > 0 ? Math.round(Number(w.rec.retWeeks)) : 0;
-    if (rw) { if (ret !== (w.rec.retEstimated ? `~${rw} wk (est.)` : `${rw} wk`)) out.noRetBad.push(`${w.rec.n}: ${ret}`); }
-    else if (!w.rec.ret) {
-      out.noRet++;
-      // IR with no date runs to season's end; anything else with no date has no estimate.
-      if (ret !== (w.rec.s === "IR" ? "season (IR)" : "no estimate")) out.noRetBad.push(`${w.rec.n}: ${ret}`);
+    if (!w.rec.ret) {
+      // Explicit season absences are not 99-week estimates; bare IR is unknown.
+      const ending = rw >= 99 || D.PTS_LOST.seasonEndingSev.test(String(w.rec.sev || ""));
+      const expected = ending ? (w.rec.s === "IR" ? "season (IR)" : "rest of season")
+        : rw ? (w.rec.retEstimated ? `~${rw} wk (est.)` : `${rw} wk`) : "no estimate";
+      if (!rw && !ending) out.noRet++;
+      if (ret !== expected) out.noRetBad.push(`${w.rec.n}: ${ret}`);
     }
     else if (ret !== D.returnLabel(w.rec.ret)) out.retBad.push(`${w.rec.n}: ${ret}`);
   }
@@ -5913,7 +7231,7 @@ const injData = await injPage.evaluate(async () => {
   const loss = D.attachLossPlan(D.injuryPlan(season, injObj, window.__ODDS), season, injObj, proj, rostered).loss;
   pl.lossTeams = loss ? [...loss.byTeam.values()].map(T => ({ rid: String(T.rid),
     rows: T.rows.map(x => ({ pid: String(x.pid), bench: !!x.bench, wouldStart: x.wouldStart, weeksOut: x.weeksOut,
-      lineupPerWeek: x.lineupPerWeek, totalLost: x.totalLost * x.weight, retLabel: x.retLabel || "", retSource: x.retSource })) })) : null;
+      lineupPerWeek: x.lineupPerWeek, totalLost: x.totalLost * x.weight, weight: x.weight, retLabel: x.retLabel || "", retSource: x.retSource })) })) : null;
   const realDeltas = INJ_DELTAS;
   try {
     // Stubbed measurements: spread from −9.9 to +0.4, one row left unmeasured.
@@ -5965,7 +7283,7 @@ const injData = await injPage.evaluate(async () => {
   pl.slotFake = { tw: SL.thisWeek, rows: Object.fromEntries(SL.rows.map(r => [r.pid, [r.thisWeek, r.repl && r.repl.pid, r.slot]])) };
 
   // Bench injuries, worked by hand: lineup QB Q 20, RB R 10, WR W 10, FLEX F
-  // (RB) 8; bench H (TE) 7. B1 (WR, IR slot, no date) projects 6 then 15; B2
+  // (RB) 8; bench H (TE) 7. B1 (WR, IR slot, explicit 2 weeks) projects 6 then 15; B2
   // (RB, bench, out to Oct 20 = week 6 only) 5. Week 6: neither beats anybody,
   // best lineup 48 with them and without -> 0. Week 7: B1 takes the WR slot,
   // W slides to FLEX: 55 vs 48 -> B1 costs 7. B2 0 all along.
@@ -5973,7 +7291,7 @@ const injData = await injPage.evaluate(async () => {
     weeks: { 6: { Q: 20, R: 10, W: 10, F: 8, H: 7, B1: 6, B2: 5 }, 7: { Q: 20, R: 10, W: 10, F: 8, H: 7, B1: 15, B2: 5 } } };
   const bnPos = { Q: "QB", R: "RB", W: "WR", F: "RB", H: "TE", B1: "WR", B2: "RB" };
   const BN = D.projectedPointsLost({ starters: ["Q", "R", "W", "F"], players: Object.keys(bnPos), reserve: ["B1"], taxi: [] },
-    new Map(Object.entries({ B1: { s: "IR", n: "B1", p: "WR" }, B2: { s: "Out", n: "B2", p: "RB", ret: "2026-10-20" } })), bnP,
+    new Map(Object.entries({ B1: { s: "IR", n: "B1", p: "WR", retWeeks: 2 }, B2: { s: "Out", n: "B2", p: "RB", ret: "2026-10-20" } })), bnP,
     { week: 6, player: pid => ({ n: pid, p: bnPos[pid] }), slots: ["QB", "RB", "WR", "FLEX", "BN", "BN", "BN"] });
   pl.benchFake = { tw: BN.thisWeek, ros: BN.ros,
     rows: Object.fromEntries(BN.rows.map(r => [r.pid, { tw: r.thisWeek, ros: r.ros, lost: r.perWeek.map(w => w.lost) }])) };
@@ -5988,7 +7306,7 @@ const injData = await injPage.evaluate(async () => {
     B: { s: "Questionable", n: "B", p: "RB", ret: "2026-10-30" },
     E: { s: "Questionable", n: "E", p: "RB" },
     F: { s: "Out", n: "F", p: "WR", ret: "2026-10-25" },
-    G: { s: "IR", n: "G", p: "TE" },
+    G: { s: "IR", n: "G", p: "TE", retWeeks: 3 },
     H: { s: "IR", n: "H", p: "K", ret: "2026-10-20" },
   }));
   const pos = { C: "QB", D: "WR" };
@@ -5999,7 +7317,7 @@ const injData = await injPage.evaluate(async () => {
     rows: Object.fromEntries(L.rows.map(r => [r.pid, { tw: r.thisWeek, ros: r.ros, wo: r.weeksOut && r.weeksOut.join(","),
       repl: r.repl && r.repl.pid }])) };
   // The hurt-player fallback, worked by hand: P (RB, MIA), Q (WR, BUF) and Z
-  // (TE, NYJ) are IR starters (no date: weeks 6-7). P is 0 both weeks with
+  // (TE, NYJ) are IR starters with explicit two-week estimates (weeks 6-7). P is 0 both weeks with
   // last_nonzero 14 (wk 3) and PPG 9 -> 14 in week 6; week 7 is MIA's bye -> 0.
   // Q is 12 in week 6 and 0 in week 7 -> week 6's 12 (latest published week
   // above 0) in both. Z is 0 with no last_nonzero -> PPG 6. Bench R (RB) 4,
@@ -6008,8 +7326,8 @@ const injData = await injPage.evaluate(async () => {
   const fbProj = { current_week: 6, playoff_week_start: 8, sundays: { 6: "2026-10-18", 7: "2026-10-25" },
     weeks: { 6: { P: 0, Q: 12, Z: 0, R: 4, S: 3 }, 7: { P: 0, Q: 0, Z: 0, R: 4, S: 3 } },
     last_nonzero: { P: { week: 3, pts: 14 } }, ppg: { P: 9, Z: 6 }, byes: { 6: ["KC"], 7: ["MIA"] } };
-  const fbInj = new Map(Object.entries({ P: { s: "IR", n: "P", p: "RB", t: "MIA" }, Q: { s: "IR", n: "Q", p: "WR", t: "BUF" },
-    Z: { s: "IR", n: "Z", p: "TE", t: "NYJ" } }));
+  const fbInj = new Map(Object.entries({ P: { s: "IR", n: "P", p: "RB", t: "MIA", retWeeks: 2 }, Q: { s: "IR", n: "Q", p: "WR", t: "BUF", retWeeks: 2 },
+    Z: { s: "IR", n: "Z", p: "TE", t: "NYJ", retWeeks: 2 } }));
   const fbPos = { R: "RB", S: "WR" };
   const fbTeam = { starters: ["P", "Q", "Z"], players: ["P", "Q", "Z", "R", "S"], reserve: [], taxi: [] };
   const fbOpt = { week: 6, player: pid => (fbPos[pid] ? { n: pid, p: fbPos[pid] } : null), slots: ["RB", "WR", "TE", "BN", "BN"] };
@@ -6056,7 +7374,7 @@ const injData = await injPage.evaluate(async () => {
     const rowR = hostR.querySelector(`.injp[data-pid="${tagPid}"]`);
     pl.repTab = rowR ? [...rowR.querySelectorAll(".est")].map(e => e.textContent.trim()) : null;
   } else { pl.retTab = null; pl.repTab = null; }
-  // ccubed's rest-of-season rule, by hand (week 6 only). (a) S1 (RB 12, IR)
+  // Existing lineup-drop helper, by hand (explicit week 6 only, not undated IR). (a) S1 (RB 12, IR)
   // starts at RB, S2 (RB 11) at FLEX, bench WR3 9 and no RB: this week the RB
   // slot has no RB -> 12; rest of season S2 slides to RB and WR3 enters the
   // FLEX: 23 vs 20 -> 3, stand-in WR3. (b) A (WR 10) and B (WR 6) out, bench
@@ -6065,7 +7383,7 @@ const injData = await injPage.evaluate(async () => {
   // (d) A (WR 10) out, only a Questionable WR enters -> "lineup shuffle".
   const cc = (players, pos, hurt, wk6, starters, slots, extra = {}) => D.projectedPointsLost(
     { starters, players, reserve: [], taxi: [] },
-    new Map([...hurt.map(p => [p, { s: "IR", n: p, p: pos[p] }]), ...Object.entries(extra)]),
+    new Map([...hurt.map(p => [p, { s: "IR", n: p, p: pos[p], retWeeks: 1 }]), ...Object.entries(extra)]),
     { current_week: 6, playoff_week_start: 7, sundays: { 6: "2026-10-18" }, weeks: { 6: wk6 } },
     { week: 6, player: pid => ({ n: pid, p: pos[pid] }), slots });
   const ccA = cc(["S1", "S2", "WR3"], { S1: "RB", S2: "RB", WR3: "WR" }, ["S1"], { S1: 12, S2: 11, WR3: 9 }, ["S1", "S2"], ["RB", "FLEX", "BN"]);
@@ -6087,15 +7405,20 @@ const injData = await injPage.evaluate(async () => {
   pl.split = { fn: typeof D.splitLineupDrop === "function",
     a: D.splitLineupDrop(10, 16, [11, 15]), b: D.splitLineupDrop(10, 20, [20, 20]),
     c: D.splitLineupDrop(5, 10, [12, 8]), d: D.splitLineupDrop(3, 7, []) };
-  // IR with no date runs to season's end: "season (IR)", not "no estimate".
+  // Bare IR is not a season absence: no timetable reads "no estimate"; odds count one week.
   if (tagPid) {
-    const m4 = new Map(map), base = { ...map.get(tagPid), s: "IR", sev: undefined, retWeeks: undefined };
+    const m4 = new Map(map), base = { ...map.get(tagPid), s: "IR", sev: undefined, retWeeks: undefined, retWeeksList: undefined };
     delete base.ret;
     m4.set(tagPid, base);
     const h4 = document.createElement("div");
     D.renderInjuries(h4, { at: Date.now(), source: "file", map: m4 }, proj);
     const r4 = h4.querySelector(`.injp[data-pid="${tagPid}"]`);
     pl.irLabel = r4 && r4.querySelector(".ret").textContent;
+    // The explicit ROS sentinel used by approved season absences is not a 99-week return date.
+    m4.set(tagPid, { ...base, retWeeks: 99, retEstimated: true });
+    const hSeason = document.createElement("div");
+    D.renderInjuries(hSeason, { at: Date.now(), source: "file", map: m4 }, proj);
+    pl.seasonLabel = hSeason.querySelector(`.injp[data-pid="${tagPid}"] .ret`).textContent;
   }
   // retWeeks without a date: "~N wk (est.)" plus the source, never "no estimate".
   if (tagPid) {
@@ -6189,7 +7512,7 @@ check("injuries: an empty report says nobody is hurt", injData.emptyState);
       // An exact weeks list (retWeeksList) beats everything; then the date.
       if (Array.isArray(rec.retWeeksList)) weeks = season.filter(w => rec.retWeeksList.map(Number).includes(w));
       else if (!/^\d{4}-\d{2}-\d{2}/.test(String(rec.ret || "")) && rw > 0) weeks = season.slice(0, rw);
-      else if (/season/i.test(rec.sev || "") || (rec.s === "IR" && !rec.ret)) weeks = season;
+      else if (/season/i.test(rec.sev || "")) weeks = season;
       else if (rec.ret) weeks = season.filter(w => P.sundays[w] < rec.ret);
       out[p] = { weeks, ros: weeks ? 0 : null, thisWeek: 0 };
     }
@@ -6250,7 +7573,7 @@ check("injuries: an empty report says nobody is hurt", injData.emptyState);
   check("points lost: the source label reads Sleeper projections, ESPN return dates",
     PL.srcLabel === "Sleeper projections, ESPN return dates", PL.srcLabel);
 
-  /* The Injuries tab's playoff-odds view (Research's lineup-delta model). */
+  /* The Injuries tab's playoff-odds view (remaining-roster lineup-delta pricing). */
   {
     const LT = PL.lossTeams || [];
     const lossOf = new Map(LT.flatMap(t => t.rows.map(x => [x.pid, { ...x, rid: t.rid }])));
@@ -6282,7 +7605,7 @@ check("injuries: an empty report says nobody is hurt", injData.emptyState);
       if (!d && (x.lead !== "not measured" || x.title)) secBad.push(`${x.pid} unmeasured: ${x.lead}`);
       if (!L) continue;
       const want = !L.weeksOut ? "0 pts" : L.wouldStart === false ? "wouldn't start · 0 pts"
-        : `${f1(L.lineupPerWeek)} pts/wk in lineup × ${L.weeksOut} wk${L.weeksOut === 1 ? "" : "s"} = ${f1(L.totalLost)} pts`;
+        : `${f1(L.lineupPerWeek)} pts/wk lineup drop × ${L.weeksOut} wk${L.weeksOut === 1 ? "" : "s"}${L.weight < 1 ? ` × ${Math.round(L.weight * 100)}%` : ""} = ${f1(L.totalLost)} pts`;
       if (x.pts !== want) ptsBad.push(`${x.pid}: "${x.pts}" vs "${want}"`);
       if (x.benchTag !== L.bench || x.benchCls !== L.bench) benchBad.push(x.pid);
       if (L.bench) benchSeen++;
@@ -6299,8 +7622,8 @@ check("injuries: an empty report says nobody is hurt", injData.emptyState);
       ST.length > 0 && leadBad.length === 0 && secBad.length === 0 && F.join("|") === "−3.5%|~0%|−0.5%|"
         && ST.some(t => t.rows.some(x => x.lead === "~0%")) && ST.some(t => t.rows.some(x => x.lead === "not measured")),
       `${F.join("|")} ${[...leadBad, ...secBad].slice(0, 4).join(" ; ")}`);
-    check("injuries tab: title odds and lineup points are secondary: −X.X% title, pts/wk in lineup × wks = total pts",
-      ptsBad.length === 0 && wordBad.length === 0 && ST.some(t => t.rows.some(x => /pts\/wk in lineup ×/.test(x.pts))),
+    check("injuries tab: title odds and lineup points are secondary: −X.X% title, pts/wk lineup drop × wks = total pts",
+      ptsBad.length === 0 && wordBad.length === 0 && ST.some(t => t.rows.some(x => /pts\/wk lineup drop ×/.test(x.pts))),
       [...ptsBad, ...wordBad.map(p => `${p}: replacement wording`)].slice(0, 4).join(" ; "));
     check("injuries tab: bench players are tagged bench; players who wouldn't start cost 0 pts",
       benchBad.length === 0 && benchSeen > 0, `${benchSeen} bench, ${zeroSeen} wouldn't start; ${benchBad.slice(0, 4).join(", ")}`);
@@ -6329,7 +7652,7 @@ check("injuries: an empty report says nobody is hurt", injData.emptyState);
       PL.capNote && PL.explainers && /playoff odds/i.test(PL.text), `cap ${PL.capPct}% note ${PL.capNote}, explainers ${PL.explainers}`);
   }
 
-  // projectedPointsLost() itself, which the odds' lineup-delta pricing reads.
+  // projectedPointsLost() itself, whose healthy lineup the odds pricing reads.
   const reBad = [], qBad = [], dupBad = [];
   const standBad = [];
   let qSeen = 0;
@@ -6462,7 +7785,8 @@ check("injuries: an empty report says nobody is hurt", injData.emptyState);
     check("points lost: splitLineupDrop shares the drop by (with - with minus just him), scaled to the drop; all 0 -> even",
       SP.fn && close(SP.a[0], 10 * 5 / 6) && close(SP.a[1], 10 / 6) && close(SP.b[0], 5) && close(SP.b[1], 5)
         && close(SP.c[0], 0) && close(SP.c[1], 5) && SP.d.length === 0, JSON.stringify(SP));
-    check("points lost: IR with no date reads season (IR), not no estimate", PL.irLabel === "season (IR)", String(PL.irLabel));
+    check("points lost: IR without a date or estimate does not claim a season absence", PL.irLabel === "no estimate", String(PL.irLabel));
+    check("injuries: explicit ROS reads season (IR), never a guessed 99-week return", PL.seasonLabel === "season (IR)", String(PL.seasonLabel));
     const RW = PL.rwLabel;
     check("points lost: retWeeks without a date reads ~N wk (est.) with its source, never no estimate",
       !!RW && RW.ret === "~2 wk (est.)" && /ESPN outlook/.test(RW.src) && !/no estimate/.test(RW.ret), JSON.stringify(RW));
@@ -6493,11 +7817,13 @@ check("injuries: an empty report says nobody is hurt", injData.emptyState);
   // the same inputs, with no loss plan attached.
   // livePosterior grew the trade adjustment (data/roster-weeks.json); with it
   // switched off its output must be origin/main's, checked below.
-  const SAME_FNS = ["INJ_AVAIL", "availability", "approxKickoff", "injRetDate", "injuryLabel",
+  // availability left this list when the replacement offset was dropped
+  // (share × (1 − avail)); its own checks pin the new arithmetic.
+  const SAME_FNS = ["INJ_AVAIL", "approxKickoff", "injRetDate", "injuryLabel",
     "injuryLabelText", "injuryFuturesNote", "loadInjuries"];
   const moved = SAME_FNS.filter(n => { const a = grab(mainSrc, n); return !a || a !== grab(hereSrc, n); });
   const constLine = n => (src => (src.match(new RegExp(`\\nconst ${n} = [^\\n]*`)) || [""])[0]);
-  const consts = ["REPLACEMENT", "INJ_FLOOR"].filter(n => !constLine(n)(mainSrc) || constLine(n)(mainSrc) !== constLine(n)(hereSrc));
+  const consts = ["INJ_FLOOR"].filter(n => !constLine(n)(mainSrc) || constLine(n)(mainSrc) !== constLine(n)(hereSrc));
   const GREW = ["injuryPlan", "injuryCharged", "injuryMult", "injuryHurtMap", "gameLinesData", "simulateSeason", "livePosterior"];
   // The body starts at ") {", past default parameters like `opts = {}`.
   const grabFn = (src, name) => {
@@ -6516,7 +7842,13 @@ check("injuries: an empty report says nobody is hurt", injData.emptyState);
     // origin/main's versions, bound as a set so they call one another (globals otherwise).
     const M = new Function(`${Object.values(src).join("\n")}\nreturn { ${Object.keys(src).join(", ")} };`)();
     const { R } = await D.liveOnce();
-    const season = D.DB.seasons[0], inj = window.__INJ, model = window.__ODDS, now = new Date();
+    // Approved change: the fallback now honours an explicit rest-of-season record
+    // (retWeeks 99 / season severity). Compare on records without those fields.
+    const inj0 = window.__INJ, season = D.DB.seasons[0], model = window.__ODDS, now = new Date();
+    const inj = inj0 && inj0.map ? { ...inj0, map: new Map([...inj0.map].map(([k, r]) => {
+      const { retWeeks, sev, ...rest } = r || {};
+      return [k, { ...rest, ...(Math.round(Number(retWeeks)) >= 99 ? {} : { retWeeks }), ...(/season/i.test(String(sev || "")) ? {} : { sev }) }];
+    })) } : inj0;
     const strip = p => JSON.stringify(p, (k, v) => (typeof v === "function" ? undefined : v instanceof Map ? [...v] : v));
     const pB = D.injuryPlan(season, inj, model, { now }), pM = M.injuryPlan(season, inj, model, { now });
     const bad = [];
@@ -6544,7 +7876,9 @@ check("injuries: an empty report says nobody is hurt", injData.emptyState);
       if (live) {
         const a = D.simulateSeason(model, 3000, live), b = M.simulateSeason(model, 3000, live);
         sims = 3000;
-        for (const k of ["title", "playoff", "divWin", "bye", "wins", "seed"]) if (strip(a[k]) !== strip(b[k])) bad.push(`simulateSeason ${k}`);
+        // Seeding moved on purpose (head to head now breaks two-way ties), so only
+        // what the regular season draws — wins and their spread — must match.
+        for (const k of ["wins", "winDist"]) if (strip(a[k]) !== strip(b[k])) bad.push(`simulateSeason ${k}`);
       }
     }
     return { bad, sims, games: glB.games.length, lossAttached: !!pB.loss };
@@ -6552,6 +7886,12 @@ check("injuries: an empty report says nobody is hurt", injData.emptyState);
   check("odds fallback: without projections the old multiplier path is origin/main's, byte for byte",
     !!mainSrc && moved.length === 0 && consts.length === 0 && !fb.err && fb.bad.length === 0 && !fb.lossAttached && fb.sims > 0,
     mainSrc ? `changed: ${[...moved, ...consts].join(", ")} · ${JSON.stringify(fb).slice(0, 300)}` : "git show origin/main:index.html failed");
+  // The fallback explainer only renders without a loss plan, so check its source.
+  check("odds copy: remaining roster and real next-man-up, no generic haircut or full-value penalty",
+    !/\bREPLACEMENT\b/.test(hereSrc) && !/comes off the bench and scores/.test(hereSrc)
+      && !/no bench player's points are credited back|costs his team his full projected points<\/b>/.test(hereSrc)
+      && /Rule him out, then rebuild the best lineup from the remaining roster/.test(hereSrc)
+      && /real rostered next-man-up/.test(hereSrc));
 }
 
 const injNarrow = await injPage.evaluate(() => {
@@ -6752,10 +8092,38 @@ group("Tab bar scroll hint");
   await dctx.close();
 }
 
-group("Injury odds: lineup drop per out week (full value only without lineup slots)");
+group("Injury odds: healthy optimal minus available remaining roster, weighted by status");
 {
   // injury-returns.mjs, in Node.
   const IR = await import(new URL("./injury-returns.mjs", import.meta.url));
+  // The approved 2026-11-07 corrections: source-backed overrides, consistent
+  // across the audit, injuries.json, the cache and rosters.json, and reproduced
+  // by resolveReturn so the next refresh keeps them.
+  {
+    const rj = async f => JSON.parse(await readFile(join(ROOT, f), "utf8"));
+    const A = (await rj("injury-returns.json")).entries, M = (await rj("injuries.json")).map;
+    const Cc = (await rj("injury-returns-cache.json")).entries, Ro = (await rj("rosters.json")).map;
+    const bad = [];
+    const resolve = id => { const rec = { ...M[id] }; delete rec.ret; delete rec.retWeeks;
+      return IR.resolveReturn({ rec, report: A[id], week: 9, lastReg: 14, sundayOf: null, today: "2026-11-07", notes: [] }); };
+    for (const [id, flag] of [["6904", "consensus"], ["12508", "consensus"], ["4454", "uncertain"], ["4881", "uncertain"]]) {
+      const a = A[id] || {}, m = M[id] || {}, c = Cc[id] || {}, r = resolve(id);
+      if (!(a.weeks === "season" && !a.weeks_list && /^approved 2026-11-07/.test(a.override || "") && /^https:\/\//.test(a.source || "")
+        && a.checked === "2026-11-07" && a.flag === flag)) bad.push(`${id} audit`);
+      // resolveReturn must reproduce the override on every refresh, rostered or not.
+      if (!(r.retWeeks === 99 && !r.ret)) bad.push(`${id} resolve`);
+      // injuries.json / the cache only carry rostered players; one who has since been
+      // dropped has no row there, so the rest-of-season shape is asserted only while he is carried.
+      if (Cc[id] || (M[id] && M[id].retWeeks != null)) {
+        if (!(m.retWeeks === 99 && m.ret == null && m.retFlag === flag && c.retWeeks === 99 && c.ret == null)) bad.push(`${id} ros`);
+      }
+    }
+    if (/ankle/i.test(`${A["4881"].note} ${(M["4881"] || {}).retNote || ""}`)) bad.push("4881 stale ankle note");
+    // The one-week overrides of 2026-11-07 (Tyson, Henderson) were week-9 only and have
+    // since lapsed to the refresh's own consensus entries; the audit no longer carries them.
+    check("approved corrections: 4 rest-of-season overrides (99, no date) stay in the audit and in resolveReturn",
+      bad.length === 0, bad.join(" | "));
+  }
   // Its failure path: ESPN dead (a closed port) -> falls back to the cache, exit 0;
   // no injuries.json at all -> warning, exit 0, files untouched.
   {
@@ -6836,7 +8204,7 @@ group("Injury odds: lineup drop per out week (full value only without lineup slo
 
   const io = await page.evaluate(async () => {
     const D = window.__DFFL;
-    // Synthetic: weeks 6-14 regular, 15-17 playoffs. No replacement offset: full value per out week.
+    // Healthy-value inputs (no lineup slots), then the live remaining-roster plan over weeks 6-17.
     const reg = [6, 7, 8, 9, 10, 11, 12, 13, 14], all = [...reg, 15, 16, 17];
     const sundays = Object.fromEntries(all.map((w, i) => [w, new Date(Date.UTC(2026, 9, 18 + 7 * i)).toISOString().slice(0, 10)]));
     const P = { current_week: 6, playoff_week_start: 15, sundays: Object.fromEntries(reg.map(w => [w, sundays[w]])),
@@ -6847,7 +8215,11 @@ group("Injury odds: lineup drop per out week (full value only without lineup slo
     const out = {};
     const o = imp({ s: "Out", retWeeks: 1 });
     out.full = [o.ptsPerWeek, o.weeksOut, o.totalLost, o.valueSource, "replLevel" in o, "varPerWeek" in o];
-    out.qd = ["Questionable", "Doubtful"].map(s => { const x = imp({ s, retWeeks: 1 }); return x.ptsPerWeek * x.weight; });
+    out.qd = ["Questionable", "Doubtful", "Out", "IR"].map(s => {
+      const x = D.injuryImpact("A", { s, retWeeks: 1 }, P, { ...base, statusWeights: D.INJ_ODDS.statusWeights });
+      return x.ptsPerWeek * x.weight;
+    });
+    out.capConst = [D.INJ_ODDS.cap, D.INJ_FLOOR];
     // Bench player projected 12, out 2 weeks -> 24; a zero projection out 2 weeks prices at last_nonzero (12) -> 24.
     const b2 = D.teamInjuryImpact({ starters: ["A"], players: ["A", "B12"] }, { B12: { s: "Out", p: "WR", retWeeks: 2 } }, P, base).rows[0];
     const l2 = D.injuryImpact("L", { s: "Out", retWeeks: 2 }, P, base);
@@ -6856,8 +8228,12 @@ group("Injury odds: lineup drop per out week (full value only without lineup slo
     out.fb = [D.injuryImpact("L", { s: "Out", retWeeks: 1 }, P, base), D.injuryImpact("PP", { s: "Out", retWeeks: 1 }, P, base),
       D.injuryImpact("Z", { s: "Out", retWeeks: 1 }, P, base)].map(x => [x.value, x.valueSource]);
     out.date = imp({ s: "IR", ret: sundays[9], retSource: "espn-return-date" }).outWeeks;
-    const se = imp({ s: "IR" });
+    // Explicit rest of season (retWeeks 99) runs through the playoffs; a bare IR
+    // tag with no date or estimate is the coming week only.
+    const se = imp({ s: "IR", retWeeks: 99 });
     out.season = [se.outWeeks.join(","), se.seasonEnding];
+    const bare = imp({ s: "IR" }), sevSeason = imp({ s: "IR", sev: "Out for season" });
+    out.bareIR = [bare.outWeeks.join(","), bare.seasonEnding, sevSeason.outWeeks.length];
     out.ir14 = imp({ s: "IR", retWeeks: 9, retSource: "default" }).outWeeks.join(",");
     out.low = D.injuryImpact("Q", { s: "Out", retWeeks: 1 }, P, base).totalLost;
     // A team: starter A (20) and bench BN (15) both out a week.
@@ -6866,7 +8242,8 @@ group("Injury odds: lineup drop per out week (full value only without lineup slo
     const player = pid => ({ n: pid, p: "WR" });
     const TI = D.teamInjuryImpact(team, inj, P, { ...base, player });
     const TN = D.teamInjuryImpact(team, inj, P, { ...base, player, includeBench: false });
-    out.team = { wk6: TI.byWeek[6], bench: TI.rows.find(r => r.pid === "BN").ptsPerWeek, benchFlag: TI.rows.find(r => r.pid === "BN").bench,
+    out.team = { wk6: TI.byWeek[6], ros: TI.totalROS, bench: TI.rows.find(r => r.pid === "BN").ptsPerWeek, benchFlag: TI.rows.find(r => r.pid === "BN").bench,
+      benchCharged: TI.rows.find(r => r.pid === "BN").charged,
       noBench: TN.byWeek[6], noBenchROS: TN.totalROS, benchROS: TN.benchROS };
     // The loss plan on top: cap, scale, shape.
     const plan0 = (scale = 1, level = 200) => ({ W0: 6, lastReg: 14, inFlight: false, ptsIn: () => 0,
@@ -6881,6 +8258,12 @@ group("Injury odds: lineup drop per out week (full value only without lineup slo
 
     // The real board: totals, sims, deltas.
     const model = window.__ODDS, live = window.__LIVE, plan = window.__PLAN;
+    out.livePricing = !!plan?.loss && D.INJ_ODDS.lineupDelta === true
+      && [...plan.loss.byTeam.values()].every(T => T.rows.every(r => r.pricing === "lineup-delta"));
+    // Real-data spot check (printed, not asserted): named players' W0 charge in the live plan.
+    out.examples = plan && plan.loss ? [...plan.loss.byTeam.values()].flatMap(T => T.rows)
+      .filter(r => /St\. Brown|Mike Evans|Garrett Wilson/.test(r.name || ""))
+      .map(r => `${r.name} ${r.status} w${plan.W0}=${Number((r.perWeek || {})[plan.W0] || 0).toFixed(2)} wt${r.weight}`) : null;
     out.realRows = plan && plan.loss ? [...plan.loss.byTeam.values()].flatMap(T => T.rows)
       .filter(r => r.pricing !== "lineup-delta" ? Math.abs(r.totalLost - r.ptsPerWeek * r.weeksOut) > 1e-9
         : Math.abs(r.totalLost - Object.values(r.perWeek).reduce((a, x) => a + x, 0)) > 1e-9).length : null;
@@ -6916,12 +8299,15 @@ group("Injury odds: lineup drop per out week (full value only without lineup slo
     }
     return out;
   });
-  check("injury impact: full projected value per out week, no replacement offset (20 -> 20 a week)",
+  check("injury value input (no lineup slots): healthy projection 20 per out week, no generic haircut",
     JSON.stringify(io.full) === JSON.stringify([20, 1, 20, "proj", false, false]), JSON.stringify(io.full));
-  check("injury impact: a low projection still costs its full value (3 -> 3)", io.low === 3, String(io.low));
+  check("injury value input (no lineup slots): low healthy projection remains 3", io.low === 3, String(io.low));
   check("injury impact: bench, projection 12, out 2 weeks -> 24; zero projection -> last_nonzero 12 x 2 -> 24",
     JSON.stringify(io.two) === JSON.stringify([true, 12, 2, 24, 12, 24, "last_nonzero"]), JSON.stringify(io.two));
-  check("injury impact: Questionable and Doubtful charged in full", io.qd.every(x => x === 20), JSON.stringify(io.qd));
+  check("injury impact: the odds' status weights are 1 − INJ_AVAIL (Q .25, D .75, Out/IR 1) on a 20-pt player",
+    JSON.stringify(io.qd) === "[5,15,20,20]", JSON.stringify(io.qd));
+  check("odds loss: origin/main's 30% team-week cap and separate INJ_FLOOR 0.80 are unchanged",
+    io.capConst[0] === 0.3 && io.capConst[1] === 0.8, JSON.stringify(io.capConst));
   check("fmtInjuryDelta: '~0' under 0.5 pp, signed pp otherwise, '' unmeasured",
     JSON.stringify(io.fmt) === JSON.stringify(["~0", "~0", "~0", "+0.5 pp", "−1.2 pp", "+2.0 pp", ""]), JSON.stringify(io.fmt));
   check("odds loss: no replacement levels anywhere (replacementLevels gone, plan has no repl)", io.noRepl === true, String(io.noRepl));
@@ -6931,19 +8317,24 @@ group("Injury odds: lineup drop per out week (full value only without lineup slo
   check("injury impact: season-ending runs through the playoffs; IR default stops at week 14",
     io.season[0] === "6,7,8,9,10,11,12,13,14,15,16,17" && io.season[1] === true && io.ir14 === "6,7,8,9,10,11,12,13,14",
     JSON.stringify([io.season, io.ir14]));
-  check("injury impact: a bench player counts at full projected value",
-    io.team.bench === 15 && io.team.benchFlag === true && io.team.wk6 === 35, JSON.stringify(io.team));
+  check("injury impact: IR without date/estimate is one week, explicit season-ending still reaches playoffs",
+    JSON.stringify(io.bareIR) === "[\"6\",false,12]", JSON.stringify(io.bareIR));
+  check("injury value input (no lineup slots): a bench player has a projection (15) but is not charged",
+    io.team.bench === 15 && io.team.benchFlag === true && io.team.benchCharged === false && io.team.wk6 === 20
+      && io.team.ros === 20, JSON.stringify(io.team));
   check("injury impact: includeBench false leaves the bench out (benchROS still reported)",
     io.team.noBench === 20 && io.team.noBenchROS === 20 && io.team.benchROS === 15, JSON.stringify(io.team));
-  // Lineup delta: starter A (20) is out with nobody to replace him (20); bench BN
-  // (15) would not start, so costs 0. Scale 0.5 -> 10.
-  check("odds loss: team-week loss is the lineup drop from teamInjuryImpact, lost[w][teamIdx], source projections",
+  // A (20) and BN (15) are BOTH out: there is no available rostered backup.
+  // Joint drop is 20, attributed to A; BN is outside the healthy lineup. Scale 0.5 -> 10.
+  check("odds loss: team-week loss excludes both unavailable rostered WRs, no available backup, from teamInjuryImpact, lost[w][teamIdx], source projections",
     io.plan.wk6 === 20 && io.plan.wk7 === 0 && JSON.stringify(io.plan.lost) === "[20,0]" && io.plan.source === "projections", JSON.stringify(io.plan));
-  check("odds loss: capped at 30% of the team's level", io.plan.cap === 15, String(io.plan.cap));
-  check("odds loss: injuryPlan's scale applied to the lineup drop", io.plan.scale === 10, String(io.plan.scale));
+  check("odds loss: capped at 30% of the team's level", near(io.plan.cap, 15, 1e-9), String(io.plan.cap));
+  check("odds loss: injuryPlan's scale applied to the remaining-roster drop", io.plan.scale === 10, String(io.plan.scale));
   check("odds loss: no projections -> no loss plan", io.noProj);
+  console.log(`  info real W0 charges: ${JSON.stringify(io.examples)}`);
   check("odds loss: totalLost = the sum of its per-week lineup drops on every real row (ptsPerWeek × weeksOut without slots)", io.realRows === 0, String(io.realRows));
-  // The lineup-delta rule on its own synthetic teams (slots given, so not full value).
+  check("odds live path: attached loss plan prices every row with remaining-roster lineup-delta", io.livePricing === true);
+  // Live remaining-roster pricing on synthetic teams (slots supplied).
   const ld = await page.evaluate(() => {
     const D = window.__DFFL;
     const reg = [6, 7, 8, 9, 10, 11, 12, 13, 14], all = [...reg, 15, 16, 17];
@@ -6959,10 +8350,25 @@ group("Injury odds: lineup drop per out week (full value only without lineup slo
     // Healthy starter A, bench BN out: BN would not start, so the week costs 0.
     out.bench = loss({ roster_id: 1, starters: ["A"], players: ["A", "BN"], reserve: [], taxi: [] },
       { BN: { s: "Out", n: "BN", p: "WR", t: "NYJ", retWeeks: 1 } }).weekLoss(6);
-    // Starter A (20) out, healthy B12 (12) steps in: the lineup drops 8.
+    // Healthy-lineup eligibility, wherever Sleeper has him. Bench BN (15) out,
+    // Sleeper starting B12 (12): healthy BN starts -> marginal drop 15 - 12 = 3.
+    // With a return estimate and without one (the coming week only).
+    const benchTeam = { roster_id: 1, starters: ["B12"], players: ["B12", "BN"], reserve: [], taxi: [] };
+    out.benchStarts = [loss(benchTeam, { BN: { s: "Out", n: "BN", p: "WR", t: "NYJ", retWeeks: 2 } }).weekLoss(6),
+      loss(benchTeam, { BN: { s: "Out", n: "BN", p: "WR", t: "NYJ" } }).weekLoss(6)];
+    // Sleeper starter B12 (12) out, healthy bench BN (15) outranks him: 0.
+    out.starterSits = loss(benchTeam, { B12: { s: "Out", n: "B12", p: "WR", t: "NYJ", retWeeks: 2 } }).weekLoss(6);
+    // Q/D starter A (20), B12 (12): 25% / 75% of the marginal drop 8.
+    out.qdLine = ["Questionable", "Doubtful"].map(s => loss({ roster_id: 1, starters: ["A"], players: ["A", "B12"], reserve: [], taxi: [] },
+      { A: { s, n: "A", p: "WR", t: "KC", retWeeks: 1 } }).weekLoss(6));
+    // Starter A (20) out, real rostered B12 (12) steps in: loss 8, not 20 or 9.
     const st = loss({ roster_id: 1, starters: ["A"], players: ["A", "B12"], reserve: [], taxi: [] },
       { A: { s: "Out", n: "A", p: "WR", t: "KC", retWeeks: 3 } });
     out.starter = st.weekLoss(6);
+    // A rostered backup whose club is on bye cannot fill an available lineup slot.
+    out.backupBye = D.injuryLossPlan({ rosters: [{ roster_id: 1, starters: ["A"], players: ["A", "B12"] }] },
+      new Map([["A", { s: "Out", n: "A", p: "WR", t: "KC", retWeeks: 1 }]]),
+      { ...P, byes: { ...P.byes, 6: ["NYJ"] } }, { plan, player, slots: ["WR", "BN"] }).byTeam.get(1).weekLoss(6);
     // A's club KC is on bye in week 7: not charged; week 8 is.
     out.bye = [st.weekLoss(7), st.weekLoss(8)];
     // Shares: X (10) and Y (1) start, Z (0.9) is the only, also-injured, stand-in.
@@ -6991,16 +8397,61 @@ group("Injury odds: lineup drop per out week (full value only without lineup slo
     return out;
   });
   check("odds loss: a bench injury that would not start costs 0 in the weekly line", ld.bench === 0, String(ld.bench));
-  check("odds loss: an injured starter costs the lineup drop (20 - 12 stand-in = 8)", near(ld.starter, 8, 1e-9), String(ld.starter));
+  check("odds loss: ruled-out starter 20 with real rostered backup 12 costs 8, not full 20 or generic 9",
+    near(ld.starter, 8, 1e-9), String(ld.starter));
+  check("odds loss: a real rostered backup on bye is unavailable, not credited", near(ld.backupBye, 20, 1e-9), String(ld.backupBye));
+  check("odds loss: an injured bench player who'd start the healthy lineup costs the drop to the rostered starter (15 - 12 = 3), with or without an estimate",
+    JSON.stringify(ld.benchStarts) === "[3,3]", JSON.stringify(ld.benchStarts));
+  check("odds loss: an injured Sleeper starter outside the healthy lineup costs 0", ld.starterSits === 0, String(ld.starterSits));
+  check("odds loss: a Questionable starter costs 25% and a Doubtful one 75% of the remaining-roster drop",
+    near(ld.qdLine[0], 2, 1e-9) && near(ld.qdLine[1], 6, 1e-9), JSON.stringify(ld.qdLine));
   check("odds loss: a bye week is not charged (bye 0, next week 8)", ld.bye[0] === 0 && near(ld.bye[1], 8, 1e-9), JSON.stringify(ld.bye));
   check("odds loss: a player's share is capped at his own projection (capShare)",
     ld.cap[0] > 10 && near(ld.cap[1], 10, 1e-9), JSON.stringify(ld.cap));
   check("weeks_list: a gap list is charged on exactly those weeks (injuryImpact and PTS_LOST)",
     ld.listImpact === "6,8" && ld.listLost === "6,8", JSON.stringify(ld));
+  // Both the helper and live odds charge the remaining-roster drop (20 - 12).
   check("0 weeks out (weeks_list [] / ret this Sunday): the Injuries tab shows 0 this week, matching the odds; no estimate still counts this week",
     JSON.stringify(ld.zero.ret) === "[0,0,0,0]" && JSON.stringify(ld.zero.list) === "[0,0,0,0]"
       && near(ld.zero.none[0], 8, 1e-9) && ld.zero.none[1] === null && ld.zero.none[2] === 1 && near(ld.zero.none[3], 8, 1e-9),
     JSON.stringify(ld.zero));
+  // Live-path regressions requested in review: use injuryLossPlan, not a replacement approximation.
+  const liveEdges = await page.evaluate(() => {
+    const D = window.__DFFL;
+    const plan = W0 => ({ W0, lastReg: 14, inFlight: false, ptsIn: () => 0,
+      scaleOf: () => ({ scale: 1 }), levelOf: () => 1000 });
+    const mixedP = { current_week: 9, playoff_week_start: 15,
+      sundays: Object.fromEntries([9, 10, 11, 12, 13, 14].map((w, i) => [w, new Date(Date.UTC(2026, 10, 8 + 7 * i)).toISOString().slice(0, 10)])),
+      weeks: Object.fromEntries([9, 10, 11, 12, 13, 14].map(w => [w, { A: 20, C: 0 }])),
+      last_nonzero: { C: { week: 8, pts: 30 } }, byes: {} };
+    const mixedTeam = { roster_id: 1, starters: ["A"], players: ["A", "C"], reserve: [], taxi: [] };
+    const mixed = (status = "Out", known = false) => {
+      const injuries = new Map([["A", { n: "A", p: "WR", t: "NYJ", s: "Out", retWeeks: 99 }],
+        ["C", { n: "C", p: "WR", t: "DEN", s: status, ...(known ? { retWeeks: 1 } : {}) }]]);
+      const T = D.injuryLossPlan({ rosters: [mixedTeam] }, injuries, mixedP,
+        { plan: plan(9), slots: ["WR", "BN"], player: pid => ({ p: "WR", t: pid === "A" ? "NYJ" : "DEN" }) }).byTeam.get(1);
+      return [T.weekLoss(9), T.rows.find(r => r.pid === "A").perWeek[9], T.rows.find(r => r.pid === "C").perWeek[9]];
+    };
+    const byeP = { current_week: 14, playoff_week_start: 15, sundays: { 13: "2026-12-06", 14: "2026-12-13" },
+      weeks: { 13: { R: 20, B: 10 }, 14: { R: 0, B: 10 } },
+      last_nonzero: { R: { week: 13, pts: 20 } }, byes: { 14: ["ARI", "DAL"] } };
+    const byeTeam = { roster_id: 1, starters: ["R"], players: ["R", "B"], reserve: [], taxi: [] };
+    const bye = (P = byeP, retWeeks = 99) => {
+      const T = D.injuryLossPlan({ rosters: [byeTeam] }, new Map([["R", { n: "R", p: "WR", t: "ARI", s: "IR", retWeeks }]]), P,
+        { plan: plan(14), slots: ["WR", "BN"], player: pid => ({ p: "WR", t: pid === "R" ? "ARI" : "NYJ" }) }).byTeam.get(1);
+      return [14, 15, 16, 17].map(w => T.weekLoss(w));
+    };
+    const betterBench = { ...byeP, weeks: { 13: { R: 20, B: 25 }, 14: { R: 0, B: 25 } } };
+    const positiveBye = { ...byeP, weeks: { ...byeP.weeks, 14: { R: 20, B: 10 } } };
+    return { mixed: mixed(), known: mixed("Out", true), questionable: mixed("Questionable"),
+      bye: bye(), noBackup: bye({ ...byeP, weeks: { 13: { R: 20, B: 0 }, 14: { R: 0, B: 0 } } }), nonstarter: bye(betterBench), returned: bye(byeP, 1), positiveBye: bye(positiveBye) };
+  });
+  check("live injury eligibility: mixed known/unknown returns share one healthy WR lineup (30, never 50)",
+    JSON.stringify(liveEdges.mixed) === "[30,0,30]" && JSON.stringify(liveEdges.known) === "[30,0,30]"
+      && JSON.stringify(liveEdges.questionable) === "[7.5,0,30]", JSON.stringify(liveEdges));
+  check("live injury playoffs: week-14 ARI bye does not erase ROS remaining-roster drops (0,10,10,10)",
+    JSON.stringify(liveEdges.bye) === "[0,10,10,10]" && JSON.stringify(liveEdges.positiveBye) === "[0,10,10,10]"
+      && JSON.stringify(liveEdges.noBackup) === "[0,20,20,20]" && JSON.stringify(liveEdges.nonstarter) === "[0,0,0,0]" && JSON.stringify(liveEdges.returned) === "[0,0,0,0]", JSON.stringify(liveEdges));
   {
     const sundayOf = w => ({ 6: "2026-10-18", 7: "2026-10-25", 8: "2026-11-01", 9: "2026-11-08", 10: "2026-11-15", 11: "2026-11-22" })[w] || null;
     const rr = (report, week) => IR.resolveReturn({ rec: { s: "Out", t: "NYJ" }, report, week, lastReg: 14, sundayOf, today: "2026-10-14" });

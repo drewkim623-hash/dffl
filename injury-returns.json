@@ -5,15 +5,13 @@
       "kind": "report",
       "source": "consensus.mjs",
       "weeks_list": [
-        7,
-        8,
-        9,
-        10
+        13,
+        14
       ],
-      "weeks": 4,
-      "checked": "2026-10-21",
+      "weeks": 2,
+      "checked": "2026-12-07",
       "flag": "consensus",
-      "note": "Consensus: matches audit; consensus."
+      "note": "Consensus: changed from audit [13]; consensus."
     },
     "2216": {
       "kind": "report",
@@ -24,7 +22,7 @@
       "weeks": 1,
       "checked": "2026-11-12",
       "flag": "consensus",
-      "note": "Consensus: changed from audit []; consensus."
+      "note": "Consensus: matches audit; consensus."
     },
     "2449": {
       "kind": "report",
@@ -46,18 +44,12 @@
     },
     "4454": {
       "kind": "report",
-      "source": "consensus.mjs",
-      "weeks_list": [
-        9,
-        10,
-        11,
-        12,
-        13
-      ],
-      "weeks": 5,
-      "checked": "2026-11-04",
-      "flag": "consensus",
-      "note": "Consensus: matches audit; consensus."
+      "weeks": "season",
+      "source": "https://www.azcardinals.com/news/jeremiyah-love-kendrick-bourne-placed-on-injured-reserve",
+      "checked": "2026-11-07",
+      "flag": "uncertain",
+      "override": "approved 2026-11-07: rest of season through fantasy playoffs (no date); https://www.azcardinals.com/news/jeremiyah-love-kendrick-bourne-placed-on-injured-reserve",
+      "note": "Broken leg; coach fears season-ending. Rest of season is approved conservative pricing, uncertain, not a confirmed diagnosis."
     },
     "4866": {
       "kind": "report",
@@ -72,17 +64,12 @@
     },
     "4881": {
       "kind": "report",
-      "weeks": 4,
-      "weeks_list": [
-        9,
-        10,
-        11,
-        12
-      ],
-      "source": "https://www.nbcsports.com/fantasy/football/news/2026-nfl-week-6-injury-report-updates-on-lamar-jackson-david-montgomery-treveyon-henderson-and-more",
-      "checked": "2026-11-03",
-      "note": "Ankle sprain (left). Minter unsure he practices Wednesday; ESPN Q Week 6. Coming week only. Consensus: matches audit; consensus.",
-      "flag": "consensus"
+      "weeks": "season",
+      "source": "https://www.baltimoreravens.com/news/lamar-jackson-tyler-huntley-injured-reserve-austin-reed-adisa-isaac-jake-moody",
+      "checked": "2026-11-07",
+      "flag": "uncertain",
+      "override": "approved 2026-11-07: rest of season through fantasy playoffs (no date); https://www.baltimoreravens.com/news/lamar-jackson-tyler-huntley-injured-reserve-austin-reed-adisa-isaac-jake-moody",
+      "note": "Right thumb; IR, minimum 4 games, possible season absence. Rest of season is approved conservative pricing, uncertain, not a confirmed season-ending diagnosis."
     },
     "4943": {
       "kind": "report",
@@ -106,12 +93,25 @@
       "note": "Shoulder AC joint sprain. Missed Week 5; Q for Week 6. Coming week only. Consensus: matches audit; consensus.",
       "flag": "consensus"
     },
+    "5022": {
+      "kind": "report",
+      "source": "consensus.mjs",
+      "weeks_list": [
+        13
+      ],
+      "weeks": 1,
+      "checked": "2026-12-02",
+      "flag": "consensus",
+      "note": "Consensus: matches audit; consensus."
+    },
     "5844": {
       "kind": "report",
-      "weeks": 0,
-      "weeks_list": [],
+      "weeks": 1,
+      "weeks_list": [
+        10
+      ],
       "source": "https://www.espn.com/nfl/player/_/id/4036133/tj-hockenson",
-      "checked": "2026-10-14",
+      "checked": "2026-11-14",
       "note": "Concussion. In protocol; MIN on bye Week 6, next game Week 7 Oct 25. 0 games missed. Consensus: matches audit; consensus.",
       "flag": "consensus"
     },
@@ -131,21 +131,23 @@
       "kind": "report",
       "weeks": 1,
       "weeks_list": [
-        10
+        12
       ],
       "source": "https://www.nbcsports.com/fantasy/football/news/2026-nfl-week-6-injury-report-updates-on-lamar-jackson-david-montgomery-treveyon-henderson-and-more",
-      "checked": "2026-11-12",
-      "note": "Commissioner exempt list (not an injury). No return date; possible 4-6 game suspension after activation. Default 1 week used but true absence could be much longer. Consensus: changed from audit []; consensus.",
+      "checked": "2026-11-22",
+      "note": "Commissioner exempt list (not an injury). No return date; possible 4-6 game suspension after activation. Default 1 week used but true absence could be much longer. Consensus: matches audit; consensus.",
       "flag": "consensus"
     },
     "5859": {
       "kind": "report",
-      "weeks": 1,
+      "weeks": 3,
       "weeks_list": [
-        9
+        13,
+        14,
+        15
       ],
       "source": "https://www.espn.com/nfl/player/_/id/4047646/aj-brown",
-      "checked": "2026-11-06",
+      "checked": "2026-12-03",
       "note": "High-ankle sprain (right). Eligible off IR; Vrabel: 'a chance' to practice this week. ESPN return date 2026-10-22 => out Week 6, back Week 7. Consensus: matches audit; consensus.",
       "flag": "consensus"
     },
@@ -153,12 +155,12 @@
       "kind": "report",
       "weeks": 1,
       "weeks_list": [
-        9
+        13
       ],
       "source": "https://www.espn.com/nfl/player/_/id/3126486/deebo-samuel-sr",
-      "checked": "2026-11-06",
-      "note": "Hamstring strain. Shanahan: miss at least a couple weeks; SF bye Week 8, return Week 9 likely. Consensus: matches audit; consensus.",
-      "flag": "consensus"
+      "checked": "2026-12-05",
+      "note": "Hamstring strain. Shanahan: miss at least a couple weeks; SF bye Week 8, return Week 9 likely. Consensus: matches audit; uncertain (audit tiebreak wk 13).",
+      "flag": "uncertain"
     },
     "5892": {
       "kind": "report",
@@ -167,8 +169,8 @@
         10
       ],
       "source": "https://www.espn.com/nfl/player/_/id/4035538/david-montgomery",
-      "checked": "2026-11-12",
-      "note": "Groin. Ryans: week-to-week; trending to miss Week 6. HOU bye Week 8; could extend to Week 7. Consensus: changed from audit []; consensus.",
+      "checked": "2026-11-15",
+      "note": "Groin. Ryans: week-to-week; trending to miss Week 6. HOU bye Week 8; could extend to Week 7. Consensus: matches audit; consensus.",
       "flag": "consensus"
     },
     "6786": {
@@ -180,17 +182,45 @@
       "note": "Quad bruise. 'Not considered serious'; Q for Week 6. Consensus: matches audit; consensus.",
       "flag": "consensus"
     },
-    "6904": {
+    "6797": {
       "kind": "report",
       "source": "consensus.mjs",
       "weeks_list": [
-        6,
-        7,
-        8,
-        9
+        12
       ],
-      "weeks": 4,
-      "checked": "2026-10-18",
+      "weeks": 1,
+      "checked": "2026-11-28",
+      "flag": "consensus",
+      "note": "Consensus: matches audit; consensus."
+    },
+    "6801": {
+      "kind": "report",
+      "source": "consensus.mjs",
+      "weeks_list": [
+        13
+      ],
+      "weeks": 1,
+      "checked": "2026-12-06",
+      "flag": "uncertain",
+      "note": "Consensus: matches audit; uncertain (audit tiebreak wk 13)."
+    },
+    "6904": {
+      "kind": "report",
+      "weeks": "season",
+      "source": "https://www.espn.com/nfl/story/_/id/50218378/eagles-jalen-hurts-season-due-blood-clots-lungs",
+      "checked": "2026-11-07",
+      "flag": "consensus",
+      "override": "approved 2026-11-07: rest of season through fantasy playoffs (no date); https://www.espn.com/nfl/story/_/id/50218378/eagles-jalen-hurts-season-due-blood-clots-lungs",
+      "note": "Blood clots in lungs; expected season absence, anticoagulants at least 3 months. Rest of season."
+    },
+    "7002": {
+      "kind": "report",
+      "source": "consensus.mjs",
+      "weeks_list": [
+        12
+      ],
+      "weeks": 1,
+      "checked": "2026-11-28",
       "flag": "consensus",
       "note": "Consensus: matches audit; consensus."
     },
@@ -222,19 +252,17 @@
       ],
       "source": "https://www.espn.com/nfl/story/_/id/50079185/saints-putting-rb-travis-etienne-hamstring-ir",
       "checked": "2026-11-04",
-      "note": "Hamstring strain. IR Oct 1; earliest Week 9 (NO bye Week 8). Moore: 'take a little while' - could run longer. Consensus: matches audit; uncertain (audit tiebreak wk 10).",
-      "flag": "uncertain"
+      "note": "Hamstring strain. IR Oct 1; earliest Week 9 (NO bye Week 8). Moore: 'take a little while' - could run longer. Consensus: matches audit; consensus.",
+      "flag": "consensus"
     },
     "7611": {
       "kind": "report",
       "source": "consensus.mjs",
-      "weeks_list": [
-        10
-      ],
-      "weeks": 1,
-      "checked": "2026-11-10",
-      "flag": "consensus",
-      "note": "Consensus: matches audit; consensus."
+      "weeks_list": [],
+      "weeks": 0,
+      "checked": "2026-11-13",
+      "flag": "uncertain",
+      "note": "Consensus: matches audit; uncertain (audit tiebreak wk 10)."
     },
     "8121": {
       "kind": "report",
@@ -263,14 +291,15 @@
     },
     "8142": {
       "kind": "report",
-      "weeks": 3,
+      "weeks": 4,
       "weeks_list": [
-        9,
         10,
-        11
+        11,
+        12,
+        14
       ],
       "source": "https://www.espn.com.sg/nfl/story/_/id/50034054/colts-officially-place-wr-alec-pierce-ir-heel-issue",
-      "checked": "2026-11-06",
+      "checked": "2026-11-15",
       "note": "Heel (aggravated, rehab, no surgery). Week 7 is only the earliest eligible date; CBS (Sep 28): 'without a timeline'. No newer report. Consensus: matches audit; consensus.",
       "flag": "consensus"
     },
@@ -285,6 +314,17 @@
       "flag": "consensus",
       "note": "Consensus: matches audit; consensus."
     },
+    "8151": {
+      "kind": "report",
+      "source": "consensus.mjs",
+      "weeks_list": [
+        12
+      ],
+      "weeks": 1,
+      "checked": "2026-11-26",
+      "flag": "uncertain",
+      "note": "Consensus: matches audit; uncertain (audit tiebreak wk 12)."
+    },
     "8155": {
       "kind": "report",
       "weeks": 1,
@@ -295,6 +335,17 @@
       "checked": "2026-11-01",
       "note": "Quadriceps. Week-to-week, ruled out Weeks 4-5; ESPN Q Week 6. Consensus: matches audit; consensus.",
       "flag": "consensus"
+    },
+    "8183": {
+      "kind": "report",
+      "source": "consensus.mjs",
+      "weeks_list": [
+        12
+      ],
+      "weeks": 1,
+      "checked": "2026-11-28",
+      "flag": "consensus",
+      "note": "Consensus: matches audit; consensus."
     },
     "8408": {
       "kind": "report",
@@ -347,6 +398,28 @@
       "note": "Torn ACL. Out for 2026 season (Rapoport/Schefter; Hafley). Consensus: matches audit; consensus.",
       "flag": "consensus"
     },
+    "9480": {
+      "kind": "report",
+      "source": "consensus.mjs",
+      "weeks_list": [
+        13
+      ],
+      "weeks": 1,
+      "checked": "2026-12-05",
+      "flag": "uncertain",
+      "note": "Consensus: matches audit; uncertain (audit tiebreak wk 13)."
+    },
+    "9487": {
+      "kind": "report",
+      "source": "consensus.mjs",
+      "weeks_list": [
+        13
+      ],
+      "weeks": 1,
+      "checked": "2026-12-02",
+      "flag": "consensus",
+      "note": "Consensus: matches audit; consensus."
+    },
     "9488": {
       "kind": "report",
       "weeks": 0,
@@ -355,6 +428,22 @@
       "checked": "2026-10-14",
       "note": "Ankle. Limited on estimated reports; Q for Thursday Week 6. Consensus: matches audit; consensus.",
       "flag": "consensus"
+    },
+    "9493": {
+      "kind": "report",
+      "source": "consensus.mjs",
+      "weeks_list": [
+        10,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "weeks": 6,
+      "checked": "2026-11-13",
+      "flag": "consensus",
+      "note": "Consensus: matches audit; consensus."
     },
     "9502": {
       "kind": "report",
@@ -380,10 +469,12 @@
     },
     "9756": {
       "kind": "report",
-      "weeks": 0,
-      "weeks_list": [],
+      "weeks": 1,
+      "weeks_list": [
+        12
+      ],
       "source": "https://www.nbcsports.com/fantasy/football/news/2026-nfl-week-6-injury-report-updates-on-lamar-jackson-david-montgomery-treveyon-henderson-and-more",
-      "checked": "2026-10-14",
+      "checked": "2026-11-24",
       "note": "Hamstring soreness. MIN bye Week 6; ESPN return Oct 25. 0 games. Consensus: matches audit; consensus.",
       "flag": "consensus"
     },
@@ -419,6 +510,17 @@
       "note": "Hamstring. Conflict: Rapoport (Oct 5) 'relatively minor', may play after bye; NBC (Oct 13) 'several-week absence'. Counted Week 6 only. Consensus: matches audit; consensus.",
       "flag": "consensus"
     },
+    "10236": {
+      "kind": "report",
+      "source": "consensus.mjs",
+      "weeks_list": [
+        11
+      ],
+      "weeks": 1,
+      "checked": "2026-11-22",
+      "flag": "consensus",
+      "note": "Consensus: matches audit; consensus."
+    },
     "11560": {
       "kind": "report",
       "weeks": 0,
@@ -427,6 +529,31 @@
       "checked": "2026-10-14",
       "note": "Hamstring strain (Grade 2). Reportedly aiming to return Week 6; Sleeper Out, ESPN Q. Week 6 may be 0. Consensus: matches audit; consensus.",
       "flag": "consensus"
+    },
+    "11564": {
+      "kind": "report",
+      "source": "consensus.mjs",
+      "weeks_list": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "weeks": 4,
+      "checked": "2026-11-22",
+      "flag": "consensus",
+      "note": "Consensus: matches audit; consensus."
+    },
+    "11604": {
+      "kind": "report",
+      "source": "consensus.mjs",
+      "weeks_list": [
+        12
+      ],
+      "weeks": 1,
+      "checked": "2026-11-29",
+      "flag": "consensus",
+      "note": "Consensus: matches audit; consensus."
     },
     "11625": {
       "kind": "report",
@@ -449,10 +576,12 @@
     },
     "11635": {
       "kind": "report",
-      "weeks": 0,
-      "weeks_list": [],
+      "weeks": 1,
+      "weeks_list": [
+        10
+      ],
       "source": "https://www.nbcsports.com/fantasy/football/news/2026-nfl-week-6-injury-report-updates-on-lamar-jackson-david-montgomery-treveyon-henderson-and-more",
-      "checked": "2026-10-15",
+      "checked": "2026-11-15",
       "note": "Foot. Week-to-week; active but 0 snaps Week 5. Q = Week 6 only. Consensus: matches audit; consensus.",
       "flag": "consensus"
     },
@@ -462,19 +591,30 @@
       "weeks_list": [],
       "source": "https://www.espn.com/nfl/player/_/id/4695883/jalen-coker",
       "checked": "2026-10-14",
-      "note": "Quad strain. Canales: 'on track' to play Week 6; practiced Tuesday. Sleeper still says Out -> count 0 weeks. Consensus: matches audit; uncertain (audit tiebreak wk 6).",
-      "flag": "uncertain"
+      "note": "Quad strain. Canales: 'on track' to play Week 6; practiced Tuesday. Sleeper still says Out -> count 0 weeks. Consensus: matches audit; consensus.",
+      "flag": "consensus"
+    },
+    "12474": {
+      "kind": "report",
+      "source": "consensus.mjs",
+      "weeks_list": [
+        11
+      ],
+      "weeks": 1,
+      "checked": "2026-11-16",
+      "flag": "consensus",
+      "note": "Consensus: matches audit; consensus."
     },
     "12481": {
       "kind": "report",
       "source": "consensus.mjs",
       "weeks_list": [
-        9
+        13
       ],
       "weeks": 1,
-      "checked": "2026-11-07",
-      "flag": "consensus",
-      "note": "Consensus: matches audit; consensus."
+      "checked": "2026-12-05",
+      "flag": "uncertain",
+      "note": "Consensus: matches audit; uncertain (audit tiebreak wk 13)."
     },
     "12489": {
       "kind": "report",
@@ -490,6 +630,17 @@
       "flag": "consensus",
       "note": "Consensus: matches audit; consensus."
     },
+    "12490": {
+      "kind": "report",
+      "source": "consensus.mjs",
+      "weeks_list": [
+        13
+      ],
+      "weeks": 1,
+      "checked": "2026-12-05",
+      "flag": "consensus",
+      "note": "Consensus: matches audit; consensus."
+    },
     "12495": {
       "kind": "report",
       "weeks": 0,
@@ -501,21 +652,12 @@
     },
     "12508": {
       "kind": "report",
-      "weeks": 8,
-      "weeks_list": [
-        6,
-        7,
-        9,
-        10,
-        11,
-        12,
-        13,
-        14
-      ],
-      "source": "https://www.giants.com/news/jaxson-dart-to-miss-rest-of-regular-season-jameis-winston-to-start-quarterback-injury-john-harbaugh",
-      "checked": "2026-10-14",
-      "note": "Knee MCL/PCL/meniscus surgery. Out rest of regular season; playoff return 'a bit ambitious' (4-6 month recovery) - playoffs 15-17 arguably also out. Consensus: matches audit; consensus.",
-      "flag": "consensus"
+      "weeks": "season",
+      "source": "https://www.nfl.com/news/giants-qb-jaxson-dart-season-ending-knee-surgery",
+      "checked": "2026-11-07",
+      "flag": "consensus",
+      "override": "approved 2026-11-07: rest of season through fantasy playoffs (no date); https://www.nfl.com/news/giants-qb-jaxson-dart-season-ending-knee-surgery",
+      "note": "Season-ending knee surgery, 4-6 month recovery; an NFL postseason return is possible, not a fantasy-playoff one. Rest of season."
     },
     "12509": {
       "kind": "report",
@@ -550,6 +692,19 @@
       "flag": "consensus",
       "note": "Consensus: matches audit; consensus."
     },
+    "12517": {
+      "kind": "report",
+      "source": "consensus.mjs",
+      "weeks_list": [
+        13,
+        14,
+        15
+      ],
+      "weeks": 3,
+      "checked": "2026-12-06",
+      "flag": "consensus",
+      "note": "Consensus: matches audit; consensus."
+    },
     "12518": {
       "kind": "report",
       "source": "consensus.mjs",
@@ -563,13 +718,16 @@
     },
     "12529": {
       "kind": "report",
-      "weeks": 1,
+      "weeks": 4,
       "weeks_list": [
-        10
+        10,
+        12,
+        13,
+        14
       ],
       "source": "https://www.espn.com/nfl/player/_/id/4432710/treveyon-henderson",
-      "checked": "2026-11-12",
-      "note": "High-ankle sprain (right). Expected to miss multiple weeks; no surgery. Exact length unknown (2 weeks assumed from 'multiple'). Consensus: changed from audit []; consensus.",
+      "checked": "2026-11-15",
+      "note": "High-ankle sprain (right). Expected to miss multiple weeks; no surgery. Exact length unknown (2 weeks assumed from 'multiple'). Consensus: matches audit; consensus.",
       "flag": "consensus"
     },
     "12533": {
@@ -598,10 +756,12 @@
     },
     "13276": {
       "kind": "report",
-      "weeks": 0,
-      "weeks_list": [],
+      "weeks": 1,
+      "weeks_list": [
+        12
+      ],
       "source": "https://www.nbcsports.com/fantasy/football/news/2026-nfl-week-6-injury-report-updates-on-lamar-jackson-david-montgomery-treveyon-henderson-and-more",
-      "checked": "2026-10-15",
+      "checked": "2026-11-28",
       "note": "High-ankle sprain. Eligible Week 6 but not activated, week-to-week; no practice report yet. Consensus: matches audit; consensus.",
       "flag": "consensus"
     },
@@ -609,10 +769,10 @@
       "kind": "report",
       "source": "consensus.mjs",
       "weeks_list": [
-        8
+        10
       ],
       "weeks": 1,
-      "checked": "2026-10-31",
+      "checked": "2026-11-14",
       "flag": "consensus",
       "note": "Consensus: matches audit; consensus."
     },
@@ -622,7 +782,7 @@
       "weeks_list": [],
       "source": "https://www.espn.com/nfl/player/_/id/4880281/jordyn-tyson",
       "checked": "2026-11-08",
-      "note": "Hamstring strain. Practice window not opened; return after NO Week 8 bye 'probably more realistic' (analyst estimate, no team timetable). Consensus: changed from audit [9]; consensus.",
+      "note": "Hamstring strain. Practice window not opened; return after NO Week 8 bye 'probably more realistic' (analyst estimate, no team timetable). Consensus: matches audit; consensus.",
       "flag": "consensus"
     },
     "13286": {
@@ -638,13 +798,12 @@
       "kind": "report",
       "source": "consensus.mjs",
       "weeks_list": [
-        9,
-        10,
         11,
-        12
+        12,
+        13
       ],
-      "weeks": 4,
-      "checked": "2026-11-06",
+      "weeks": 3,
+      "checked": "2026-11-23",
       "flag": "consensus",
       "note": "Consensus: matches audit; consensus."
     },
@@ -668,6 +827,19 @@
       "note": "Concussion. In protocol; Week 6 status pending. Consensus: matches audit; consensus.",
       "flag": "consensus"
     },
+    "13301": {
+      "kind": "report",
+      "source": "consensus.mjs",
+      "weeks_list": [
+        13,
+        14,
+        15
+      ],
+      "weeks": 3,
+      "checked": "2026-12-07",
+      "flag": "consensus",
+      "note": "Consensus: changed from audit [13,14]; consensus."
+    },
     "13345": {
       "kind": "report",
       "source": "consensus.mjs",
@@ -677,20 +849,40 @@
       "flag": "consensus",
       "note": "Consensus: matches audit; consensus."
     },
+    "13346": {
+      "kind": "report",
+      "source": "consensus.mjs",
+      "weeks_list": [
+        12
+      ],
+      "weeks": 1,
+      "checked": "2026-11-29",
+      "flag": "uncertain",
+      "note": "Consensus: matches audit; uncertain (audit tiebreak wk 13)."
+    },
     "13417": {
       "kind": "report",
-      "weeks": 5,
+      "weeks": 3,
       "weeks_list": [
-        6,
-        7,
-        9,
-        10,
-        11
+        13,
+        14,
+        15
       ],
       "source": "https://www.espn.com/nfl/story/_/id/49960208/49ers-dezhaun-stribling-surgery-miss-10-weeks",
-      "checked": "2026-10-14",
+      "checked": "2026-12-03",
       "note": "Ankle deltoid ligament surgery. ~10 weeks from Sep 16 => ~Nov 25, Week 12 (SF bye Week 8). Consensus: matches audit; consensus.",
       "flag": "consensus"
+    },
+    "13424": {
+      "kind": "report",
+      "source": "consensus.mjs",
+      "weeks_list": [
+        14
+      ],
+      "weeks": 1,
+      "checked": "2026-12-02",
+      "flag": "consensus",
+      "note": "Consensus: matches audit; consensus."
     }
   }
 }
