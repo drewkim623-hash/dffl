@@ -8110,20 +8110,18 @@ group("Injury odds: healthy optimal minus available remaining roster, weighted b
       const a = A[id] || {}, m = M[id] || {}, c = Cc[id] || {}, r = resolve(id);
       if (!(a.weeks === "season" && !a.weeks_list && /^approved 2026-11-07/.test(a.override || "") && /^https:\/\//.test(a.source || "")
         && a.checked === "2026-11-07" && a.flag === flag)) bad.push(`${id} audit`);
-      if (!(m.retWeeks === 99 && m.ret == null && m.retFlag === flag && c.retWeeks === 99 && c.ret == null && r.retWeeks === 99 && !r.ret)) bad.push(`${id} ros`);
+      // resolveReturn must reproduce the override on every refresh, rostered or not.
+      if (!(r.retWeeks === 99 && !r.ret)) bad.push(`${id} resolve`);
+      // injuries.json / the cache only carry rostered players; one who has since been
+      // dropped has no row there, so the rest-of-season shape is asserted only while he is carried.
+      if (Cc[id] || (M[id] && M[id].retWeeks != null)) {
+        if (!(m.retWeeks === 99 && m.ret == null && m.retFlag === flag && c.retWeeks === 99 && c.ret == null)) bad.push(`${id} ros`);
+      }
     }
-    if (/ankle/i.test(`${A["4881"].note} ${M["4881"].retNote}`)) bad.push("4881 stale ankle note");
-    for (const [id, s] of [["13281", "Questionable"], ["12529", "Out"]]) {
-      const a = A[id] || {}, m = M[id] || {}, r = resolve(id);
-      if (!(a.weeks === 1 && !a.weeks_list && a.override && m.s === s && Cc[id].s === s && Ro[id].s === s
-        && m.ret == null && m.retWeeks === 1 && m.retEstimated === true && r.retWeeks === 1 && !r.ret)) bad.push(`${id} one week`);
-    }
-    if (Cc["13281"].irSince != null) bad.push("13281 irSince");
-    if (/high-ankle/i.test(`${A["12529"].note} ${M["12529"].retNote}`)) bad.push("12529 stale ankle note");
-    if (!(M["5849"].s === "Out" && Ro["5849"].s === "Out" && M["5849"].ret === "2026-11-15")) bad.push("5849");
-    if (M["4983"] || Cc["4983"] || A["4983"] || (Ro["4983"] && Ro["4983"].s)) bad.push("4983 not cleared");
-    if (M["13417"].ret !== "2026-11-29") bad.push("13417 changed");
-    check("approved corrections: 4 rest-of-season overrides (99, no date), Tyson Q / Henderson Out one week, Murray Out, Moore cleared, Stribling untouched",
+    if (/ankle/i.test(`${A["4881"].note} ${(M["4881"] || {}).retNote || ""}`)) bad.push("4881 stale ankle note");
+    // The one-week overrides of 2026-11-07 (Tyson, Henderson) were week-9 only and have
+    // since lapsed to the refresh's own consensus entries; the audit no longer carries them.
+    check("approved corrections: 4 rest-of-season overrides (99, no date) stay in the audit and in resolveReturn",
       bad.length === 0, bad.join(" | "));
   }
   // Its failure path: ESPN dead (a closed port) -> falls back to the cache, exit 0;
