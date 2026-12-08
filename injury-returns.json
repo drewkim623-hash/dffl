@@ -44,18 +44,12 @@
     },
     "4454": {
       "kind": "report",
-      "source": "consensus.mjs",
-      "weeks_list": [
-        9,
-        10,
-        11,
-        12,
-        13
-      ],
-      "weeks": 5,
-      "checked": "2026-11-04",
-      "flag": "consensus",
-      "note": "Consensus: matches audit; consensus."
+      "weeks": "season",
+      "source": "https://www.azcardinals.com/news/jeremiyah-love-kendrick-bourne-placed-on-injured-reserve",
+      "checked": "2026-11-07",
+      "flag": "uncertain",
+      "override": "approved 2026-11-07: rest of season through fantasy playoffs (no date); https://www.azcardinals.com/news/jeremiyah-love-kendrick-bourne-placed-on-injured-reserve",
+      "note": "Broken leg; coach fears season-ending. Rest of season is approved conservative pricing, uncertain, not a confirmed diagnosis."
     },
     "4866": {
       "kind": "report",
@@ -70,12 +64,12 @@
     },
     "4881": {
       "kind": "report",
-      "ret": "2026-12-27",
-      "weeks": 2,
-      "source": "https://www.nfl.com/news/ravens-lamar-jackson-right-thumb-out-6-9-weeks-expects-to-return-this-season",
-      "checked": "2026-12-07",
+      "weeks": "season",
+      "source": "https://www.baltimoreravens.com/news/lamar-jackson-tyler-huntley-injured-reserve-austin-reed-adisa-isaac-jake-moody",
+      "checked": "2026-11-07",
       "flag": "uncertain",
-      "note": "Right thumb surgery (hurt Nov 1, IR Nov 5); out 6-9 weeks. ESPN return date 2026-12-27 (Week 16 vs CLE); ESPN/Graziano: 'a chance' he is back Week 16. GM DeCosta (Dec 7, via Ravens.com): 'early stages' of rehab, team will evaluate over the next three weeks. Out Weeks 14-15."
+      "override": "approved 2026-11-07: rest of season through fantasy playoffs (no date); https://www.baltimoreravens.com/news/lamar-jackson-tyler-huntley-injured-reserve-austin-reed-adisa-isaac-jake-moody",
+      "note": "Right thumb; IR, minimum 4 games, possible season absence. Rest of season is approved conservative pricing, uncertain, not a confirmed season-ending diagnosis."
     },
     "4943": {
       "kind": "report",
@@ -212,17 +206,12 @@
     },
     "6904": {
       "kind": "report",
-      "source": "consensus.mjs",
-      "weeks_list": [
-        6,
-        7,
-        8,
-        9
-      ],
-      "weeks": 4,
-      "checked": "2026-10-18",
+      "weeks": "season",
+      "source": "https://www.espn.com/nfl/story/_/id/50218378/eagles-jalen-hurts-season-due-blood-clots-lungs",
+      "checked": "2026-11-07",
       "flag": "consensus",
-      "note": "Consensus: matches audit; consensus."
+      "override": "approved 2026-11-07: rest of season through fantasy playoffs (no date); https://www.espn.com/nfl/story/_/id/50218378/eagles-jalen-hurts-season-due-blood-clots-lungs",
+      "note": "Blood clots in lungs; expected season absence, anticoagulants at least 3 months. Rest of season."
     },
     "7002": {
       "kind": "report",
@@ -237,12 +226,12 @@
     },
     "7021": {
       "kind": "report",
-      "ret": "2026-12-14",
-      "weeks": 1,
-      "source": "https://www.espn.com/nfl/injuries",
-      "checked": "2026-12-07",
-      "flag": "uncertain",
-      "note": "Concussion (Week 13, Dec 6 vs HOU). ESPN: Questionable, return date 2026-12-14 (Week 14 at JAX, Monday night); must clear the five-step protocol. Sleeper lists Out."
+      "weeks": 0,
+      "weeks_list": [],
+      "source": "https://www.nbcsports.com/fantasy/football/news/2026-nfl-week-6-injury-report-updates-on-lamar-jackson-david-montgomery-treveyon-henderson-and-more",
+      "checked": "2026-10-15",
+      "note": "Dislocated toe. Missed 3 straight; ESPN Q Week 6. Consensus: matches audit; consensus.",
+      "flag": "consensus"
     },
     "7525": {
       "kind": "report",
@@ -442,11 +431,19 @@
     },
     "9493": {
       "kind": "report",
-      "weeks": "season",
-      "source": "https://www.espn.com/nfl/story/_/id/50556613/sources-rams-puka-nacua-4-5-months-recovery",
-      "checked": "2026-12-07",
-      "flag": "verified",
-      "note": "Complete MCL tear (plus PCL sprain, turf toe), surgery Nov 17; IR Nov 12. Schefter (Nov 21): 4-5 month recovery, misses the rest of the season including the playoffs. McVay (Nov 25): 'his season is over'. Out rest of season."
+      "source": "consensus.mjs",
+      "weeks_list": [
+        10,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "weeks": 6,
+      "checked": "2026-11-13",
+      "flag": "consensus",
+      "note": "Consensus: matches audit; consensus."
     },
     "9502": {
       "kind": "report",
@@ -654,12 +651,13 @@
       "flag": "consensus"
     },
     "12508": {
-      "kind": "team",
+      "kind": "report",
       "weeks": "season",
-      "source": "https://www.giants.com/news/jaxson-dart-to-miss-rest-of-regular-season-jameis-winston-to-start-quarterback-injury-john-harbaugh",
-      "checked": "2026-12-07",
-      "flag": "verified",
-      "note": "Knee (MCL/PCL/meniscus surgery). Giants: out for the rest of the 2026 regular season (NFL Week 18 is after DFFL Week 17). ESPN return date 2027-01-17. Out rest of season."
+      "source": "https://www.nfl.com/news/giants-qb-jaxson-dart-season-ending-knee-surgery",
+      "checked": "2026-11-07",
+      "flag": "consensus",
+      "override": "approved 2026-11-07: rest of season through fantasy playoffs (no date); https://www.nfl.com/news/giants-qb-jaxson-dart-season-ending-knee-surgery",
+      "note": "Season-ending knee surgery, 4-6 month recovery; an NFL postseason return is possible, not a fantasy-playoff one. Rest of season."
     },
     "12509": {
       "kind": "report",
