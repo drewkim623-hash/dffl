@@ -1,11 +1,11 @@
 {
  "_comment": "Written by build-pulse.mjs. A current, factual picture of the league for the story watch to judge. It records what is true; it does not decide what is interesting.",
- "generated": "2026-12-08T04:35:11.259Z",
- "at": 1796704511259,
+ "generated": "2026-12-08T05:14:50.884Z",
+ "at": 1796706890884,
  "season": "2026",
- "nfl_week": 13,
+ "nfl_week": 14,
  "season_type": "regular",
- "week_in_progress": false,
+ "week_in_progress": true,
  "standings": [
   {
    "manager": "Domo112",
@@ -142,259 +142,77 @@
   {
    "a": {
     "manager": "Domo112",
-    "points": 122.46,
-    "startersLeftToPlay": 0
+    "points": 0,
+    "startersLeftToPlay": 10
    },
    "b": {
-    "manager": "drewkim",
-    "points": 103.4,
-    "startersLeftToPlay": 0
-   }
-  },
-  {
-   "a": {
     "manager": "jadencha",
-    "points": 171.58,
-    "startersLeftToPlay": 0
-   },
-   "b": {
-    "manager": "moseslin",
-    "points": 142.3,
-    "startersLeftToPlay": 0
+    "points": 0,
+    "startersLeftToPlay": 10
    }
   },
   {
    "a": {
     "manager": "chassinator",
-    "points": 84.68,
-    "startersLeftToPlay": 0
+    "points": 0,
+    "startersLeftToPlay": 10
    },
    "b": {
-    "manager": "wesley55",
-    "points": 89.14,
-    "startersLeftToPlay": 0
+    "manager": "victorthompson",
+    "points": 0,
+    "startersLeftToPlay": 10
    }
   },
   {
    "a": {
     "manager": "willie12w",
-    "points": 138.22,
-    "startersLeftToPlay": 0
+    "points": 0,
+    "startersLeftToPlay": 9
+   },
+   "b": {
+    "manager": "jskule23",
+    "points": 0,
+    "startersLeftToPlay": 10
+   }
+  },
+  {
+   "a": {
+    "manager": "wesley55",
+    "points": 0,
+    "startersLeftToPlay": 10
+   },
+   "b": {
+    "manager": "sizzlemc2",
+    "points": 0,
+    "startersLeftToPlay": 10
+   }
+  },
+  {
+   "a": {
+    "manager": "drewkim",
+    "points": 0,
+    "startersLeftToPlay": 10
+   },
+   "b": {
+    "manager": "moseslin",
+    "points": 0,
+    "startersLeftToPlay": 10
+   }
+  },
+  {
+   "a": {
+    "manager": "bradyrife",
+    "points": 0,
+    "startersLeftToPlay": 10
    },
    "b": {
     "manager": "saucebossandrew",
-    "points": 110.06,
-    "startersLeftToPlay": 0
-   }
-  },
-  {
-   "a": {
-    "manager": "jskule23",
-    "points": 123.4,
-    "startersLeftToPlay": 0
-   },
-   "b": {
-    "manager": "bradyrife",
-    "points": 121.66,
-    "startersLeftToPlay": 0
-   }
-  },
-  {
-   "a": {
-    "manager": "sizzlemc2",
-    "points": 83.58,
-    "startersLeftToPlay": 0
-   },
-   "b": {
-    "manager": "victorthompson",
-    "points": 138.52,
-    "startersLeftToPlay": 0
+    "points": 0,
+    "startersLeftToPlay": 10
    }
   }
  ],
  "trades": [],
- "waivers": [
-  {
-   "week": 12,
-   "type": "waiver",
-   "managers": [
-    "wesley55"
-   ],
-   "adds": [
-    {
-     "name": "Malachi Fields",
-     "pos": "WR",
-     "team": "NYG",
-     "status": null,
-     "to": "wesley55"
-    }
-   ],
-   "drops": [
-    {
-     "name": "Chase McLaughlin",
-     "pos": "K",
-     "team": "TB",
-     "status": null,
-     "from": "wesley55"
-    }
-   ],
-   "faab": 40,
-   "picks": []
-  },
-  {
-   "week": 12,
-   "type": "waiver",
-   "managers": [
-    "jadencha"
-   ],
-   "adds": [
-    {
-     "name": "Tampa Bay Buccaneers",
-     "pos": "DEF",
-     "team": "TB",
-     "status": null,
-     "to": "jadencha"
-    }
-   ],
-   "drops": [
-    {
-     "name": "New England Patriots",
-     "pos": "DEF",
-     "team": "NE",
-     "status": null,
-     "from": "jadencha"
-    }
-   ],
-   "faab": 10,
-   "picks": []
-  },
-  {
-   "week": 12,
-   "type": "waiver",
-   "managers": [
-    "jadencha"
-   ],
-   "adds": [
-    {
-     "name": "Tyrone Tracy Jr.",
-     "pos": "RB",
-     "team": "NYG",
-     "status": "IR",
-     "to": "jadencha"
-    }
-   ],
-   "drops": [
-    {
-     "name": "Dominic Zvada",
-     "pos": "K",
-     "team": "NYG",
-     "status": null,
-     "from": "jadencha"
-    }
-   ],
-   "faab": 8,
-   "picks": []
-  },
-  {
-   "week": 12,
-   "type": "waiver",
-   "managers": [
-    "sizzlemc2"
-   ],
-   "adds": [
-    {
-     "name": "Sam Darnold",
-     "pos": "QB",
-     "team": "SEA",
-     "status": null,
-     "to": "sizzlemc2"
-    }
-   ],
-   "drops": [],
-   "faab": 3,
-   "picks": []
-  },
-  {
-   "week": 12,
-   "type": "waiver",
-   "managers": [
-    "Domo112"
-   ],
-   "adds": [
-    {
-     "name": "AJ Barner",
-     "pos": "TE",
-     "team": "SEA",
-     "status": null,
-     "to": "Domo112"
-    }
-   ],
-   "drops": [
-    {
-     "name": "Los Angeles Rams",
-     "pos": "DEF",
-     "team": "LAR",
-     "status": null,
-     "from": "Domo112"
-    }
-   ],
-   "faab": 2,
-   "picks": []
-  },
-  {
-   "week": 12,
-   "type": "waiver",
-   "managers": [
-    "Domo112"
-   ],
-   "adds": [
-    {
-     "name": "Tre' Harris",
-     "pos": "WR",
-     "team": "LAC",
-     "status": null,
-     "to": "Domo112"
-    }
-   ],
-   "drops": [
-    {
-     "name": "Elic Ayomanor",
-     "pos": "WR",
-     "team": "TEN",
-     "status": null,
-     "from": "Domo112"
-    }
-   ],
-   "faab": 2,
-   "picks": []
-  },
-  {
-   "week": 12,
-   "type": "waiver",
-   "managers": [
-    "bradyrife"
-   ],
-   "adds": [
-    {
-     "name": "Buffalo Bills",
-     "pos": "DEF",
-     "team": "BUF",
-     "status": null,
-     "to": "bradyrife"
-    }
-   ],
-   "drops": [
-    {
-     "name": "Dallas Cowboys",
-     "pos": "DEF",
-     "team": "DAL",
-     "status": null,
-     "from": "bradyrife"
-    }
-   ],
-   "faab": 1,
-   "picks": []
-  }
- ],
- "free_agent_moves": 38
+ "waivers": [],
+ "free_agent_moves": 21
 }
