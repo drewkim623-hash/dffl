@@ -8124,8 +8124,8 @@ group("Injury odds: healthy optimal minus available remaining roster, weighted b
     check("approved corrections: 4 rest-of-season overrides (99, no date) stay in the audit and in resolveReturn",
       bad.length === 0, bad.join(" | "));
   }
-  // Its failure path: ESPN dead (a closed port) -> falls back to the cache, exit 0;
-  // no injuries.json at all -> warning, exit 0, files untouched.
+  // Its failure paths: ESPN dead (a closed port) -> falls back to the cache, exit 0
+  // (soft, documented); no or empty injuries.json -> ::error::, exit 1, files untouched.
   {
     const { spawnSync } = await import("node:child_process");
     const fs = await import("node:fs"), os = await import("node:os");
@@ -8134,16 +8134,31 @@ group("Injury odds: healthy optimal minus available remaining roster, weighted b
     const env = { ...process.env, ESPN_INJURIES_URL: "http://127.0.0.1:9/injuries" };
     const run = () => spawnSync(process.execPath, ["injury-returns.mjs"], { cwd: dir, env, encoding: "utf8", timeout: 60000 });
     const none = run();
+    const noneFiles = ["injuries.json", "injury-returns-cache.json"].filter(f => fs.existsSync(join(dir, f)));
+    // injuries.json present but empty (no map), with a cache: both left byte-for-byte.
+    const cacheText = JSON.stringify({ entries: { 9: { s: "Out", retWeeks: 3, retSource: "espn-outlook", retEstimated: true } } });
+    fs.writeFileSync(join(dir, "injuries.json"), "{}");
+    fs.writeFileSync(join(dir, "injury-returns-cache.json"), cacheText);
+    const empty = run();
+    const emptyKept = fs.readFileSync(join(dir, "injuries.json"), "utf8") === "{}"
+      && fs.readFileSync(join(dir, "injury-returns-cache.json"), "utf8") === cacheText;
     fs.writeFileSync(join(dir, "injuries.json"), JSON.stringify({ map: { 9: { n: "Cached Guy", s: "Out", p: "WR" } } }));
-    fs.writeFileSync(join(dir, "injury-returns-cache.json"), JSON.stringify({ entries: { 9: { s: "Out", retWeeks: 3, retSource: "espn-outlook", retEstimated: true } } }));
     const dead = run();
     const rec = JSON.parse(fs.readFileSync(join(dir, "injuries.json"), "utf8")).map[9];
     fs.rmSync(dir, { recursive: true, force: true });
-    check("returns CLI: no injuries.json -> warning, exit 0",
-      none.status === 0 && /skipped/.test(none.stderr), JSON.stringify([none.status, none.stderr.slice(0, 200)]));
+    check("returns CLI: no injuries.json -> ::error:: with the reason, exit 1, injuries.json / cache not created",
+      none.status === 1 && /^::error::injury-returns: injuries\.json missing or empty/m.test(none.stderr)
+        && !/skipped/.test(none.stderr) && noneFiles.length === 0,
+      JSON.stringify([none.status, none.stderr.slice(0, 200), noneFiles]));
+    check("returns CLI: empty injuries.json -> ::error::, exit 1, injuries.json and cache left byte-for-byte",
+      empty.status === 1 && /^::error::injury-returns: injuries\.json missing or empty .* left as they were\.$/m.test(empty.stderr) && emptyKept,
+      JSON.stringify([empty.status, empty.stderr.slice(0, 200), emptyKept]));
     check("returns CLI: ESPN unreachable -> warning, cached return reused, exit 0",
       dead.status === 0 && /ESPN feed unavailable/.test(dead.stderr) && rec.retWeeks === 3 && rec.retSource === "espn-outlook",
       JSON.stringify([dead.status, dead.stderr.slice(0, 200), rec]));
+    check("returns CLI: success (valid injuries.json, ESPN dead = soft) -> 'injury-returns: 1 rostered injured' line, no ::error::, exit 0",
+      dead.status === 0 && /^injury-returns: 1 rostered injured · 1 espn-outlook$/m.test(dead.stdout) && !/::error::/.test(dead.stdout + dead.stderr),
+      JSON.stringify([dead.status, dead.stdout.slice(0, 200)]));
   }
   const today = "2026-10-13";
   const ol = IR.resolveReturn({ rec: { s: "Out" }, notes: ["He is expected to miss 4-6 weeks with a sprained ankle."], week: 6, today });
@@ -8620,6 +8635,23 @@ group("Injury odds: healthy optimal minus available remaining roster, weighted b
     check("consensus CLI: a stale-only run writes neither injury-returns.json nor the report ('stale/no change, nothing written'), exit 0",
       wrun.status === 0 && /^consensus: stale\/no change, nothing written$/m.test(wrun.stdout) && wAfter === wBefore && !wReport,
       JSON.stringify([wrun.status, wrun.stdout.slice(-300), wReport]));
+    check("consensus CLI: the soft paths (stale cache, no cache, nothing written) print no ::error::",
+      ![run, wrun].some(r => /::error::/.test(r.stdout + r.stderr)), JSON.stringify([run.stderr.slice(0, 200), wrun.stderr.slice(0, 200)]));
+    // A real thrown error: --cache names an existing regular file, so
+    // fs.mkdirSync(CACHE, { recursive: true }) throws. Loud, exit 1, audit untouched.
+    const fdir = fs.mkdtempSync(join(os.tmpdir(), "consensus-f-"));
+    fs.copyFileSync(join(ROOT, "consensus.mjs"), join(fdir, "consensus.mjs"));
+    fs.copyFileSync(join(ROOT, "injury-returns.json"), join(fdir, "injury-returns.json"));
+    fs.writeFileSync(join(fdir, "not-a-dir"), "x");
+    const fBefore = fs.readFileSync(join(fdir, "injury-returns.json"), "utf8");
+    const frun = spawnSync(process.execPath, ["consensus.mjs", "--cache", "not-a-dir", "--from", "6", "--to", "7"],
+      { cwd: fdir, env, encoding: "utf8", timeout: 60000 });
+    const fAfter = fs.readFileSync(join(fdir, "injury-returns.json"), "utf8");
+    fs.rmSync(fdir, { recursive: true, force: true });
+    check("consensus CLI: a thrown error (--cache is a regular file) -> ::error::consensus: <reason>, exit 1, injury-returns.json untouched",
+      frun.status === 1 && /^::error::consensus: .*not-a-dir.* — injury-returns\.json left as it was\.$/m.test(frun.stderr)
+        && !/skipped/.test(frun.stderr) && fAfter === fBefore,
+      JSON.stringify([frun.status, frun.stdout.slice(-200), frun.stderr.slice(0, 300)]));
   }
   {
     // injury-refresh.yml: -10..+55 min gate with catch-up slots and a done-already
@@ -8753,6 +8785,68 @@ group("Injury odds: healthy optimal minus available remaining roster, weighted b
       check("publish-data.sh: a rebuild on the last attempt gets one extra push pass (PUBLISH_ATTEMPTS=1 -> published)",
         mx.status === 0 && /Published to main/.test(mx.stdout) && remoteLog("x") === "Data: mock,upstream,init", show(mx) + remoteLog("x"));
       fs.rmSync(t2, { recursive: true, force: true });
+    }
+    {
+      // weekly-data.yml "Commit anything that changed": the step's own shell,
+      // extracted from the workflow (the `run: |` block, dedented) and run with
+      // bash -eo pipefail as Actions does, against a fake git and a fake node
+      // first on PATH (no repo, no network, no build). FAKE_GIT_<SUB>_RC sets a
+      // subcommand's exit code; every call is logged to FAKE_GIT_LOG.
+      const wf = fs.readFileSync(join(ROOT, ".github", "workflows", "weekly-data.yml"), "utf8").split("\n");
+      const at = wf.findIndex(l => /^\s*- name: Commit anything that changed\s*$/.test(l));
+      const runAt = wf.findIndex((l, i) => i > at && /^\s*run: \|\s*$/.test(l));
+      const keyIndent = runAt >= 0 ? wf[runAt].search(/\S/) : 0;
+      const body = [];
+      for (let i = runAt + 1; at >= 0 && runAt >= 0 && i < wf.length; i++) {
+        if (wf[i].trim() && wf[i].search(/\S/) <= keyIndent) break;
+        body.push(wf[i]);
+      }
+      const ind = Math.min(...body.filter(l => l.trim()).map(l => l.search(/\S/)));
+      const step = body.map(l => l.slice(ind)).join("\n").replace(/\$\{\{\s*inputs\.week\s*\}\}/g, "");
+      const t3 = fs.mkdtempSync(join(os.tmpdir(), "weekly-commit-"));
+      const bin3 = join(t3, "bin");
+      fs.mkdirSync(bin3);
+      fs.writeFileSync(join(bin3, "git"), `#!/bin/sh\necho "$*" >> "$FAKE_GIT_LOG"\ncase "$1" in\n`
+        + `  add) exit "\${FAKE_GIT_ADD_RC:-0}";;\n  diff) exit "\${FAKE_GIT_DIFF_RC:-1}";;\n`
+        + `  commit) exit "\${FAKE_GIT_COMMIT_RC:-0}";;\n  pull) exit "\${FAKE_GIT_PULL_RC:-0}";;\n  push) exit "\${FAKE_GIT_PUSH_RC:-0}";;\n`
+        + `  *) exit 0;;\nesac\n`);
+      fs.writeFileSync(join(bin3, "node"), "#!/bin/sh\nexit 0\n");
+      for (const f of ["git", "node"]) fs.chmodSync(join(bin3, f), 0o755);
+      fs.writeFileSync(join(t3, "step.sh"), step + "\n");
+      const runStep = (name, rcs) => {
+        const log = join(t3, `${name}.log`);
+        fs.writeFileSync(log, "");
+        const r = spawnSync("bash", ["--noprofile", "--norc", "-eo", "pipefail", join(t3, "step.sh")], { cwd: t3, encoding: "utf8", timeout: 60000,
+          env: { ...process.env, PATH: `${bin3}:${process.env.PATH}`, GITHUB_REF_NAME: "main", FAKE_GIT_LOG: log,
+            ...Object.fromEntries(Object.entries(rcs).map(([k, v]) => [`FAKE_GIT_${k}_RC`, String(v)])) } });
+        return { ...r, out: r.stdout + r.stderr, calls: fs.readFileSync(log, "utf8").trim().split("\n").filter(Boolean) };
+      };
+      const pushed = r => r.calls.some(c => /^push\b/.test(c));
+      const show3 = r => JSON.stringify([r.status, r.out.slice(-300), r.calls]);
+      const wc = runStep("commit-fails", { COMMIT: 1 });
+      const wa = runStep("add-fails", { ADD: 1 });
+      const wn = runStep("no-op", { DIFF: 0 });
+      const wd = runStep("diff-errors", { DIFF: 128 });
+      const wok = runStep("ok", {});
+      fs.rmSync(t3, { recursive: true, force: true });
+      check("weekly-data.yml commit step: extracted from the workflow (commit() + both callers)",
+        /commit\(\) \{/.test(step) && /echo "Nothing changed\."/.test(step) && /Nothing changed on top of origin/.test(step), step.slice(0, 200));
+      check("weekly-data.yml commit step (fake git): git commit fails -> ::error::, nonzero, never \"Nothing changed\", no push",
+        wc.status !== 0 && /::error::git commit failed/.test(wc.out) && !/Nothing changed/.test(wc.out) && !pushed(wc), show3(wc));
+      check("weekly-data.yml commit step (fake git): git add fails -> ::error::, nonzero, never \"Nothing changed\", no commit or push",
+        wa.status !== 0 && /::error::git add failed/.test(wa.out) && !/Nothing changed/.test(wa.out)
+          && !wa.calls.some(c => /^(commit|push)\b/.test(c)), show3(wa));
+      check("weekly-data.yml commit step (fake git): git diff --cached errors (128) -> ::error::, nonzero, never \"Nothing changed\"",
+        wd.status !== 0 && /::error::git diff --cached failed/.test(wd.out) && !/Nothing changed/.test(wd.out) && !pushed(wd), show3(wd));
+      check("weekly-data.yml commit step (fake git): nothing staged (diff --cached --quiet = 0) -> \"Nothing changed.\", exit 0, no commit",
+        wn.status === 0 && /^Nothing changed\.$/m.test(wn.out) && !/::error::/.test(wn.out) && !wn.calls.some(c => /^(commit|push)\b/.test(c)), show3(wn));
+      check("weekly-data.yml commit step (fake git): changes staged, commit + pull --rebase + push ok -> exit 0, pushed once",
+        wok.status === 0 && !/Nothing changed|::error::/.test(wok.out) && wok.calls.filter(c => /^push\b/.test(c)).length === 1
+          && wok.calls.some(c => /^commit -m Data: /.test(c)), show3(wok));
+      const cs = (step.match(/commit\(\) \{[\s\S]*?\n\}/) || [""])[0];
+      check("weekly-data.yml commit step (static): nothing-to-commit decided by git diff --cached --quiet; add/commit guarded by if !, with ::error:: + exit 1",
+        /git diff --cached --quiet/.test(cs) && !/git diff --staged/.test(cs) && /if ! git add -A data injuries\.json injury-returns-cache\.json rosters\.json; then/.test(cs)
+          && /if ! git commit -m "Data: /.test(cs) && (cs.match(/::error::/g) || []).length >= 3 && (cs.match(/exit 1/g) || []).length >= 3, cs.slice(0, 300));
     }
     const src = fs.readFileSync(join(ROOT, "publish-data.sh"), "utf8");
     check("publish-data.sh: no force push; 5 attempts by default; ::error:: + exit 1 when all fail",
