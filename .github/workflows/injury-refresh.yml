@@ -117,6 +117,13 @@ jobs:
         with:
           node-version: "20"
 
+      # Capture the Sleeper fingerprint BEFORE building, into a temp pending
+      # file: the --write below commits this pre-build state, never a newer one
+      # the build did not see. Always exits 0.
+      - name: Snapshot the Sleeper fingerprint
+        if: steps.gate.outputs.go == 'true'
+        run: node sleeper-fingerprint.mjs --snapshot
+
       # Always exits 0; a feed that fails falls back to data/consensus-cache/.
       # A stale or no-change run writes nothing.
       - name: Reconcile the injury consensus
@@ -153,7 +160,8 @@ jobs:
         if: steps.gate.outputs.go == 'true'
         run: node build-odds-history.mjs || echo "::warning::odds history not updated"
 
-      # So the next sleeper-poll.yml run does not redo this one's work.
+      # So the next sleeper-poll.yml run does not redo this one's work. Writes
+      # the pre-build snapshot above (no fetch), and only once the builds passed.
       - name: Record the Sleeper fingerprint
         if: steps.gate.outputs.go == 'true'
         run: node sleeper-fingerprint.mjs --write

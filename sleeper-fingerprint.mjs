@@ -17,18 +17,33 @@
  * and the committed injury part is carried forward unchanged, so a flaky player
  * file never hides a trade and never reads as an injury change.
  *
- *   node sleeper-fingerprint.mjs --check   # GITHUB_OUTPUT changed=true|false, injuries=true|false
- *   node sleeper-fingerprint.mjs --write   # save data/sleeper-fingerprint.json
+ *   node sleeper-fingerprint.mjs --check     # GITHUB_OUTPUT changed=true|false, injuries=true|false; saves pending
+ *   node sleeper-fingerprint.mjs --snapshot  # capture only: saves pending, no comparison / GITHUB_OUTPUT
+ *   node sleeper-fingerprint.mjs --write     # pending -> data/sleeper-fingerprint.json (no fetch)
+ *
+ * No race between build and --write: --check / --snapshot run BEFORE the build
+ * steps and save the state they just fetched to a pending file outside the
+ * committed paths (PENDING below: $SLEEPER_FP_PENDING, else
+ * $RUNNER_TEMP or the OS temp dir /dffl-sleeper-fingerprint.pending.json).
+ * --write, run only after the builds succeeded, never fetches Sleeper: it
+ * commits that pending pre-build state. So a feed that moves during the build
+ * (Questionable -> Out) is never acknowledged without being built; the next
+ * poll sees it as a change. Living in temp, the pending file also survives
+ * publish-data.sh's `git reset --hard`, so a rebuild's --write records the
+ * same pre-build snapshot (never newer than what was built). No pending file
+ * at --write: warn and write nothing, so the next poll simply rebuilds once.
  *
  * injuries=true means an injury tag moved, and the poll then runs the
  * consensus (consensus.mjs) ahead of the snapshot and return-date builds.
  *
  * A fetch failure of state, rosters or transactions is never a change: it
- * warns, reports changed=false, exits 0, and writes nothing, so a partial
- * fingerprint is never committed.
+ * warns, reports changed=false (--check), exits 0, and writes no pending
+ * file, so a partial fingerprint is never committed.
  */
-import { readFile, writeFile, appendFile } from "fs/promises";
+import { readFile, writeFile, appendFile, rm } from "fs/promises";
 import { createHash } from "crypto";
+import { tmpdir } from "os";
+import { join } from "path";
 import { fetchJSON } from "./fetch-json.mjs";
 
 // URL overrides (verify.mjs points them at a dead port): SLEEPER_API, SLEEPER_PLAYERS_URL.
@@ -36,6 +51,9 @@ const API = process.env.SLEEPER_API || "https://api.sleeper.app/v1";
 const LEAGUE = "1318040218183417856";
 const FILE = "data/sleeper-fingerprint.json";
 const PLAYERS_URL = process.env.SLEEPER_PLAYERS_URL || `${API}/players/nfl`;
+// The pre-build capture --write commits; outside the repo so it is never staged.
+const PENDING = process.env.SLEEPER_FP_PENDING
+  || join(process.env.RUNNER_TEMP || tmpdir(), "dffl-sleeper-fingerprint.pending.json");
 
 /** The Sleeper player fields that make up a player's injury state. */
 export const INJURY_TAGS = ["injury_status", "injury_body_part", "injury_notes", "injury_start_date",
@@ -128,23 +146,37 @@ async function build() {
 }
 
 async function main() {
-  const mode = process.argv.includes("--write") ? "write" : process.argv.includes("--check") ? "check" : null;
+  const mode = ["write", "check", "snapshot"].find(m => process.argv.includes(`--${m}`)) || null;
   if (!mode) {
-    console.error("usage: node sleeper-fingerprint.mjs --check | --write");
+    console.error("usage: node sleeper-fingerprint.mjs --check | --snapshot | --write");
     process.exit(2);
   }
 
+  const prev = await readFile(FILE, "utf8").then(JSON.parse).catch(() => null);
   let fp;
-  try {
-    fp = await build();
-  } catch (e) {
-    console.log(`::warning::sleeper-fingerprint: fetch failed, treating as no change (${e.message})`);
-    if (mode === "check") await output(false, false);
-    process.exit(0);
+  if (mode === "write") {
+    // No fetch here: commit the state captured before the build (--check/--snapshot).
+    fp = await readFile(PENDING, "utf8").then(JSON.parse).catch(() => null);
+    if (!fp) {
+      console.log(`::warning::sleeper-fingerprint: no pending capture at ${PENDING}; ${FILE} not updated (the next poll rebuilds once)`);
+      process.exit(0);
+    }
+  } else {
+    // A stale capture from an earlier run must never be committed for this one.
+    await rm(PENDING, { force: true });
+    try {
+      fp = await build();
+    } catch (e) {
+      console.log(`::warning::sleeper-fingerprint: fetch failed, treating as no change (${e.message})`);
+      if (mode === "check") await output(false, false);
+      process.exit(0);
+    }
+    await writeFile(PENDING, JSON.stringify(fp) + "\n");
   }
 
-  const prev = await readFile(FILE, "utf8").then(JSON.parse).catch(() => null);
-  if (mode === "write") {
+  if (mode === "snapshot") {
+    console.log(`sleeper-fingerprint: captured ${fp.season} week ${fp.week} to ${PENDING}`);
+  } else if (mode === "write") {
     // No player file this run: keep the committed injury part, so the next
     // poll compares against what was last seen rather than against nothing.
     if (fp.injuries == null) fp.injuries = (prev && prev.injuries) || null;

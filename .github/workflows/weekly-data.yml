@@ -66,6 +66,12 @@ jobs:
       # The build scripts have no npm dependencies — they share fetch-json.mjs
       # out of the repo and use the built-in fetch — so there is deliberately no
       # install step here to go stale. The browser below is a separate matter.
+      # Capture the Sleeper fingerprint BEFORE any Sleeper build, into a temp
+      # pending file that the --write step below commits (no fetch there), so
+      # the recorded state is never newer than what was built. Always exits 0.
+      - name: Snapshot the Sleeper fingerprint
+        run: node sleeper-fingerprint.mjs --snapshot
+
       - name: Build the finished week
         run: |
           if [ -n "${{ inputs.week }}" ]; then
@@ -138,7 +144,8 @@ jobs:
       - name: Rebuild trade grades
         run: node build-trade-grades.mjs || echo "::warning::trade grades not updated"
 
-      # So the next sleeper-poll.yml run does not redo this one's work.
+      # So the next sleeper-poll.yml run does not redo this one's work. Writes
+      # the pre-build snapshot above (no fetch), and only once the builds passed.
       - name: Record the Sleeper fingerprint
         run: node sleeper-fingerprint.mjs --write
 
