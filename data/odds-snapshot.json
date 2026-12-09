@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-12-09T22:16:07.179Z",
- "at": 1796854567179,
+ "generated": "2026-12-09T22:30:30.421Z",
+ "at": 1796855430421,
  "season": "2026",
  "week": 14,
  "liveWeek": null,
@@ -13,7 +13,7 @@
    "rid": 2,
    "manager": "jadencha",
    "titleWas": 0.30545,
-   "titleNow": 0.39895,
+   "titleNow": 0.39935,
    "playoffWas": 0.9083,
    "playoffNow": 1,
    "wins": 9.909,
@@ -26,7 +26,7 @@
    "rid": 1,
    "manager": "Domo112",
    "titleWas": 0.2012,
-   "titleNow": 0.20535,
+   "titleNow": 0.2049,
    "playoffWas": 0.828,
    "playoffNow": 1,
    "wins": 11.091,
@@ -65,7 +65,7 @@
    "rid": 4,
    "manager": "willie12w",
    "titleWas": 0.13785,
-   "titleNow": 0.2296,
+   "titleNow": 0.2292,
    "playoffWas": 0.72825,
    "playoffNow": 1,
    "wins": 10.80005,
@@ -78,11 +78,11 @@
    "rid": 8,
    "manager": "bradyrife",
    "titleWas": 0.0553,
-   "titleNow": 0.0919,
+   "titleNow": 0.0942,
    "playoffWas": 0.47025,
    "playoffNow": 1,
    "wins": 7.62495,
-   "titleOdds": 930,
+   "titleOdds": 900,
    "titleOddsOpen": 1610,
    "playoffOdds": -19900
   },
@@ -106,22 +106,22 @@
    "titleWas": 0.0274,
    "titleNow": 0.00035,
    "playoffWas": 0.30705,
-   "playoffNow": 0.0316,
+   "playoffNow": 0.02975,
    "wins": 6.19995,
    "titleOdds": 269440,
    "titleOddsOpen": 3340,
-   "playoffOdds": 2890
+   "playoffOdds": 3070
   },
   {
    "uid": "980916620434440192",
    "rid": 6,
    "manager": "wesley55",
    "titleWas": 0.07135,
-   "titleNow": 0.0456,
+   "titleNow": 0.04445,
    "playoffWas": 0.5679,
    "playoffNow": 1,
-   "wins": 8.5749,
-   "titleOdds": 1970,
+   "wins": 8.5215,
+   "titleOdds": 2020,
    "titleOddsOpen": 1220,
    "playoffOdds": -19900
   },
@@ -156,11 +156,11 @@
    "rid": 11,
    "manager": "sizzlemc2",
    "titleWas": 0.02655,
-   "titleNow": 0.02825,
+   "titleNow": 0.02755,
    "playoffWas": 0.33405,
-   "playoffNow": 0.9684,
-   "wins": 7.4251,
-   "titleOdds": 3240,
+   "playoffNow": 0.97025,
+   "wins": 7.4785,
+   "titleOdds": 3320,
    "titleOddsOpen": 3450,
    "playoffOdds": -19900
   }
@@ -208,21 +208,39 @@
    ]
   },
   {
-   "manager": "chassinator",
-   "cost": 0.0370849148284651,
+   "manager": "wesley55",
+   "cost": 0.0915416981335635,
    "players": [
     {
-     "name": "Kyren Williams",
+     "name": "Joe Burrow",
+     "status": "Questionable"
+    },
+    {
+     "name": "Quinshon Judkins",
      "status": "Questionable"
     }
    ]
   },
   {
    "manager": "drewkim",
-   "cost": 0.032700058093094175,
+   "cost": 0.06283585070074793,
    "players": [
     {
      "name": "DeVonta Smith",
+     "status": "Questionable"
+    },
+    {
+     "name": "KC Concepcion Jr.",
+     "status": "Questionable"
+    }
+   ]
+  },
+  {
+   "manager": "chassinator",
+   "cost": 0.0370849148284651,
+   "players": [
+    {
+     "name": "Kyren Williams",
      "status": "Questionable"
     }
    ]
@@ -253,16 +271,6 @@
    "players": [
     {
      "name": "Mike Evans",
-     "status": "Questionable"
-    }
-   ]
-  },
-  {
-   "manager": "wesley55",
-   "cost": 0.025330851943755173,
-   "players": [
-    {
-     "name": "Quinshon Judkins",
      "status": "Questionable"
     }
    ]
