@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-12-09T17:50:54.981Z",
- "at": 1796838654981,
+ "generated": "2026-12-09T18:19:02.393Z",
+ "at": 1796840342393,
  "season": "2026",
  "week": 14,
  "liveWeek": null,
@@ -42,7 +42,7 @@
    "titleNow": 0,
    "playoffWas": 0.4202,
    "playoffNow": 0,
-   "wins": 4.58865,
+   "wins": 4.5819,
    "titleOdds": null,
    "titleOddsOpen": 2080,
    "playoffOdds": null
@@ -55,7 +55,7 @@
    "titleNow": 0,
    "playoffWas": 0.2467,
    "playoffNow": 0,
-   "wins": 4.41135,
+   "wins": 4.4181,
    "titleOdds": null,
    "titleOddsOpen": 5990,
    "playoffOdds": null
@@ -187,7 +187,7 @@
   },
   {
    "manager": "sizzlemc2",
-   "cost": 0.09624249092963777,
+   "cost": 0.11746862546838754,
    "players": [
     {
      "name": "CeeDee Lamb",
@@ -195,6 +195,10 @@
     },
     {
      "name": "Javonte Williams",
+     "status": "Questionable"
+    },
+    {
+     "name": "Denzel Boston",
      "status": "Questionable"
     }
    ]
@@ -205,6 +209,16 @@
    "players": [
     {
      "name": "Kyren Williams",
+     "status": "Questionable"
+    }
+   ]
+  },
+  {
+   "manager": "moseslin",
+   "cost": 0.03236395153705718,
+   "players": [
+    {
+     "name": "Harold Fannin Jr.",
      "status": "Questionable"
     }
    ]
@@ -225,6 +239,16 @@
    "players": [
     {
      "name": "Ollie Gordon II",
+     "status": "Questionable"
+    }
+   ]
+  },
+  {
+   "manager": "bradyrife",
+   "cost": 0.012870294351202571,
+   "players": [
+    {
+     "name": "Chris Godwin Jr.",
      "status": "Questionable"
     }
    ]
