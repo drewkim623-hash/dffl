@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-09T18:18:37.172Z",
+ "generated": "2026-12-09T19:51:08.952Z",
  "week": 14,
  "entries": {
   "421": {
@@ -23,6 +23,16 @@
    "retNote": "ESPN return date",
    "retChecked": "2026-12-09",
    "irSince": 7
+  },
+  "2216": {
+   "n": "Mike Evans",
+   "s": "Questionable",
+   "ret": "2026-12-13",
+   "retWeeks": null,
+   "retSource": "report",
+   "retEstimated": true,
+   "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
+   "retChecked": "2026-11-12"
   },
   "4037": {
    "n": "Chris Godwin Jr.",
