@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-09T17:14:34.471Z",
+ "generated": "2026-12-09T17:30:30.490Z",
  "week": 14,
  "entries": {
   "421": {
@@ -328,6 +328,16 @@
    "retNote": "https://www.nfl.com/news/giants-qb-jaxson-dart-season-ending-knee-surgery — Season-ending knee surgery, 4-6 month recovery; an NFL postseason return is possible, not a fantasy-playoff one. Rest of season.",
    "retChecked": "2026-11-07",
    "irSince": 6
+  },
+  "12512": {
+   "n": "Quinshon Judkins",
+   "s": "Questionable",
+   "ret": "2026-12-13",
+   "retWeeks": null,
+   "retSource": "report",
+   "retEstimated": true,
+   "retNote": "https://www.espn.com/nfl/player/_/id/4685702/quinshon-judkins — Ankle/foot tweak (walking boot). Monken: day-to-day, not ruled out for Week 6. Q = coming week only. Consensus: matches audit; consensus.",
+   "retChecked": "2026-10-18"
   },
   "12517": {
    "n": "Colston Loveland",
