@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-09T00:34:24.644Z",
+ "generated": "2026-12-09T06:28:03.967Z",
  "week": 14,
  "entries": {
   "421": {
@@ -68,12 +68,12 @@
   "5859": {
    "n": "A.J. Brown",
    "s": "IR",
-   "ret": "2026-12-27",
-   "retWeeks": null,
-   "retSource": "espn-return-date",
-   "retEstimated": false,
-   "retNote": "ESPN return date",
-   "retChecked": "2026-12-09",
+   "ret": null,
+   "retWeeks": 2,
+   "retSource": "report",
+   "retEstimated": true,
+   "retNote": "https://www.espn.com/nfl/player/_/id/4047646/aj-brown — High-ankle sprain (right). Eligible off IR; Vrabel: 'a chance' to practice this week. ESPN return date 2026-10-22 => out Week 6, back Week 7. Consensus: matches audit; consensus.",
+   "retChecked": "2026-12-03",
    "irSince": 12
   },
   "5872": {
@@ -170,12 +170,17 @@
   "8800": {
    "n": "Malik Davis",
    "s": "IR",
-   "ret": "2027-02-15",
-   "retWeeks": null,
-   "retSource": "espn-return-date",
-   "retEstimated": false,
-   "retNote": "ESPN return date",
-   "retChecked": "2026-12-09",
+   "ret": null,
+   "retWeeks": 3,
+   "retWeeksList": [
+    15,
+    16,
+    17
+   ],
+   "retSource": "report",
+   "retEstimated": true,
+   "retNote": "https://www.nbcsports.com/nfl/profootballtalk/rumor-mill/news/cowboys-rb-malik-davis-is-out-for-the-year-after-hip-surgery — Hip surgery. Season-ending IR. Consensus: matches audit; consensus.",
+   "retChecked": "2026-10-14",
    "irSince": 6
   },
   "9221": {
@@ -438,12 +443,12 @@
   "13417": {
    "n": "De'Zhaun Stribling",
    "s": "IR",
-   "ret": "2026-12-27",
-   "retWeeks": null,
-   "retSource": "espn-return-date",
-   "retEstimated": false,
-   "retNote": "ESPN return date",
-   "retChecked": "2026-12-09",
+   "ret": null,
+   "retWeeks": 2,
+   "retSource": "report",
+   "retEstimated": true,
+   "retNote": "https://www.espn.com/nfl/story/_/id/49960208/49ers-dezhaun-stribling-surgery-miss-10-weeks — Ankle deltoid ligament surgery. ~10 weeks from Sep 16 => ~Nov 25, Week 12 (SF bye Week 8). Consensus: matches audit; consensus.",
+   "retChecked": "2026-12-03",
    "irSince": 6
   }
  }
