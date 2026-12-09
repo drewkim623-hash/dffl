@@ -2,8 +2,8 @@
  "_comment": "Written by build-week.mjs in GitHub Actions. The weekly writing job reads this instead of calling Sleeper, which it cannot reach. Everything is already resolved to manager and player names — no ids need looking up.",
  "season": "2026",
  "week": 13,
- "generated": "2026-12-08T11:02:36.153Z",
- "generated_at": "2026-12-08T11:02:36.153Z",
+ "generated": "2026-12-09T11:03:20.585Z",
+ "generated_at": "2026-12-09T11:03:20.585Z",
  "final": true,
  "standings_through_week": 13,
  "standings_folded": false,
@@ -1129,7 +1129,7 @@
    "ties": 0,
    "points_for": 1796.3,
    "points_against": 1560.88,
-   "waiver_budget_used": 97
+   "waiver_budget_used": 100
   },
   {
    "manager": "willie12w",
@@ -1151,7 +1151,7 @@
    "ties": 0,
    "points_for": 2055.74,
    "points_against": 1706.48,
-   "waiver_budget_used": 43
+   "waiver_budget_used": 46
   },
   {
    "manager": "wesley55",
@@ -1217,7 +1217,7 @@
    "ties": 0,
    "points_for": 1543.72,
    "points_against": 1865.48,
-   "waiver_budget_used": 28
+   "waiver_budget_used": 36
   },
   {
    "manager": "victorthompson",
@@ -1254,6 +1254,160 @@
   }
  ],
  "transactions": [
+  {
+   "type": "waiver",
+   "managers": [
+    "drewkim"
+   ],
+   "adds": [
+    {
+     "name": "Adonai Mitchell",
+     "pos": "WR",
+     "team": "NYJ",
+     "to": "drewkim"
+    }
+   ],
+   "drops": [
+    {
+     "name": "Greg Dulcich",
+     "pos": "TE",
+     "team": "MIA",
+     "from": "drewkim"
+    }
+   ],
+   "faab": 0,
+   "picks": []
+  },
+  {
+   "type": "waiver",
+   "managers": [
+    "willie12w"
+   ],
+   "adds": [
+    {
+     "name": "Baltimore Ravens",
+     "pos": "DEF",
+     "team": "BAL",
+     "to": "willie12w"
+    }
+   ],
+   "drops": [
+    {
+     "name": "Detroit Lions",
+     "pos": "DEF",
+     "team": "DET",
+     "from": "willie12w"
+    }
+   ],
+   "faab": 0,
+   "picks": []
+  },
+  {
+   "type": "waiver",
+   "managers": [
+    "Domo112"
+   ],
+   "adds": [
+    {
+     "name": "Pat Bryant",
+     "pos": "WR",
+     "team": "DEN",
+     "to": "Domo112"
+    }
+   ],
+   "drops": [
+    {
+     "name": "AJ Barner",
+     "pos": "TE",
+     "team": "SEA",
+     "from": "Domo112"
+    }
+   ],
+   "faab": 3,
+   "picks": []
+  },
+  {
+   "type": "waiver",
+   "managers": [
+    "Domo112"
+   ],
+   "adds": [
+    {
+     "name": "Houston Texans",
+     "pos": "DEF",
+     "team": "HOU",
+     "to": "Domo112"
+    }
+   ],
+   "drops": [
+    {
+     "name": "Will Shipley",
+     "pos": "RB",
+     "team": "PHI",
+     "from": "Domo112"
+    }
+   ],
+   "faab": 0,
+   "picks": []
+  },
+  {
+   "type": "waiver",
+   "managers": [
+    "jadencha"
+   ],
+   "adds": [
+    {
+     "name": "Kansas City Chiefs",
+     "pos": "DEF",
+     "team": "KC",
+     "to": "jadencha"
+    }
+   ],
+   "drops": [],
+   "faab": 8,
+   "picks": []
+  },
+  {
+   "type": "free_agent",
+   "managers": [
+    "jadencha"
+   ],
+   "adds": [],
+   "drops": [
+    {
+     "name": "Devin Singletary",
+     "pos": "RB",
+     "team": "NYG",
+     "from": "jadencha"
+    }
+   ],
+   "faab": null,
+   "picks": []
+  },
+  {
+   "type": "waiver",
+   "managers": [
+    "moseslin"
+   ],
+   "adds": [
+    {
+     "name": "Cleveland Browns",
+     "pos": "DEF",
+     "team": "CLE",
+     "to": "moseslin"
+    }
+   ],
+   "drops": [
+    {
+     "name": "Cincinnati Bengals",
+     "pos": "DEF",
+     "team": "CIN",
+     "from": "moseslin"
+    }
+   ],
+   "faab": 8,
+   "picks": []
+  },
   {
    "type": "free_agent",
    "managers": [
