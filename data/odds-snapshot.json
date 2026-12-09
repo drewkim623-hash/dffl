@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-12-09T22:30:30.421Z",
- "at": 1796855430421,
+ "generated": "2026-12-09T22:51:15.367Z",
+ "at": 1796856675367,
  "season": "2026",
  "week": 14,
  "liveWeek": null,
@@ -42,7 +42,7 @@
    "titleNow": 0,
    "playoffWas": 0.4202,
    "playoffNow": 0,
-   "wins": 4.5289,
+   "wins": 4.5223,
    "titleOdds": null,
    "titleOddsOpen": 2080,
    "playoffOdds": null
@@ -55,7 +55,7 @@
    "titleNow": 0,
    "playoffWas": 0.2467,
    "playoffNow": 0,
-   "wins": 4.4711,
+   "wins": 4.4777,
    "titleOdds": null,
    "titleOddsOpen": 5990,
    "playoffOdds": null
@@ -222,6 +222,20 @@
    ]
   },
   {
+   "manager": "moseslin",
+   "cost": 0.08547402585427921,
+   "players": [
+    {
+     "name": "Christian Watson",
+     "status": "Questionable"
+    },
+    {
+     "name": "Harold Fannin Jr.",
+     "status": "Questionable"
+    }
+   ]
+  },
+  {
    "manager": "drewkim",
    "cost": 0.06283585070074793,
    "players": [
@@ -231,6 +245,20 @@
     },
     {
      "name": "KC Concepcion Jr.",
+     "status": "Questionable"
+    }
+   ]
+  },
+  {
+   "manager": "jskule23",
+   "cost": 0.03891852140629426,
+   "players": [
+    {
+     "name": "Mike Evans",
+     "status": "Questionable"
+    },
+    {
+     "name": "Josh Jacobs",
      "status": "Questionable"
     }
    ]
@@ -246,31 +274,11 @@
    ]
   },
   {
-   "manager": "moseslin",
-   "cost": 0.03236395153705718,
-   "players": [
-    {
-     "name": "Harold Fannin Jr.",
-     "status": "Questionable"
-    }
-   ]
-  },
-  {
    "manager": "jadencha",
    "cost": 0.031491673388053365,
    "players": [
     {
      "name": "Matthew Golden",
-     "status": "Questionable"
-    }
-   ]
-  },
-  {
-   "manager": "jskule23",
-   "cost": 0.028397008789339373,
-   "players": [
-    {
-     "name": "Mike Evans",
      "status": "Questionable"
     }
    ]
