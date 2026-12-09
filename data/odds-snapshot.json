@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-12-09T22:51:15.367Z",
- "at": 1796856675367,
+ "generated": "2026-12-09T23:15:18.010Z",
+ "at": 1796858118011,
  "season": "2026",
  "week": 14,
  "liveWeek": null,
@@ -13,10 +13,10 @@
    "rid": 2,
    "manager": "jadencha",
    "titleWas": 0.30545,
-   "titleNow": 0.39935,
+   "titleNow": 0.40085,
    "playoffWas": 0.9083,
    "playoffNow": 1,
-   "wins": 9.909,
+   "wins": 9.9097,
    "titleOdds": 135,
    "titleOddsOpen": 210,
    "playoffOdds": -19900
@@ -26,10 +26,10 @@
    "rid": 1,
    "manager": "Domo112",
    "titleWas": 0.2012,
-   "titleNow": 0.2049,
+   "titleNow": 0.20395,
    "playoffWas": 0.828,
    "playoffNow": 1,
-   "wins": 11.091,
+   "wins": 11.0903,
    "titleOdds": 360,
    "titleOddsOpen": 370,
    "playoffOdds": -19900
@@ -42,7 +42,7 @@
    "titleNow": 0,
    "playoffWas": 0.4202,
    "playoffNow": 0,
-   "wins": 4.5223,
+   "wins": 4.521,
    "titleOdds": null,
    "titleOddsOpen": 2080,
    "playoffOdds": null
@@ -55,7 +55,7 @@
    "titleNow": 0,
    "playoffWas": 0.2467,
    "playoffNow": 0,
-   "wins": 4.4777,
+   "wins": 4.479,
    "titleOdds": null,
    "titleOddsOpen": 5990,
    "playoffOdds": null
@@ -65,10 +65,10 @@
    "rid": 4,
    "manager": "willie12w",
    "titleWas": 0.13785,
-   "titleNow": 0.2292,
+   "titleNow": 0.229,
    "playoffWas": 0.72825,
    "playoffNow": 1,
-   "wins": 10.80005,
+   "wins": 10.79985,
    "titleOdds": 310,
    "titleOddsOpen": 580,
    "playoffOdds": -19900
@@ -78,10 +78,10 @@
    "rid": 8,
    "manager": "bradyrife",
    "titleWas": 0.0553,
-   "titleNow": 0.0942,
+   "titleNow": 0.0939,
    "playoffWas": 0.47025,
    "playoffNow": 1,
-   "wins": 7.62495,
+   "wins": 7.6264,
    "titleOdds": 900,
    "titleOddsOpen": 1610,
    "playoffOdds": -19900
@@ -94,7 +94,7 @@
    "titleNow": 0,
    "playoffWas": 0.4539,
    "playoffNow": 0,
-   "wins": 3.37505,
+   "wins": 3.3736,
    "titleOdds": null,
    "titleOddsOpen": 1740,
    "playoffOdds": null
@@ -107,7 +107,7 @@
    "titleNow": 0.00035,
    "playoffWas": 0.30705,
    "playoffNow": 0.02975,
-   "wins": 6.19995,
+   "wins": 6.20015,
    "titleOdds": 269440,
    "titleOddsOpen": 3340,
    "playoffOdds": 3070
@@ -117,10 +117,10 @@
    "rid": 6,
    "manager": "wesley55",
    "titleWas": 0.07135,
-   "titleNow": 0.04445,
+   "titleNow": 0.0444,
    "playoffWas": 0.5679,
    "playoffNow": 1,
-   "wins": 8.5215,
+   "wins": 8.52135,
    "titleOdds": 2020,
    "titleOddsOpen": 1220,
    "playoffOdds": -19900
@@ -133,7 +133,7 @@
    "titleNow": 0,
    "playoffWas": 0.40085,
    "playoffNow": 0,
-   "wins": 5.58925,
+   "wins": 5.5718,
    "titleOdds": null,
    "titleOddsOpen": 2420,
    "playoffOdds": null
@@ -146,7 +146,7 @@
    "titleNow": 0,
    "playoffWas": 0.33455,
    "playoffNow": 0,
-   "wins": 4.41075,
+   "wins": 4.4282,
    "titleOdds": null,
    "titleOddsOpen": 3370,
    "playoffOdds": null
@@ -159,7 +159,7 @@
    "titleNow": 0.02755,
    "playoffWas": 0.33405,
    "playoffNow": 0.97025,
-   "wins": 7.4785,
+   "wins": 7.47865,
    "titleOdds": 3320,
    "titleOddsOpen": 3450,
    "playoffOdds": -19900
@@ -169,14 +169,10 @@
  "hurt": [
   {
    "manager": "Domo112",
-   "cost": 0.14968189210008276,
+   "cost": 0.11809577472825317,
    "players": [
     {
      "name": "Jahmyr Gibbs",
-     "status": "Questionable"
-    },
-    {
-     "name": "Caleb Williams",
      "status": "Questionable"
     },
     {
@@ -209,7 +205,7 @@
   },
   {
    "manager": "wesley55",
-   "cost": 0.0915416981335635,
+   "cost": 0.10428579134750238,
    "players": [
     {
      "name": "Joe Burrow",
@@ -217,6 +213,10 @@
     },
     {
      "name": "Quinshon Judkins",
+     "status": "Questionable"
+    },
+    {
+     "name": "Tank Dell",
      "status": "Questionable"
     }
    ]
@@ -231,6 +231,20 @@
     },
     {
      "name": "Harold Fannin Jr.",
+     "status": "Questionable"
+    }
+   ]
+  },
+  {
+   "manager": "chassinator",
+   "cost": 0.07900599592936908,
+   "players": [
+    {
+     "name": "D'Andre Swift",
+     "status": "Questionable"
+    },
+    {
+     "name": "Kyren Williams",
      "status": "Questionable"
     }
    ]
@@ -259,16 +273,6 @@
     },
     {
      "name": "Josh Jacobs",
-     "status": "Questionable"
-    }
-   ]
-  },
-  {
-   "manager": "chassinator",
-   "cost": 0.0370849148284651,
-   "players": [
-    {
-     "name": "Kyren Williams",
      "status": "Questionable"
     }
    ]
