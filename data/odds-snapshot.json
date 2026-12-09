@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-12-09T11:03:51.443Z",
- "at": 1796814231443,
+ "generated": "2026-12-09T12:42:09.075Z",
+ "at": 1796820129075,
  "season": "2026",
  "week": 14,
  "liveWeek": null,
@@ -13,10 +13,10 @@
    "rid": 2,
    "manager": "jadencha",
    "titleWas": 0.30545,
-   "titleNow": 0.40625,
+   "titleNow": 0.40685,
    "playoffWas": 0.9083,
    "playoffNow": 1,
-   "wins": 9.88335,
+   "wins": 9.8838,
    "titleOdds": 130,
    "titleOddsOpen": 210,
    "playoffOdds": -19900
@@ -26,10 +26,10 @@
    "rid": 1,
    "manager": "Domo112",
    "titleWas": 0.2012,
-   "titleNow": 0.19975,
+   "titleNow": 0.1989,
    "playoffWas": 0.828,
    "playoffNow": 1,
-   "wins": 11.11665,
+   "wins": 11.1162,
    "titleOdds": 370,
    "titleOddsOpen": 370,
    "playoffOdds": -19900
@@ -65,10 +65,10 @@
    "rid": 4,
    "manager": "willie12w",
    "titleWas": 0.13785,
-   "titleNow": 0.2291,
+   "titleNow": 0.22945,
    "playoffWas": 0.72825,
    "playoffNow": 1,
-   "wins": 10.79005,
+   "wins": 10.79095,
    "titleOdds": 310,
    "titleOddsOpen": 580,
    "playoffOdds": -19900
@@ -78,10 +78,10 @@
    "rid": 8,
    "manager": "bradyrife",
    "titleWas": 0.0553,
-   "titleNow": 0.0904,
+   "titleNow": 0.0903,
    "playoffWas": 0.47025,
    "playoffNow": 1,
-   "wins": 7.69105,
+   "wins": 7.6907,
    "titleOdds": 940,
    "titleOddsOpen": 1610,
    "playoffOdds": -19900
@@ -94,7 +94,7 @@
    "titleNow": 0,
    "playoffWas": 0.4539,
    "playoffNow": 0,
-   "wins": 3.30895,
+   "wins": 3.3093,
    "titleOdds": null,
    "titleOddsOpen": 1740,
    "playoffOdds": null
@@ -106,11 +106,11 @@
    "titleWas": 0.0274,
    "titleNow": 0.0003,
    "playoffWas": 0.30705,
-   "playoffNow": 0.0273,
-   "wins": 6.20995,
+   "playoffNow": 0.02715,
+   "wins": 6.20905,
    "titleOdds": 314370,
    "titleOddsOpen": 3340,
-   "playoffOdds": 3360
+   "playoffOdds": 3370
   },
   {
    "uid": "980916620434440192",
@@ -120,7 +120,7 @@
    "titleNow": 0.0455,
    "playoffWas": 0.5679,
    "playoffNow": 1,
-   "wins": 8.5696,
+   "wins": 8.5693,
    "titleOdds": 1970,
    "titleOddsOpen": 1220,
    "playoffOdds": -19900
@@ -133,7 +133,7 @@
    "titleNow": 0,
    "playoffWas": 0.40085,
    "playoffNow": 0,
-   "wins": 5.5838,
+   "wins": 5.58495,
    "titleOdds": null,
    "titleOddsOpen": 2420,
    "playoffOdds": null
@@ -146,7 +146,7 @@
    "titleNow": 0,
    "playoffWas": 0.33455,
    "playoffNow": 0,
-   "wins": 4.4162,
+   "wins": 4.41505,
    "titleOdds": null,
    "titleOddsOpen": 3370,
    "playoffOdds": null
@@ -158,8 +158,8 @@
    "titleWas": 0.02655,
    "titleNow": 0.0287,
    "playoffWas": 0.33405,
-   "playoffNow": 0.9727,
-   "wins": 7.4304,
+   "playoffNow": 0.97285,
+   "wins": 7.4307,
    "titleOdds": 3190,
    "titleOddsOpen": 3450,
    "playoffOdds": -19900
@@ -169,7 +169,7 @@
  "hurt": [
   {
    "manager": "Domo112",
-   "cost": 0.11843418857053212,
+   "cost": 0.11845953039856205,
    "players": [
     {
      "name": "Jahmyr Gibbs",
