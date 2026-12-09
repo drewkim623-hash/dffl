@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-09T21:30:37.726Z",
+ "generated": "2026-12-09T21:50:48.914Z",
  "week": 14,
  "entries": {
   "421": {
@@ -140,6 +140,16 @@
    "retNote": "default: Questionable = coming week only (report entry checked 2026-10-15 ignored: status changed 2026-12-09)",
    "retChecked": "2026-12-09",
    "statusSince": "2026-12-09"
+  },
+  "7525": {
+   "n": "DeVonta Smith",
+   "s": "Questionable",
+   "ret": "2026-12-13",
+   "retWeeks": null,
+   "retSource": "report",
+   "retEstimated": true,
+   "retNote": "https://www.nbcsports.com/fantasy/football/news/2026-nfl-week-6-injury-report-updates-on-lamar-jackson-david-montgomery-treveyon-henderson-and-more — Hamstring. 'Has a shot' at Week 6; ESPN Q. Consensus: matches audit; consensus.",
+   "retChecked": "2026-11-06"
   },
   "7553": {
    "n": "Kyle Pitts Sr.",
@@ -287,7 +297,7 @@
   "11564": {
    "n": "Drake Maye",
    "s": "Out",
-   "ret": "2026-12-27",
+   "ret": "2027-01-03",
    "retWeeks": null,
    "retSource": "espn-return-date",
    "retEstimated": false,
