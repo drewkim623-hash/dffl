@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-12-09T21:51:11.900Z",
- "at": 1796853071900,
+ "generated": "2026-12-09T22:16:07.179Z",
+ "at": 1796854567179,
  "season": "2026",
  "week": 14,
  "liveWeek": null,
@@ -213,6 +213,16 @@
    "players": [
     {
      "name": "Kyren Williams",
+     "status": "Questionable"
+    }
+   ]
+  },
+  {
+   "manager": "drewkim",
+   "cost": 0.032700058093094175,
+   "players": [
+    {
+     "name": "DeVonta Smith",
      "status": "Questionable"
     }
    ]
