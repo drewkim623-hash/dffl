@@ -11,7 +11,7 @@
       "weeks": 2,
       "checked": "2026-12-07",
       "flag": "consensus",
-      "note": "Consensus: changed from audit [13]; consensus."
+      "note": "Consensus: matches audit; consensus."
     },
     "2216": {
       "kind": "report",
@@ -101,8 +101,8 @@
       ],
       "weeks": 1,
       "checked": "2026-12-02",
-      "flag": "consensus",
-      "note": "Consensus: matches audit; consensus."
+      "flag": "uncertain",
+      "note": "Consensus: matches audit; uncertain (audit tiebreak wk 14)."
     },
     "5844": {
       "kind": "report",
@@ -159,8 +159,8 @@
       ],
       "source": "https://www.espn.com/nfl/player/_/id/3126486/deebo-samuel-sr",
       "checked": "2026-12-05",
-      "note": "Hamstring strain. Shanahan: miss at least a couple weeks; SF bye Week 8, return Week 9 likely. Consensus: matches audit; uncertain (audit tiebreak wk 13).",
-      "flag": "uncertain"
+      "note": "Hamstring strain. Shanahan: miss at least a couple weeks; SF bye Week 8, return Week 9 likely. Consensus: matches audit; consensus.",
+      "flag": "consensus"
     },
     "5892": {
       "kind": "report",
@@ -201,8 +201,8 @@
       ],
       "weeks": 1,
       "checked": "2026-12-06",
-      "flag": "uncertain",
-      "note": "Consensus: matches audit; uncertain (audit tiebreak wk 13)."
+      "flag": "consensus",
+      "note": "Consensus: matches audit; consensus."
     },
     "6904": {
       "kind": "report",
@@ -406,8 +406,8 @@
       ],
       "weeks": 1,
       "checked": "2026-12-05",
-      "flag": "uncertain",
-      "note": "Consensus: matches audit; uncertain (audit tiebreak wk 13)."
+      "flag": "consensus",
+      "note": "Consensus: matches audit; consensus."
     },
     "9487": {
       "kind": "report",
@@ -613,8 +613,8 @@
       ],
       "weeks": 1,
       "checked": "2026-12-05",
-      "flag": "uncertain",
-      "note": "Consensus: matches audit; uncertain (audit tiebreak wk 13)."
+      "flag": "consensus",
+      "note": "Consensus: matches audit; consensus."
     },
     "12489": {
       "kind": "report",
@@ -678,8 +678,8 @@
       ],
       "source": "https://www.espn.com/nfl/player/_/id/4685702/quinshon-judkins",
       "checked": "2026-10-18",
-      "note": "Ankle/foot tweak (walking boot). Monken: day-to-day, not ruled out for Week 6. Q = coming week only. Consensus: matches audit; consensus.",
-      "flag": "consensus"
+      "note": "Ankle/foot tweak (walking boot). Monken: day-to-day, not ruled out for Week 6. Q = coming week only. Consensus: matches audit; uncertain (audit tiebreak wk 14).",
+      "flag": "uncertain"
     },
     "12514": {
       "kind": "report",
@@ -838,7 +838,7 @@
       "weeks": 3,
       "checked": "2026-12-07",
       "flag": "consensus",
-      "note": "Consensus: changed from audit [13,14]; consensus."
+      "note": "Consensus: matches audit; consensus."
     },
     "13345": {
       "kind": "report",
@@ -857,20 +857,20 @@
       ],
       "weeks": 1,
       "checked": "2026-11-29",
-      "flag": "uncertain",
-      "note": "Consensus: matches audit; uncertain (audit tiebreak wk 13)."
+      "flag": "consensus",
+      "note": "Consensus: matches audit; consensus."
     },
     "13417": {
       "kind": "report",
       "weeks": 3,
       "weeks_list": [
-        13,
         14,
-        15
+        15,
+        16
       ],
       "source": "https://www.espn.com/nfl/story/_/id/49960208/49ers-dezhaun-stribling-surgery-miss-10-weeks",
-      "checked": "2026-12-03",
-      "note": "Ankle deltoid ligament surgery. ~10 weeks from Sep 16 => ~Nov 25, Week 12 (SF bye Week 8). Consensus: matches audit; consensus.",
+      "checked": "2026-12-10",
+      "note": "Ankle deltoid ligament surgery. ~10 weeks from Sep 16 => ~Nov 25, Week 12 (SF bye Week 8). Consensus: changed from audit [14,15]; consensus.",
       "flag": "consensus"
     },
     "13424": {
