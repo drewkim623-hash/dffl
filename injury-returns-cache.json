@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-11T20:50:24.164Z",
+ "generated": "2026-12-11T21:15:30.900Z",
  "week": 14,
  "entries": {
   "2133": {
@@ -139,16 +139,6 @@
    "retChecked": "2026-12-11",
    "statusSince": "2026-12-09"
   },
-  "7525": {
-   "n": "DeVonta Smith",
-   "s": "Questionable",
-   "ret": "2026-12-13",
-   "retWeeks": null,
-   "retSource": "report",
-   "retEstimated": true,
-   "retNote": "https://www.nbcsports.com/fantasy/football/news/2026-nfl-week-6-injury-report-updates-on-lamar-jackson-david-montgomery-treveyon-henderson-and-more — Hamstring. 'Has a shot' at Week 6; ESPN Q. Consensus: matches audit; consensus.",
-   "retChecked": "2026-11-06"
-  },
   "7553": {
    "n": "Kyle Pitts Sr.",
    "s": "Questionable",
@@ -182,16 +172,6 @@
   },
   "8150": {
    "n": "Kyren Williams",
-   "s": "Questionable",
-   "ret": null,
-   "retWeeks": 1,
-   "retSource": "default",
-   "retEstimated": true,
-   "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-11"
-  },
-  "8167": {
-   "n": "Christian Watson",
    "s": "Questionable",
    "ret": null,
    "retWeeks": 1,
@@ -354,16 +334,6 @@
    "retNote": "default: Doubtful = coming week only (report entry checked 2026-10-14 ignored: status changed 2026-12-11)",
    "retChecked": "2026-12-11",
    "statusSince": "2026-12-11"
-  },
-  "12501": {
-   "n": "Matthew Golden",
-   "s": "Questionable",
-   "ret": null,
-   "retWeeks": 1,
-   "retSource": "default",
-   "retEstimated": true,
-   "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-11"
   },
   "12508": {
    "n": "Jaxson Dart",
