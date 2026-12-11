@@ -1,22 +1,22 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-12-11T00:39:42.939Z",
- "at": 1796949582940,
+ "generated": "2026-12-11T02:24:36.314Z",
+ "at": 1796955876314,
  "season": "2026",
  "week": 14,
- "liveWeek": null,
+ "liveWeek": 14,
  "decided": 78,
- "remaining": 6,
+ "remaining": 5,
  "teams": [
   {
    "uid": "850931930408001536",
    "rid": 2,
    "manager": "jadencha",
    "titleWas": 0.30545,
-   "titleNow": 0.39395,
+   "titleNow": 0.39715,
    "playoffWas": 0.9083,
    "playoffNow": 1,
-   "wins": 9.9059,
+   "wins": 9.92745,
    "titleOdds": 140,
    "titleOddsOpen": 210,
    "playoffOdds": -19900
@@ -26,11 +26,11 @@
    "rid": 1,
    "manager": "Domo112",
    "titleWas": 0.2012,
-   "titleNow": 0.20575,
+   "titleNow": 0.208,
    "playoffWas": 0.828,
    "playoffNow": 1,
-   "wins": 11.0941,
-   "titleOdds": 360,
+   "wins": 11.07255,
+   "titleOdds": 350,
    "titleOddsOpen": 370,
    "playoffOdds": -19900
   },
@@ -42,7 +42,7 @@
    "titleNow": 0,
    "playoffWas": 0.4202,
    "playoffNow": 0,
-   "wins": 4.4862,
+   "wins": 4.48685,
    "titleOdds": null,
    "titleOddsOpen": 2080,
    "playoffOdds": null
@@ -55,7 +55,7 @@
    "titleNow": 0,
    "playoffWas": 0.2467,
    "playoffNow": 0,
-   "wins": 4.5138,
+   "wins": 4.51315,
    "titleOdds": null,
    "titleOddsOpen": 5990,
    "playoffOdds": null
@@ -65,10 +65,10 @@
    "rid": 4,
    "manager": "willie12w",
    "titleWas": 0.13785,
-   "titleNow": 0.2315,
+   "titleNow": 0.23015,
    "playoffWas": 0.72825,
    "playoffNow": 1,
-   "wins": 10.79875,
+   "wins": 10.74145,
    "titleOdds": 310,
    "titleOddsOpen": 580,
    "playoffOdds": -19900
@@ -78,11 +78,11 @@
    "rid": 8,
    "manager": "bradyrife",
    "titleWas": 0.0553,
-   "titleNow": 0.09335,
+   "titleNow": 0.10195,
    "playoffWas": 0.47025,
    "playoffNow": 1,
-   "wins": 7.5871,
-   "titleOdds": 910,
+   "wins": 7,
+   "titleOdds": 830,
    "titleOddsOpen": 1610,
    "playoffOdds": -19900
   },
@@ -94,7 +94,7 @@
    "titleNow": 0,
    "playoffWas": 0.4539,
    "playoffNow": 0,
-   "wins": 3.4129,
+   "wins": 3,
    "titleOdds": null,
    "titleOddsOpen": 1740,
    "playoffOdds": null
@@ -104,24 +104,24 @@
    "rid": 5,
    "manager": "jskule23",
    "titleWas": 0.0274,
-   "titleNow": 0.0004,
+   "titleNow": 0.0014,
    "playoffWas": 0.30705,
-   "playoffNow": 0.03475,
-   "wins": 6.20125,
-   "titleOdds": 235750,
+   "playoffNow": 0.0901,
+   "wins": 6.25855,
+   "titleOdds": 67290,
    "titleOddsOpen": 3340,
-   "playoffOdds": 2610
+   "playoffOdds": 950
   },
   {
    "uid": "980916620434440192",
    "rid": 6,
    "manager": "wesley55",
    "titleWas": 0.07135,
-   "titleNow": 0.04635,
+   "titleNow": 0.04275,
    "playoffWas": 0.5679,
    "playoffNow": 1,
-   "wins": 8.5841,
-   "titleOdds": 1940,
+   "wins": 8.53195,
+   "titleOdds": 2110,
    "titleOddsOpen": 1220,
    "playoffOdds": -19900
   },
@@ -133,7 +133,7 @@
    "titleNow": 0,
    "playoffWas": 0.40085,
    "playoffNow": 0,
-   "wins": 5.5955,
+   "wins": 5.73085,
    "titleOdds": null,
    "titleOddsOpen": 2420,
    "playoffOdds": null
@@ -146,7 +146,7 @@
    "titleNow": 0,
    "playoffWas": 0.33455,
    "playoffNow": 0,
-   "wins": 4.4045,
+   "wins": 4.26915,
    "titleOdds": null,
    "titleOddsOpen": 3370,
    "playoffOdds": null
@@ -156,16 +156,82 @@
    "rid": 11,
    "manager": "sizzlemc2",
    "titleWas": 0.02655,
-   "titleNow": 0.0287,
+   "titleNow": 0.0186,
    "playoffWas": 0.33405,
-   "playoffNow": 0.96525,
-   "wins": 7.4159,
-   "titleOdds": 3190,
+   "playoffNow": 0.9099,
+   "wins": 7.46805,
+   "titleOdds": 4970,
    "titleOddsOpen": 3450,
-   "playoffOdds": -19900
+   "playoffOdds": -2720
   }
  ],
- "games": [],
+ "games": [
+  {
+   "a": "drewkim",
+   "b": "moseslin",
+   "aPts": 0,
+   "bPts": 5.6,
+   "pA": 0.5055069679798689,
+   "pB": 0.49449303202013106,
+   "settled": false,
+   "aLeft": 10,
+   "bLeft": 10,
+   "aFrac": 1,
+   "bFrac": 0.9532540295279862
+  },
+  {
+   "a": "wesley55",
+   "b": "sizzlemc2",
+   "aPts": 3,
+   "bPts": 7,
+   "pA": 0.5301724404862099,
+   "pB": 0.46982755951379007,
+   "settled": false,
+   "aLeft": 10,
+   "bLeft": 10,
+   "aFrac": 0.9583981910313375,
+   "bFrac": 0.9642145691639015
+  },
+  {
+   "a": "chassinator",
+   "b": "victorthompson",
+   "aPts": 2.2,
+   "bPts": 0,
+   "pA": 0.7349486141149417,
+   "pB": 0.2650513858850583,
+   "settled": false,
+   "aLeft": 10,
+   "bLeft": 9,
+   "aFrac": 0.9465144478147371,
+   "bFrac": 0.8521773467279963
+  },
+  {
+   "a": "willie12w",
+   "b": "jskule23",
+   "aPts": 5.1,
+   "bPts": 0,
+   "pA": 0.7385345837097544,
+   "pB": 0.26146541629024556,
+   "settled": false,
+   "aLeft": 9,
+   "bLeft": 10,
+   "aFrac": 0.8804848564997239,
+   "bFrac": 0.9669852043424934
+  },
+  {
+   "a": "Domo112",
+   "b": "jadencha",
+   "aPts": 1.6,
+   "bPts": 6.8,
+   "pA": 0.07224234126326068,
+   "pB": 0.9277576587367393,
+   "settled": false,
+   "aLeft": 10,
+   "bLeft": 10,
+   "aFrac": 0.9560044553676283,
+   "bFrac": 0.9560044553676283
+  }
+ ],
  "hurt": [
   {
    "manager": "Domo112",
@@ -300,8 +366,13 @@
    ]
   }
  ],
- "settled": true,
- "nfl": null,
+ "settled": false,
+ "nfl": {
+  "pre": 14,
+  "live": 1,
+  "post": 0,
+  "at": 1796955874917
+ },
  "articles": [
   {
    "slug": "five-teams-fell-to-zero-in-the-same-week",
