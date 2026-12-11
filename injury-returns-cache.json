@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-11T16:51:14.399Z",
+ "generated": "2026-12-11T18:50:45.010Z",
  "week": 14,
  "entries": {
   "2133": {
@@ -388,13 +388,14 @@
   },
   "12512": {
    "n": "Quinshon Judkins",
-   "s": "Questionable",
-   "ret": "2026-12-13",
+   "s": "Out",
+   "ret": "2026-12-20",
    "retWeeks": null,
-   "retSource": "report",
-   "retEstimated": true,
-   "retNote": "https://www.espn.com/nfl/player/_/id/4685702/quinshon-judkins — Ankle/foot tweak (walking boot). Monken: day-to-day, not ruled out for Week 6. Q = coming week only. Consensus: matches audit; uncertain (audit tiebreak wk 14).",
-   "retChecked": "2026-10-18"
+   "retSource": "espn-return-date",
+   "retEstimated": false,
+   "retNote": "ESPN return date (report entry checked 2026-10-18 ignored: status changed 2026-12-11)",
+   "retChecked": "2026-12-11",
+   "statusSince": "2026-12-11"
   },
   "12517": {
    "n": "Colston Loveland",
