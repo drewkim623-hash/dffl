@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-12-11T21:51:37.680Z",
- "at": 1797025897680,
+ "generated": "2026-12-11T22:51:29.973Z",
+ "at": 1797029489973,
  "season": "2026",
  "week": 14,
  "liveWeek": 14,
@@ -16,7 +16,7 @@
    "titleNow": 0.35885,
    "playoffWas": 0.9083,
    "playoffNow": 1,
-   "wins": 9.93355,
+   "wins": 9.9098,
    "titleOdds": 165,
    "titleOddsOpen": 210,
    "playoffOdds": -19900
@@ -29,7 +29,7 @@
    "titleNow": 0.1901,
    "playoffWas": 0.828,
    "playoffNow": 1,
-   "wins": 11.06645,
+   "wins": 11.0902,
    "titleOdds": 400,
    "titleOddsOpen": 370,
    "playoffOdds": -19900
@@ -223,8 +223,8 @@
    "b": "jadencha",
    "aPts": 10.5,
    "bPts": 15.3,
-   "pA": 0.0657383640452428,
-   "pB": 0.9342616359547572,
+   "pA": 0.09004504854591144,
+   "pB": 0.9099549514540886,
    "settled": false,
    "aLeft": 9,
    "bLeft": 9,
@@ -235,14 +235,10 @@
  "hurt": [
   {
    "manager": "Domo112",
-   "cost": 0.11809577472825317,
+   "cost": 0.08687341302673246,
    "players": [
     {
      "name": "Jahmyr Gibbs",
-     "status": "Questionable"
-    },
-    {
-     "name": "Malik Nabers",
      "status": "Questionable"
     },
     {
@@ -319,7 +315,7 @@
   "pre": 14,
   "live": 0,
   "post": 1,
-  "at": 1797025895696
+  "at": 1797029488273
  },
  "articles": [
   {
