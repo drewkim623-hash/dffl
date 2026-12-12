@@ -333,9 +333,17 @@
    "opened": "2026-12-08",
    "closes": "2026-12-12",
    "subject": "DFFL Week 14: Five Teams Fell to Zero in the Same Week",
-   "status": "open",
-   "results": null,
-   "announced": false
+   "status": "closed",
+   "results": {
+    "REAL": 0,
+    "OVER": 0,
+    "TOPSIX": 0,
+    "voters": 0,
+    "invalid": 0,
+    "outside": 0
+   },
+   "announced": false,
+   "closed_at": "2026-12-12T23:14:42.412Z"
   }
  ]
 }
