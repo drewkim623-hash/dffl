@@ -124,8 +124,8 @@ jobs:
         if: steps.gate.outputs.go == 'true'
         run: node sleeper-fingerprint.mjs --snapshot
 
-      # Always exits 0; a feed that fails falls back to data/consensus-cache/.
-      # A stale or no-change run writes nothing.
+      # A feed that fails falls back to data/consensus-cache/ (exit 0). A stale
+      # or no-change run writes nothing (exit 0). Any other error: exit 1.
       - name: Reconcile the injury consensus
         if: steps.gate.outputs.go == 'true'
         run: node consensus.mjs
