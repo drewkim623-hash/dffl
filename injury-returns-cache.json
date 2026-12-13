@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-13T16:50:44.268Z",
+ "generated": "2026-12-13T16:54:22.457Z",
  "week": 14,
  "entries": {
   "2133": {
@@ -26,13 +26,14 @@
   },
   "2505": {
    "n": "Darren Waller",
-   "s": "Questionable",
+   "s": "Out",
    "ret": null,
    "retWeeks": 1,
    "retSource": "default",
    "retEstimated": true,
-   "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-13"
+   "retNote": "default: Out = coming week only",
+   "retChecked": "2026-12-13",
+   "statusSince": "2026-12-13"
   },
   "4037": {
    "n": "Chris Godwin Jr.",
@@ -151,16 +152,6 @@
    "retNote": "ESPN return date",
    "retChecked": "2026-12-13",
    "irSince": 6
-  },
-  "8205": {
-   "n": "Isiah Pacheco",
-   "s": "Questionable",
-   "ret": null,
-   "retWeeks": 1,
-   "retSource": "default",
-   "retEstimated": true,
-   "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-13"
   },
   "8800": {
    "n": "Malik Davis",
