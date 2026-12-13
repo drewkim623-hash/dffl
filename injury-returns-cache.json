@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-13T11:02:34.952Z",
+ "generated": "2026-12-13T14:28:03.524Z",
  "week": 14,
  "entries": {
   "2133": {
@@ -81,9 +81,9 @@
    "s": "Questionable",
    "ret": null,
    "retWeeks": 1,
-   "retSource": "espn-outlook",
+   "retSource": "default",
    "retEstimated": true,
-   "retNote": "miss just one game (report entry checked 2026-12-05 ignored: status changed 2026-12-09)",
+   "retNote": "default: Questionable = coming week only (report entry checked 2026-12-05 ignored: status changed 2026-12-09)",
    "retChecked": "2026-12-13",
    "statusSince": "2026-12-09"
   },
@@ -113,9 +113,9 @@
    "s": "Questionable",
    "ret": null,
    "retWeeks": 1,
-   "retSource": "default",
+   "retSource": "report",
    "retEstimated": true,
-   "retNote": "default: Questionable = coming week only",
+   "retNote": "consensus.mjs — Consensus: changed from audit []; consensus.",
    "retChecked": "2026-12-13"
   },
   "7021": {
@@ -202,9 +202,9 @@
    "s": "Out",
    "ret": null,
    "retWeeks": 1,
-   "retSource": "default",
+   "retSource": "report",
    "retEstimated": true,
-   "retNote": "default: Out = coming week only (report entry checked 2026-12-02 ignored: status changed 2026-12-12)",
+   "retNote": "consensus.mjs — Consensus: changed from audit []; consensus.",
    "retChecked": "2026-12-13",
    "statusSince": "2026-12-12"
   },
@@ -288,9 +288,9 @@
    "s": "Doubtful",
    "ret": null,
    "retWeeks": 1,
-   "retSource": "default",
+   "retSource": "report",
    "retEstimated": true,
-   "retNote": "default: Doubtful = coming week only (report entry checked 2026-10-14 ignored: status changed 2026-12-11)",
+   "retNote": "https://www.espn.com/nfl/player/_/id/4711533/ollie-gordon-ii — Undisclosed (brief exit). ESPN lists Active; MIA bye Week 6. 0 games. Consensus: changed from audit []; consensus.",
    "retChecked": "2026-12-13",
    "statusSince": "2026-12-11"
   },
@@ -312,7 +312,7 @@
    "retWeeks": 1,
    "retSource": "report",
    "retEstimated": true,
-   "retNote": "https://www.espn.com/nfl/player/_/id/4685702/quinshon-judkins — Ankle/foot tweak (walking boot). Monken: day-to-day, not ruled out for Week 6. Q = coming week only. Consensus: changed from audit []; consensus.",
+   "retNote": "https://www.espn.com/nfl/player/_/id/4685702/quinshon-judkins — Ankle/foot tweak (walking boot). Monken: day-to-day, not ruled out for Week 6. Q = coming week only. Consensus: matches audit; consensus.",
    "retChecked": "2026-12-11",
    "statusSince": "2026-12-11"
   },

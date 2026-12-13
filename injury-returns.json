@@ -182,6 +182,17 @@
       "note": "Quad bruise. 'Not considered serious'; Q for Week 6. Consensus: matches audit; consensus.",
       "flag": "consensus"
     },
+    "6790": {
+      "kind": "report",
+      "source": "consensus.mjs",
+      "weeks_list": [
+        14
+      ],
+      "weeks": 1,
+      "checked": "2026-12-13",
+      "flag": "consensus",
+      "note": "Consensus: changed from audit []; consensus."
+    },
     "6797": {
       "kind": "report",
       "source": "consensus.mjs",
@@ -413,12 +424,12 @@
       "kind": "report",
       "source": "consensus.mjs",
       "weeks_list": [
-        13
+        14
       ],
       "weeks": 1,
-      "checked": "2026-12-02",
+      "checked": "2026-12-13",
       "flag": "consensus",
-      "note": "Consensus: matches audit; consensus."
+      "note": "Consensus: changed from audit []; consensus."
     },
     "9488": {
       "kind": "report",
@@ -638,17 +649,19 @@
       ],
       "weeks": 1,
       "checked": "2026-12-05",
-      "flag": "consensus",
-      "note": "Consensus: matches audit; consensus."
+      "flag": "uncertain",
+      "note": "Consensus: matches audit; uncertain (audit tiebreak wk 14)."
     },
     "12495": {
       "kind": "report",
-      "weeks": 0,
-      "weeks_list": [],
+      "weeks": 1,
+      "weeks_list": [
+        14
+      ],
       "source": "https://www.espn.com/nfl/player/_/id/4711533/ollie-gordon-ii",
-      "checked": "2026-10-14",
-      "note": "Undisclosed (brief exit). ESPN lists Active; MIA bye Week 6. 0 games. Consensus: matches audit; uncertain (audit tiebreak wk 14).",
-      "flag": "uncertain"
+      "checked": "2026-12-13",
+      "note": "Undisclosed (brief exit). ESPN lists Active; MIA bye Week 6. 0 games. Consensus: changed from audit []; consensus.",
+      "flag": "consensus"
     },
     "12508": {
       "kind": "report",
@@ -678,7 +691,7 @@
       ],
       "source": "https://www.espn.com/nfl/player/_/id/4685702/quinshon-judkins",
       "checked": "2026-12-11",
-      "note": "Ankle/foot tweak (walking boot). Monken: day-to-day, not ruled out for Week 6. Q = coming week only. Consensus: changed from audit []; consensus.",
+      "note": "Ankle/foot tweak (walking boot). Monken: day-to-day, not ruled out for Week 6. Q = coming week only. Consensus: matches audit; consensus.",
       "flag": "consensus"
     },
     "12514": {
