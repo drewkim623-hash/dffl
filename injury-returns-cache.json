@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-13T19:50:23.645Z",
+ "generated": "2026-12-13T20:16:23.568Z",
  "week": 14,
  "entries": {
   "2133": {
@@ -13,16 +13,6 @@
    "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
    "retChecked": "2026-12-07",
    "irSince": 7
-  },
-  "2216": {
-   "n": "Mike Evans",
-   "s": "Questionable",
-   "ret": "2026-12-13",
-   "retWeeks": null,
-   "retSource": "report",
-   "retEstimated": true,
-   "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
-   "retChecked": "2026-11-12"
   },
   "2505": {
    "n": "Darren Waller",
@@ -77,17 +67,6 @@
    "retNote": "https://www.espn.com/nfl/player/_/id/4047646/aj-brown — High-ankle sprain (right). Eligible off IR; Vrabel: 'a chance' to practice this week. ESPN return date 2026-10-22 => out Week 6, back Week 7. Consensus: matches audit; consensus.",
    "retChecked": "2026-12-03",
    "irSince": 12
-  },
-  "5872": {
-   "n": "Deebo Samuel Sr.",
-   "s": "Questionable",
-   "ret": null,
-   "retWeeks": 1,
-   "retSource": "default",
-   "retEstimated": true,
-   "retNote": "default: Questionable = coming week only (report entry checked 2026-12-05 ignored: status changed 2026-12-09)",
-   "retChecked": "2026-12-13",
-   "statusSince": "2026-12-09"
   },
   "5892": {
    "n": "David Montgomery",
@@ -245,16 +224,15 @@
    "retNote": "ESPN return date",
    "retChecked": "2026-12-13"
   },
-  "11604": {
-   "n": "Brock Bowers",
+  "11729": {
+   "n": "Sione Vaki",
    "s": "Questionable",
    "ret": null,
    "retWeeks": 1,
    "retSource": "default",
    "retEstimated": true,
-   "retNote": "default: Questionable = coming week only (report entry checked 2026-11-29 ignored: status changed 2026-12-09)",
-   "retChecked": "2026-12-13",
-   "statusSince": "2026-12-09"
+   "retNote": "default: Questionable = coming week only",
+   "retChecked": "2026-12-13"
   },
   "12490": {
    "n": "Bhayshul Tuten",
