@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-12-12T22:02:34.328Z",
- "at": 1797112954328,
+ "generated": "2026-12-13T11:03:05.079Z",
+ "at": 1797159785079,
  "season": "2026",
  "week": 14,
  "liveWeek": 14,
@@ -13,7 +13,7 @@
    "rid": 2,
    "manager": "jadencha",
    "titleWas": 0.30545,
-   "titleNow": 0.35985,
+   "titleNow": 0.35975,
    "playoffWas": 0.9083,
    "playoffNow": 1,
    "wins": 9.9104,
@@ -65,7 +65,7 @@
    "rid": 4,
    "manager": "willie12w",
    "titleWas": 0.13785,
-   "titleNow": 0.30645,
+   "titleNow": 0.3067,
    "playoffWas": 0.72825,
    "playoffNow": 1,
    "wins": 10.8214,
@@ -78,11 +78,11 @@
    "rid": 8,
    "manager": "bradyrife",
    "titleWas": 0.0553,
-   "titleNow": 0.0943,
+   "titleNow": 0.09385,
    "playoffWas": 0.47025,
    "playoffNow": 1,
    "wins": 7,
-   "titleOdds": 900,
+   "titleOdds": 910,
    "titleOddsOpen": 1610,
    "playoffOdds": -19900
   },
@@ -106,7 +106,7 @@
    "titleWas": 0.0274,
    "titleNow": 0.00115,
    "playoffWas": 0.30705,
-   "playoffNow": 0.07185,
+   "playoffNow": 0.0719,
    "wins": 6.1786,
    "titleOdds": 81930,
    "titleOddsOpen": 3340,
@@ -117,11 +117,11 @@
    "rid": 6,
    "manager": "wesley55",
    "titleWas": 0.07135,
-   "titleNow": 0.03435,
+   "titleNow": 0.0347,
    "playoffWas": 0.5679,
    "playoffNow": 1,
-   "wins": 8.5478,
-   "titleOdds": 2650,
+   "wins": 8.54835,
+   "titleOdds": 2620,
    "titleOddsOpen": 1220,
    "playoffOdds": -19900
   },
@@ -156,13 +156,13 @@
    "rid": 11,
    "manager": "sizzlemc2",
    "titleWas": 0.02655,
-   "titleNow": 0.01505,
+   "titleNow": 0.015,
    "playoffWas": 0.33405,
-   "playoffNow": 0.92815,
-   "wins": 7.4522,
-   "titleOdds": 6170,
+   "playoffNow": 0.9281,
+   "wins": 7.45165,
+   "titleOdds": 6190,
    "titleOddsOpen": 3450,
-   "playoffOdds": -6090
+   "playoffOdds": -6070
   }
  ],
  "games": [
@@ -171,8 +171,8 @@
    "b": "sizzlemc2",
    "aPts": 9.8,
    "bPts": 11,
-   "pA": 0.5416406004008711,
-   "pB": 0.45835939959912886,
+   "pA": 0.5420430548043955,
+   "pB": 0.4579569451956045,
    "settled": false,
    "aLeft": 9,
    "bLeft": 9,
@@ -307,9 +307,17 @@
   "pre": 14,
   "live": 0,
   "post": 1,
-  "at": 1797112952622
+  "at": 1797159784008
  },
  "articles": [
+  {
+   "slug": "willie12w-has-the-leagues-biggest-title-climb",
+   "kicker": "2026 · week 14",
+   "headline": "willie12w's Title Price Has Moved Further Than Anyone's in the League",
+   "dek": "willie12w's title odds have gone from 580 to 210 since the draft — 13.785% to 30.645%, a 16.86-point gain more than three times jadencha's 5.44-point climb, the next-largest in the league. Domo112 still leads the standings at 11-2, a game ahead of willie12w's 10-3, but its own title price lengthened from 370 to 400 over the same stretch, and the board now has willie12w ahead of it, not behind.",
+   "byline": "DFFL desk",
+   "date": "2026-12-12"
+  },
   {
    "slug": "the-leagues-biggest-swing-still-isnt-a-lock",
    "kicker": "2026 · week 14",
@@ -325,14 +333,6 @@
    "dek": "moseslin, drewkim, saucebossandrew, chassinator and victorthompson all fell to 0% to make the playoffs after week 13, every one of them above 24.74% a week ago. jskule23 is the only team left outside the top six with any chance at all, down to 2.705% from 30.815% — even though it won. One week of the regular season remains.",
    "byline": "DFFL desk",
    "date": "2026-12-08"
-  },
-  {
-   "slug": "two-games-back-and-still-the-favorite",
-   "kicker": "2026 · week 13",
-   "headline": "jadencha Is 8-4. Its Title Odds Beat the Two Teams Above It Combined.",
-   "dek": "jadencha is 8-4, a game back of willie12w's 9-3 and two back of Domo112's 10-2, but the board prices it at 42.41% to win the title — more than Domo112's 17.525% and willie12w's 18.255% add up to. It has scored 1884.16 points this season, 210.32 more than Domo112's 1673.84, and its title price has shortened from 210 to 120 since the draft, a 12.24-point gain that is the largest of any team in the league.",
-   "byline": "DFFL desk",
-   "date": "2026-12-05"
   }
  ]
 }

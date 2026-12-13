@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-12T22:02:04.373Z",
+ "generated": "2026-12-13T11:02:34.952Z",
  "week": 14,
  "entries": {
   "2133": {
@@ -32,7 +32,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-12"
+   "retChecked": "2026-12-13"
   },
   "4037": {
    "n": "Chris Godwin Jr.",
@@ -42,7 +42,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-12"
+   "retChecked": "2026-12-13"
   },
   "4881": {
    "n": "Lamar Jackson",
@@ -84,7 +84,7 @@
    "retSource": "espn-outlook",
    "retEstimated": true,
    "retNote": "miss just one game (report entry checked 2026-12-05 ignored: status changed 2026-12-09)",
-   "retChecked": "2026-12-12",
+   "retChecked": "2026-12-13",
    "statusSince": "2026-12-09"
   },
   "5892": {
@@ -95,7 +95,7 @@
    "retSource": "espn-return-date",
    "retEstimated": false,
    "retNote": "ESPN return date",
-   "retChecked": "2026-12-12",
+   "retChecked": "2026-12-13",
    "irSince": 14
   },
   "6786": {
@@ -116,7 +116,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-12"
+   "retChecked": "2026-12-13"
   },
   "7021": {
    "n": "Rico Dowdle",
@@ -126,7 +126,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only (report entry checked 2026-10-15 ignored: status changed 2026-12-09)",
-   "retChecked": "2026-12-12",
+   "retChecked": "2026-12-13",
    "statusSince": "2026-12-09"
   },
   "7553": {
@@ -137,7 +137,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-12"
+   "retChecked": "2026-12-13"
   },
   "7588": {
    "n": "Javonte Williams",
@@ -147,7 +147,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-12"
+   "retChecked": "2026-12-13"
   },
   "8142": {
    "n": "Alec Pierce",
@@ -157,7 +157,7 @@
    "retSource": "espn-return-date",
    "retEstimated": false,
    "retNote": "ESPN return date",
-   "retChecked": "2026-12-12",
+   "retChecked": "2026-12-13",
    "irSince": 6
   },
   "8800": {
@@ -184,7 +184,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-12"
+   "retChecked": "2026-12-13"
   },
   "9226": {
    "n": "De'Von Achane",
@@ -205,7 +205,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Out = coming week only (report entry checked 2026-12-02 ignored: status changed 2026-12-12)",
-   "retChecked": "2026-12-12",
+   "retChecked": "2026-12-13",
    "statusSince": "2026-12-12"
   },
   "9493": {
@@ -248,7 +248,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: IR minimum 4 weeks from wk 10 has run out; still IR, so the coming week only",
-   "retChecked": "2026-12-12",
+   "retChecked": "2026-12-13",
    "irSince": 10
   },
   "11564": {
@@ -259,7 +259,7 @@
    "retSource": "espn-return-date",
    "retEstimated": false,
    "retNote": "ESPN return date",
-   "retChecked": "2026-12-12"
+   "retChecked": "2026-12-13"
   },
   "11604": {
    "n": "Brock Bowers",
@@ -269,7 +269,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only (report entry checked 2026-11-29 ignored: status changed 2026-12-09)",
-   "retChecked": "2026-12-12",
+   "retChecked": "2026-12-13",
    "statusSince": "2026-12-09"
   },
   "12490": {
@@ -280,7 +280,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only (report entry checked 2026-12-05 ignored: status changed 2026-12-09)",
-   "retChecked": "2026-12-12",
+   "retChecked": "2026-12-13",
    "statusSince": "2026-12-09"
   },
   "12495": {
@@ -291,7 +291,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Doubtful = coming week only (report entry checked 2026-10-14 ignored: status changed 2026-12-11)",
-   "retChecked": "2026-12-12",
+   "retChecked": "2026-12-13",
    "statusSince": "2026-12-11"
   },
   "12508": {
@@ -329,12 +329,12 @@
   "12529": {
    "n": "TreVeyon Henderson",
    "s": "IR",
-   "ret": "2026-12-21",
-   "retWeeks": null,
-   "retSource": "espn-return-date",
-   "retEstimated": false,
-   "retNote": "ESPN return date",
-   "retChecked": "2026-12-12",
+   "ret": null,
+   "retWeeks": 1,
+   "retSource": "report",
+   "retEstimated": true,
+   "retNote": "https://www.espn.com/nfl/player/_/id/4432710/treveyon-henderson — High-ankle sprain (right). Expected to miss multiple weeks; no surgery. Exact length unknown (2 weeks assumed from 'multiple'). Consensus: matches audit; consensus.",
+   "retChecked": "2026-11-15",
    "irSince": 10
   },
   "13287": {
@@ -366,7 +366,7 @@
    "retSource": "espn-return-date",
    "retEstimated": false,
    "retNote": "ESPN return date",
-   "retChecked": "2026-12-12",
+   "retChecked": "2026-12-13",
    "irSince": 6
   }
  }
