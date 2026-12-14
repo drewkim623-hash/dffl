@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-12-14T00:44:04.121Z",
- "at": 1797209044121,
+ "generated": "2026-12-14T02:25:23.954Z",
+ "at": 1797215123954,
  "season": "2026",
  "week": 14,
  "liveWeek": 14,
@@ -13,7 +13,7 @@
    "rid": 2,
    "manager": "jadencha",
    "titleWas": 0.30545,
-   "titleNow": 0.34275,
+   "titleNow": 0.3431,
    "playoffWas": 0.9083,
    "playoffNow": 1,
    "wins": 10,
@@ -42,7 +42,7 @@
    "titleNow": 0,
    "playoffWas": 0.4202,
    "playoffNow": 0,
-   "wins": 4.96,
+   "wins": 4.96505,
    "titleOdds": null,
    "titleOddsOpen": 2080,
    "playoffOdds": null
@@ -55,7 +55,7 @@
    "titleNow": 0,
    "playoffWas": 0.2467,
    "playoffNow": 0,
-   "wins": 4.04,
+   "wins": 4.03495,
    "titleOdds": null,
    "titleOddsOpen": 5990,
    "playoffOdds": null
@@ -65,10 +65,10 @@
    "rid": 4,
    "manager": "willie12w",
    "titleWas": 0.13785,
-   "titleNow": 0.31355,
+   "titleNow": 0.31345,
    "playoffWas": 0.72825,
    "playoffNow": 1,
-   "wins": 10.9837,
+   "wins": 10.9921,
    "titleOdds": 200,
    "titleOddsOpen": 580,
    "playoffOdds": -19900
@@ -78,11 +78,11 @@
    "rid": 8,
    "manager": "bradyrife",
    "titleWas": 0.0553,
-   "titleNow": 0.0863,
+   "titleNow": 0.08495,
    "playoffWas": 0.47025,
    "playoffNow": 1,
-   "wins": 7.9879,
-   "titleOdds": 990,
+   "wins": 7.9984,
+   "titleOdds": 1010,
    "titleOddsOpen": 1610,
    "playoffOdds": -19900
   },
@@ -94,7 +94,7 @@
    "titleNow": 0,
    "playoffWas": 0.4539,
    "playoffNow": 0,
-   "wins": 3.0121,
+   "wins": 3.0016,
    "titleOdds": null,
    "titleOddsOpen": 1740,
    "playoffOdds": null
@@ -107,7 +107,7 @@
    "titleNow": 0,
    "playoffWas": 0.30705,
    "playoffNow": 0,
-   "wins": 6.0163,
+   "wins": 6.0079,
    "titleOdds": null,
    "titleOddsOpen": 3340,
    "playoffOdds": null
@@ -117,11 +117,11 @@
    "rid": 6,
    "manager": "wesley55",
    "titleWas": 0.07135,
-   "titleNow": 0.03155,
+   "titleNow": 0.03215,
    "playoffWas": 0.5679,
    "playoffNow": 1,
-   "wins": 8.248,
-   "titleOdds": 2890,
+   "wins": 8.2692,
+   "titleOdds": 2830,
    "titleOddsOpen": 1220,
    "playoffOdds": -19900
   },
@@ -133,7 +133,7 @@
    "titleNow": 0,
    "playoffWas": 0.40085,
    "playoffNow": 0,
-   "wins": 5.9232,
+   "wins": 5.96035,
    "titleOdds": null,
    "titleOddsOpen": 2420,
    "playoffOdds": null
@@ -146,7 +146,7 @@
    "titleNow": 0,
    "playoffWas": 0.33455,
    "playoffNow": 0,
-   "wins": 4.0768,
+   "wins": 4.03965,
    "titleOdds": null,
    "titleOddsOpen": 3370,
    "playoffOdds": null
@@ -156,11 +156,11 @@
    "rid": 11,
    "manager": "sizzlemc2",
    "titleWas": 0.02655,
-   "titleNow": 0.0224,
+   "titleNow": 0.0229,
    "playoffWas": 0.33405,
    "playoffNow": 1,
-   "wins": 7.752,
-   "titleOdds": 4110,
+   "wins": 7.7308,
+   "titleOdds": 4020,
    "titleOddsOpen": 3450,
    "playoffOdds": -19900
   }
@@ -169,80 +169,80 @@
   {
    "a": "wesley55",
    "b": "sizzlemc2",
-   "aPts": 70.38,
-   "bPts": 88.8,
-   "pA": 0.24888355723382083,
-   "pB": 0.7511164427661792,
+   "aPts": 81.18,
+   "bPts": 98.6,
+   "pA": 0.2724763687861051,
+   "pB": 0.7275236312138949,
    "settled": false,
    "aLeft": 2,
    "bLeft": 2,
-   "aFrac": 0.2135717352371711,
-   "bFrac": 0.15952153225904092
+   "aFrac": 0.15353183809059934,
+   "bFrac": 0.07976076612952046
   },
   {
    "a": "chassinator",
    "b": "victorthompson",
    "aPts": 140.88,
-   "bPts": 118.24,
-   "pA": 0.9249541258314871,
-   "pB": 0.07504587416851294,
+   "bPts": 123.84,
+   "pA": 0.9613235761725267,
+   "pB": 0.03867642382747327,
    "settled": false,
    "aLeft": 2,
    "bLeft": 2,
-   "aFrac": 0.15956195093694037,
-   "bFrac": 0.1492332092523383
+   "aFrac": 0.11556640630456873,
+   "bFrac": 0.07461660462616915
   },
   {
    "a": "drewkim",
    "b": "moseslin",
    "aPts": 104.48,
-   "bPts": 104.64,
-   "pA": 0.04264654259576112,
-   "pB": 0.9573534574042388,
+   "bPts": 107.94,
+   "pA": 0.0375559349415443,
+   "pB": 0.9624440650584557,
    "settled": false,
    "aLeft": 0,
    "bLeft": 1,
    "aFrac": 0,
-   "bFrac": 0.11943793823765253
+   "bFrac": 0.059718969118826265
   },
   {
    "a": "willie12w",
    "b": "jskule23",
    "aPts": 134.54,
-   "bPts": 102.62,
-   "pA": 0.9836894816602841,
-   "pB": 0.016310518339715863,
+   "bPts": 113.02,
+   "pA": 0.9925448191954124,
+   "pB": 0.0074551808045876244,
    "settled": false,
    "aLeft": 0,
    "bLeft": 1,
    "aFrac": 0,
-   "bFrac": 0.12007979429314347
+   "bFrac": 0.060039897146571736
   },
   {
    "a": "bradyrife",
    "b": "saucebossandrew",
-   "aPts": 95.6,
-   "bPts": 82,
-   "pA": 0.9885523824363196,
-   "pB": 0.011447617563680401,
+   "aPts": 99.6,
+   "bPts": 86.16,
+   "pA": 0.9985542205412605,
+   "pB": 0.0014457794587394712,
    "settled": false,
    "aLeft": 3,
    "bLeft": 1,
-   "aFrac": 0.32279492363756923,
-   "bFrac": 0.14782265327200372
+   "aFrac": 0.2870094928014707,
+   "bFrac": 0.07391132663600186
   },
   {
    "a": "Domo112",
    "b": "jadencha",
    "aPts": 113.58,
-   "bPts": 150.2,
-   "pA": 8.788337194642892e-7,
-   "pB": 0.9999991211662805,
+   "bPts": 159.42,
+   "pA": 1.0126954602673877e-7,
+   "pB": 0.9999998987304539,
    "settled": false,
    "aLeft": 1,
    "bLeft": 2,
    "aFrac": 0.06602959131501329,
-   "bFrac": 0.24131459421603135
+   "bFrac": 0.12065729710801568
   }
  ],
  "hurt": [
@@ -257,26 +257,22 @@
    ]
   },
   {
-   "manager": "jskule23",
-   "cost": 0.05476502693507235,
-   "players": [
-    {
-     "name": "Patrick Mahomes",
-     "status": "Questionable"
-    },
-    {
-     "name": "Josh Jacobs",
-     "status": "Questionable"
-    }
-   ]
-  },
-  {
    "manager": "bradyrife",
    "cost": 0.051481177404810285,
    "players": [
     {
      "name": "Chris Godwin Jr.",
      "status": "Out"
+    }
+   ]
+  },
+  {
+   "manager": "jskule23",
+   "cost": 0.04424351431811735,
+   "players": [
+    {
+     "name": "Patrick Mahomes",
+     "status": "Questionable"
     }
    ]
   },
@@ -293,10 +289,10 @@
  ],
  "settled": false,
  "nfl": {
-  "pre": 2,
-  "live": 0,
+  "pre": 1,
+  "live": 1,
   "post": 13,
-  "at": 1797209043225
+  "at": 1797215122057
  },
  "articles": [
   {
