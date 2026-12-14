@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-14T03:23:20.080Z",
+ "generated": "2026-12-14T11:03:48.143Z",
  "week": 14,
  "entries": {
   "2133": {
@@ -174,10 +174,10 @@
    "n": "Tucker Kraft",
    "s": "Out",
    "ret": null,
-   "retWeeks": 1,
-   "retSource": "default",
+   "retWeeks": 99,
+   "retSource": "espn-outlook",
    "retEstimated": true,
-   "retNote": "default: Out = coming week only",
+   "retNote": "season ending",
    "retChecked": "2026-12-14",
    "statusSince": "2026-12-14"
   },
