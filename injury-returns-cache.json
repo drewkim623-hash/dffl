@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-13T23:14:52.584Z",
+ "generated": "2026-12-14T00:43:34.952Z",
  "week": 14,
  "entries": {
   "2133": {
@@ -22,7 +22,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Out = coming week only",
-   "retChecked": "2026-12-13",
+   "retChecked": "2026-12-14",
    "statusSince": "2026-12-13"
   },
   "4037": {
@@ -33,7 +33,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Out = coming week only",
-   "retChecked": "2026-12-13",
+   "retChecked": "2026-12-14",
    "statusSince": "2026-12-13"
   },
   "4046": {
@@ -44,7 +44,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-13"
+   "retChecked": "2026-12-14"
   },
   "4881": {
    "n": "Lamar Jackson",
@@ -56,16 +56,6 @@
    "retNote": "https://www.baltimoreravens.com/news/lamar-jackson-tyler-huntley-injured-reserve-austin-reed-adisa-isaac-jake-moody — Right thumb; IR, minimum 4 games, possible season absence. Rest of season is approved conservative pricing, uncertain, not a confirmed season-ending diagnosis.",
    "retChecked": "2026-11-07",
    "irSince": 9
-  },
-  "5850": {
-   "n": "Josh Jacobs",
-   "s": "Questionable",
-   "ret": "2026-12-13",
-   "retWeeks": null,
-   "retSource": "report",
-   "retEstimated": true,
-   "retNote": "https://www.nbcsports.com/fantasy/football/news/2026-nfl-week-6-injury-report-updates-on-lamar-jackson-david-montgomery-treveyon-henderson-and-more — Commissioner exempt list (not an injury). No return date; possible 4-6 game suspension after activation. Default 1 week used but true absence could be much longer. Consensus: matches audit; consensus.",
-   "retChecked": "2026-11-22"
   },
   "5859": {
    "n": "A.J. Brown",
@@ -86,7 +76,7 @@
    "retSource": "espn-return-date",
    "retEstimated": false,
    "retNote": "ESPN return date",
-   "retChecked": "2026-12-13",
+   "retChecked": "2026-12-14",
    "irSince": 14
   },
   "6786": {
@@ -118,7 +108,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only (report entry checked 2026-10-15 ignored: status changed 2026-12-09)",
-   "retChecked": "2026-12-13",
+   "retChecked": "2026-12-14",
    "statusSince": "2026-12-09"
   },
   "7588": {
@@ -129,7 +119,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-13"
+   "retChecked": "2026-12-14"
   },
   "8142": {
    "n": "Alec Pierce",
@@ -139,7 +129,7 @@
    "retSource": "espn-return-date",
    "retEstimated": false,
    "retNote": "ESPN return date",
-   "retChecked": "2026-12-13",
+   "retChecked": "2026-12-14",
    "irSince": 6
   },
   "8800": {
@@ -221,7 +211,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: IR minimum 4 weeks from wk 10 has run out; still IR, so the coming week only",
-   "retChecked": "2026-12-13",
+   "retChecked": "2026-12-14",
    "irSince": 10
   },
   "11564": {
@@ -232,7 +222,7 @@
    "retSource": "espn-return-date",
    "retEstimated": false,
    "retNote": "ESPN return date",
-   "retChecked": "2026-12-13"
+   "retChecked": "2026-12-14"
   },
   "11729": {
    "n": "Sione Vaki",
@@ -242,7 +232,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Out = coming week only",
-   "retChecked": "2026-12-13",
+   "retChecked": "2026-12-14",
    "statusSince": "2026-12-13"
   },
   "12490": {
@@ -253,7 +243,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only (report entry checked 2026-12-05 ignored: status changed 2026-12-09)",
-   "retChecked": "2026-12-13",
+   "retChecked": "2026-12-14",
    "statusSince": "2026-12-09"
   },
   "12495": {
@@ -349,7 +339,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Out = coming week only (report entry checked 2026-11-29 ignored: status changed 2026-12-13)",
-   "retChecked": "2026-12-13",
+   "retChecked": "2026-12-14",
    "statusSince": "2026-12-13"
   },
   "13417": {
@@ -360,7 +350,7 @@
    "retSource": "espn-return-date",
    "retEstimated": false,
    "retNote": "ESPN return date",
-   "retChecked": "2026-12-13",
+   "retChecked": "2026-12-14",
    "irSince": 6
   }
  }
