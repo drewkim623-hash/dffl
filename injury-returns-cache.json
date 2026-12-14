@@ -1,18 +1,28 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-14T20:16:47.188Z",
+ "generated": "2026-12-14T23:15:54.452Z",
  "week": 14,
  "entries": {
   "2133": {
    "n": "Davante Adams",
    "s": "IR",
    "ret": null,
-   "retWeeks": 1,
+   "retWeeks": 2,
+   "retSource": "report",
+   "retEstimated": true,
+   "retNote": "consensus.mjs — Consensus: changed from audit [14]; consensus.",
+   "retChecked": "2026-12-14",
+   "irSince": 7
+  },
+  "2216": {
+   "n": "Mike Evans",
+   "s": "Questionable",
+   "ret": "2026-12-13",
+   "retWeeks": null,
    "retSource": "report",
    "retEstimated": true,
    "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
-   "retChecked": "2026-12-07",
-   "irSince": 7
+   "retChecked": "2026-11-12"
   },
   "2505": {
    "n": "Darren Waller",
@@ -68,6 +78,16 @@
    "retChecked": "2026-12-03",
    "irSince": 12
   },
+  "5872": {
+   "n": "Deebo Samuel Sr.",
+   "s": "Questionable",
+   "ret": "2026-12-13",
+   "retWeeks": null,
+   "retSource": "report",
+   "retEstimated": true,
+   "retNote": "https://www.espn.com/nfl/player/_/id/3126486/deebo-samuel-sr — Hamstring strain. Shanahan: miss at least a couple weeks; SF bye Week 8, return Week 9 likely. Consensus: matches audit; consensus.",
+   "retChecked": "2026-12-05"
+  },
   "5892": {
    "n": "David Montgomery",
    "s": "IR",
@@ -96,7 +116,7 @@
    "retWeeks": 1,
    "retSource": "report",
    "retEstimated": true,
-   "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
+   "retNote": "consensus.mjs — Consensus: matches audit; uncertain (audit tiebreak wk 14).",
    "retChecked": "2026-12-13",
    "statusSince": "2026-12-13"
   },
@@ -155,7 +175,7 @@
    "retWeeks": 1,
    "retSource": "report",
    "retEstimated": true,
-   "retNote": "consensus.mjs — Consensus: changed from audit []; consensus.",
+   "retNote": "consensus.mjs — Consensus: matches audit; uncertain (audit tiebreak wk 14).",
    "retChecked": "2026-12-13",
    "statusSince": "2026-12-13"
   },
@@ -173,11 +193,11 @@
   "9484": {
    "n": "Tucker Kraft",
    "s": "Out",
-   "ret": null,
-   "retWeeks": 99,
-   "retSource": "espn-outlook",
-   "retEstimated": true,
-   "retNote": "season-ending",
+   "ret": "2027-02-15",
+   "retWeeks": null,
+   "retSource": "espn-return-date",
+   "retEstimated": false,
+   "retNote": "ESPN return date",
    "retChecked": "2026-12-14",
    "statusSince": "2026-12-14"
   },
@@ -195,12 +215,12 @@
   "9493": {
    "n": "Puka Nacua",
    "s": "IR",
-   "ret": null,
-   "retWeeks": 3,
-   "retSource": "report",
-   "retEstimated": true,
-   "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
-   "retChecked": "2026-11-13",
+   "ret": "2027-02-15",
+   "retWeeks": null,
+   "retSource": "espn-return-date",
+   "retEstimated": false,
+   "retNote": "ESPN return date",
+   "retChecked": "2026-12-14",
    "irSince": 10
   },
   "10222": {
@@ -264,7 +284,7 @@
    "retWeeks": 1,
    "retSource": "report",
    "retEstimated": true,
-   "retNote": "https://www.espn.com/nfl/player/_/id/4711533/ollie-gordon-ii — Undisclosed (brief exit). ESPN lists Active; MIA bye Week 6. 0 games. Consensus: matches audit; consensus.",
+   "retNote": "https://www.espn.com/nfl/player/_/id/4711533/ollie-gordon-ii — Undisclosed (brief exit). ESPN lists Active; MIA bye Week 6. 0 games. Consensus: matches audit; uncertain (audit tiebreak wk 14).",
    "retChecked": "2026-12-13",
    "statusSince": "2026-12-13"
   },
@@ -286,7 +306,7 @@
    "retWeeks": 1,
    "retSource": "report",
    "retEstimated": true,
-   "retNote": "https://www.espn.com/nfl/player/_/id/4685702/quinshon-judkins — Ankle/foot tweak (walking boot). Monken: day-to-day, not ruled out for Week 6. Q = coming week only. Consensus: matches audit; consensus.",
+   "retNote": "https://www.espn.com/nfl/player/_/id/4685702/quinshon-judkins — Ankle/foot tweak (walking boot). Monken: day-to-day, not ruled out for Week 6. Q = coming week only. Consensus: matches audit; uncertain (audit tiebreak wk 14).",
    "retChecked": "2026-12-11",
    "statusSince": "2026-12-11"
   },
@@ -335,12 +355,12 @@
   "13301": {
    "n": "Antonio Williams",
    "s": "Out",
-   "ret": "2026-12-27",
-   "retWeeks": null,
-   "retSource": "espn-return-date",
-   "retEstimated": false,
-   "retNote": "ESPN return date",
-   "retChecked": "2026-12-14"
+   "ret": null,
+   "retWeeks": 2,
+   "retSource": "report",
+   "retEstimated": true,
+   "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
+   "retChecked": "2026-12-07"
   },
   "13346": {
    "n": "Denzel Boston",

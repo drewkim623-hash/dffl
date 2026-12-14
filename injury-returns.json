@@ -5,13 +5,13 @@
       "kind": "report",
       "source": "consensus.mjs",
       "weeks_list": [
-        13,
-        14
+        14,
+        15
       ],
       "weeks": 2,
-      "checked": "2026-12-07",
+      "checked": "2026-12-14",
       "flag": "consensus",
-      "note": "Consensus: matches audit; consensus."
+      "note": "Consensus: changed from audit [14]; consensus."
     },
     "2216": {
       "kind": "report",
@@ -190,8 +190,8 @@
       ],
       "weeks": 1,
       "checked": "2026-12-13",
-      "flag": "consensus",
-      "note": "Consensus: matches audit; consensus."
+      "flag": "uncertain",
+      "note": "Consensus: matches audit; uncertain (audit tiebreak wk 14)."
     },
     "6797": {
       "kind": "report",
@@ -396,8 +396,8 @@
       ],
       "weeks": 1,
       "checked": "2026-12-13",
-      "flag": "consensus",
-      "note": "Consensus: changed from audit []; consensus."
+      "flag": "uncertain",
+      "note": "Consensus: matches audit; uncertain (audit tiebreak wk 14)."
     },
     "9226": {
       "kind": "report",
@@ -430,6 +430,19 @@
       "checked": "2026-12-05",
       "flag": "consensus",
       "note": "Consensus: matches audit; consensus."
+    },
+    "9484": {
+      "kind": "report",
+      "source": "consensus.mjs",
+      "weeks_list": [
+        15,
+        16,
+        17
+      ],
+      "weeks": "season",
+      "checked": "2026-12-14",
+      "flag": "consensus",
+      "note": "Consensus: changed from audit []; consensus."
     },
     "9487": {
       "kind": "report",
@@ -660,8 +673,8 @@
       ],
       "weeks": 1,
       "checked": "2026-12-05",
-      "flag": "uncertain",
-      "note": "Consensus: matches audit; uncertain (audit tiebreak wk 14)."
+      "flag": "consensus",
+      "note": "Consensus: matches audit; consensus."
     },
     "12495": {
       "kind": "report",
@@ -671,8 +684,8 @@
       ],
       "source": "https://www.espn.com/nfl/player/_/id/4711533/ollie-gordon-ii",
       "checked": "2026-12-13",
-      "note": "Undisclosed (brief exit). ESPN lists Active; MIA bye Week 6. 0 games. Consensus: matches audit; consensus.",
-      "flag": "consensus"
+      "note": "Undisclosed (brief exit). ESPN lists Active; MIA bye Week 6. 0 games. Consensus: matches audit; uncertain (audit tiebreak wk 14).",
+      "flag": "uncertain"
     },
     "12508": {
       "kind": "report",
@@ -702,8 +715,8 @@
       ],
       "source": "https://www.espn.com/nfl/player/_/id/4685702/quinshon-judkins",
       "checked": "2026-12-11",
-      "note": "Ankle/foot tweak (walking boot). Monken: day-to-day, not ruled out for Week 6. Q = coming week only. Consensus: matches audit; consensus.",
-      "flag": "consensus"
+      "note": "Ankle/foot tweak (walking boot). Monken: day-to-day, not ruled out for Week 6. Q = coming week only. Consensus: matches audit; uncertain (audit tiebreak wk 14).",
+      "flag": "uncertain"
     },
     "12514": {
       "kind": "report",
