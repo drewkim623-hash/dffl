@@ -10,6 +10,7 @@
 <style>
   @font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter.woff2) format("woff2")}
   @font-face{font-family:"Space Grotesk";font-style:normal;font-weight:300 700;font-display:swap;src:url(fonts/space-grotesk.woff2) format("woff2")}
+  @font-face{font-family:"Anton";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/anton.woff2) format("woff2")}
 
   :root{
     --plane:#0b0710; --surface:#171020; --raised:#22182e; --hover:#2b1f3a;
@@ -825,30 +826,17 @@
 
   /* ============ cover plate ============ */
   /* The art is an SVG drawn by coverSVG(); the ratio is fixed so nothing moves as
-     headshots load or fail. --fw/--fo/--fp (headshot width, overlap, right inset, as
-     a share of the width) must match COVER_GEOM in the script. */
-  .cover{position:relative;overflow:hidden;width:100%;aspect-ratio:8/5;background:var(--raised);
-    --fw:17%;--fo:4%;--fp:4.5%}
+     portraits load or fail. Each portrait is an <img> in .ph, a box the svg's own shape
+     (aspect-ratio set inline), placed by coverHTML in shares of the viewBox, over the
+     initials disc the svg draws for it. */
+  .cover{position:relative;overflow:hidden;width:100%;aspect-ratio:8/5;background:var(--raised)}
   .cover svg{display:block;width:100%;height:100%}
-  .cover .faces{position:absolute;top:0;left:0;width:100%;aspect-ratio:8/5;
-    display:flex;align-items:center;justify-content:flex-end}
-  .cover .faces img{width:var(--fw);aspect-ratio:1;height:auto;border-radius:50%;object-fit:cover;
-    object-position:top center;border:2px solid rgba(255,255,255,.22);margin-left:calc(-1 * var(--fo));
-    background:var(--raised);box-shadow:0 6px 18px rgba(0,0,0,.45)}
-  .cover .faces img:last-child{margin-right:var(--fp)}
-  /* Four on a card go two by two. Grid items resolve % margins against their own cell,
-     so the cluster is sized in cqw (a share of the cover's width), same numbers as above. */
-  .cover:has(.faces.two){container-type:inline-size}
-  .cover .faces.two{display:grid;grid-template-columns:auto auto;justify-content:end;align-content:center;
-    padding-right:4.5cqw}
-  .cover .faces.two img{width:17cqw;margin:0}
-  .cover .faces.two img:nth-child(even){margin-left:-4cqw}
-  .cover .faces.two img:nth-child(n+3){margin-top:-4cqw}
-  .cover.big{aspect-ratio:16/7;border-radius:var(--rs);margin-bottom:20px;--fw:13%;--fo:3%;--fp:4%}
-  .cover.big .faces{aspect-ratio:16/7}
+  .cover .ph{position:absolute;top:0;left:0;width:100%;pointer-events:none}
+  .cover .ph img{position:absolute;border-radius:50%;object-fit:cover;object-position:top center}
+  .cover .ph img.dim{filter:saturate(.8) brightness(.85)}
+  .cover.big{aspect-ratio:16/7;border-radius:var(--rs);margin-bottom:20px}
   /* The desktop hero (COVER_GEOM.wide): wider and shorter, so the headline isn't pushed off the first screen. */
-  .cover.big.wide{aspect-ratio:1000/290;--fw:14.5%;--fo:3%;--fp:3.5%}
-  .cover.big.wide .faces{aspect-ratio:1000/290}
+  .cover.big.wide{aspect-ratio:1000/290}
   /* Beside a taller text column the art stays at the top and its own base colour runs on below. */
   .teaser > .cover{align-self:stretch}
   .teaser > .cover svg{height:auto}
@@ -5051,12 +5039,17 @@ const artText = t => esc(String(t ?? ""))
   .replace(/&lt;(\/?)([bi])&gt;/g, "<$1$2>");
 
 /**
- * The cover plate. Every piece gets art drawn from its own data: the kind of
- * piece picks the palette and the emblem, the copy supplies the words, and a
- * hash of the slug moves the field markings, so an article always draws the
- * same cover and no two draw alike. Headshots, where a piece lists players,
- * sit over the right-hand side as plain <img>s from the Sleeper CDN; any that
- * 404 remove themselves and the emblem drawn underneath still fills the space.
+ * The cover plate. Every piece gets art drawn from its own data, in one of three
+ * layouts (the svg's data-layout):
+ *   "poster"   Stat Poster, the default: a gold stripe, a "DFFL · label" kicker, the
+ *              piece's figure huge in gold, the headline under it, and on the right the
+ *              manager the copy is about, in a gold ring over a glow in their colour;
+ *   "headline" the same poster with no figure: the headline itself set big in caps,
+ *              beside the portrait, or the kind's emblem when no one is named;
+ *   "split"    Score Split, for a recap, preview or trade with two sides: a diagonal
+ *              split in each side's colour, a gold slash, portraits, names and scores.
+ * People come from the piece's own season. Each portrait is an initials disc in the
+ * svg with the picture laid over it as an <img> that removes itself if it fails.
  */
 // Colours come off the page's own custom properties, so restyling :root restyles the
 // covers too; the literals are what those properties hold today, for when they can't be read.
@@ -5126,33 +5119,32 @@ function coverKind(a) {
 }
 
 // One drawing at three sizes: the index card, the article hero on a phone, and a
-// wider, shorter hero for desktop. fw/fo/fp are the headshot width, overlap and
-// right inset as a share of the width: the same numbers as --fw/--fo/--fp in the CSS.
-// min is the smallest font size, in viewBox units, any text may be set at: the svg
-// scales with its width, so min is 11px (the site's floor) over the narrowest scale
-// the shape is shown at. A card is never under 264px wide (x.825, 1280 desktop grid;
-// x.89 on a 320px phone); the phone hero is 320px wide at 390 (x.5; x.456 at 360);
-// the wide hero is 674px at its 760px breakpoint (x.674). A label that doesn't fit
-// at its size wraps to a second line rather than shrinking.
+// wider, shorter hero for desktop. min is the smallest font size, in viewBox units, any
+// text may be set at: the svg scales with its width, so min is 11px (the site's floor)
+// over the narrowest scale the shape is shown at. A card is never under 264px wide (x.825,
+// 1280 desktop grid; x.89 on a 320px phone); the phone hero is 320px wide at 390 (x.5;
+// x.456 at 360); the wide hero is 674px at its 760px breakpoint (x.674). A line that
+// doesn't fit at its size wraps, or is cut on a whole word, or is dropped; nothing is set
+// under min. kick: the small-caps size; head: the poster headline's sizes and most lines;
+// big: the headline-only cover's sizes (Anton caps) and most lines; stat: the tallest
+// figure as a share of H; por: the portrait's widest share of W.
 const COVER_GEOM = {
-  card: { W: 320, H: 200, pad: 16, min: 14, label: 14, title: [34, 30, 27, 24, 21, 19], stat: [72, 60, 50, 40, 34],
-    sub: [24, 21, 19, 17, 15], row: [30, 27, 24, 22, 20, 18], who: 15, faces: 4, perRow: 3, fw: .17, fo: .04, fp: .045 },
-  hero: { W: 640, H: 280, pad: 28, min: 25, label: 25, title: [60, 52, 46, 40, 35, 31], stat: [120, 100, 84, 68, 56],
-    sub: [36, 32, 28, 25, 22], row: [48, 42, 36, 32, 28], who: 22, faces: 4, perRow: 4, fw: .13, fo: .03, fp: .04 },
-  wide: { W: 1000, H: 290, pad: 32, min: 17, label: 20, title: [60, 52, 46, 40, 35], stat: [120, 100, 84, 68],
-    sub: [34, 30, 26, 23, 20], row: [50, 44, 38, 32], who: 22, faces: 4, perRow: 4, fw: .145, fo: .03, fp: .035 },
+  card: { W: 320, H: 200, pad: 14, min: 14, kick: 14, head: [20, 18, 16, 14], lines: 3,
+    big: [44, 38, 33, 28, 24, 20, 17, 14], bigLines: 3, stat: .5, por: .34 },
+  hero: { W: 640, H: 280, pad: 22, min: 25, kick: 25, head: [34, 30, 27, 25], lines: 4,
+    big: [84, 72, 62, 54, 46, 40, 34, 29, 25], bigLines: 3, stat: .48, por: .3 },
+  wide: { W: 1000, H: 290, pad: 26, min: 17, kick: 20, head: [36, 32, 28, 25, 22, 19, 17], lines: 2,
+    big: [96, 84, 72, 62, 54, 46, 40, 34, 29, 25, 21, 17], bigLines: 2, stat: .5, por: .3 },
 };
 // The article hero goes wide at desktop widths, where 16:7 would stand taller than a screen's worth of headline.
 const COVER_WIDE_MQ = "(min-width: 760px)";
 const coverHeroVariant = () =>
   typeof matchMedia === "function" && matchMedia(COVER_WIDE_MQ).matches ? "wide" : "hero";
 const coverVariant = big => COVER_GEOM[big] ? big : big ? coverHeroVariant() : "card";
+const cr = n => Math.round(n * 10) / 10;
 // A size ladder with nothing under the shape's floor (the floor itself when every step is under it).
 const coverSizes = (G, list) => { const ok = list.map(cr).filter(f => f >= G.min); return ok.length ? ok : [G.min]; };
-const coverPlayers = a => Array.isArray((a.cover || {}).players) ? a.cover.players : [];
-// Headshots only on an article's own hero; index cards (the "card" shape) carry none.
-const coverFaces = (a, v) => v === "card" ? [] : coverPlayers(a);
-// Line-drawn emblems in a 100-unit box, one per kind.
+// Line-drawn emblems in a 100-unit box, one per kind: the headline cover's art when no one is named.
 const COVER_EMBLEMS = {
   recap: "M8 50Q50 6 92 50Q50 94 8 50ZM34 50H66M41 43V57M50 43V57M59 43V57",
   trade: "M16 36H82M68 22L82 36L68 50M84 64H18M32 50L18 64L32 78",
@@ -5166,27 +5158,47 @@ const COVER_EMBLEMS = {
   analysis: "M12 86H88M12 86V12M20 70L40 48L56 60L84 24",
   feature: "M50 92V58M18 58H82M18 58V8M82 58V8",
 };
-const COVER_CACHE = new Map();
-// The dark wash behind the words; the .cover under the art carries it too, so the two meet without a seam.
-const COVER_SCRIM = (rgb => `linear-gradient(90deg,rgba(${rgb},.5),rgba(${rgb},0) 72%)`)(
-  [1, 3, 5].map(i => parseInt(COVER_VARS.plane.slice(i, i + 2), 16)).join(","));
+const COVER_CACHE = new Map();   // key -> svg string
+const COVER_PICS = new Map();    // key -> the portraits to lay over it: [{ cx, cy, r, src, dim }]
+const COVER_ARTS = new Map();    // key -> [article, variant], for the redraw once the fonts are in
 
-// How each kind of line is set: weight, and letter-spacing in em. Nothing heavier than 700.
-const COVER_TYPE = { label: { wt: 700, ls: .12 }, mark: { wt: 700, ls: .1 }, head: { wt: 700, ls: 0 },
-  stat: { wt: 700, ls: -.02 }, sub: { wt: 700, ls: 0 }, row: { wt: 700, ls: 0 }, who: { wt: 600, ls: 0 } };
-const COVER_FONT = "system-ui,-apple-system,'Segoe UI',sans-serif";
+// Two faces: Anton (condensed) for figures, names, big words and the letter-spaced small
+// caps; Space Grotesk bold for the poster's headline. Each line style: face, weight,
+// letter-spacing in em, and est, the width estimate's scale for when nothing can be measured.
+const COVER_CONDENSED = "Anton, Impact, 'Arial Narrow', sans-serif";
+const COVER_GROTESK = "Space Grotesk, system-ui, sans-serif";
+const COVER_TYPE = {
+  kick: { ff: COVER_CONDENSED, wt: 400, ls: .12, est: .8 },
+  stat: { ff: COVER_CONDENSED, wt: 400, ls: .005, est: .8 },
+  big: { ff: COVER_CONDENSED, wt: 400, ls: .01, est: .8 },
+  name: { ff: COVER_CONDENSED, wt: 400, ls: .04, est: .8 },
+  head: { ff: COVER_GROTESK, wt: 700, ls: -.015, est: 1 },
+};
+// Anton's capitals and figures stand .86em, and its line box runs 1.18em up and .33em down
+// (that box is what a text's bbox is); Space Grotesk's capitals stand .7em.
+const COVER_CAP = .86, COVER_CAP_G = .7, COVER_ASC = 1.18, COVER_DESC = .34;
+// The fonts are measured, so the first cover waits for them (never more than 1.5 s; boot
+// awaits coverFontsReady). A cover drawn before they arrived is redrawn once they do.
+const COVER_FONT_FACES = ["400 1em Anton", "700 1em 'Space Grotesk'"];
+const coverHasFonts = typeof document !== "undefined" && !!(document.fonts && document.fonts.load);
+let coverFontsIn = !coverHasFonts, coverEarly = false;
+const coverFontsLoaded = coverHasFonts
+  ? Promise.all(COVER_FONT_FACES.map(f => document.fonts.load(f))) : Promise.resolve();
+const coverFontsReady = Promise.race([coverFontsLoaded.catch(() => {}), new Promise(r => setTimeout(r, 1500))]);
+coverFontsLoaded.then(() => { coverFontsIn = true; if (coverEarly) coverRedraw(); }, () => {});
+
 // Every line is fitted to 92% of its room: headroom for whatever font the reader's machine falls back to.
 const COVER_SAFE = .92;
 // Estimated advance widths, in em, for bold system-ui, padded 10%: only for when nothing can be measured.
 const coverCharW = ch => /[\sIil1.,:;'’|!]/.test(ch) ? .3 : /[fjrt()\-−/]/.test(ch) ? .42 :
   /[MW…]/.test(ch) ? .9 : /[mw]/.test(ch) ? .84 : /[a-z]/.test(ch) ? .57 : /\d/.test(ch) ? .62 : .67;
-const coverEst = (s, fs, ls) => [...s].reduce((n, ch) => n + coverCharW(ch) + ls, 0) * fs * 1.1;
+const coverEst = (s, fs, st) => [...s].reduce((n, ch) => n + coverCharW(ch) * st.est + st.ls, 0) * fs * 1.1;
 const COVER_WIDTHS = new Map();
 let coverRuler = null;
-/** How wide s really sets in the cover's font, in user units; 0 when there's no page to measure in. */
-function coverMeasure(s, fs, wt, ls) {
+/** How wide s really sets in the line style's font, in user units; 0 when there's no page to measure in. */
+function coverMeasure(s, fs, st) {
   if (typeof document === "undefined" || !document.body) return 0;
-  const key = `${fs}|${wt}|${ls}|${s}`;
+  const key = `${st.ff}|${fs}|${st.wt}|${st.ls}|${s}`;
   if (COVER_WIDTHS.has(key)) return COVER_WIDTHS.get(key);
   let w = 0;
   try {
@@ -5195,15 +5207,15 @@ function coverMeasure(s, fs, wt, ls) {
       const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg");
       svg.setAttribute("class", "cover-ruler");
       svg.setAttribute("aria-hidden", "true");
-      svg.setAttribute("font-family", COVER_FONT);
       svg.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;overflow:hidden;visibility:hidden;pointer-events:none";
       coverRuler = svg.appendChild(document.createElementNS(NS, "text"));
       document.body.appendChild(svg);
     }
     const r = coverRuler;
+    r.setAttribute("font-family", st.ff);
     r.setAttribute("font-size", fs);
-    r.setAttribute("font-weight", wt);
-    r.setAttribute("letter-spacing", cr(fs * ls));
+    r.setAttribute("font-weight", st.wt);
+    r.setAttribute("letter-spacing", cr(fs * st.ls));
     r.textContent = s;
     w = Math.max(r.getComputedTextLength(), r.getBBox().width);
     r.textContent = "";
@@ -5211,7 +5223,7 @@ function coverMeasure(s, fs, wt, ls) {
   if (w > 0) COVER_WIDTHS.set(key, w);
   return w;
 }
-const coverWidth = (s, fs, st) => coverMeasure(s, fs, st.wt, st.ls) || coverEst(s, fs, st.ls);
+const coverWidth = (s, fs, st) => coverMeasure(s, fs, st) || coverEst(s, fs, st);
 const coverFits = (s, fs, maxW, st) => coverWidth(s, fs, st) <= maxW * COVER_SAFE;
 // Cut back to whole words and an ellipsis; never inside a word. A first word too long
 // on its own comes back whole, and coverText squeezes it.
@@ -5237,278 +5249,453 @@ function coverWrap(text, fs, maxW, maxLines, st) {
   const out = kept.map(l => coverFit(l, fs, maxW, st));
   return { lines: out, cut: out.some((l, i) => l !== kept[i] || !coverFits(l, fs, maxW, st)) };
 }
-// A label on one line, or broken in two where it reads best: after a comma if both
-// halves fit, else where the halves come out most even, and never so that line one ends
-// on a little word (THE, BY, OF, A, AN, AND) or a separator, or line two starts on one.
-// Greedy wrapping (and its whole-word cut) only when no such break fits.
-const COVER_LEAD = 2.5;   // a stat cover's figure stands at least this many times its headline's size
-const COVER_NOBREAK = /^(?:the|by|of|a|an|and|·|—|–|-|&)$/i;
-function coverLabelLines(text, fs, maxW, st) {
-  if (coverFits(text, fs, maxW, st)) return { lines: [text], cut: false };
-  const words = text.split(" ").filter(Boolean);
-  let best = null;
-  for (let i = 1; i < words.length; i++) {
-    if (COVER_NOBREAK.test(words[i - 1]) || /^[·—–\-&]$/.test(words[i])) continue;
-    const a = words.slice(0, i).join(" "), b = words.slice(i).join(" ");
-    if (!coverFits(a, fs, maxW, st) || !coverFits(b, fs, maxW, st)) continue;
-    const score = Math.abs(coverWidth(a, fs, st) - coverWidth(b, fs, st)) - (/,$/.test(a) ? 1e6 : 0);
-    if (!best || score < best.score) best = { score, lines: [a, b] };
-  }
-  return best ? { lines: best.lines, cut: false } : coverWrap(text, fs, maxW, 2, st);
-}
 // The biggest size that fits whole (and, if asked, in the height there is), else the smallest, cut.
 function coverSize(text, sizes, maxW, maxLines, st, room = () => true) {
   let r;
   for (const fs of sizes) { r = { fs, ...coverWrap(text, fs, maxW, maxLines, st) }; if (!r.cut && room(r)) break; }
   return r;
 }
-const cr = n => Math.round(n * 10) / 10;
 // A line of cover text in maxW of room. Anything still over (one word too long for the
 // smallest size) is squeezed to fit rather than cut.
 function coverText(x, y, s, fs, fill, st, maxW, attrs = "") {
   const fit = maxW * COVER_SAFE, squeeze = coverWidth(s, fs, st) > fit
     ? ` textLength="${cr(fit)}" lengthAdjust="spacingAndGlyphs"` : "";
-  return `<text x="${cr(x)}" y="${cr(y)}" font-size="${cr(fs)}" font-weight="${st.wt}"` +
+  return `<text x="${cr(x)}" y="${cr(y)}" font-family="${st.ff}" font-size="${cr(fs)}" font-weight="${st.wt}"` +
     `${st.ls ? ` letter-spacing="${cr(fs * st.ls)}"` : ""} fill="${fill}"${attrs}${squeeze}>${esc(s)}</text>`;
 }
-const coverNum = s => parseFloat(String(s).replace(/[−–]/g, "-").replace(/[^\d.\-]+/g, " ").trim());
-// A figure as something to compare: a record ("37-19", "8–5–1") by its win share, anything
-// else by the number in it. A leading minus ("−20.0 pts") makes a number, not a record.
-function coverVal(s) {
-  const m = plainText(s).match(/^(\d+)\s*[-–−]\s*(\d+)(?:\s*[-–−]\s*(\d+))?$/);
-  if (!m) return coverNum(plainText(s));
-  const [w, l, d = 0] = m.slice(1).map(n => +(n || 0));
-  return w + l + d ? (w + d / 2) / (w + l + d) : NaN;
+
+// Contrast, WCAG's way: every colour cover text is set in clears 4.5:1 on the stops behind it.
+const coverLum = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255)
+  .map(c => c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4)
+  .reduce((n, c, i) => n + c * [.2126, .7152, .0722][i], 0);
+const coverContrast = (x, y) => { const p = coverLum(x), q = coverLum(y); return (Math.max(p, q) + .05) / (Math.min(p, q) + .05); };
+// The dimmest ink (white pulled toward base) that still reads at 4.5:1 on every stop given.
+function coverDim(base, stops) {
+  for (let t = .6; t < 1; t += .04) {
+    const c = mixHex(COVER_VARS.ink, base, t);
+    if (stops.every(s => coverContrast(c, s) >= 4.6)) return c;
+  }
+  return COVER_VARS.ink;
 }
-const COVER_FALL = /\b(?:falls?|fell|falling|drops?|dropped|loss|losses|slides?|slid|plunges?|plunged|slump|sinks?|sank|collapse)\b/;
-/**
- * Which scoreboard row is the story, and is drawn in white: the one name of the
- * two that the copy (headline, kicker, dek, first paragraph) mentions. When it
- * names both or neither, the figures decide: the lower in a story about a fall,
- * else the higher (a record by its win share); -1 when nothing picks one. A final
- * score (result) skips the names: the winner is lit, whoever the copy talks about.
+/*
+ * A colour per manager: the stable user_id hashed into twelve hand-picked hues, so a
+ * manager wears the same one every season and under every name. [light, dark]: white
+ * clears 4.5:1 on both (6:1 and up on the light one).
  */
-function coverLead(a, names, vals, result) {
-  const para = (a.blocks || []).find(b => b && b.type === "p");
-  const copy = [a.headline, a.kicker, a.dek, para && para.text].map(plainText).join(" \n ").toLowerCase();
-  const named = names.map(n => {
-    const q = n.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    return !!q && new RegExp(`(^|[^\\p{L}\\p{N}_])${q}(?![\\p{L}\\p{N}_])`, "u").test(copy);
-  });
-  if (!result && named[0] !== named[1]) return named[0] ? 0 : 1;
-  const [x, y] = vals;
-  if (!Number.isFinite(x) || !Number.isFinite(y) || x === y) return -1;
-  const fall = COVER_FALL.test([a.headline, a.kicker, (a.cover || {}).caption].map(plainText).join(" ").toLowerCase());
-  return (fall ? x < y : x > y) ? 0 : 1;
-}
-function coverSeed(s) {                     // FNV-1a, then mulberry32 off it
+const COVER_HUES = [
+  ["#2c5fae", "#13284d"], ["#5a4690", "#261c40"], ["#9c2f3b", "#43141a"], ["#1b6b67", "#0c3230"],
+  ["#99491a", "#43200b"], ["#2b6f35", "#123117"], ["#8d2b6e", "#3d1230"], ["#3b47a6", "#19204b"],
+  ["#1c6288", "#0c2c3e"], ["#7f4527", "#381e11"], ["#56611c", "#262b0c"], ["#465672", "#1d2434"],
+];
+function coverHash(s) {                     // FNV-1a
   let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193) >>> 0;
-  return () => {
-    h = (h + 0x6d2b79f5) >>> 0;
-    let t = Math.imul(h ^ (h >>> 15), 1 | h);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
+  return h;
 }
+const coverHue = key => coverHash(String(key)) % COVER_HUES.length;
+const coverFigure = s => plainText(s).replace(/[−–]/g, "-");
 
-/**
- * Where the big words come from: an explicit trade or matchup, a scoreline, a
- * two-card face-off. A face-off missing a name or a figure on either side draws
- * the headline instead of a half-empty scoreboard.
+/*
+ * People, from the piece's own season. DB.mgr keeps one picture per manager, from
+ * whichever season loaded first, so a 2023 piece looks its managers up in 2023's
+ * users and rosters: the team's own picture (roster, else user metadata), when it is an
+ * https URL, as the site shows it; never Sleeper's default avatar. No picture, initials.
  */
-function coverSubject(a, kind) {
-  const c = a.cover || {}, blocks = (a.blocks || []).filter(Boolean);
-  const versus = (n1, v1, n2, v2) => [n1, v1, n2, v2].every(x => plainText(x))
-    ? { layout: "versus", a: n1, aPts: v1, b: n2, bPts: v2 } : { layout: "title" };
-  if (c.trade && c.trade.a && c.trade.b) return { layout: "trade", ...c.trade };
-  if (c.matchup && c.matchup.a && c.matchup.b) return versus(c.matchup.a, c.matchup.aPts, c.matchup.b, c.matchup.bPts);
-  if (kind === "recap" || kind === "preview") {
-    for (const b of blocks.filter(b => b.type === "p")) {
-      const m = String(b.text || "").match(/<b>\s*([^<,]+?)\s+(\d+(?:\.\d+)?),\s*([^<,]+?)\s+(\d+(?:\.\d+)?)\.?\s*<\/b>/);
-      if (m) return { ...versus(m[1], m[2], m[3], m[4]), result: true };
-    }
+const coverDB = () => typeof DB !== "undefined" && DB && Array.isArray(DB.seasons) ? DB : null;
+/** The piece's season: a.season, else a year in its kicker, date or slug, else the league's current one. */
+function coverSeasonOf(a) {
+  if (/^\d{4}$/.test(String(a.season ?? ""))) return String(a.season);
+  for (const t of [a.kicker, a.date, a.slug]) {
+    const m = plainText(t).match(/(?:^|\D)(20\d\d)(?!\d)/);
+    if (m) return m[1];
   }
-  if (kind === "odds" || kind === "analysis") {
-    const cards = blocks.find(b => b.type === "cards" && (b.items || []).length === 2);
-    if (cards) {
-      const [x, y] = cards.items.map(i => i || {});
-      return versus(x.title, x.big, y.title, y.big);
-    }
-  }
-  const stat = blocks.find(b => b.type === "stat");
-  if (stat && plainText(stat.n) && plainText(stat.n).length <= 8) return { layout: "stat", n: stat.n };
-  return { layout: "title" };
+  const db = coverDB();
+  if (db && db.state && db.state.season) return String(db.state.season);
+  return db && db.seasons[0] ? String(db.seasons[0].season) : "";
 }
-
-/** The cover art as an inline SVG string: a pure function of the article, cached per article and size. */
-function coverSVG(a, big) {
-  const v = coverVariant(big), key = (a.slug || `${a.headline}|${a.date}`) + "|" + v;
-  if (COVER_CACHE.has(key)) return COVER_CACHE.get(key);
-  const G = COVER_GEOM[v], { W, H, pad } = G, small = v === "card", T = COVER_TYPE;
-  const c = a.cover || {}, kind = coverKind(a), P = COVER_PALETTE[kind];
-  const rnd = coverSeed(`${a.slug || a.headline}|${a.season}|${a.date}`);
-  const WHITE = COVER_VARS.ink, INK2 = COVER_VARS["ink-2"];
-
-  // Headshots take the right-hand side (more than a row's worth go two by two);
-  // the text column stops short of them.
-  const nf = Math.min(coverFaces(a, v).length, G.faces), cols = nf > G.perRow ? Math.ceil(nf / 2) : nf;
-  const facesW = nf ? W * (cols * G.fw - (cols - 1) * G.fo) : 0;
-  const tw = nf ? W - pad - facesW - W * G.fp - pad * .75 : W - 2 * pad;
-
-  // Ground: the gradient, a scrim behind the words, and the base colour at the foot.
-  const ang = Math.round(115 + rnd() * 50);
-  const bg = `${COVER_SCRIM},linear-gradient(180deg,rgba(0,0,0,0) 62%,${P.to}),linear-gradient(${ang}deg,${P.from},${P.to})`;
-
-  // Field: yard lines (straight or raked), hash marks, an end zone. Drawn to twice
-  // the height so that beside a taller teaser the field runs on below the art
-  // (the svg overflows; .cover clips it).
-  const step = W / 8, ph = rnd() * step, rake = [0, .16, -.16][Math.floor(rnd() * 3)], H2 = H * 2;
-  let lines = "", hashes = "";
-  for (let x = ph - 3 * step; x < W + 3 * step; x += step) {
-    lines += `M${cr(x)} 0L${cr(x + rake * H2)} ${H2}`;
-    for (let k = 1; k < 5; k++) for (const hy of [.3, .66, 1.3, 1.66]) {
-      const hx = x + k * step / 5 + rake * H * hy;
-      if (hx > 0 && hx < W) hashes += `M${cr(hx)} ${cr(H * hy)}v${cr(H * .045)}`;
-    }
+const COVER_ROSTERS = new WeakMap();
+/** A season's managers, longest name first: [{ uid, name, avatar }]. */
+function coverRoster(s) {
+  if (COVER_ROSTERS.has(s)) return COVER_ROSTERS.get(s);
+  const users = Array.isArray(s.users) ? s.users : s.userById ? [...s.userById.values()] : [];
+  const byOwner = new Map((s.rosters || []).map(r => [String(r.owner_id), r]));
+  const list = users.filter(u => u && u.user_id && u.display_name).map(u => {
+    const r = byOwner.get(String(u.user_id)) || {};
+    const pic = (r.metadata && r.metadata.avatar) || (u.metadata && u.metadata.avatar);
+    return { uid: String(u.user_id), name: String(u.display_name), avatar: /^https:\/\//.test(pic || "") ? pic : null };
+  }).sort((x, y) => y.name.length - x.name.length);
+  COVER_ROSTERS.set(s, list);
+  return list;
+}
+const coverSeason = season => { const db = coverDB(); return db && db.seasons.find(s => String(s.season) === String(season)) || null; };
+const coverPerson = (p, name) => ({ uid: p.uid, name: plainText(name || p.name), avatar: p.avatar || null,
+  hue: COVER_HUES[coverHue(p.uid)], hueIx: coverHue(p.uid) });
+/**
+ * A manager by name as of a season: that season's users first, then the other seasons
+ * nearest it (a manager who has since renamed), then DB.mgr; null when nobody answers.
+ * The picture is always the piece's own season's when the manager played in it.
+ */
+function coverMgr(season, name) {
+  const n = plainText(name).toLowerCase(), db = coverDB();
+  if (!n || !db) return null;
+  const own = coverSeason(season);
+  const order = [own, ...db.seasons.filter(s => s !== own)
+    .sort((x, y) => Math.abs(x.season - season) - Math.abs(y.season - season))].filter(Boolean);
+  let hit = null, from = null;
+  for (const s of order) if ((hit = coverRoster(s).find(p => p.name.toLowerCase() === n))) { from = s; break; }
+  if (hit && own && from !== own) hit = coverRoster(own).find(p => p.uid === hit.uid) || hit;
+  if (!hit && db.mgr) for (const m of db.mgr.values()) {
+    if (String(m.name || "").toLowerCase() !== n) continue;
+    hit = { uid: String(m.uid), name: m.name, avatar: /^https:\/\//.test(m.teamAvatar || "") ? m.teamAvatar : null };
+    break;
   }
-  const ez = step * (.55 + rnd() * .3);
-  const field = `<path d="${lines}" stroke="${WHITE}" stroke-opacity=".1" stroke-width="${small ? 1 : 1.6}"/>` +
-    `<path d="${hashes}" stroke="${WHITE}" stroke-opacity=".12" stroke-width="${small ? 1 : 1.6}"/>` +
-    `<rect x="${cr(W - ez)}" y="0" width="${cr(ez)}" height="${H2}" fill="${P.accent2}" fill-opacity=".1"/>`;
-
-  // Label and wordmark. A card sits beside its own kicker, so its label is just the
-  // week and the kind; the hero says the caption, or the kicker, in full.
-  const kick = plainText(a.kicker), wk = a.week != null ? a.week : (kick.match(/\bweek (\d+)\b/i) || [])[1];
-  const labelRaw = (small ? [wk != null ? `week ${wk}` : "", kind].filter(Boolean).join(" · ")
-    : plainText(c.caption) || kick || [a.season, wk != null ? `week ${wk}` : ""].filter(Boolean).join(" · ") || kind)
-    .toUpperCase();
-  // Set at the wordmark's size (never smaller: a label that doesn't fit wraps rather
-  // than shrinking), on one line or two balanced ones; cut, on a whole word, only if
-  // two lines aren't enough. The rule and everything under it move down.
-  const yL = pad + G.label * .75;
-  const wmW = coverWidth("DFFL", G.label, T.mark), labelW = W - 3 * pad - wmW;
-  const L = { fs: Math.max(G.label, G.min), ...coverLabelLines(labelRaw, Math.max(G.label, G.min), labelW, T.label) }, ll = L.fs * 1.25;
-  const ruleY = yL + (L.lines.length - 1) * ll + G.label * .6, ceil = ruleY + pad * .6;
-  const label = L.lines.map((l, i) => coverText(pad, yL + i * ll, l, L.fs, INK2, T.label, labelW, ` class="cv-label"`)).join("") +
-    `<path d="M${pad} ${cr(ruleY)}h${cr(G.label * 2.2)}" stroke="${P.accent}" stroke-width="${small ? 2 : 3}"/>` +
-    coverText(W - pad, yL, "DFFL", G.label, INK2, T.mark, W - 2 * pad, ` class="cv-mark" text-anchor="end"`);
-
-  // Subject. put() also keeps track of how high the words reach, for the emblem.
-  const S = coverSubject(a, kind), yB = H - pad - 2;
-  const head = plainText(a.headline).toUpperCase();
-  let main = "", layout = S.layout, top = yB, statBox = null;
-  const put = (x, y, s, fs, ...rest) => { top = Math.min(top, y - fs * .76); return coverText(x, y, s, fs, ...rest); };
-  if (layout === "versus") {
-    const rows = [[S.a, S.aPts], [S.b, S.bPts]].map(([n, p]) => [plainText(n), plainText(p)]);
-    let fs, numW, numMax, nameW, names;
-    for (fs of coverSizes(G, G.row)) {
-      numW = Math.max(...rows.map(r => coverWidth(r[1], fs, T.row)));
-      numMax = Math.min(numW, tw * .45 * COVER_SAFE) / COVER_SAFE;
-      nameW = tw - numMax * COVER_SAFE - fs * .6;
-      names = rows.map(r => coverFit(r[0], fs, nameW, T.row));
-      if (numW <= tw * .45 * COVER_SAFE &&
-        names.every((n, i) => n === rows[i][0] && coverFits(n, fs, nameW, T.row))) break;
-    }
-    const lead = coverLead(a, rows.map(r => r[0]), rows.map(r => coverVal(r[1])), S.result);
-    const y2 = H - pad - fs * .22, y1 = y2 - fs * 1.4, ry = (y1 + fs * .22 + y2 - fs * .74) / 2;
-    main = rows.map((r, i) => {
-      const fill = lead === -1 || lead === i ? WHITE : INK2, y = i ? y2 : y1;
-      return put(pad, y, names[i], fs, fill, T.row, nameW, ` class="cv-name"`) +
-        put(pad + tw, y, r[1], fs, fill, T.row, numMax, ` class="cv-num" text-anchor="end"`);
-    }).join("") + `<path d="M${pad} ${cr(ry)}H${cr(pad + tw)}" stroke="${P.accent}" stroke-opacity=".8" stroke-width="${small ? 1.5 : 2}"/>`;
-  } else if (layout === "trade") {
-    const gets = [S.aGets, S.bGets].map(g => (Array.isArray(g) ? g : []).slice(0, 2).map(plainText));
-    const np = Math.max(1, ...gets.map(g => g.length)), sides = [S.a, S.b].map(plainText);
-    // Player lines step down no further than the floor; the team names give up size
-    // (and so width) first, until every player also fits whole at the floor.
-    const who = Math.max(G.who, G.min), whoSizes = coverSizes(G, [1, .9, .8].map(k => who * k).concat(G.min));
-    const whoMin = whoSizes[whoSizes.length - 1];
-    let fs, colW, teams;
-    for (fs of coverSizes(G, G.row)) {
-      colW = (tw - fs * 1.5) / 2;
-      teams = sides.map(t => coverFit(t, fs, colW, T.row));
-      if (teams.every((t, i) => t === sides[i] && coverFits(t, fs, colW, T.row)) &&
-        gets.every(g => g.every(p => coverFits(p, whoMin, colW, T.who)))) break;
-    }
-    const pl = who * 1.35, yT = yB - np * pl - who * .2;
-    const cx = pad + colW + fs * .75, cy = yT - fs * .36, aw = fs * .5, ah = fs * .13;
-    main = [0, 1].map(i => {
-      const x = pad + i * (colW + fs * 1.5);
-      return put(x, yT, teams[i], fs, WHITE, T.row, colW, ` class="cv-team"`) + gets[i].map((p, j) => {
-        const Q = coverSize(p, whoSizes, colW, 1, T.who);
-        return put(x, yT + pl * (j + 1), Q.lines[0], Q.fs, INK2, T.who, colW, ` class="cv-who"`);
-      }).join("");
-    }).join("") +
-      `<path d="M${cr(cx - aw)} ${cr(cy - ah)}H${cr(cx + aw)}m${cr(-ah * 1.4)} ${cr(-ah * 1.4)}l${cr(ah * 1.4)} ${cr(ah * 1.4)}l${cr(-ah * 1.4)} ${cr(ah * 1.4)}` +
-      `M${cr(cx + aw)} ${cr(cy + ah)}H${cr(cx - aw)}m${cr(ah * 1.4)} ${cr(-ah * 1.4)}l${cr(-ah * 1.4)} ${cr(ah * 1.4)}l${cr(ah * 1.4)} ${cr(ah * 1.4)}"` +
-      ` fill="none" stroke="${P.accent}" stroke-width="${cr(fs * .09)}" stroke-linecap="round" stroke-linejoin="round"/>`;
-  } else if (layout === "stat") {
-    // The headline gets up to three lines, as small as it takes to read in full, so long
-    // as the smallest figure still fits above it; then the figure is as big as the rest allows.
-    // The headline gets up to three lines, as big as it can while the smallest figure
-    // still fits above it; then the figure is as big as the rest allows. If that leaves the
-    // figure under COVER_LEAD times the headline's size (a two-line label has eaten the
-    // height), the headline steps down until the figure leads again.
-    const n = plainText(S.n), stats = coverSizes(G, G.stat), subs = coverSizes(G, G.sub), minN = stats[stats.length - 1];
-    const subTop = r => yB - (r.lines.length - 1) * r.fs * 1.08 - r.fs * .74;
-    const figFor = r => stats.find(nf => subTop(r) - nf * .98 >= ceil && !coverSize(n, [nf], tw, 1, T.stat).cut);
-    const leads = r => { const nf = figFor(r); return !!nf && nf >= Math.min(stats[0], r.fs * COVER_LEAD); };
-    const subRoom = r => subTop(r) - minN * .98 >= ceil, Sub2 = coverSize(head, subs, tw, 2, T.sub, subRoom);
-    let Sub = Sub2.cut || !subRoom(Sub2) ? coverSize(head, subs, tw, 3, T.sub, subRoom) : Sub2;
-    if (!Sub.cut && !leads(Sub)) {
-      search: for (const fs of subs.filter(f => f < Sub.fs)) for (const lines of [2, 3]) {
-        const r = { fs, ...coverWrap(head, fs, tw, lines, T.sub) };
-        if (!r.cut && leads(r)) { Sub = r; break search; }
+  return hit ? coverPerson(hit, name) : null;
+}
+const coverRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** The piece's season's managers named in texts, whole word, in reading order: [{ p, ti, at }]. */
+function coverNamed(a, texts) {
+  const s = coverSeason(coverSeasonOf(a));
+  if (!s) return [];
+  const out = [];
+  texts.forEach((t, ti) => {
+    let low = plainText(t).toLowerCase();
+    for (const p of coverRoster(s)) {
+      const re = new RegExp(`(^|[^\\p{L}\\p{N}_])(${coverRe(p.name.toLowerCase())})(?![\\p{L}\\p{N}_])`, "gu");
+      const hits = [...low.matchAll(re)].map(m => m.index + m[1].length);
+      for (const at of hits) {
+        out.push({ p, ti, at });
+        low = low.slice(0, at) + "\u0001".repeat(p.name.length) + low.slice(at + p.name.length);
       }
     }
-    const sl = Sub.fs * 1.08, ys = yB - (Sub.lines.length - 1) * sl;
-    const yN = fs => subTop(Sub) - fs * .22;   // clear of the sub line, even under a "/" or a "$"
-    const N = coverSize(n, stats, tw, 1, T.stat, r => yN(r.fs) - r.fs * .76 >= ceil);
-    statBox = { right: pad + Math.min(coverWidth(N.lines[0], N.fs, T.stat), tw * COVER_SAFE), bottom: subTop(Sub) };
-    main = put(pad, yN(N.fs), N.lines[0], N.fs, WHITE, T.stat, tw, ` class="cv-stat"`) +
-      Sub.lines.map((l, i) => put(pad, ys + i * sl, l, Sub.fs, INK2, T.sub, tw, ` class="cv-sub"`)).join("");
-  } else if (head) {
-    // Up to three lines, as small as it takes to read in full before anything is cut.
-    const Hd = coverSize(head, coverSizes(G, G.title), tw, 3, T.head, r => r.fs * .76 + (r.lines.length - 1) * r.fs * 1.02 <= yB - ceil);
-    const lh = Hd.fs * 1.02, y0 = yB - (Hd.lines.length - 1) * lh;
-    main = Hd.lines.map((l, i) => put(pad, y0 + i * lh, l, Hd.fs, WHITE, T.head, tw, ` class="cv-title"`)).join("");
+  });
+  return out.sort((x, y) => x.ti - y.ti || x.at - y.at);
+}
+const coverStat = a => (a.blocks || []).find(b => b && b.type === "stat") || null;
+const coverPara = a => (a.blocks || []).find(b => b && b.type === "p") || null;
+/** Who the copy is about: the first of its season's managers named in the headline, kicker, stat, dek, first paragraph. */
+function coverPeople(a) {
+  const st = coverStat(a), para = coverPara(a);
+  const named = coverNamed(a, [a.headline, a.kicker, st && st.text, a.dek, para && para.text]);
+  return named.length ? coverPerson(named[0].p) : null;
+}
+const coverWeek = a => a.week != null && /^\d+$/.test(String(a.week)) ? +a.week
+  : +((plainText(a.kicker).match(/\bweek (\d+)\b/i) || [])[1] || 0) || null;
+
+/*
+ * Which two sides a split cover sets against each other, if any:
+ *   1. a.cover.trade or a.cover.matchup, given;
+ *   2. for a recap or preview, a "<b>Name 211.74, Name2 122.58</b>" scoreline in the copy;
+ *   3. for a recap or preview, two of its season's managers named in the headline, dek,
+ *      kicker or first paragraph who played each other in the kicker's week (DB.games or
+ *      DB.live), scores from that game, sides in the copy's order; the pair named first wins.
+ * null when nothing gives two sides: the piece gets a poster.
+ * mode: "score" (both scores), "vs" (a preview with nothing scored yet), "trade" (⇄).
+ */
+function coverSubject(a, kind) {
+  const c = a.cover || {}, season = coverSeasonOf(a), wk = coverWeek(a);
+  const side = (name, pts, p) => ({ name: plainText(name), pts: plainText(pts), person: p || coverMgr(season, name) });
+  const pill = kind === "recap" || kind === "preview" ? `${wk ? `week ${wk} ` : ""}${kind}` : kind;
+  if (c.trade && plainText(c.trade.a) && plainText(c.trade.b))
+    return { mode: "trade", pill: "trade", sides: [side(c.trade.a, ""), side(c.trade.b, "")] };
+  const num = s => /^-?\d+(?:\.\d+)?$/.test(plainText(s));
+  if (c.matchup && plainText(c.matchup.a) && plainText(c.matchup.b)) {
+    const scored = num(c.matchup.aPts) && num(c.matchup.bPts);
+    return { mode: scored ? "score" : "vs", pill,
+      sides: [side(c.matchup.a, scored ? c.matchup.aPts : ""), side(c.matchup.b, scored ? c.matchup.bPts : "")] };
+  }
+  if (kind !== "recap" && kind !== "preview") return null;
+  for (const b of (a.blocks || []).filter(b => b && b.type === "p")) {
+    const m = String(b.text || "").match(/<b>\s*([^<,]+?)\s+(\d+(?:\.\d+)?),\s*([^<,]+?)\s+(\d+(?:\.\d+)?)\.?\s*<\/b>/);
+    if (m) return { mode: "score", pill, sides: [side(m[1], m[2]), side(m[3], m[4])] };
+  }
+  const db = coverDB();
+  if (!db || !wk) return null;
+  const games = [...db.games, ...(db.live || [])].filter(g => String(g.season) === season && g.week === wk);
+  if (!games.length) return null;
+  const para = coverPara(a), seen = new Set(), who = [];
+  for (const n of coverNamed(a, [a.headline, a.dek, a.kicker, para && para.text]))
+    if (!seen.has(n.p.uid)) { seen.add(n.p.uid); who.push(n.p); }
+  for (let i = 0; i < who.length; i++) for (let j = i + 1; j < who.length; j++) {
+    const g = games.find(g => [g.a.uid, g.b.uid].map(String).sort().join() === [who[i].uid, who[j].uid].sort().join());
+    if (!g) continue;
+    const pts = p => { const s = String(g.a.uid) === p.uid ? g.a : g.b; return Number(s.pts) || 0; };
+    const scored = pts(who[i]) > 0 || pts(who[j]) > 0;
+    return { mode: scored ? "score" : "vs", pill,
+      sides: [who[i], who[j]].map(p => side(p.name, scored ? pts(p).toFixed(2) : "", coverPerson(p))) };
+  }
+  return null;
+}
+
+// The ground every cover stands on, and its gold.
+const COVER_GROUND = ["#0b0710", "#160d22"];
+const coverPct = (n, of) => Math.round(n / of * 1e5) / 1e3;
+/** A round portrait: a disc in the person's dark hue with their initials, and the ring. The picture goes over it in HTML. */
+function coverDisc(cx, cy, r, ringW, ring, person, ringOpacity = 1) {
+  const fs = r * .82;
+  const ini = person ? initials(person.name) : "";
+  return `<circle cx="${cr(cx)}" cy="${cr(cy)}" r="${cr(r)}" fill="${person ? person.hue[1] : COVER_GROUND[1]}"/>` +
+    (ini ? `<text x="${cr(cx)}" y="${cr(cy + fs * COVER_CAP / 2)}" text-anchor="middle" font-family="${COVER_CONDENSED}"` +
+      ` font-size="${cr(fs)}" letter-spacing="${cr(fs * .02)}" fill="${COVER_VARS.ink}" class="cv-ini">${esc(ini)}</text>` : "") +
+    `<circle cx="${cr(cx)}" cy="${cr(cy)}" r="${cr(r + ringW / 2)}" fill="none" stroke="${ring}" stroke-width="${cr(ringW)}"` +
+    `${ringOpacity < 1 ? ` stroke-opacity="${ringOpacity}"` : ""}/>`;
+}
+const coverPic = (person, players) => person ? person.avatar
+  : players && players.length ? `https://sleepercdn.com/content/nfl/players/${String(players[0])}.jpg` : null;
+
+/** Stat Poster (data-layout "poster") and its no-figure form (data-layout "headline"). */
+function coverPoster(a, v, kind) {
+  const G = COVER_GEOM[v], { W, H, pad } = G, T = COVER_TYPE, P = COVER_PALETTE[kind];
+  const c = a.cover || {}, WHITE = COVER_VARS.ink, INK2 = COVER_VARS["ink-2"], GOLD = COVER_VARS.gold;
+  const person = coverPeople(a), players = Array.isArray(c.players) ? c.players : [];
+  const src = coverPic(person, players), hue = person ? person.hue : [P.accent, P.to];
+  const pics = [], kf = Math.max(G.kick, G.min);
+
+  // The right-hand side: a name pill, under it the portrait (or, with no one to show, the kind's emblem).
+  const stripe = cr(Math.max(5, H * .036)), x0 = stripe + pad;
+  const pillH = kf * 1.45, pillTop = pad * .6, showPill = !!person;
+  const lo = showPill ? pillTop + pillH + pad * .35 : pad * .6, hi = H - pad * .5;
+  const D = Math.min(H * .7, W * G.por, hi - lo), R = D / 2;
+  const cx = W - pad - R, cy = (lo + hi) / 2, ringW = cr(D * .03);
+  const tw = cx - R - pad * 1.1 - x0;
+  let right = "";
+  const rings = [1.22, 1.5, 1.8].map((k, i) => `<circle cx="${cr(cx)}" cy="${cr(cy)}" r="${cr(R * k)}" fill="none"` +
+    ` stroke="${WHITE}" stroke-opacity="${[.1, .06, .035][i]}" stroke-width="${cr(Math.max(1, D * [.01, .02, .03][i]))}"/>`).join("");
+  if (person || src) {
+    const r = R - ringW;
+    right = rings + coverDisc(cx, cy, r, ringW, GOLD, person);
+    if (src) pics.push({ cx, cy, r, src, dim: false });
+    if (!person) right += `<path d="${COVER_EMBLEMS[kind]}" transform="translate(${cr(cx - r * .6)} ${cr(cy - r * .6)}) scale(${cr(r * 1.2) / 100})"` +
+      ` fill="none" stroke="${P.accent}" stroke-opacity=".5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  } else {
+    right = rings + `<path d="${COVER_EMBLEMS[kind]}" transform="translate(${cr(cx - R)} ${cr(cy - R)}) scale(${cr(D) / 100})"` +
+      ` fill="none" stroke="${P.accent}" stroke-opacity=".32" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }
+  if (showPill) {
+    const pmax = Math.min(D + pad * 1.5, W - pad * .5 - (x0 + tw + pad * .25)) - kf * 1.1;
+    const name = coverFit(person.name.toUpperCase(), kf, pmax, T.kick);
+    const nw = Math.min(coverWidth(name, kf, T.kick), pmax * COVER_SAFE) + kf * 1.1;
+    const px = Math.min(Math.max(cx - nw / 2, x0 + tw + pad * .25), W - pad * .5 - nw);
+    right += `<rect x="${cr(px)}" y="${cr(pillTop)}" width="${cr(nw)}" height="${cr(pillH)}" rx="${cr(kf * .2)}" fill="${COVER_GROUND[0]}" fill-opacity=".78"/>` +
+      coverText(px + kf * .55, pillTop + pillH / 2 + kf * COVER_CAP / 2, name, kf, WHITE, T.kick, pmax, ` class="cv-who"`);
   }
 
-  // Emblem: faint. Under the headshots when there are any; otherwise up on the right,
-  // in the clear band between the label row and the words, or, on a stat cover, beside
-  // the figure (clear of its measured width) and above the lines under it. Left out
-  // when neither has room, so it never sits under the text.
-  const emblemAt = (ex, ey, R) => `<path d="${COVER_EMBLEMS[kind]}" transform="translate(${cr(ex - R)} ${cr(ey - R)}) scale(${cr(R / 50 * 100) / 100})"` +
-    ` fill="none" stroke="${P.accent}" stroke-opacity=".24" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
-  let emblem = "";
-  if (nf) emblem = emblemAt(W - W * G.fp - facesW / 2, H / 2, H * .3);
-  else {
-    const lo = ruleY + pad * .5, hi = top - pad * .5, R = Math.min(H * .3, (hi - lo) / 2);
-    if (R >= H * .08) emblem = emblemAt(W - pad - R, (lo + hi) / 2, R);
-    else if (statBox) {
-      const sHi = statBox.bottom - pad * .5, sR = Math.min(H * .3, (sHi - lo) / 2, (W - pad - statBox.right - pad) / 2);
-      if (sR >= H * .08) emblem = emblemAt(W - pad - sR, (lo + sHi) / 2, sR);
+  // Kicker: DFFL · the caption, else the kicker without its season, else the kind.
+  const label = (plainText(c.caption) || plainText(a.kicker).replace(/^\d{4}\s*·\s*/, "") || kind).toUpperCase();
+  const kickY = pad * .8 + kf * COVER_CAP, dffl = "DFFL", dw = coverWidth(dffl + " · ", kf, T.kick);
+  const kick = coverText(x0, kickY, dffl, kf, GOLD, T.kick, tw, ` class="cv-mark"`) +
+    // (svg drops a leading space, so the dot starts its own text one space along)
+    (tw - dw > kf * 3 ? coverText(x0 + coverWidth(dffl + " ", kf, T.kick), kickY, "· " + coverFit(label, kf, tw - dw, T.kick), kf, INK2, T.kick, tw - dw + coverWidth("· ", kf, T.kick), ` class="cv-label"`) : "");
+
+  // The figure: the first stat block's, else the first number in the headline (not a year, not a week).
+  const st = coverStat(a);
+  let n = st && coverFigure(st.n);
+  if (!n || n.length > 10) {
+    const m = plainText(a.headline).match(/(?:^|[\s(])((?:[$-]?\d[\d,]*(?:\.\d+)?%?))(?=[\s,.;:!?)]|$)/g) || [];
+    n = (m.map(s => s.trim().replace(/^\(/, "")).find((s, i, all) => !/^(?:19|20)\d\d$/.test(s) &&
+      !new RegExp(`\\bweek\\s+${coverRe(s)}\\b`, "i").test(plainText(a.headline)))) || "";
+  }
+  // Its line: the stat's first clause, whole words, one line, or nothing.
+  let sub = "";
+  if (n && st) {
+    const clause = plainText(st.text).split(/\s*(?:[,;:(]|\s[—–-]\s|\.\s)\s*/)[0].toUpperCase();
+    const fit = clause ? coverFit(clause, kf, tw, T.kick) : "";
+    if (fit && coverFits(fit, kf, tw, T.kick) && !/^\S+…$/.test(fit)) sub = fit;
+  }
+
+  const head = plainText(a.headline), bottom = H - pad * .8;
+  let layout = "headline", body = "";
+  if (n) {
+    // The headline as big as it can be while the figure still leads it by 2.4 times; the
+    // label goes first if that is what it takes, then the poster gives way to the headline cover.
+    const w100 = coverWidth(n, 100, T.stat), fsW = 100 * tw * COVER_SAFE / w100;
+    // Last resort (cut = true): the smallest headline, cut on a whole word, under a figure that still leads.
+    const plan = (withSub, cut) => {
+      const statTop = kickY + kf * .5 + (withSub ? kf * (COVER_CAP + .5) : 0), sizes = coverSizes(G, G.head);
+      for (const fs of cut ? sizes.slice(-1) : sizes) for (let lines = cut ? G.lines : 1; lines <= G.lines; lines++) {
+        const r = coverWrap(head, fs, tw, lines, T.head);
+        if (r.cut && !cut) continue;
+        const lh = fs * 1.1, headTop = bottom - fs * .22 - (r.lines.length - 1) * lh - fs * COVER_CAP_G;
+        const base = headTop - fs * .5;
+        const nf = Math.floor(Math.min(fsW, (base - statTop) / (COVER_CAP + .02), base / COVER_ASC, H * G.stat));
+        if (nf >= Math.min(fsW, fs * (cut ? 1.8 : 2.4))) return { fs, lines: r.lines, nf, headTop, statTop, withSub };
+      }
+      return null;
+    };
+    const p = (sub && plan(true)) || plan(false) || plan(false, true);
+    if (p && p.nf >= p.fs * 1.8) {
+      layout = "poster";
+      const lh = p.fs * 1.1, y0 = bottom - p.fs * .22 - (p.lines.length - 1) * lh;
+      body = (p.withSub ? coverText(x0, kickY + kf * (.5 + COVER_CAP), sub, kf, WHITE, T.kick, tw, ` class="cv-sub"`) : "") +
+        coverText(x0, p.headTop - p.fs * .5, n, p.nf, GOLD, T.stat, tw, ` class="cv-stat"`) +
+        p.lines.map((l, i) => coverText(x0, y0 + i * lh, l, p.fs, WHITE, T.head, tw, ` class="cv-title"`)).join("");
     }
   }
+  if (layout === "headline") {
+    // The headline itself in Anton caps, as big as fits the room under the kicker.
+    const top = kickY + kf * .7, caps = head.toUpperCase();
+    // As many lines as the room holds at each size: big words first, then more of them.
+    const foot = fs => Math.min(bottom, H - fs * COVER_DESC - .5);
+    const Hd = coverSize(caps, coverSizes(G, G.big), tw, G.bigLines + 3, T.big,
+      r => r.fs * COVER_CAP + (r.lines.length - 1) * r.fs * 1.02 <= foot(r.fs) - top && r.lines.length <= Math.max(G.bigLines, Math.floor((foot(r.fs) - top) / (r.fs * 1.02))));
+    const lh = Hd.fs * 1.02, y0 = foot(Hd.fs) - (Hd.lines.length - 1) * lh;
+    body = Hd.lines.map((l, i) => coverText(x0, y0 + i * lh, l, Hd.fs, WHITE, T.big, tw, ` class="cv-title"`)).join("");
+  }
 
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMin meet" overflow="visible"` +
-    ` aria-hidden="true" focusable="false" data-kind="${kind}" data-layout="${layout}" data-variant="${v}"` +
-    ` font-family="${COVER_FONT}" style="background:${bg}">` +
-    `${field}${emblem}${label}${main}</svg>`;
+  // Ground: dark on the left, running into the featured manager's colour, and a glow behind the portrait.
+  const gr = D * .95;
+  const bg = `radial-gradient(${coverPct(gr, W)}% ${coverPct(gr, H)}% at ${coverPct(cx, W)}% ${coverPct(cy, H)}%,` +
+    `${hue[0]}cc 0%,${hue[0]}55 45%,${hue[0]}00 70%),linear-gradient(100deg,${COVER_GROUND[0]} 0%,${COVER_GROUND[1]} 55%,${hue[1]} 100%)`;
+  const svg = `<rect x="0" y="0" width="${stripe}" height="${H}" fill="${GOLD}"/>` + right + kick + body;
+  return { layout, bg, svg, pics };
+}
+
+/** Score Split (data-layout "split"): two sides, a gold slash, both portraits, names, scores. */
+function coverSplit(a, v, kind, S) {
+  const G = COVER_GEOM[v], { W, H, pad } = G, T = COVER_TYPE, small = v === "card";
+  const WHITE = COVER_VARS.ink, GOLD = COVER_VARS.gold, kf = Math.max(G.kick, G.min);
+  const people = S.sides.map(s => s.person);
+  // Two sides that hash to one colour: the second moves along the wheel.
+  const hues = people.map((p, i) => p ? p.hueIx : coverHue(S.sides[i].name));
+  if (hues[0] === hues[1]) hues[1] = (hues[1] + 5) % COVER_HUES.length;
+  const sideHue = hues.map(i => COVER_HUES[i]);
+  const mid = sideHue.map(h => mixHex(h[0], h[1], .55));
+  const vals = S.sides.map(s => parseFloat(s.pts));
+  const lose = S.mode === "score" && vals[0] !== vals[1] ? (vals[0] < vals[1] ? 0 : 1) : -1;
+  const dim = sideHue.map((h, i) => coverDim(mid[i], [h[0], mid[i]]));
+
+  // The slash: a gold band from top right of centre to bottom left of it, and a thin white line beside it.
+  const xt = W * .545, xb = W * .455, band = H * .043, xAt = y => xt + (xb - xt) * y / H;
+  const len = Math.hypot(H, xb - xt), distTo = (x, y) => Math.abs(H * (x - xt) - (xb - xt) * y) / len;
+  let svg = `<path d="M0 0H${cr(xt)}L${cr(xb)} ${H}H0Z" fill="${mid[0]}"/>` +
+    `<path d="M${cr(xt)} 0H${W}V${H}H${cr(xb)}Z" fill="${mid[1]}"/>`;
+
+  // Top: DFFL at the left, the gold pill in the middle.
+  const pillH = kf * 1.45, top = pad * .6, capY = top + pillH / 2 + kf * COVER_CAP / 2;
+  const brandW = coverWidth("DFFL", kf, T.kick);
+  let head = coverText(pad, capY, "DFFL", kf, WHITE, T.kick, brandW / COVER_SAFE + 1, ` class="cv-mark"`);
+  const pillMax = W - 2 * (pad + brandW + pad) - kf * 1.2;
+  let pill = S.pill.toUpperCase();
+  if (!coverFits(pill, kf, pillMax, T.kick)) pill = kind.toUpperCase();
+  if (coverFits(pill, kf, pillMax, T.kick)) {
+    const pw = coverWidth(pill, kf, T.kick) + kf * 1.2;
+    head = `<rect x="${cr(W / 2 - pw / 2)}" y="${cr(top)}" width="${cr(pw)}" height="${cr(pillH)}" rx="${cr(kf * .2)}" fill="${GOLD}"/>` +
+      coverText(W / 2 - pw / 2 + kf * .6 + kf * .06, capY, pill, kf, "#1a1000", T.kick, pw, ` class="cv-pill"`) + head;
+  }
+
+  // The sides. On a card each is a column (portrait, name, score); on a hero the score
+  // stands between the portrait and the slash, unless that would leave it too small.
+  const bodyTop = top + pillH + pad * .5, bodyBot = H - pad * .6;
+  const names = S.sides.map(s => s.name.toUpperCase());
+  const nameFs = Math.max(G.min, cr(kf * 1.2));
+  const pics = [];
+  let parts = "", centre = "";
+  const scoreStyle = T.stat, show = S.mode === "score";
+  const scoreFits = (s, w) => Math.floor(100 * w * COVER_SAFE / coverWidth(s, 100, scoreStyle));
+  const drawSide = (i, pcx, pcy, r, nameY, nameW, sx, sy, sfs, anchor) => {
+    const ringW = cr(Math.max(2, r * .09)), rr = r - ringW, p = people[i];
+    const glowMax = distTo(pcx, pcy) - band;
+    let g = "";
+    for (const [k, o] of [[1.75, .22], [1.4, .28], [1.12, .34]]) {
+      const gr = Math.min(r * k, glowMax);
+      if (gr > r) g += `<circle cx="${cr(pcx)}" cy="${cr(pcy)}" r="${cr(gr)}" fill="${sideHue[i][0]}" fill-opacity="${o}"/>`;
+    }
+    const src = coverPic(p, []);
+    if (src) pics.push({ cx: pcx, cy: pcy, r: rr, src, dim: lose === i });
+    return g + coverDisc(pcx, pcy, rr, ringW, WHITE, p || { name: S.sides[i].name, hue: sideHue[i] }, lose === i ? .55 : 1) +
+      coverText(pcx, nameY, coverFit(names[i], nameFs, nameW, T.name), nameFs, WHITE, T.name, nameW, ` class="cv-name" text-anchor="middle"`) +
+      (show && sfs ? coverText(sx, sy, S.sides[i].pts, sfs, lose === i ? dim[i] : WHITE, scoreStyle, Infinity,
+        ` class="cv-score" text-anchor="${anchor}"`) : "");
+  };
+  const longest = Math.max(...names.map(s => coverWidth(s, nameFs, T.name))) / COVER_SAFE;
+  let inline = !small;
+  if (inline) {
+    // Portrait column on the outside, score inside it, toward the slash.
+    // With no scores to set (VS, ⇄) the portraits take the room the scores would have had.
+    const D = Math.min(H * (show ? .42 : .52), (bodyBot - bodyTop) - nameFs * 1.5), r = D / 2;
+    const colW = Math.min(Math.max(D, longest), W * .24), pcy = bodyTop + r + pad * .1, nameY = pcy + r + nameFs * (COVER_CAP + .35);
+    const lc = pad + colW / 2, rc = W - pad - colW / 2, gap = pad * .8;
+    const roomL = xAt(pcy) - band - gap - (pad + colW + gap), roomR = (W - pad - colW - gap) - (xAt(pcy) + band + gap);
+    const sfs = show ? Math.min(scoreFits(S.sides[0].pts, roomL), scoreFits(S.sides[1].pts, roomR), H * .3) : H * .3;
+    if (!show || sfs >= nameFs * 1.6) {
+      const sy = pcy + sfs * COVER_CAP / 2;
+      parts = drawSide(0, lc, pcy, r, nameY, colW, pad + colW + gap + roomL, sy, sfs, "end") +
+        drawSide(1, rc, pcy, r, nameY, colW, W - pad - colW - gap - roomR, sy, sfs, "start");
+    } else inline = false;
+  }
+  if (!inline) {
+    // Columns: each side centred in its half, portrait over name over score.
+    const lc = W * .245, rc = W * .755, colW = W * .4;
+    const sfs = show ? Math.min(scoreFits(S.sides[0].pts, colW), scoreFits(S.sides[1].pts, colW), H * .2) : 0;
+    // Down to the score's (or the name's) line box, which must end inside the frame.
+    const below = nameFs * (COVER_CAP + .35) + (show ? sfs * (COVER_CAP + .25 + COVER_DESC) : nameFs * COVER_DESC);
+    const D = Math.max(H * .2, Math.min(colW * .8, H - 1 - bodyTop - below)), r = D / 2;
+    const pcy = bodyTop + r, nameY = pcy + r + nameFs * (COVER_CAP + .35), sy = nameY + sfs * (COVER_CAP + .25);
+    parts = drawSide(0, lc, pcy, r, nameY, colW, lc, sy, sfs, "middle") + drawSide(1, rc, pcy, r, nameY, colW, rc, sy, sfs, "middle");
+  }
+  // The centre mark: VS for a preview with nothing scored, ⇄ for a trade.
+  if (!show) {
+    const cy = (bodyTop + bodyBot) / 2 - pad * .2, cx = xAt(cy), R = Math.min(H * .13, W * .06);
+    centre = `<circle cx="${cr(cx)}" cy="${cr(cy)}" r="${cr(R)}" fill="${COVER_GROUND[0]}" stroke="${GOLD}" stroke-width="${cr(R * .1)}"/>`;
+    if (S.mode === "trade") {
+      const aw = R * .5, ah = R * .2, k = ah * 1.3;
+      centre += `<path d="M${cr(cx - aw)} ${cr(cy - ah)}H${cr(cx + aw)}m${cr(-k)} ${cr(-k)}l${cr(k)} ${cr(k)}l${cr(-k)} ${cr(k)}` +
+        `M${cr(cx + aw)} ${cr(cy + ah)}H${cr(cx - aw)}m${cr(k)} ${cr(-k)}l${cr(-k)} ${cr(k)}l${cr(k)} ${cr(k)}"` +
+        ` fill="none" stroke="${GOLD}" stroke-width="${cr(R * .12)}" stroke-linecap="round" stroke-linejoin="round" class="cv-swap"/>`;
+    } else {
+      const fs = Math.max(G.min, R * .8);
+      centre += coverText(cx, cy + fs * COVER_CAP / 2, "VS", fs, GOLD, T.stat, R * 2, ` class="cv-vs" text-anchor="middle"`);
+    }
+  }
+  svg += parts +
+    `<path d="M${cr(xt - band / 2)} 0H${cr(xt + band / 2)}L${cr(xb + band / 2)} ${H}H${cr(xb - band / 2)}Z" fill="${GOLD}"/>` +
+    `<path d="M${cr(xt + band * 1.1)} 0h${cr(band * .33)}L${cr(xb + band * 1.43)} ${H}h${cr(-band * .33)}Z" fill="${WHITE}" fill-opacity=".7"/>` +
+    centre + head;
+  return { layout: "split", bg: mid[0], svg, pics };
+}
+
+const coverKey = (a, v) => (a.slug || `${a.headline}|${a.date}`) + "|" + v;
+/** The cover art as an inline SVG string: a pure function of the article (and the league data), cached per article and size. */
+function coverSVG(a, big) {
+  const v = coverVariant(big), key = coverKey(a, v);
+  if (COVER_CACHE.has(key)) return COVER_CACHE.get(key);
+  if (!coverFontsIn) coverEarly = true;
+  const G = COVER_GEOM[v], kind = coverKind(a), S = coverSubject(a, kind);
+  const D = S ? coverSplit(a, v, kind, S) : coverPoster(a, v, kind);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${G.W} ${G.H}" preserveAspectRatio="xMidYMin meet"` +
+    ` aria-hidden="true" focusable="false" data-kind="${kind}" data-layout="${D.layout}" data-variant="${v}"` +
+    ` style="background:${D.bg}">${D.svg}</svg>`;
   COVER_CACHE.set(key, svg);
+  COVER_PICS.set(key, D.pics);
   return svg;
 }
 coverSVG.cache = COVER_CACHE;
 
 function coverHTML(a, big) {
-  const v = coverVariant(big), kind = coverKind(a), G = COVER_GEOM[v];
-  const ids = coverFaces(a, v).slice(0, G.faces);
-  const faces = ids.map(id =>
-    `<img src="https://sleepercdn.com/content/nfl/players/${esc(String(id))}.jpg" alt=""
-      loading="lazy" onerror="this.remove()">`).join("");
-  return `<div class="cover k-${kind}${v !== "card" ? " big" : ""}${v === "wide" ? " wide" : ""}" style="background:${COVER_SCRIM},${COVER_PALETTE[kind].to}">${coverSVG(a, v)}${
-    faces ? `<div class="faces${ids.length > G.perRow ? " two" : ""}">${faces}</div>` : ""}</div>`;
+  const v = coverVariant(big), kind = coverKind(a), G = COVER_GEOM[v], key = coverKey(a, v);
+  const svg = coverSVG(a, v), pics = COVER_PICS.get(key) || [];
+  COVER_ARTS.set(key, [a, v]);
+  // Each picture over its disc, placed in the same numbers as the svg (shares of W and H).
+  const imgs = pics.map(p => `<img src="${esc(p.src)}" alt="" loading="lazy" decoding="async"${p.dim ? ` class="dim"` : ""}` +
+    ` style="left:${coverPct(p.cx - p.r, G.W)}%;top:${coverPct(p.cy - p.r, G.H)}%;width:${coverPct(2 * p.r, G.W)}%;height:${coverPct(2 * p.r, G.H)}%"` +
+    ` onerror="this.remove()">`).join("");
+  return `<div class="cover k-${kind}${v !== "card" ? " big" : ""}${v === "wide" ? " wide" : ""}" data-cv="${esc(key)}"` +
+    ` style="background:linear-gradient(100deg,${COVER_GROUND[0]},${COVER_PALETTE[kind].to})">${svg}${
+    imgs ? `<div class="ph" style="aspect-ratio:${G.W}/${G.H}">${imgs}</div>` : ""}</div>`;
+}
+/** Draw every cover on the page again (the fonts came in after it was first measured). */
+function coverRedraw() {
+  coverEarly = false;
+  COVER_CACHE.clear(); COVER_PICS.clear(); COVER_WIDTHS.clear();
+  if (typeof document === "undefined") return;
+  for (const old of document.querySelectorAll(".cover[data-cv]")) {
+    const [a, v] = COVER_ARTS.get(old.dataset.cv) || [];
+    if (!a) continue;
+    const box = document.createElement("div");
+    box.innerHTML = coverHTML(a, v);
+    const neu = box.firstElementChild;
+    if (old._art) neu._art = old._art;
+    old.replaceWith(neu);
+  }
 }
 // Crossing the desktop breakpoint redraws an open article's hero at the other shape.
 if (typeof matchMedia === "function") matchMedia(COVER_WIDE_MQ).addEventListener("change", () => {
@@ -15957,6 +16144,7 @@ async function boot() {
 
     for (const lg of chain) await loadSeason(lg);
     DB.seasons.sort((a, b) => Number(b.season) - Number(a.season));
+    await coverFontsReady;   // covers measure their type: let the fonts in first (1.5 s at most)
 
     const AT = allTime(), RB = recordBook(), H2H = h2hMap(), DIST = scoringDist();
     const ODDS = await oddsModel(), SIM = simulateSeason(ODDS);
@@ -16061,7 +16249,7 @@ async function boot() {
       weekMovers, panelRecaps, allPowerRankings, keepersOf, keepersFor, loadStatedKeepers,
       preDraftOwners, playerModal, openPlayer, posClass,
       articleCard, articleBlock, articleTeaser, openArticle, articleBySlug, teaserBox, copyTeaser, coverHTML, bracketHTML,
-      coverSVG, coverKind, COVER_PALETTE,
+      coverSVG, coverKind, COVER_PALETTE, coverPeople, coverMgr, coverSubject, coverSeasonOf, COVER_GEOM,
       POWER_W, FORM_WEEKS, JARGON,
       positionRooms: roomsOnce().rows, positionRoomsOf, roomsOnce, roomsSection, ROOMS,
       raceData, raceAsOf, seedField, tieOrder, h2hFrom, pairSchedule, standingsData, ensureStandings,
