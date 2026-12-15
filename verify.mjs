@@ -78,7 +78,7 @@ check("twelve managers known", meta.managers >= 12, `${meta.managers}`);
 check("__DFFL internals exposed", await page.evaluate(() => !!window.__DFFL));
 
 group("Tabs");
-const EXPECT = ["home", "scores", "managers", "records", "stats", "matchups", "power", "odds", "injuries", "standings", "tiebreakers", "picture", "toilet", "playoff-path", "toilet-path", "draft", "trades", "rankings", "recaps", "ask"];
+const EXPECT = ["home", "scores", "managers", "records", "stats", "matchups", "power", "odds", "injuries", "standings", "tiebreakers", "picture", "toilet", "playoff-path", "toilet-path", "playoffs", "bowl", "draft", "trades", "rankings", "recaps", "ask"];
 check("every tab present and in order", JSON.stringify(meta.tabs) === JSON.stringify(EXPECT), meta.tabs.join(","));
 const toiletNav = await page.evaluate(() => {
   const p=document.querySelector('#tabs button[data-tab="picture"]'),t=document.querySelector('#tabs button[data-tab="toilet"]');
@@ -4357,6 +4357,104 @@ group("Path to Playoffs: points and how realistic");
     check("Matchups records (.mpc .mpt .rc) keep their plain style — no realism-chip border, radius or pill layout", mpr.n > 0 && mpr.bad === 0, JSON.stringify(mpr));
     await mp.close();
   }
+}
+
+group("Playoffs and Toilet Bowl Odds tabs");
+{
+  // Sleeper's own brackets, fetched here in node, are the reference.
+  const leagueId = await page.evaluate(() => window.__DFFL.DB.seasons[0].leagueId);
+  const getB = side => fetch(`https://api.sleeper.app/v1/league/${leagueId}/${side}`).then(r => r.ok ? r.json() : []).catch(() => []);
+  const [WB, LB] = await Promise.all([getB("winners_bracket"), getB("losers_bracket")]);
+  const main = g => !g.p || g.p === 1;
+  const r1Of = B => (B || []).filter(g => g.r === 1 && g.t1 != null && g.t2 != null).sort((a, b) => a.m - b.m).map(g => [g.t1, g.t2]);
+  const byesOf = B => {
+    const r1 = new Set((B || []).filter(g => g.r === 1).flatMap(g => [g.t1, g.t2]).filter(x => x != null));
+    const out = [];
+    for (const g of (B || []).filter(g => g.r === 2 && main(g)).sort((a, b) => a.m - b.m))
+      for (const t of [g.t1, g.t2]) if (t != null && !r1.has(t) && !out.includes(t)) out.push(t);
+    return out;
+  };
+  const drawnW = r1Of(WB).length > 0, drawnL = r1Of(LB).length > 0;
+  const pairKey = ps => JSON.stringify(ps.map(p => [...p].sort((a, b) => a - b)).sort((a, b) => a[0] - b[0]));
+  const setKey = xs => JSON.stringify([...xs].sort((a, b) => a - b));
+
+  const pctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const pp = await pctx.newPage();
+  const pErr = [];
+  pp.on("pageerror", e => pErr.push(String(e)));
+  await pp.goto(BASE, { waitUntil: "domcontentloaded" });
+  await pp.waitForFunction(() => document.body.dataset.ready === "1", null, { timeout: 90000 });
+  const tabState = {};
+  for (const id of ["playoffs", "bowl"]) {
+    await pp.click(`#tabs button[data-tab="${id}"]`);
+    await pp.waitForFunction(() => document.body.dataset.playoffsReady === "1", null, { timeout: 60000 }).catch(() => {});
+    tabState[id] = await pp.evaluate(t => {
+      const p = document.querySelector(`[data-panel="${t}"]`);
+      const cards = [...p.querySelectorAll(".pt-game")].map(c => [...c.querySelectorAll(".pt-gt[data-rid]")].map(r => Number(r.dataset.rid)));
+      return { visible: !!p && !p.hidden, built: !!p.querySelector(".pt-rows, .empty"), cards,
+        details: p.querySelectorAll("details").length, open: [...p.querySelectorAll("details")].filter(d => d.open).length };
+    }, id);
+    check(`${id}: tab opens and renders`, tabState[id].visible && tabState[id].built, JSON.stringify(tabState[id]));
+    check(`${id}: every <details> starts closed`, tabState[id].open === 0, `${tabState[id].open} of ${tabState[id].details} open`);
+  }
+  check("Playoffs and Toilet Bowl Odds raised no page errors", pErr.length === 0, pErr.slice(0, 2).join(" | "));
+
+  const PO = await pp.evaluate(() => window.__PLAYOFFS || null);
+  check("window.__PLAYOFFS is exposed", !!PO);
+  const sum = o => Object.values(o || {}).reduce((a, b) => a + b, 0);
+  if (drawnW) check("title odds sum to 100% (±1)", PO && Math.abs(sum(PO.title) - 1) <= 0.01, `${(sum(PO && PO.title) * 100).toFixed(2)}%`);
+  else check("title odds: winners bracket not drawn yet (passes trivially)", true);
+  if (drawnL) check("last-place odds sum to 100% (±1)", PO && Math.abs(sum(PO.last) - 1) <= 0.01, `${(sum(PO && PO.last) * 100).toFixed(2)}%`);
+  else check("last-place odds: losers bracket not drawn yet (passes trivially)", true);
+
+  // Round-1 pairs and byes against Sleeper, in __PLAYOFFS and in the rendered cards.
+  const cardsMatch = (cards, pairs, isRound1) => !isRound1 || pairKey(cards.filter(c => c.length === 2)) === pairKey(pairs);
+  const wbR1 = r1Of(WB), lbR1 = r1Of(LB);
+  // The cards show this week's round; they are round 1 only while round 1 is unplayed.
+  const r1Live = B => (B || []).some(g => g.r === 1 && main(g) && g.w == null);
+  if (drawnW) {
+    check("Playoffs: round-1 pairs match Sleeper's winners_bracket", PO && pairKey(PO.r1) === pairKey(wbR1), `${JSON.stringify(PO && PO.r1)} vs ${JSON.stringify(wbR1)}`);
+    check("Playoffs: bye teams match Sleeper's winners_bracket", PO && setKey(PO.byes) === setKey(byesOf(WB)), `${JSON.stringify(PO && PO.byes)} vs ${JSON.stringify(byesOf(WB))}`);
+    check("Playoffs: game cards' data-rid match Sleeper's round 1", cardsMatch(tabState.playoffs.cards, wbR1, r1Live(WB)), JSON.stringify(tabState.playoffs.cards));
+  } else check("Playoffs bracket checks: not drawn yet (passes trivially)", true);
+  if (drawnL) {
+    check("Toilet Bowl Odds: round-1 pairs match Sleeper's losers_bracket", PO && pairKey(PO.bowlR1) === pairKey(lbR1), `${JSON.stringify(PO && PO.bowlR1)} vs ${JSON.stringify(lbR1)}`);
+    check("Toilet Bowl Odds: bye teams match Sleeper's losers_bracket", PO && setKey(PO.bowlByes) === setKey(byesOf(LB)), `${JSON.stringify(PO && PO.bowlByes)} vs ${JSON.stringify(byesOf(LB))}`);
+    check("Toilet Bowl Odds: game cards' data-rid match Sleeper's round 1", cardsMatch(tabState.bowl.cards, lbR1, r1Live(LB)), JSON.stringify(tabState.bowl.cards));
+  } else check("Toilet Bowl Odds bracket checks: not drawn yet (passes trivially)", true);
+
+  check('no "Bench regret" text anywhere on the page', await pp.evaluate(() => !/bench regret/i.test(document.body.textContent)));
+
+  // Opening the first game card's details shows what-if rows.
+  for (const id of ["playoffs", "bowl"]) {
+    await pp.click(`#tabs button[data-tab="${id}"]`);
+    const wi = await pp.evaluate(t => {
+      const d = document.querySelector(`[data-panel="${t}"] .pt-game details`);
+      if (!d) return null;
+      d.querySelector("summary").click();
+      return { open: d.open, rows: d.querySelectorAll(".pt-wi .pt-wl").length };
+    }, id);
+    const drawn = id === "playoffs" ? drawnW : drawnL;
+    if (wi) check(`${id}: opening the first game card shows what-if rows`, wi.open && wi.rows > 0, JSON.stringify(wi));
+    else check(`${id}: no undecided game card to open (${drawn ? "every game this round is final" : "bracket not drawn"})`, true);
+  }
+
+  for (const w of [390, 1280]) {
+    await pp.setViewportSize({ width: w, height: 900 });
+    for (const id of ["playoffs", "bowl"]) {
+      await pp.click(`#tabs button[data-tab="${id}"]`);
+      await pp.waitForTimeout(150);
+      const lay = await pp.evaluate(t => {
+        const p = document.querySelector(`[data-panel="${t}"]`), vw = document.documentElement.clientWidth;
+        const over = [...p.querySelectorAll("*")].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.right > vw + 1 || r.left < -1); }).map(e => e.className || e.tagName);
+        const small = [...p.querySelectorAll("*")].filter(e => e.getClientRects().length && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 11).map(e => e.className || e.tagName);
+        return { doc: document.documentElement.scrollWidth <= vw, over: over.slice(0, 4), small: small.slice(0, 4) };
+      }, id);
+      check(`${w}px: no horizontal overflow on ${id}`, lay.doc && lay.over.length === 0, JSON.stringify(lay.over));
+      check(`${w}px: no ${id} text under 11px`, lay.small.length === 0, JSON.stringify(lay.small));
+    }
+  }
+  await pctx.close();
 }
 
 group("Toilet Bowl Picture: section and chip proofs");
