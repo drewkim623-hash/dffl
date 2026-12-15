@@ -4523,7 +4523,60 @@ group("Playoffs and Toilet Bowl Odds tabs");
   await pctx.close();
 }
 
-<<<<<<< HEAD
+group("Row cards (.rowc): stat chips stay in one row inside the card at desktop and phone widths");
+{
+  const rctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const rp = await rctx.newPage();
+  const openTab = async (id) => {
+    await rp.goto(BASE + "#" + id, { waitUntil: "domcontentloaded" });
+    await rp.evaluate(t => document.querySelector(`#tabs button[data-tab="${t}"]`)?.click(), id);
+    if (id === "matchups") {
+      // "Look back at a season" (Matchups tab) defaults to the newest season, which may have no games yet; pick the first one with standings.
+      const sel = rp.locator('[data-panel="matchups"] select[aria-label="Season to look back at"]');
+      await sel.waitFor({ timeout: 15000 });
+      for (const v of await sel.locator("option").evaluateAll(os => os.map(o => o.value))) {
+        await sel.selectOption(v);
+        if (await rp.locator('[data-panel="matchups"] .rowc').count()) break;
+      }
+    }
+    await rp.waitForSelector(`[data-panel="${id}"] .rowc`, { timeout: 15000 });
+  };
+  const measure = (id) => rp.evaluate(pid => {
+    const cards = [...document.querySelectorAll(`[data-panel="${pid}"] .rowc`)].filter(c => c.getClientRects().length);
+    const bad = { outside: [], rows: [], order: [], tall: [] };
+    cards.forEach((c, i) => {
+      const r = c.getBoundingClientRect();
+      const chips = [...c.querySelectorAll(".stats .chip")].map(x => x.getBoundingClientRect());
+      if (chips.some(k => k.left < r.left - 1 || k.right > r.right + 1 || k.top < r.top - 1 || k.bottom > r.bottom + 1)) bad.outside.push(i);
+      if (chips.length && Math.max(...chips.map(k => k.top)) - Math.min(...chips.map(k => k.top)) > 1) bad.rows.push(i);
+      const st = c.querySelector(".stats")?.getBoundingClientRect(), idr = c.querySelector(".id")?.getBoundingClientRect();
+      if (st && idr && st.left < idr.right - 1) bad.order.push(i);
+      if (r.height > 90) bad.tall.push([i, Math.round(r.height)]);
+    });
+    return { n: cards.length, bad, overflow: document.documentElement.scrollWidth > window.innerWidth };
+  }, id);
+
+  await openTab("managers");
+  const d = await measure("managers");
+  check("1280px: at least 12 manager cards", d.n >= 12, `n=${d.n}`);
+  check("1280px: every manager card's chips are inside the card", d.bad.outside.length === 0, JSON.stringify(d.bad.outside));
+  check("1280px: every manager card's chips sit in a single row", d.bad.rows.length === 0, JSON.stringify(d.bad.rows));
+  check("1280px: manager stats block starts right of the name block", d.bad.order.length === 0, JSON.stringify(d.bad.order));
+  check("1280px: manager cards are one row tall (<=90px)", d.bad.tall.length === 0, JSON.stringify(d.bad.tall));
+
+  await openTab("matchups");
+  const rr = await measure("matchups");
+  check("1280px: 'Look back at a season' cards' chips are inside the card, in one row", rr.n > 0 && rr.bad.outside.length === 0 && rr.bad.rows.length === 0, `n=${rr.n} ${JSON.stringify(rr.bad)}`);
+
+  await rp.setViewportSize({ width: 390, height: 844 });
+  await openTab("managers");
+  const m = await measure("managers");
+  check("390px: every manager card's chips are inside the card", m.n >= 12 && m.bad.outside.length === 0, `n=${m.n} ${JSON.stringify(m.bad.outside)}`);
+  check("390px: every manager card's chips sit in a single row", m.bad.rows.length === 0, JSON.stringify(m.bad.rows));
+  check("390px: no horizontal page overflow on Managers", !m.overflow);
+  await rctx.close();
+}
+
 group("Article covers: every article, every season");
 {
   const t0 = Date.now();
@@ -4776,60 +4829,6 @@ group("Article covers: every article, every season");
     `loaded ${A1280.antonLoaded}/${A390.antonLoaded}, HTTP ${anton.status()}`);
   await cp.close();
   check("the cover group ran in under 60s", Date.now() - t0 < 60000, `${((Date.now() - t0) / 1000).toFixed(1)}s`);
-=======
-group("Row cards (.rowc): stat chips stay in one row inside the card at desktop and phone widths");
-{
-  const rctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
-  const rp = await rctx.newPage();
-  const openTab = async (id) => {
-    await rp.goto(BASE + "#" + id, { waitUntil: "domcontentloaded" });
-    await rp.evaluate(t => document.querySelector(`#tabs button[data-tab="${t}"]`)?.click(), id);
-    if (id === "matchups") {
-      // "Look back at a season" (Matchups tab) defaults to the newest season, which may have no games yet; pick the first one with standings.
-      const sel = rp.locator('[data-panel="matchups"] select[aria-label="Season to look back at"]');
-      await sel.waitFor({ timeout: 15000 });
-      for (const v of await sel.locator("option").evaluateAll(os => os.map(o => o.value))) {
-        await sel.selectOption(v);
-        if (await rp.locator('[data-panel="matchups"] .rowc').count()) break;
-      }
-    }
-    await rp.waitForSelector(`[data-panel="${id}"] .rowc`, { timeout: 15000 });
-  };
-  const measure = (id) => rp.evaluate(pid => {
-    const cards = [...document.querySelectorAll(`[data-panel="${pid}"] .rowc`)].filter(c => c.getClientRects().length);
-    const bad = { outside: [], rows: [], order: [], tall: [] };
-    cards.forEach((c, i) => {
-      const r = c.getBoundingClientRect();
-      const chips = [...c.querySelectorAll(".stats .chip")].map(x => x.getBoundingClientRect());
-      if (chips.some(k => k.left < r.left - 1 || k.right > r.right + 1 || k.top < r.top - 1 || k.bottom > r.bottom + 1)) bad.outside.push(i);
-      if (chips.length && Math.max(...chips.map(k => k.top)) - Math.min(...chips.map(k => k.top)) > 1) bad.rows.push(i);
-      const st = c.querySelector(".stats")?.getBoundingClientRect(), idr = c.querySelector(".id")?.getBoundingClientRect();
-      if (st && idr && st.left < idr.right - 1) bad.order.push(i);
-      if (r.height > 90) bad.tall.push([i, Math.round(r.height)]);
-    });
-    return { n: cards.length, bad, overflow: document.documentElement.scrollWidth > window.innerWidth };
-  }, id);
-
-  await openTab("managers");
-  const d = await measure("managers");
-  check("1280px: at least 12 manager cards", d.n >= 12, `n=${d.n}`);
-  check("1280px: every manager card's chips are inside the card", d.bad.outside.length === 0, JSON.stringify(d.bad.outside));
-  check("1280px: every manager card's chips sit in a single row", d.bad.rows.length === 0, JSON.stringify(d.bad.rows));
-  check("1280px: manager stats block starts right of the name block", d.bad.order.length === 0, JSON.stringify(d.bad.order));
-  check("1280px: manager cards are one row tall (<=90px)", d.bad.tall.length === 0, JSON.stringify(d.bad.tall));
-
-  await openTab("matchups");
-  const rr = await measure("matchups");
-  check("1280px: 'Look back at a season' cards' chips are inside the card, in one row", rr.n > 0 && rr.bad.outside.length === 0 && rr.bad.rows.length === 0, `n=${rr.n} ${JSON.stringify(rr.bad)}`);
-
-  await rp.setViewportSize({ width: 390, height: 844 });
-  await openTab("managers");
-  const m = await measure("managers");
-  check("390px: every manager card's chips are inside the card", m.n >= 12 && m.bad.outside.length === 0, `n=${m.n} ${JSON.stringify(m.bad.outside)}`);
-  check("390px: every manager card's chips sit in a single row", m.bad.rows.length === 0, JSON.stringify(m.bad.rows));
-  check("390px: no horizontal page overflow on Managers", !m.overflow);
-  await rctx.close();
->>>>>>> origin/main
 }
 
 group("Toilet Bowl Picture: section and chip proofs");
