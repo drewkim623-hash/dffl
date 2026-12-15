@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-12-15T11:04:02.466Z",
- "at": 1797332642466,
+ "generated": "2026-12-15T14:19:13.874Z",
+ "at": 1797344353874,
  "season": "2026",
  "week": null,
  "liveWeek": null,
@@ -169,15 +169,15 @@
  "hurt": [
   {
    "manager": "sizzlemc2",
-   "cost": 0.19999999999999996,
+   "cost": 0.09682848380581943,
    "players": [
     {
-     "name": "Denzel Boston",
-     "status": "Out"
+     "name": "CeeDee Lamb",
+     "status": "Questionable"
     },
     {
-     "name": "Tucker Kraft",
-     "status": "Out"
+     "name": "Javonte Williams",
+     "status": "Questionable"
     }
    ]
   },
@@ -220,6 +220,14 @@
  "nfl": null,
  "articles": [
   {
+   "slug": "jadencha-ended-the-streak-still-trails-by-a-game",
+   "kicker": "2026 · week 14",
+   "headline": "jadencha Ended the League's Longest Win Streak, and Still Trails by a Game",
+   "dek": "jadencha's 211.74-122.58 win over Domo112 ended the league's longest active win streak at nine games and pushed its season total to a league-leading 2267.48 points — 348.6 more than anyone else in the league. jadencha closed the regular season 10-4, a game behind Domo112 and willie12w, who both finished 11-3.",
+   "byline": "DFFL desk",
+   "date": "2026-12-15"
+  },
+  {
    "slug": "willie12w-has-the-leagues-biggest-title-climb",
    "kicker": "2026 · week 14",
    "headline": "willie12w's Title Price Has Moved Further Than Anyone's in the League",
@@ -234,14 +242,6 @@
    "dek": "sizzlemc2's playoff odds have risen 59.53 points since the draft, from 33.405% to 92.935% — the largest swing of any team in the league. bradyrife's climb, 47.025% to a full lock at 100%, is only the largest among teams that have actually clinched. jskule23, which opened the draft just 2.7 points behind sizzlemc2 at 30.705%, has fallen to 7.065%.",
    "byline": "DFFL desk",
    "date": "2026-12-11"
-  },
-  {
-   "slug": "five-teams-fell-to-zero-in-the-same-week",
-   "kicker": "2026 · week 13",
-   "headline": "Five Teams Fell to Zero in the Same Week",
-   "dek": "moseslin, drewkim, saucebossandrew, chassinator and victorthompson all fell to 0% to make the playoffs after week 13, every one of them above 24.74% a week ago. jskule23 is the only team left outside the top six with any chance at all, down to 2.705% from 30.815% — even though it won. One week of the regular season remains.",
-   "byline": "DFFL desk",
-   "date": "2026-12-08"
   }
  ]
 }
