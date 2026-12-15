@@ -1327,7 +1327,8 @@ const artl = await page.evaluate(async () => {
   const out = {
     teasers: teasers.length,
     covers: panel.querySelectorAll(".teaser .cover").length,
-    faces: panel.querySelectorAll(".teaser .cover img").length,
+    // Portraits are allowed now (manager pictures), NFL-style headshot art from anywhere else is not.
+    faces: [...panel.querySelectorAll(".teaser .cover img")].map(i => i.getAttribute("src") || ""),
     headlines: teasers.map(t => t.querySelector("h3").textContent),
     // the index is a list of links, not the articles themselves
     noBodyOnIndex: panel.querySelectorAll(".apara").length === 0,
@@ -1347,7 +1348,13 @@ const artl = await page.evaluate(async () => {
 check("every published piece is on the index",
   artl.teasers === artl.published && artl.teasers >= 3 && artl.noBodyOnIndex,
   `${artl.teasers} teasers for ${artl.published} articles`);
-check("every headline carries a cover, with no headshots on the index", artl.covers === artl.teasers && artl.faces === 0, `${artl.covers} covers, ${artl.faces} faces`);
+{
+  const SLEEPER_PIC = /^https:\/\/sleepercdn\.com\/(?:avatars\/|uploads\/|content\/nfl\/players\/)/;
+  const strays = artl.faces.filter(s => !SLEEPER_PIC.test(s));
+  check("every headline carries a cover, and every face on the index is a Sleeper avatar",
+    artl.covers === artl.teasers && strays.length === 0,
+    `${artl.covers} covers, ${artl.faces.length} faces${strays.length ? "; not Sleeper: " + strays.slice(0, 3).join(" ") : ""}`);
+}
 check("the newest piece leads", artl.newestFirst, `${artl.headlines[0]} — expected ${artl.expectedLead}`);
 check("a column is flagged as a column", artl.columnFlagged === 1, `${artl.columnFlagged}`);
 
@@ -1653,8 +1660,45 @@ const covers = await page.evaluate(async () => {
     fallbacks: panel.querySelectorAll(".cfall").length,
     fills: [...new Set([...panel.querySelectorAll(".cover svg text")].map(x => x.getAttribute("fill")))],
   };
-  panel.remove();
   const arts = ((await (await fetch("recaps.json", { cache: "no-cache" })).json()).articles || []);
+  // The palette: white, --ink-2, gold, the dark ink on a gold pill, and the dimmed
+  // loser tints (white pulled toward a manager colour). Each text must clear 4.5:1 on
+  // what is behind it: its split half, the pill, the disc, or the poster ground's stops.
+  {
+    const V = D.COVER_VARS;
+    const lum = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
+      .map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
+      .reduce((s, v, i) => s + v * [.2126, .7152, .0722][i], 0);
+    const ratio = (x, y) => { const [hi, lo] = [lum(x), lum(y)].sort((p, q) => q - p); return (hi + .05) / (lo + .05); };
+    const tints = new Set(D.COVER_HUES.map(h => { const mid = D.mixHex(h[0], h[1], .55); return D.coverDim(mid, [h[0], mid]); }));
+    const pal = new Set(["#ffffff", V["ink-2"], V.gold, "#1a1000", ...tints]);
+    const holder = document.createElement("div");
+    holder.innerHTML = arts.flatMap(a => ["card", "hero", "wide"].map(v => D.coverSVG(a, v))).join("") +
+      panel.querySelector(".cover svg").outerHTML;
+    out.offPalette = []; out.lowContrast = []; out.worstText = Infinity;
+    for (const svg of holder.querySelectorAll("svg")) {
+      const split = svg.dataset.layout === "split", halves = [...svg.querySelectorAll("path")].slice(0, 2);
+      const [xt, xb] = split ? (halves[0].getAttribute("d").match(/H([\d.]+)L([\d.]+)/) || []).slice(1).map(Number) : [];
+      const H = svg.viewBox.baseVal.height || +svg.getAttribute("viewBox").split(" ")[3];
+      const stops = (String(svg.getAttribute("style")).split("linear-gradient")[1] || "").match(/#[0-9a-f]{6}(?![0-9a-f])/g) || [];
+      for (const t of svg.querySelectorAll("text")) {
+        const f = (t.getAttribute("fill") || "").toLowerCase();
+        if (!pal.has(f)) out.offPalette.push(`${svg.dataset.layout}/${svg.dataset.variant} "${t.textContent}" ${f}`);
+        const prev = t.previousElementSibling, x = +t.getAttribute("x"), y = +t.getAttribute("y");
+        const behind = f === "#1a1000" ? [V.gold]
+          : t.classList.contains("cv-ini") ? [prev.getAttribute("fill")]
+          : t.classList.contains("cv-vs") ? [prev.getAttribute("fill")]
+          : t.classList.contains("cv-who") ? [prev.getAttribute("fill")]
+          : split ? [halves[x < xt + (xb - xt) * y / H ? 0 : 1].getAttribute("fill")] : stops;
+        for (const b of behind) {
+          const r = ratio(f, b);
+          out.worstText = Math.min(out.worstText, r);
+          if (r < 4.5) out.lowContrast.push(`${svg.dataset.layout}/${svg.dataset.variant} "${t.textContent}" ${f} on ${b} ${r.toFixed(2)}`);
+        }
+      }
+    }
+  }
+  panel.remove();
   // Same article, fresh object, empty cache: the same bytes.
   out.deterministic = arts.every(a => {
     const s = D.coverSVG(a, false) + D.coverSVG(a, true);
@@ -1675,8 +1719,9 @@ const covers = await page.evaluate(async () => {
   const trade = { slug: "verify-trade", season: "2026", date: "2026-10-01", headline: "A Trade", blocks: [],
     cover: { trade: { a: "drewkim", b: "moseslin", aGets: ["Bijan Robinson"], bGets: ["Ja'Marr Chase", "a 2027 1st"] } } };
   const tsvg = D.coverSVG(trade, false);
-  out.trade = D.coverKind(trade) === "trade" && /data-layout="trade"/.test(tsvg) &&
-    /drewkim/.test(tsvg) && /moseslin/.test(tsvg) && /Bijan Robinson/.test(tsvg);
+  // A trade is a Score Split with the ⇄ mark in the middle and both managers named.
+  out.trade = D.coverKind(trade) === "trade" && /data-layout="split"/.test(tsvg) && /class="cv-swap"/.test(tsvg) &&
+    /DREWKIM/.test(tsvg) && /MOSESLIN/.test(tsvg) && !/class="cv-score"/.test(tsvg);
   const evil = { season: "2026", date: "2026-01-01", headline: "<img src=x onerror=alert(1)>",
     kicker: "<b>k</b>", cover: { players: ["not-a-player"] }, blocks: [] };
   const esvg = D.coverSVG(evil, false) + D.coverSVG(evil, true);
@@ -1697,11 +1742,14 @@ const covers = await page.evaluate(async () => {
 check("every teaser draws one cover with words on it, and no fallback plates",
   covers.drawn === covers.teasers && covers.teasers > 0 && covers.fallbacks === 0,
   `${covers.drawn} of ${covers.teasers} drawn, ${covers.fallbacks} fallbacks`);
-check("cover text is only white or --ink-2", covers.fills.every(f => f === "#ffffff" || f === "#d4cbe0"), covers.fills.join(" "));
+check("cover text is only from the cover palette (white, --ink-2, gold, on-gold ink, manager tints)", covers.offPalette.length === 0,
+  covers.offPalette.slice(0, 4).join(" ; ") || covers.fills.join(" "));
+check("every cover text clears 4.5:1 on what is behind it", covers.lowContrast.length === 0,
+  covers.lowContrast.slice(0, 4).join(" ; ") || `worst ${covers.worstText.toFixed(2)}`);
 check("covers are deterministic and no two alike", covers.deterministic && covers.distinct && (covers.kinds >= 4 || covers.pairs >= 4),
   `${covers.kinds} kinds, ${covers.pairs} gradients`);
 check("every cover gradient stop reads at 4.5:1 for both text colours", covers.worst >= 4.5, covers.worst.toFixed(2));
-check("a trade draws the trade layout", covers.trade);
+check("a trade draws the split layout with the ⇄ mark and both managers", covers.trade);
 check("markup in a headline is escaped into the cover, not run", covers.evilSafe && covers.evilAsText);
 check("an article with no cover field still gets a hero cover", covers.bareHero === 1, `${covers.bareHero}`);
 
@@ -1752,22 +1800,30 @@ const coverAudit = () => coverPage.evaluate(async () => {
     const head = plain(a.headline).toUpperCase(), joined = words.join(" "), layout = svg.dataset.layout;
     const blocks = (a.blocks || []).filter(Boolean);
     const cards = blocks.find(b => b.type === "cards" && (b.items || []).length === 2);
+    // The headline as drawn (its lines joined) must be the headline, or a cut of it after a whole word.
+    const wordPrefix = (cut, whole) => { const c = cut.replace(/…$/, "").trim();
+      return !!c && whole.startsWith(c) && (whole.length === c.length || !/[\p{L}\p{N}]/u.test(whole[c.length])); };
+    const titles = [...svg.querySelectorAll("text.cv-title")].map(t => t.textContent).join(" ");
+    const stat = svg.querySelector("text.cv-stat");
     let ok;
-    if (layout === "title") ok = !!head && joined.includes(head);
-    else if (layout === "stat") ok = joined.includes(head) && words.includes(plain(blocks.find(b => b.type === "stat").n));
-    else if (layout === "versus") ok = cards && ["odds", "analysis"].includes(svg.dataset.kind)
-      ? cards.items.flatMap(i => [i.title, i.big]).map(plain).every(s => words.includes(s))
-      : svg.querySelectorAll("text.cv-name").length === 2 && svg.querySelectorAll("text.cv-num").length === 2 &&
-        [...svg.querySelectorAll("text.cv-name")].every(t => t.textContent && JSON.stringify(a).includes(t.textContent));
+    if (layout === "headline") ok = wordPrefix(titles, head);
+    // a poster: the headline, and a figure taken from the piece itself
+    else if (layout === "poster") ok = wordPrefix(titles, plain(a.headline)) && !!stat &&
+      JSON.stringify(a).replace(/[−–]/g, "-").includes(stat.textContent);
+    else if (layout === "split") ok = svg.querySelectorAll("text.cv-name").length === 2 &&
+      (svg.querySelectorAll("text.cv-score").length === 2 || !!svg.querySelector(".cv-vs, .cv-swap"));
     else ok = false;
     if (!ok) out.content.push(`${tag} (${layout}): ${words.join(" | ")}`);
     // The label: there, and cut (if at all) only after a whole word of the piece's own copy.
     const tok = s => String(s).toUpperCase().split(/[\s·,;:—–]+/).filter(Boolean);
-    const allowed = new Set([...tok([a.cover && a.cover.caption, a.kicker, a.season, a.headline].map(plain).join(" ")),
+    // A poster's label is the "· label" after DFFL; a split's is its gold pill ("WEEK 1 RECAP").
+    const allowed = new Set([...tok([a.cover && a.cover.caption, a.kicker, a.season, a.week, a.headline].map(plain).join(" ")),
       "WEEK", ...Object.keys(D.COVER_PALETTE).map(k => k.toUpperCase())]);
-    const lab = svg.querySelector("text.cv-label"), lt = lab ? lab.textContent : "";
+    const lab = svg.querySelector("text.cv-label, text.cv-pill"), lt = lab ? lab.textContent : "";
     const bad = tok(lt.replace(/…$/, "")).filter(w => !allowed.has(w));
-    if (!lt.trim() || bad.length || /…./.test(lt)) out.labels.push(`${tag}: "${lt}"${bad.length ? " (" + bad.join(",") + ")" : ""}`);
+    const strand = /…$/.test(lt) && /^(?:the|by|of|a|an|and|&|·|—|–|-)$/i.test(lt.replace(/…$/, "").trim().split(" ").pop());
+    if (!lt.replace(/^·\s*/, "").trim() || bad.length || /…./.test(lt) || strand)
+      out.labels.push(`${tag}: "${lt}"${bad.length ? " (" + bad.join(",") + ")" : ""}`);
     if (svg.dataset.kind !== D.coverKind(a)) out.kinds.push(`${tag}: drawn ${svg.dataset.kind}, coverKind ${D.coverKind(a)}`);
     for (const n of svg.querySelectorAll("*")) {
       const w = n.getAttribute("font-weight") || n.style.fontWeight;
@@ -1775,11 +1831,14 @@ const coverAudit = () => coverPage.evaluate(async () => {
     }
   }
   const one = (slug, where) => covers.find(c => c.a.slug === slug && c.where === where);
-  const rows = c => Object.fromEntries([...c.svg.querySelectorAll("text.cv-name")].map(t => [t.textContent, t.getAttribute("fill")]));
-  out.steep = ["card", "hero"].map(w => rows(one("the-steepest-fall-on-the-board", w)));
-  // Who is drawn in white, where the copy names both managers and the figures must decide.
-  out.lit = Object.fromEntries(["week-1-game-by-game", "the-nine-game-difference"].flatMap(s => ["card", "hero"].map(w =>
-    [`${w}:${s}`, Object.entries(rows(one(s, w))).filter(([, f]) => f === "#ffffff").map(([n]) => n).join("+")])));
+  // The odds column is a poster now: whom it features (the name pill), not a lit row.
+  out.steep = ["card", "hero"].map(w => { const c = one("the-steepest-fall-on-the-board", w);
+    return c ? { layout: c.svg.dataset.layout, who: (c.svg.querySelector("text.cv-who") || {}).textContent || "" } : null; });
+  // On a scoreboard split, whose score is drawn in white (the loser's is dimmed): side by side, name i ↔ score i.
+  const lit = c => { if (!c) return "missing";
+    const n = [...c.svg.querySelectorAll("text.cv-name")].map(t => t.textContent), s = [...c.svg.querySelectorAll("text.cv-score")];
+    return c.svg.dataset.layout + ":" + n.filter((x, i) => s[i] && s[i].getAttribute("fill") === "#ffffff").join("+"); };
+  out.lit = Object.fromEntries(["card", "hero"].map(w => [`${w}:week-1-game-by-game`, lit(one("week-1-game-by-game", w))]));
   out.nine = ["card", "hero"].map(w => [...one("the-nine-game-difference", w).svg.querySelectorAll("text")].map(t => t.textContent));
   out.kindOf = Object.fromEntries(arts.map(a => [a.slug, D.coverKind(a)]));
   holder.remove();
@@ -1795,14 +1854,18 @@ const coverEdge = await coverPage.evaluate(() => {
   out.draftDay = D.coverKind({ slug: "draft-day-regrets", season: "2026", kicker: "2026 · week 4", headline: "Draft Day Regrets", blocks: [] });
   const noHead = { slug: "verify-no-headline", date: "2026-10-02", blocks: [] };
   out.dffl = ["card", "hero", "wide"].map(v => texts(D.coverSVG(noHead, v)).filter(t => t === "DFFL").length);
-  const empty = { slug: "verify-empty-cards", source: "saturday", headline: "Empty Cards Here", date: "2026-10-03",
-    blocks: [{ type: "cards", items: [{}, {}] }] };
-  const half = { slug: "verify-half-cards", source: "saturday", headline: "Half a Scoreboard", date: "2026-10-04",
-    blocks: [{ type: "cards", items: [{ title: "drewkim", big: "12.0" }, { title: "moseslin" }] }] };
+  // A matchup with an empty side never draws a half-empty split: the headline cover instead.
+  const empty = { slug: "verify-empty-side", season: "2026", kicker: "2026 · week 2", headline: "Empty Side Here", date: "2026-10-03",
+    cover: { matchup: { a: "drewkim", b: "" } }, blocks: [] };
+  const half = { slug: "verify-half-side", season: "2026", kicker: "week 3 preview", headline: "Half a Scoreboard", date: "2026-10-04",
+    cover: { matchup: { a: "", b: "moseslin", bPts: "12.0" } }, blocks: [{ type: "cards", items: [{ title: "drewkim", big: "12.0" }, { title: "moseslin" }] }] };
   out.emptyCards = [empty, half].flatMap(a => ["card", "wide"].map(v => {
     const s = D.coverSVG(a, v);
-    return /data-layout="title"/.test(s) && texts(s).join(" ").includes(a.headline.toUpperCase());
+    return /data-layout="headline"/.test(s) && texts(s).join(" ").includes(a.headline.toUpperCase());
   }));
+  // A record in a headline is one figure: "28-28", never a bare "28".
+  const rec = { slug: "verify-record", season: "2026", date: "2026-10-07", headline: "Both Sides Went 28-28", blocks: [] };
+  out.record = ["card", "hero", "wide"].map(v => texts(D.coverSVG(rec, v)));
   try {
     const s = { slug: "verify-string-players", headline: "String Players", date: "2026-10-05", cover: { players: "8150" }, blocks: [] };
     const h = D.coverHTML(s, false) + D.coverHTML(s, true) + D.coverSVG(s, "wide");
@@ -1872,19 +1935,22 @@ const coverTextSizes = async (width, height) => {
 const size390 = await coverTextSizes(390, 844);
 const size360 = await coverTextSizes(360, 780);
 const size1280 = await coverTextSizes(1280, 900);
-// Labels long enough to wrap in any font: the break goes after the comma, and a
-// comma-less one still never leaves THE or AND hanging at the end of line one.
+// Labels too long for any cover: the label is one line now, cut after a whole word of
+// the caption, and the cut never leaves THE, AND (or a separator) hanging before the "…".
 const labelBreaks = await coverPage.evaluate(() => {
   const D = window.__DFFL, why = [];
-  const lines = caption => {
+  const cut = (caption, v) => {
     const b = document.createElement("div");
-    b.innerHTML = D.coverSVG({ slug: "verify-label-" + caption.length, date: "2026-10-06", headline: "Label Test", blocks: [], cover: { caption } }, "wide");
+    b.innerHTML = D.coverSVG({ slug: "verify-label-" + caption.length, date: "2026-10-06", headline: "Label Test", blocks: [], cover: { caption } }, v);
     return [...b.querySelectorAll("text.cv-label")].map(t => t.textContent.trim());
   };
-  const comma = lines("What the schedule has taken from us all, and what the board has given back");
-  if (comma.length !== 2 || !/,$/.test(comma[0])) why.push(`comma label: ${comma.join(" / ")}`);
-  const plain = lines("The biggest mover of the week and the one that nobody on the board saw coming at all");
-  if (plain.length !== 2 || /\b(?:the|by|of|a|an|and)$/i.test(plain[0]) || /…/.test(plain.join(" "))) why.push(`plain label: ${plain.join(" / ")}`);
+  for (const caption of ["What the schedule has taken from us all, and what the board has given back",
+    "The biggest mover of the week and the one that nobody on the board saw coming at all"]) for (const v of ["card", "hero", "wide"]) {
+    const got = cut(caption, v), t = (got[0] || "").replace(/^·\s*/, ""), body = t.replace(/…$/, "").trim(), up = caption.toUpperCase();
+    if (got.length !== 1 || !body || !up.startsWith(body) || /[\p{L}\p{N}]/u.test(up[body.length] || "") ||
+      /\b(?:THE|BY|OF|A|AN|AND)$/.test(body) || /[,·—–&-]$/.test(body))
+      why.push(`${v} "${caption.slice(0, 20)}…": ${got.join(" / ") || "(none)"}`);
+  }
   return { ok: !why.length, why };
 });
 await coverPage.close();
@@ -1899,13 +1965,13 @@ check("no cover text runs past the art's edge at 1280px", cov1280.overflow.lengt
 check("no cover text runs past the art's edge at 390px", cov390.overflow.length === 0, cov390.overflow.slice(0, 6).join(" ; "));
 check("every cover carries its label, cut only after a whole word", both.every(c => c.labels.length === 0),
   both.flatMap(c => c.labels).slice(0, 6).join(" ; "));
-check("The Steepest Fall lights bertalicious and mutes drewkim",
-  cov1280.steep.every(r => r.bertalicious === "#ffffff" && r.drewkim === "#d4cbe0"), JSON.stringify(cov1280.steep));
-check("a scoreboard naming both managers lights the winner: Week 1 → Domo112, Nine-Game → saucebossandrew (37-19)",
-  both.every(c => ["card", "hero"].every(w => c.lit[`${w}:week-1-game-by-game`] === "Domo112" &&
-    c.lit[`${w}:the-nine-game-difference`] === "saucebossandrew")), JSON.stringify(cov1280.lit));
+check("The Steepest Fall features bertalicious, not drewkim",
+  cov1280.steep.every(r => r && r.who === "BERTALICIOUS"), JSON.stringify(cov1280.steep));
+check("a scoreboard naming both managers lights the winner: Week 1 → Domo112 (loser's score dimmed)",
+  both.every(c => ["card", "hero"].every(w => c.lit[`${w}:week-1-game-by-game`] === "split:DOMO112")), JSON.stringify(cov1280.lit));
 check("a 28-28 record is drawn whole, as a record",
-  cov1280.nine.every(t => t.includes("28-28") && t.includes("37-19") && !t.includes("28")), JSON.stringify(cov1280.nine[0]));
+  cov1280.nine.every(t => !t.includes("28") && !t.includes("37")) &&
+    coverEdge.record.every(t => t.join(" ").includes("28-28") && !t.includes("28")), JSON.stringify(coverEdge.record[0]));
 check("the desktop hero stands 240-330px tall at 1280", cov1280.heroH.every(h => h >= 240 && h <= 330), cov1280.heroH.map(Math.round).join(" "));
 check("the phone hero keeps at least 140px at 390", cov390.heroH.every(h => h >= 140), cov390.heroH.map(Math.round).join(" "));
 check("a recap kicker outranks a word in the headline", coverEdge.draftDay === "recap", coverEdge.draftDay);
@@ -1926,7 +1992,7 @@ for (const [w, z] of [[390, size390], [360, size360], [1280, size1280]]) {
 const sizesAll = [size360, size390, size1280];
 check("no real cover squeezes a word to fit its line (360, 390, 1280)", sizesAll.every(z => z.squeezed.length === 0),
   sizesAll.flatMap(z => z.squeezed).slice(0, 6).join(" ; "));
-check("a two-line cover label never strands a word after THE, BY, OF, A, AN, AND or a separator",
+check("a cut cover label never strands a word after THE, BY, OF, A, AN, AND or a separator",
   sizesAll.every(z => z.strands.length === 0) && labelBreaks.ok, sizesAll.flatMap(z => z.strands).concat(labelBreaks.why).slice(0, 6).join(" ; "));
 check(`on every stat cover the figure stands at least 2.5x its headline (360, 390, 1280)`, sizesAll.every(z => z.weakFigures.length === 0),
   sizesAll.flatMap(z => z.weakFigures).slice(0, 6).join(" ; "));
@@ -4455,6 +4521,260 @@ group("Playoffs and Toilet Bowl Odds tabs");
     }
   }
   await pctx.close();
+}
+
+group("Article covers: every article, every season");
+{
+  const t0 = Date.now();
+  const cp = await ctx.newPage();
+  cp.on("pageerror", e => errors.push(String(e)));
+  await cp.setViewportSize({ width: 1280, height: 900 });
+  await cp.goto(BASE, { waitUntil: "domcontentloaded" });
+  await cp.waitForFunction(() => document.body.dataset.ready, null, { timeout: 90000 });
+  const LAYOUTS = ["poster", "split", "headline"];
+
+  // 1, 2, 3, 4, 8: drawn from the real data and from synthetic pieces built on each season's real games.
+  const R = await cp.evaluate(async (LAYOUTS) => {
+    const D = window.__DFFL, DB = D.DB, out = {};
+    const arts = ((await (await fetch("recaps.json", { cache: "no-cache" })).json()).articles || []);
+    const parse = s => { const b = document.createElement("div"); b.innerHTML = s; return b.querySelector("svg"); };
+    out.n = arts.length;
+    // 1. every article, every variant, without a throw, in a new-style layout
+    out.throws = []; out.badSvg = [];
+    for (const a of arts) for (const v of ["card", "hero", "wide"]) {
+      try {
+        const svg = parse(D.coverSVG(a, v)), html = D.coverHTML(a, v);
+        if (!svg || !LAYOUTS.includes(svg.dataset.layout) || svg.dataset.variant !== v || !/<svg[^>]*data-layout=/.test(html))
+          out.badSvg.push(`${v}:${a.slug} ${svg && svg.dataset.layout}/${svg && svg.dataset.variant}`);
+      } catch (e) { out.throws.push(`${v}:${a.slug}: ${e.message}`); }
+    }
+    const panel = await D.panelRecaps();
+    document.body.appendChild(panel);
+    const cards = [...panel.querySelectorAll(".teaser .cover svg")];
+    out.cards = cards.length;
+    out.badCards = cards.filter(s => !LAYOUTS.includes(s.dataset.layout) || s.dataset.variant !== "card").length;
+    panel.remove();
+    out.badHeroes = [];
+    for (const a of arts) {
+      D.openArticle(a, true);
+      const s = document.querySelector('[data-panel="article"] .cover.big svg');
+      if (!s || !LAYOUTS.includes(s.dataset.layout) || s.dataset.variant !== "wide") out.badHeroes.push(a.slug);
+    }
+
+    // The season's managers, worked out here from users and rosters (not through the cover code).
+    const roster = s => {
+      const byOwner = new Map((s.rosters || []).map(r => [String(r.owner_id), r]));
+      const users = Array.isArray(s.users) ? s.users : s.userById ? [...s.userById.values()] : [];
+      return users.filter(u => u && u.user_id && u.display_name).map(u => {
+        const r = byOwner.get(String(u.user_id)) || {};
+        const pic = (r.metadata && r.metadata.avatar) || (u.metadata && u.metadata.avatar);
+        return { uid: String(u.user_id), name: String(u.display_name), avatar: /^https:\/\//.test(pic || "") ? pic : null };
+      });
+    };
+    const YEARS = ["2022", "2023", "2024", "2025", "2026"];
+    const seasons = YEARS.map(y => DB.seasons.find(s => String(s.season) === y)).filter(Boolean);
+    out.seasons = seasons.map(s => String(s.season));
+
+    // 2. synthetic pieces on each season's real games
+    out.synth = []; out.synthBad = [];
+    for (const s of seasons) {
+      const y = String(s.season), people = roster(s), byUid = new Map(people.map(p => [p.uid, p]));
+      const games = (Array.isArray(s.games) ? s.games : DB.games.filter(g => String(g.season) === y))
+        .filter(g => g && g.a && g.b && byUid.has(String(g.a.uid)) && byUid.has(String(g.b.uid)));
+      const g = games.find(g => +g.a.pts > 0 && +g.b.pts > 0) || games[0];
+      const A = g ? byUid.get(String(g.a.uid)).name : people[0] && people[0].name;
+      const B = g ? byUid.get(String(g.b.uid)).name : people[1] && people[1].name;
+      const wk = g ? g.week : 1;
+      const pieces = [
+        [{ slug: `verify-${y}-recap`, season: y, date: `${y}-10-01`, kicker: `${y} · week ${wk}`, headline: `Week ${wk} Went Down to the Wire`,
+          blocks: [{ type: "p", text: `<b>${A} 100.10, ${B} 90.20</b>. The rest followed.` }] }, "split"],
+        [{ slug: `verify-${y}-stat`, season: y, date: `${y}-10-02`, kicker: `${y} · analysis`, headline: `${A} Put Up 151.30 in One Week`,
+          blocks: [{ type: "stat", n: "151.30", text: "points in a single week" }] }, "poster"],
+        [{ slug: `verify-${y}-plain`, season: y, date: `${y}-10-03`, kicker: `${y} · column`, headline: `${A} Is Still Here`, blocks: [] }, "headline"],
+      ];
+      for (const [a, want] of pieces) for (const v of ["card", "hero", "wide"]) {
+        let got = "throw";
+        try {
+          const svg = parse(D.coverSVG(a, v));
+          got = svg.dataset.layout;
+          if (want === "split") {
+            const sc = [...svg.querySelectorAll("text.cv-score")].map(t => t.textContent);
+            if (!(sc.includes("100.10") && sc.includes("90.20"))) got += " (scores " + sc.join("/") + ")";
+          }
+        } catch (e) { got = "throw " + e.message; }
+        out.synth.push(got);
+        if (got !== want) out.synthBad.push(`${y} ${v} ${a.slug}: ${got}, want ${want}`);
+      }
+    }
+
+    // 3. split for a matchup, VS for an unscored preview, no empty split without a matchup
+    const wk1 = arts.find(a => a.slug === "week-1-game-by-game");
+    const wsvg = wk1 && parse(D.coverSVG(wk1, "card"));
+    out.wk1 = wsvg ? `${wsvg.dataset.layout} ${[...wsvg.querySelectorAll("text.cv-score")].map(t => t.textContent).join("/")}` : "missing";
+    out.wk1ok = !!wsvg && wsvg.dataset.layout === "split" && wsvg.querySelectorAll("text.cv-score").length === 2;
+    const cur = seasons[seasons.length - 1], curP = roster(cur), curU = new Map(curP.map(p => [p.uid, p]));
+    const pool = [...DB.games, ...(DB.live || [])].filter(g => String(g.season) === String(cur.season) && g.a && g.b &&
+      curU.has(String(g.a.uid)) && curU.has(String(g.b.uid)));
+    const open = pool.find(g => !(+g.a.pts > 0) && !(+g.b.pts > 0));
+    const pg = open || pool[0];
+    const pa = curU.get(String(pg.a.uid)).name, pb = curU.get(String(pg.b.uid)).name;
+    const prev = { slug: "verify-preview", season: String(cur.season), date: `${cur.season}-11-01`, kicker: `week ${pg.week} preview`,
+      headline: `${pa} and ${pb} Meet This Week`, blocks: [], ...(open ? {} : { cover: { matchup: { a: pa, b: pb } } }) };
+    const psvg = parse(D.coverSVG(prev, "card"));
+    out.preview = `${open ? "unplayed DB game" : "cover.matchup (no unplayed game in the data)"}: ${psvg.dataset.layout}` +
+      ` ${[...psvg.querySelectorAll("text")].map(t => t.textContent).filter(t => t === "VS").join("")}`;
+    out.previewOk = psvg.dataset.layout === "split" && !!psvg.querySelector("text.cv-vs") && psvg.querySelector("text.cv-vs").textContent === "VS" &&
+      !psvg.querySelector("text.cv-score");
+    const lone = { slug: "verify-no-matchup", season: String(cur.season), date: `${cur.season}-11-02`, kicker: `${cur.season} · week 1`,
+      headline: "Nobody You Know Played", blocks: [{ type: "p", text: "A week of football, and nobody named." }] };
+    out.lone = ["card", "hero", "wide"].map(v => parse(D.coverSVG(lone, v)).dataset.layout);
+
+    // 4. season-correct people
+    out.peopleBad = []; out.peopleN = 0;
+    for (const s of seasons) {
+      const p = roster(s).find(p => p.avatar) || roster(s)[0];
+      if (!p) { out.peopleBad.push(`${s.season}: no managers`); continue; }
+      const m = D.coverMgr(String(s.season), p.name);
+      out.peopleN++;
+      if (!m || (m.avatar || null) !== p.avatar) out.peopleBad.push(`${s.season} ${p.name}: ${m && m.avatar} != ${p.avatar}`);
+    }
+    out.changed = null;
+    outer: for (let i = 0; i < seasons.length; i++) for (let j = i + 1; j < seasons.length; j++) {
+      const old = seasons[i], neu = seasons[j], nm = new Map(roster(neu).map(p => [p.uid, p]));
+      for (const p of roster(old)) {
+        const q = nm.get(p.uid);
+        if (!q || !p.avatar || p.avatar === q.avatar) continue;
+        const art = { slug: `verify-old-${p.uid}`, season: String(old.season), date: `${old.season}-10-01`, kicker: `${old.season} · column`,
+          headline: `${p.name} Was Here First`, blocks: [] };
+        const who = D.coverPeople(art), html = D.coverHTML(art, "card");
+        out.changed = { name: p.name, old: String(old.season), neu: String(neu.season),
+          ok: !!who && who.avatar === p.avatar && html.includes(p.avatar) && !(q.avatar && html.includes(q.avatar)) };
+        break outer;
+      }
+    }
+
+    // 8. deterministic
+    out.nondet = arts.filter(a => {
+      D.coverSVG.cache.clear();
+      const x = D.coverHTML(a, "card") + D.coverHTML(a, "hero") + D.coverHTML(a, "wide");
+      D.coverSVG.cache.clear();
+      return D.coverHTML(a, "card") + D.coverHTML(a, "hero") + D.coverHTML(a, "wide") !== x;
+    }).map(a => a.slug);
+    return out;
+  }, LAYOUTS);
+  check(`every article (${R.n}) draws a new-style cover at card, hero and wide with no throw`,
+    R.n > 0 && R.throws.length === 0 && R.badSvg.length === 0, R.throws.concat(R.badSvg).slice(0, 4).join(" ; ") || `${R.n * 3} drawn`);
+  check("every index card and every opened hero is a poster, split or headline cover of the right variant",
+    R.cards === R.n && R.badCards === 0 && R.badHeroes.length === 0, `${R.cards} cards, ${R.badCards} bad; heroes bad: ${R.badHeroes.slice(0, 4).join(" ")}`);
+  check(`all 5 seasons (2022-2026) draw a split recap, a poster and a headline cover from real games, at every size`,
+    R.seasons.length === 5 && R.synth.length === 45 && R.synthBad.length === 0,
+    `${R.seasons.join(",")}: ${R.synthBad.slice(0, 4).join(" ; ") || R.synth.length + " drawn"}`);
+  check("week-1-game-by-game draws the split with both scores", R.wk1ok, R.wk1);
+  check("a preview of a real matchup with nothing scored draws the split with VS", R.previewOk, R.preview);
+  check("a recap that names no findable matchup gets a poster or headline, never an empty split",
+    R.lone.every(l => l === "poster" || l === "headline"), R.lone.join(" "));
+  check("each of the 5 seasons draws a manager with that season's own avatar", R.peopleN === 5 && R.peopleBad.length === 0,
+    R.peopleBad.join(" ; ") || `${R.peopleN} seasons`);
+  check("a manager whose avatar changed is drawn with the older season's picture on an older piece",
+    !!R.changed && R.changed.ok, JSON.stringify(R.changed));
+  check("covers are deterministic: every article's coverHTML, redrawn from an empty cache, is identical",
+    R.nondet.length === 0, R.nondet.slice(0, 4).join(" "));
+
+  // 5. portraits load or fall back to the initials disc; 6. no overflow, no squeeze, nothing under 11px
+  const audit = vw => cp.evaluate(async ({ vw }) => {
+    const D = window.__DFFL, sleep = ms => new Promise(r => setTimeout(r, ms)), out = {};
+    const arts = ((await (await fetch("recaps.json", { cache: "no-cache" })).json()).articles || []);
+    document.querySelector('#tabs button[data-tab="recaps"]').click();
+    for (let i = 0; i < 100 && !document.querySelector('[data-panel="recaps"]:not([hidden]) .teaser'); i++) await sleep(100);
+    await sleep(100);
+    out.pageOverflow = document.documentElement.scrollWidth - innerWidth;
+    out.antonLoaded = [...document.fonts].some(f => f.family.replace(/["']/g, "") === "Anton" && f.status === "loaded");
+    const cardW = document.querySelector('[data-panel="recaps"] .teaser .cover svg').getBoundingClientRect().width;
+    D.openArticle(arts[0], true);
+    const heroW = document.querySelector('[data-panel="article"] .cover.big svg').getBoundingClientRect().width;
+    const heroV = vw >= 760 ? "wide" : "hero";
+    // Every cover, drawn at the width it is shown at.
+    const host = document.createElement("div");
+    host.style.cssText = "position:absolute;left:0;top:0;";
+    document.body.appendChild(host);
+    const covers = [];
+    for (const a of arts) for (const [v, w] of [["card", cardW], [heroV, heroW]]) {
+      const box = document.createElement("div");
+      box.style.width = w + "px";
+      box.innerHTML = D.coverHTML(a, v);
+      host.appendChild(box);
+      covers.push({ tag: `${v}:${a.slug}`, el: box.firstElementChild });
+    }
+    out.covers = covers.length;
+    out.bad = []; out.small = []; out.squeezed = [];
+    for (const { tag, el } of covers) {
+      const svg = el.querySelector("svg"), vb = svg.viewBox.baseVal, k = svg.getBoundingClientRect().width / vb.width;
+      for (const t of svg.querySelectorAll("text")) {
+        if (!t.textContent.trim()) continue;
+        const b = t.getBBox(), tol = .5;
+        if (b.x < 1 - tol || b.y < 1 - tol || b.x + b.width > vb.width - 1 + tol || b.y + b.height > vb.height - 1 + tol)
+          out.bad.push(`${tag} "${t.textContent}" ${[b.x, b.y, b.x + b.width, b.y + b.height].map(n => n.toFixed(1)).join(",")} in ${vb.width}x${vb.height}`);
+        const px = parseFloat(t.getAttribute("font-size")) * k;
+        if (px < 11 - .05) out.small.push(`${tag} "${t.textContent}" ${px.toFixed(1)}px`);
+        if (t.hasAttribute("textLength")) out.squeezed.push(`${tag} "${t.textContent}"`);
+      }
+    }
+    // Portraits: made eager so all of them are tried now; each loads or removes itself.
+    const imgs = [...host.querySelectorAll(".cover img")].map(img => ({ img, cover: img.closest(".cover") }));
+    for (const { img } of imgs) img.loading = "eager";
+    const settled = () => imgs.every(({ img }) => !img.isConnected || (img.complete && img.naturalWidth > 0));
+    for (let i = 0; i < 100 && !settled(); i++) await sleep(100);
+    out.imgs = imgs.length;
+    out.loaded = imgs.filter(({ img }) => img.isConnected && img.naturalWidth > 0).length;
+    out.removed = imgs.filter(({ img }) => !img.isConnected);
+    out.stuck = imgs.filter(({ img }) => img.isConnected && !(img.complete && img.naturalWidth > 0)).map(({ img }) => img.src);
+    out.removedNoInitials = out.removed.filter(({ cover }) => !cover.querySelector("svg text.cv-ini")).length;
+    out.removed = out.removed.length;
+    host.remove();
+    return out;
+  }, { vw });
+  const A1280 = await audit(1280);
+  await cp.setViewportSize({ width: 390, height: 844 });
+  const A390 = await audit(390);
+  for (const [w, A] of [[1280, A1280], [390, A390]]) {
+    check(`${w}px: every cover's text sits inside its art with 1px to spare (getBBox, ${A.covers} covers)`, A.bad.length === 0, A.bad.slice(0, 4).join(" ; "));
+    check(`${w}px: no cover text under 11px as shown, and none squeezed with textLength`, A.small.length === 0 && A.squeezed.length === 0,
+      A.small.concat(A.squeezed).slice(0, 4).join(" ; "));
+    check(`${w}px: the News tab does not scroll sideways`, A.pageOverflow <= 0, `${A.pageOverflow}px over`);
+    check(`${w}px: every portrait loads or leaves its initials disc (stuck after 10s: ${A.stuck.length})`,
+      A.stuck.length === 0 && A.removedNoInitials === 0, `${A.imgs} imgs, ${A.loaded} loaded, ${A.removed} fell back; ${A.stuck.slice(0, 2).join(" ")}`);
+  }
+  // A manager with no team picture: initials, no img.
+  const bare = await cp.evaluate(() => {
+    const D = window.__DFFL, DB = D.DB;
+    for (const s of [...DB.seasons].reverse()) {
+      const byOwner = new Map((s.rosters || []).map(r => [String(r.owner_id), r]));
+      const users = Array.isArray(s.users) ? s.users : s.userById ? [...s.userById.values()] : [];
+      for (const u of users) {
+        const r = byOwner.get(String(u.user_id)) || {}, pic = (r.metadata && r.metadata.avatar) || (u.metadata && u.metadata.avatar);
+        if (/^https:\/\//.test(pic || "") || !u.display_name) continue;
+        const a = { slug: "verify-bare-" + u.user_id, season: String(s.season), date: `${s.season}-10-01`, kicker: `${s.season} · column`,
+          headline: `${u.display_name} Keeps It Simple`, blocks: [] };
+        const b = document.createElement("div");
+        b.innerHTML = D.coverHTML(a, "card");
+        return { who: `${u.display_name} (${s.season})`, imgs: b.querySelectorAll("img").length, ini: (b.querySelector("text.cv-ini") || {}).textContent || "" };
+      }
+    }
+    // Nobody in the data lacks a picture: a side the league doesn't know still gets initials.
+    const a = { slug: "verify-bare-unknown", season: "2026", date: "2026-10-01", kicker: "week 2 preview", headline: "Two Strangers",
+      cover: { matchup: { a: "Zz Verify", b: "Qq Verify" } }, blocks: [] };
+    const b = document.createElement("div");
+    b.innerHTML = D.coverHTML(a, "card");
+    return { who: "unknown names (no manager without a picture in the data)", imgs: b.querySelectorAll("img").length,
+      ini: [...b.querySelectorAll("text.cv-ini")].map(t => t.textContent).join("+") };
+  });
+  check("a manager with no team avatar is drawn as initials, with no img", bare.imgs === 0 && !!bare.ini, JSON.stringify(bare));
+  // 7. fonts
+  const anton = await cp.request.get(BASE + "/fonts/anton.woff2");
+  check("Anton is loaded on the News tab and fonts/anton.woff2 is served 200", A1280.antonLoaded && A390.antonLoaded && anton.status() === 200,
+    `loaded ${A1280.antonLoaded}/${A390.antonLoaded}, HTTP ${anton.status()}`);
+  await cp.close();
+  check("the cover group ran in under 60s", Date.now() - t0 < 60000, `${((Date.now() - t0) / 1000).toFixed(1)}s`);
 }
 
 group("Toilet Bowl Picture: section and chip proofs");

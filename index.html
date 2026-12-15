@@ -5321,14 +5321,7 @@ const coverFits = (s, fs, maxW, st) => coverWidth(s, fs, st) <= maxW * COVER_SAF
 // Cut back to whole words and an ellipsis; never inside a word. A first word too long
 // on its own comes back whole, and coverText squeezes it.
 function coverFit(s, fs, maxW, st) {
-  if (coverFits(s, fs, maxW, st)) return s;
-  const words = s.split(" ");
-  while (words.length > 1) {
-    words.pop();
-    const t = words.join(" ").replace(/[\s,;:·—–-]+$/, "");
-    if (t && coverFits(t + "…", fs, maxW, st)) return t + "…";
-  }
-  return s.includes(" ") ? words[0] + "…" : s;
+  return coverCut(s, fs, maxW, st) || (s.includes(" ") ? s.split(" ")[0] + "…" : s);
 }
 function coverWrap(text, fs, maxW, maxLines, st) {
   const lines = [];
@@ -5348,13 +5341,26 @@ function coverSize(text, sizes, maxW, maxLines, st, room = () => true) {
   for (const fs of sizes) { r = { fs, ...coverWrap(text, fs, maxW, maxLines, st) }; if (!r.cut && room(r)) break; }
   return r;
 }
-// A line of cover text in maxW of room. Anything still over (one word too long for the
-// smallest size) is squeezed to fit rather than cut.
+// Words a cut line may not end on: they promise a next word that isn't there.
+const COVER_NOBREAK = /^(?:the|by|of|a|an|and|&|·|—|–|-)$/i;
+// A line cut back to whole words and an ellipsis (pre, e.g. "· ", stays in front), never
+// ending on THE/BY/OF/A/AN/AND or a separator; "" when not even one word fits.
+function coverCut(s, fs, maxW, st, pre = "") {
+  if (coverFits(pre + s, fs, maxW, st)) return pre + s;
+  const words = s.split(" ");
+  while (words.length > 1) {
+    words.pop();
+    while (words.length > 1 && COVER_NOBREAK.test(words[words.length - 1])) words.pop();
+    const t = words.join(" ").replace(/[\s,;:·—–&-]+$/, "");
+    if (t && !COVER_NOBREAK.test(words[words.length - 1]) && coverFits(pre + t + "…", fs, maxW, st)) return pre + t + "…";
+  }
+  return "";
+}
+// A line of cover text. It is never squeezed (no textLength): callers fit it first, by
+// size, by a whole-word cut, or by leaving it out.
 function coverText(x, y, s, fs, fill, st, maxW, attrs = "") {
-  const fit = maxW * COVER_SAFE, squeeze = coverWidth(s, fs, st) > fit
-    ? ` textLength="${cr(fit)}" lengthAdjust="spacingAndGlyphs"` : "";
   return `<text x="${cr(x)}" y="${cr(y)}" font-family="${st.ff}" font-size="${cr(fs)}" font-weight="${st.wt}"` +
-    `${st.ls ? ` letter-spacing="${cr(fs * st.ls)}"` : ""} fill="${fill}"${attrs}${squeeze}>${esc(s)}</text>`;
+    `${st.ls ? ` letter-spacing="${cr(fs * st.ls)}"` : ""} fill="${fill}"${attrs}>${esc(s)}</text>`;
 }
 
 // Contrast, WCAG's way: every colour cover text is set in clears 4.5:1 on the stops behind it.
@@ -5446,13 +5452,34 @@ function coverMgr(season, name) {
 }
 const coverRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** The piece's season's managers named in texts, whole word, in reading order: [{ p, ti, at }]. */
+const COVER_CASTS = new WeakMap();
+/**
+ * Every name the copy might use for a manager, as of season s: that season's names first,
+ * then names from the other seasons, nearest first (a manager since renamed, or missing
+ * from that season's users), each as that season's person when they played in it. Longest name first.
+ */
+function coverCast(s) {
+  if (COVER_CASTS.has(s)) return COVER_CASTS.get(s);
+  const db = coverDB(), own = coverRoster(s), seen = new Set(own.map(p => p.name.toLowerCase())), out = [...own];
+  const others = (db ? db.seasons : []).filter(o => o !== s).sort((x, y) => Math.abs(x.season - s.season) - Math.abs(y.season - s.season));
+  for (const o of others) for (const p of coverRoster(o)) {
+    const k = p.name.toLowerCase();
+    if (seen.has(k)) continue;
+    seen.add(k);
+    const mine = own.find(q => q.uid === p.uid);
+    out.push(mine ? { ...mine, name: p.name } : p);
+  }
+  out.sort((x, y) => y.name.length - x.name.length);
+  COVER_CASTS.set(s, out);
+  return out;
+}
 function coverNamed(a, texts) {
   const s = coverSeason(coverSeasonOf(a));
   if (!s) return [];
   const out = [];
   texts.forEach((t, ti) => {
     let low = plainText(t).toLowerCase();
-    for (const p of coverRoster(s)) {
+    for (const p of coverCast(s)) {
       const re = new RegExp(`(^|[^\\p{L}\\p{N}_])(${coverRe(p.name.toLowerCase())})(?![\\p{L}\\p{N}_])`, "gu");
       const hits = [...low.matchAll(re)].map(m => m.index + m[1].length);
       for (const at of hits) {
@@ -5563,21 +5590,32 @@ function coverPoster(a, v, kind) {
     right = rings + `<path d="${COVER_EMBLEMS[kind]}" transform="translate(${cr(cx - R)} ${cr(cy - R)}) scale(${cr(D) / 100})"` +
       ` fill="none" stroke="${P.accent}" stroke-opacity=".32" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
   }
+  // The kicker row: DFFL in gold, a space, then "· label" in ink-2. (svg collapses a
+  // trailing space, so the gap is set as a distance, not measured from "DFFL ".)
+  const dffl = "DFFL", dflW = coverWidth(dffl, kf, T.kick), gap = kf * .38;
+  let kickEnd = x0 + tw;
   if (showPill) {
-    const pmax = Math.min(D + pad * 1.5, W - pad * .5 - (x0 + tw + pad * .25)) - kf * 1.1;
-    const name = coverFit(person.name.toUpperCase(), kf, pmax, T.kick);
-    const nw = Math.min(coverWidth(name, kf, T.kick), pmax * COVER_SAFE) + kf * 1.1;
-    const px = Math.min(Math.max(cx - nw / 2, x0 + tw + pad * .25), W - pad * .5 - nw);
-    right += `<rect x="${cr(px)}" y="${cr(pillTop)}" width="${cr(nw)}" height="${cr(pillH)}" rx="${cr(kf * .2)}" fill="${COVER_GROUND[0]}" fill-opacity=".78"/>` +
-      coverText(px + kf * .55, pillTop + pillH / 2 + kf * COVER_CAP / 2, name, kf, WHITE, T.kick, pmax, ` class="cv-who"`);
+    // The name pill sizes itself to the name: the largest size (down to the floor) at which
+    // it fits whole, centred over the portrait, else pushed left from the right edge, as far
+    // as the wordmark allows. A name that fits nowhere whole is left to the portrait.
+    const name = person.name.toUpperCase(), rightX = W - pad * .5, leftX = x0 + dflW + gap;
+    for (const fs of coverSizes(G, [kf, kf * .92, kf * .85, kf * .78, kf * .7])) {
+      const nw = coverWidth(name, fs, T.kick) + fs * 1.1;
+      if (nw > rightX - leftX) continue;
+      const px = Math.max(leftX, Math.min(cx - nw / 2, rightX - nw));
+      right += `<rect x="${cr(px)}" y="${cr(pillTop)}" width="${cr(nw)}" height="${cr(pillH)}" rx="${cr(kf * .2)}" fill="${COVER_GROUND[0]}" fill-opacity=".78"/>` +
+        coverText(px + fs * .55, pillTop + pillH / 2 + fs * COVER_CAP / 2, name, fs, WHITE, T.kick, nw, ` class="cv-who"`);
+      kickEnd = Math.min(kickEnd, px - pad * .4);
+      break;
+    }
   }
 
-  // Kicker: DFFL · the caption, else the kicker without its season, else the kind.
+  // Kicker: DFFL · the caption, else the kicker without its season, else the kind; cut on a whole word, or left out.
   const label = (plainText(c.caption) || plainText(a.kicker).replace(/^\d{4}\s*·\s*/, "") || kind).toUpperCase();
-  const kickY = pad * .8 + kf * COVER_CAP, dffl = "DFFL", dw = coverWidth(dffl + " · ", kf, T.kick);
+  const kickY = pad * .8 + kf * COVER_CAP, labX = x0 + dflW + gap;
+  const lab = kickEnd - labX > kf * 2 ? coverCut(label, kf, kickEnd - labX, T.kick, "· ") : "";
   const kick = coverText(x0, kickY, dffl, kf, GOLD, T.kick, tw, ` class="cv-mark"`) +
-    // (svg drops a leading space, so the dot starts its own text one space along)
-    (tw - dw > kf * 3 ? coverText(x0 + coverWidth(dffl + " ", kf, T.kick), kickY, "· " + coverFit(label, kf, tw - dw, T.kick), kf, INK2, T.kick, tw - dw + coverWidth("· ", kf, T.kick), ` class="cv-label"`) : "");
+    (lab ? coverText(labX, kickY, lab, kf, INK2, T.kick, kickEnd - labX, ` class="cv-label"`) : "");
 
   // The figure: the first stat block's, else the first number in the headline (not a year, not a week).
   const st = coverStat(a);
@@ -5591,8 +5629,8 @@ function coverPoster(a, v, kind) {
   let sub = "";
   if (n && st) {
     const clause = plainText(st.text).split(/\s*(?:[,;:(]|\s[—–-]\s|\.\s)\s*/)[0].toUpperCase();
-    const fit = clause ? coverFit(clause, kf, tw, T.kick) : "";
-    if (fit && coverFits(fit, kf, tw, T.kick) && !/^\S+…$/.test(fit)) sub = fit;
+    // Whole or not at all: a cut clause ("POINTS SIZZLEMC2 HAS…") says nothing.
+    if (clause && coverFits(clause, kf, tw, T.kick)) sub = clause;
   }
 
   const head = plainText(a.headline), bottom = H - pad * .8;
@@ -5627,7 +5665,8 @@ function coverPoster(a, v, kind) {
     // The headline itself in Anton caps, as big as fits the room under the kicker.
     const top = kickY + kf * .7, caps = head.toUpperCase();
     // As many lines as the room holds at each size: big words first, then more of them.
-    const foot = fs => Math.min(bottom, H - fs * COVER_DESC - .5);
+    // (the line box, descent and all, ends 2.5 units inside the frame)
+    const foot = fs => Math.min(bottom, H - fs * COVER_DESC - 2.5);
     const Hd = coverSize(caps, coverSizes(G, G.big), tw, G.bigLines + 3, T.big,
       r => r.fs * COVER_CAP + (r.lines.length - 1) * r.fs * 1.02 <= foot(r.fs) - top && r.lines.length <= Math.max(G.bigLines, Math.floor((foot(r.fs) - top) / (r.fs * 1.02))));
     const lh = Hd.fs * 1.02, y0 = foot(Hd.fs) - (Hd.lines.length - 1) * lh;
@@ -5694,8 +5733,11 @@ function coverSplit(a, v, kind, S) {
     }
     const src = coverPic(p, []);
     if (src) pics.push({ cx: pcx, cy: pcy, r: rr, src, dim: lose === i });
+    // The name whole, at the largest size down to the floor that fits its column; else left to the portrait.
+    const nfs = coverSizes(G, [nameFs, nameFs * .92, nameFs * .85, nameFs * .78, nameFs * .7])
+      .find(f => coverFits(names[i], f, nameW, T.name));
     return g + coverDisc(pcx, pcy, rr, ringW, WHITE, p || { name: S.sides[i].name, hue: sideHue[i] }, lose === i ? .55 : 1) +
-      coverText(pcx, nameY, coverFit(names[i], nameFs, nameW, T.name), nameFs, WHITE, T.name, nameW, ` class="cv-name" text-anchor="middle"`) +
+      (nfs ? coverText(pcx, nameY, names[i], nfs, WHITE, T.name, nameW, ` class="cv-name" text-anchor="middle"`) : "") +
       (show && sfs ? coverText(sx, sy, S.sides[i].pts, sfs, lose === i ? dim[i] : WHITE, scoreStyle, Infinity,
         ` class="cv-score" text-anchor="${anchor}"`) : "");
   };
@@ -5708,7 +5750,9 @@ function coverSplit(a, v, kind, S) {
     const colW = Math.min(Math.max(D, longest), W * .24), pcy = bodyTop + r + pad * .1, nameY = pcy + r + nameFs * (COVER_CAP + .35);
     const lc = pad + colW / 2, rc = W - pad - colW / 2, gap = pad * .8;
     const roomL = xAt(pcy) - band - gap - (pad + colW + gap), roomR = (W - pad - colW - gap) - (xAt(pcy) + band + gap);
-    const sfs = show ? Math.min(scoreFits(S.sides[0].pts, roomL), scoreFits(S.sides[1].pts, roomR), H * .3) : H * .3;
+    // (and the score's line box, descent and all, ends 2.5 units inside the frame)
+    const sfs = show ? Math.min(scoreFits(S.sides[0].pts, roomL), scoreFits(S.sides[1].pts, roomR), H * .3,
+      Math.floor((H - 2.5 - pcy) / (COVER_CAP / 2 + COVER_DESC))) : H * .3;
     if (!show || sfs >= nameFs * 1.6) {
       const sy = pcy + sfs * COVER_CAP / 2;
       parts = drawSide(0, lc, pcy, r, nameY, colW, pad + colW + gap + roomL, sy, sfs, "end") +
@@ -5721,7 +5765,7 @@ function coverSplit(a, v, kind, S) {
     const sfs = show ? Math.min(scoreFits(S.sides[0].pts, colW), scoreFits(S.sides[1].pts, colW), H * .2) : 0;
     // Down to the score's (or the name's) line box, which must end inside the frame.
     const below = nameFs * (COVER_CAP + .35) + (show ? sfs * (COVER_CAP + .25 + COVER_DESC) : nameFs * COVER_DESC);
-    const D = Math.max(H * .2, Math.min(colW * .8, H - 1 - bodyTop - below)), r = D / 2;
+    const D = Math.max(H * .2, Math.min(colW * .8, H - 2.5 - bodyTop - below)), r = D / 2;
     const pcy = bodyTop + r, nameY = pcy + r + nameFs * (COVER_CAP + .35), sy = nameY + sfs * (COVER_CAP + .25);
     parts = drawSide(0, lc, pcy, r, nameY, colW, lc, sy, sfs, "middle") + drawSide(1, rc, pcy, r, nameY, colW, rc, sy, sfs, "middle");
   }
@@ -16784,6 +16828,7 @@ async function boot() {
       preDraftOwners, playerModal, openPlayer, posClass,
       articleCard, articleBlock, articleTeaser, openArticle, articleBySlug, teaserBox, copyTeaser, coverHTML, bracketHTML,
       coverSVG, coverKind, COVER_PALETTE, coverPeople, coverMgr, coverSubject, coverSeasonOf, COVER_GEOM,
+      COVER_HUES, COVER_VARS, coverDim, mixHex,
       POWER_W, FORM_WEEKS, JARGON,
       positionRooms: roomsOnce().rows, positionRoomsOf, roomsOnce, roomsSection, ROOMS,
       raceData, raceAsOf, seedField, tieOrder, h2hFrom, pairSchedule, standingsData, ensureStandings,
