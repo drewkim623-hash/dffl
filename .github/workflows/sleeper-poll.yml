@@ -53,8 +53,9 @@ jobs:
         if: steps.fp.outputs.changed == 'true'
         run: node build-rosters.mjs
 
-      # Only when an injury tag moved. Always exits 0; a feed that fails falls
-      # back to data/consensus-cache/, and a no-change run writes nothing.
+      # Only when an injury tag moved. A feed that fails falls back to
+      # data/consensus-cache/, and a no-change run writes nothing (both exit 0);
+      # any other error exits 1.
       - name: Reconcile the injury consensus
         if: steps.fp.outputs.changed == 'true' && steps.fp.outputs.injuries == 'true'
         run: node consensus.mjs

@@ -266,10 +266,10 @@ export function resolveReturn({ rec, notes = [], sleeperNotes = [], report = nul
  * feed (full comments, not the clipped note), writes the return fields onto his
  * record and the derived result, with its source and date, into
  * injury-returns-cache.json. If ESPN is unreachable (20s timeout), a cached
- * result for the same status is reused. Any other failure logs a warning and
- * leaves injuries.json and the cache as they were: the weekly job never fails
- * on this script. ESPN_INJURIES_URL overrides the feed (verify.mjs points it at
- * a dead port to test the fallback).
+ * result for the same status is reused (a warning, exit 0). Any other failure,
+ * including a missing or empty injuries.json, prints ::error:: and exits 1,
+ * leaving injuries.json and the cache as they were. ESPN_INJURIES_URL overrides
+ * the feed (verify.mjs points it at a dead port to test the fallback).
  */
 const FIELDS = ["ret", "retWeeks", "retWeeksList", "retSource", "retEstimated", "retNote", "retChecked", "retFlag"];
 const ESPN = process.env.ESPN_INJURIES_URL || "https://site.api.espn.com/apis/site/v2/sports/football/nfl/injuries";
@@ -362,7 +362,8 @@ async function main() {
 const { pathToFileURL } = await import("node:url");
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try { await main(); } catch (e) {
-    console.warn(`injury-returns: skipped (${e.message}) — injuries.json and injury-returns-cache.json left as they were.`);
+    console.error(`::error::injury-returns: ${e.message} — injuries.json and injury-returns-cache.json left as they were.`);
+    process.exit(1);
   }
   process.exit(0);
 }
