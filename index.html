@@ -2476,6 +2476,95 @@
   }
   @media (max-width:640px){.secsheet{max-height:88dvh}.secsheet .sechd{padding-top:16px}}
 
+  /* ---- Playoffs and Toilet Bowl Odds tabs (pt-) ---- */
+  .pt .av{font-size:12px}
+  .pt-sechead{margin:30px 0 12px}
+  .pt-sechead.pt-first{margin-top:0}
+  .pt-sechead h2{font-family:var(--disp);font-size:22px;margin:0;letter-spacing:-.02em;font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .pt-sechead p{margin:4px 0 0;color:var(--muted);font-size:13.5px;line-height:1.5;max-width:70ch}
+  .pt-sechead p b{color:var(--ink-2)}
+  .pt-pill{font-family:var(--body);font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;padding:2px 8px;border-radius:999px;white-space:nowrap;color:var(--gold);border:1px solid rgba(255,194,61,.45);background:rgba(255,194,61,.1)}
+  .pt-card{background:var(--surface);border:1px solid var(--ring);border-radius:var(--r)}
+  .pt-stack{display:flex;flex-direction:column;gap:10px}
+  .pt-num{font-variant-numeric:tabular-nums}
+  .pt-game{padding:12px 14px 4px;min-width:0}
+  .pt-gh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+  .pt-gl{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .pt-gt{display:flex;align-items:center;gap:10px;padding:5px 0;min-width:0}
+  .pt-gt .pt-who{min-width:0;flex:1}
+  .pt-gt .pt-nm{font-weight:700;font-size:15.5px;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+  .pt-gt .pt-sub{font-size:12px;color:var(--muted);display:block}
+  .pt-gt .pt-p{font-family:var(--disp);font-size:24px;font-weight:800;letter-spacing:-.02em;color:var(--ink-2)}
+  .pt-gt .pt-p.pt-fav{color:var(--gold)}
+  .pt-split{display:flex;height:6px;border-radius:99px;overflow:hidden;background:var(--raised);margin:6px 0 8px}
+  .pt-split i{display:block;height:100%}
+  .pt-split i:first-child{background:var(--gold)} .pt-split i:last-child{background:var(--violet)}
+  .pt-split.pt-tb i:first-child{background:var(--red)} .pt-split.pt-tb i:last-child{background:#7e3a3a}
+  .pt-ins{font-size:13px;color:var(--ink-2);margin:0 0 6px;line-height:1.45}
+  .pt-ins b{color:var(--ink)}
+  .pt-byebox{padding:11px 14px;font-size:13px;color:var(--ink-2);display:flex;gap:10px;align-items:center}
+  .pt-byebox .av{width:28px;height:28px;font-size:11px}
+  .pt-avs{display:flex;flex:none}
+  .pt-avs .av+.av{margin-left:-8px}
+  .pt details>summary{list-style:none;cursor:pointer}
+  .pt details>summary::-webkit-details-marker{display:none}
+  .pt-more{border-top:1px solid var(--grid);margin:6px -14px 0}
+  .pt-more>summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 14px;color:var(--gold);font-weight:650;font-size:13.5px}
+  .pt-chev{width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .15s;flex:none;margin:-3px 4px 0 8px}
+  .pt details[open]>summary .pt-chev{transform:rotate(-135deg);margin-top:3px}
+  .pt-dbody{padding:2px 14px 14px;font-size:13.5px;color:var(--ink-2)}
+  .pt-wi{margin-top:10px}
+  .pt-wi h4{margin:0 0 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .pt-wi h4 b{color:var(--ink);text-transform:none;letter-spacing:0;font-size:13.5px}
+  .pt-wl{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 8px;padding:3px 0;border-bottom:1px dashed var(--grid);font-size:13.5px;min-width:0}
+  .pt-wl:last-child{border-bottom:0}
+  .pt-wl>span{min-width:0;overflow-wrap:anywhere}
+  .pt-wl .pt-dl{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .pt-wl .pt-k{color:var(--muted)}
+  .pt-up{color:var(--plus)} .pt-dn{color:var(--red)}
+  .pt-note{font-size:12.5px;color:var(--muted);margin:8px 0 0;line-height:1.5}
+  .pt-rows{display:flex;flex-direction:column;gap:8px}
+  .pt-rrow{padding:0 14px}
+  .pt-rrow>summary{display:grid;grid-template-columns:36px minmax(0,1fr) auto 18px;column-gap:10px;align-items:center;min-height:62px;padding:10px 0}
+  .pt-rrow .pt-main{min-width:0}
+  .pt-rrow .pt-nm{font-weight:700;font-size:15.5px;letter-spacing:-.01em;display:flex;gap:6px;align-items:center;min-width:0}
+  .pt-rrow .pt-nm .pt-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pt-rrow .pt-line{font-size:12.5px;color:var(--muted);line-height:1.35;margin-top:1px}
+  .pt-rrow .pt-big{font-family:var(--disp);font-size:26px;font-weight:800;letter-spacing:-.02em;text-align:right;line-height:1}
+  .pt-rrow .pt-big.pt-sm{font-size:20px}
+  .pt-rrow .pt-big small{display:block;font-family:var(--body);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-top:3px}
+  .pt-rrow .pt-barline{grid-column:2 / span 3;height:5px;border-radius:99px;background:var(--raised);overflow:hidden;margin-top:6px}
+  .pt-rrow .pt-barline i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#ffd57a);border-radius:99px}
+  .pt-rrow.pt-tb .pt-barline i{background:linear-gradient(90deg,#b84a4a,var(--red))}
+  .pt-rrow .pt-dbody{padding:0 0 14px 46px}
+  .pt-out{opacity:.6}
+  .pt-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:2px 0 10px}
+  .pt-tile{background:var(--raised);border-radius:var(--rs);padding:8px 10px;min-width:0}
+  .pt-tile .pt-l{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .pt-tile .pt-v{font-family:var(--disp);font-size:20px;font-weight:800;line-height:1.2}
+  .pt-tag{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:1px 6px;border-radius:5px;background:var(--raised);color:var(--ink-2);flex:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pt-tag.pt-gold{background:rgba(255,194,61,.14);color:var(--gold)}
+  .pt-tag.pt-red{background:rgba(230,103,103,.14);color:var(--red)}
+  .pt-rank{font-size:11px;color:var(--muted);font-weight:700;width:14px;flex:none}
+  .pt-hl{padding:12px 14px;margin-bottom:10px;border-color:rgba(255,194,61,.35);background:linear-gradient(100deg,rgba(255,194,61,.12),rgba(255,194,61,.02) 70%)}
+  .pt-hl .pt-k{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--gold);font-weight:700}
+  .pt-hl p{margin:3px 0 0;font-size:14px;color:var(--ink-2)}
+  .pt-hl p b{color:var(--ink)}
+  .pt-cols{display:block}
+  .pt-cols>div{min-width:0}
+  @media(min-width:900px){
+    .pt-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+    .pt-cols>div>.pt-sechead:first-child{margin-top:0}
+    .pt-games{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+  }
+  .pt-allmore{margin-top:8px}
+  .pt-allmore>summary{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:1px dashed var(--edge);border-radius:var(--r);color:var(--gold);font-weight:650;font-size:13.5px}
+  .pt-allmore[open]>summary{margin-bottom:8px}
+  .pt-foot{margin-top:30px;font-size:12.5px;color:var(--muted)}
+  .pt-foot details{border:1px solid var(--ring);border-radius:var(--r);padding:0 14px;background:var(--surface)}
+  .pt-foot summary{display:flex;justify-content:space-between;align-items:center;min-height:44px;color:var(--ink-2);font-weight:650;font-size:13.5px}
+  .pt-foot .pt-dbody{padding:0 0 12px;color:var(--muted)}
+
 </style>
 </head>
 <body>
@@ -3146,6 +3235,9 @@ const TABS = [
   // The exact path walk, on its own two tabs: computed only when one is opened.
   { id: "playoff-path", label: "Path to Playoffs" },
   { id: "toilet-path", label: "Path to Toilet Bowl" },
+  // Sleeper's real brackets, priced game by game. Built only when one is opened.
+  { id: "playoffs", label: "Playoffs" },
+  { id: "bowl", label: "Toilet Bowl Odds" },
   { id: "draft", label: "Draft" },
   { id: "trades", label: "Trades" },
   { id: "rankings", label: "Rankings" },
@@ -3259,7 +3351,7 @@ const TAB_DESC = {
   records: "Trophies and the record book", stats: "Every game, drawn", matchups: "Head-to-head and rivalries", power: "This week's power board",
   odds: "Game lines, playoff and title prices", injuries: "Who's hurt, and what it costs",
   standings: "Every division, and the league table", tiebreakers: "How ties are broken, and every tie now", picture: "Seeds, byes and the bracket",
-  toilet: "The race for last", draft: "Draft board and grades", trades: "Every trade, graded",
+  toilet: "The race for last", playoffs: "Live bracket and title odds", bowl: "Toilet bowl bracket and last-place odds", draft: "Draft board and grades", trades: "Every trade, graded",
   rankings: "DFFL position ranks", recaps: "Columns and weekly write-ups", ask: "Ask anything about the league",
 };
 const icon24 = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -3267,7 +3359,7 @@ const REDUCED = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motio
 
 // The More sheet groups its pages so the list reads like a menu, not a pile.
 const SEC_GROUPS = [
-  { name: "This week", ids: ["home", "scores", "standings", "tiebreakers", "power", "odds", "injuries", "picture", "toilet"] },
+  { name: "This week", ids: ["home", "scores", "standings", "tiebreakers", "power", "odds", "injuries", "picture", "toilet", "playoffs", "bowl"] },
   { name: "League history", ids: ["managers", "records", "matchups", "draft", "trades"] },
   { name: "Numbers", ids: ["stats", "rankings"] },
   { name: "Reads", ids: ["recaps", "ask"] },
@@ -3769,6 +3861,7 @@ function show(id) {
   // and are the only place the exact path walk is drawn.
   if (id === "picture" || id === "toilet") ensurePicture();
   if (PATH_TABS.includes(id)) { ensurePicture(); setTimeout(showPaths, 0); }
+  if (id === "playoffs" || id === "bowl") ensurePlayoffTabs();
   if (id === "odds") { ensureLiveOdds(); ensureGameLines(); }
   if (id === "injuries") ensureInjuries();
   if (id === "standings" || id === "tiebreakers") ensureStandings();
@@ -14592,6 +14685,445 @@ function panelToiletPath() {
   return p;
 }
 
+/* ============================== PLAYOFFS AND TOILET BOWL ODDS ===== */
+/*
+ * Two tabs off the current season's real Sleeper brackets (season.wb / season.lb).
+ * The bracket is Sleeper's, exactly: t1/t2, t1_from/t2_from, r, p. Nothing is
+ * reseeded. Round r is played in week playoff_week_start + r − 1, and a tie with
+ * w set is final.
+ *
+ * In the losers bracket Sleeper's w is the team that LOST on points (see
+ * placementsOf): it advances towards last, and the w of the p:1 final finishes
+ * last. So in both brackets "Sleeper's w of p:1" is the answer — champion or last.
+ *
+ * Each game is priced with the Odds tab's pregame line (gameLinesData's inputs:
+ * livePosterior levels through the week before, sd = √(weekSd² + levelSd²), the
+ * injury plan's cut when it has loaded) and every remaining outcome of the
+ * bracket is enumerated exactly, so the odds sum to 100%.
+ */
+let PT_STARTED = false, PT_PLAN_USED = false;
+
+function panelPlayoffTab(id) {
+  const p = el("div", "panel"); p.dataset.panel = id;
+  const host = el("div", "pt"); host.id = id === "playoffs" ? "ptPlayoffsHost" : "ptBowlHost";
+  host.appendChild(el("div", "empty", "<b>Working out the bracket…</b>Reading Sleeper's bracket and pricing every game."));
+  p.appendChild(host);
+  return p;
+}
+
+async function ensurePlayoffTabs() {
+  if (PT_STARTED) return;
+  PT_STARTED = true;
+  try {
+    if (!window.__ODDS) window.__ODDS = await oddsModel();
+    ptPaint();
+  } catch (e) { console.error(e); }
+  // The injury plan arrives with the live board. Reprice once it is in, unless
+  // somebody already has a card open (never pull the page out from under them).
+  if (!PT_PLAN_USED) liveOnce().then(() => {
+    if (!window.__PLAN || PT_PLAN_USED) return;
+    if ([...document.querySelectorAll(".pt details")].some(d => d.open)) return;
+    try { ptPaint(); } catch (e) { console.error(e); }
+  }).catch(() => {});
+}
+
+const ptMain = g => !g.p || g.p === 1;   // the title (or last-place) path; 3rd/5th-place games are side games
+const ptPct = x => !(x > 0) ? "0%" : x < 0.005 ? "<1%" : x > 0.995 && x < 1 ? ">99%" : Math.round(x * 100) + "%";
+const ptChev = '<i class="pt-chev"></i>';
+function ptDrawn(B) { return (B || []).some(g => g.r === 1 && g.t1 != null && g.t2 != null); }
+function ptRound1(B) {
+  return (B || []).filter(g => g.r === 1 && g.t1 != null && g.t2 != null).sort((a, b) => a.m - b.m).map(g => [g.t1, g.t2]);
+}
+/** Teams placed straight into a round-2 game on the main path: the round-1 byes. */
+function ptByes(B) {
+  const r1 = new Set((B || []).filter(g => g.r === 1).flatMap(g => [g.t1, g.t2]).filter(x => x != null));
+  const out = [];
+  for (const g of (B || []).filter(g => g.r === 2 && ptMain(g)).sort((a, b) => a.m - b.m))
+    for (const t of [g.t1, g.t2]) if (t != null && !r1.has(t) && !out.includes(t)) out.push(t);
+  return out;
+}
+
+/**
+ * Every remaining outcome of bracket B. pOf(g, a, b) is the chance a is
+ * Sleeper's w of game g; force = { m, w } pins one undecided game. Calls
+ * leaf(prob, res) with res: m → { a, b, w, l } for every game.
+ */
+function ptEnumerate(B, pOf, force, leaf) {
+  const games = [...B].sort((x, y) => x.r - y.r || x.m - y.m);
+  const res = new Map();
+  const slot = (t, f) => t != null ? t : !f ? null
+    : f.w != null ? ((res.get(f.w) || {}).w ?? null) : f.l != null ? ((res.get(f.l) || {}).l ?? null) : null;
+  const rec = (i, p) => {
+    if (!(p > 0)) return;
+    if (i === games.length) { leaf(p, res); return; }
+    const g = games[i], a = slot(g.t1, g.t1_from), b = slot(g.t2, g.t2_from);
+    if (g.w != null) {
+      res.set(g.m, { a, b, w: g.w, l: g.l != null ? g.l : (g.w === a ? b : a) });
+      rec(i + 1, p);
+    } else if (a == null || b == null) {
+      res.set(g.m, { a, b, w: null, l: null });
+      rec(i + 1, p);
+    } else {
+      const pa = force && force.m === g.m ? (force.w === a ? 1 : 0) : pOf(g, a, b);
+      res.set(g.m, { a, b, w: a, l: b }); rec(i + 1, p * pa);
+      res.set(g.m, { a, b, w: b, l: a }); rec(i + 1, p * (1 - pa));
+    }
+    res.delete(g.m);
+  };
+  rec(0, 1);
+}
+
+/** top: P(Sleeper's w of p:1) — champion, or last. fin: reach p:1. r2: reach a round-2 main game. nxt: next opponent after round curR. */
+function ptOdds(B, pOf, curR, force) {
+  const top = {}, fin = {}, r2 = {}, nxt = {};
+  const final = B.find(g => g.p === 1);
+  const main = B.filter(ptMain).sort((x, y) => x.r - y.r || x.m - y.m);
+  const add = (o, k, p) => { o[k] = (o[k] || 0) + p; };
+  ptEnumerate(B, pOf, force, (p, res) => {
+    const f = final && res.get(final.m);
+    if (f && f.w != null) add(top, f.w, p);
+    if (f) for (const t of [f.a, f.b]) if (t != null) add(fin, t, p);
+    const seen = new Set();
+    for (const g of main) {
+      const x = res.get(g.m);
+      if (g.r === 2) for (const t of [x.a, x.b]) if (t != null) add(r2, t, p);
+      if (g.r > curR) for (const [t, o] of [[x.a, x.b], [x.b, x.a]])
+        if (t != null && o != null && !seen.has(t)) { seen.add(t); add(nxt[t] || (nxt[t] = {}), o, p); }
+    }
+  });
+  for (const t in nxt) { const s = Object.values(nxt[t]).reduce((a, b) => a + b, 0); for (const o in nxt[t]) nxt[t][o] /= s; }
+  return { top, fin, r2, nxt };
+}
+
+/** P(a outscores b) in week wk, off the Odds tab's pregame line. */
+function ptPricer(season, model, plan, throughWeek) {
+  const teams = (model && model.ok && livePosterior(model, season, throughWeek)) || [];
+  const byRid = new Map(teams.map(t => [t.rid, t]));
+  const weekSd = model && model.weekSd;
+  const memo = new Map();
+  const pre = (rid, wk) => {
+    const t = byRid.get(rid);
+    if (!t || !isFinite(t.mean) || !(weekSd > 0)) return null;
+    const wm = (season.playerWeek && season.playerWeek.get(wk)) || new Map();
+    const excl = new Set([...wm].filter(([, v]) => Number(v) !== 0).map(([pid]) => String(pid)));
+    const expected = !plan ? t.mean : injuryLossTeam(plan, rid)
+      ? t.mean - injuryLostPts(plan, rid, wk, t.mean, excl) : t.mean * injuryMult(plan, rid, wk, excl);
+    return { expected, sd: isFinite(t.levelSd) ? Math.sqrt(weekSd ** 2 + t.levelSd ** 2) : weekSd };
+  };
+  const beat = (a, b, wk) => {
+    const k = `${a}|${b}|${wk}`;
+    if (!memo.has(k)) {
+      const A = pre(a, wk), B = pre(b, wk), gl = A && B ? gameLine(A, B) : null;
+      memo.set(k, gl && isFinite(gl.pA) ? gl.pA : 0.5);
+    }
+    return memo.get(k);
+  };
+  return { beat, pre };
+}
+
+/** Everything both tabs draw, off the current season. */
+function playoffData() {
+  const season = DB.seasons[0], model = window.__ODDS, plan = window.__PLAN || null;
+  const wb = (season && season.wb) || [], lb = (season && season.lb) || [];
+  const uid = rid => season && season.uidOf.get(rid);
+  // Regular-season record and scoring, for the sub-lines.
+  const rec = new Map();
+  for (const g of (season && season.games) || []) {
+    if (g.playoff) continue;
+    for (const [s, o] of [[g.a, g.b], [g.b, g.a]]) {
+      const r = rec.get(s.rid) || { w: 0, l: 0, t: 0, pts: 0, n: 0 };
+      r.n++; r.pts += s.pts;
+      if (s.pts > o.pts) r.w++; else if (s.pts < o.pts) r.l++; else r.t++;
+      rec.set(s.rid, r);
+    }
+  }
+  const one = (B, bowl) => {
+    const drawn = ptDrawn(B);
+    const out = { B, bowl, drawn, r1: ptRound1(B), byes: ptByes(B), top: {}, fin: {}, r2: {}, nxt: {}, games: [], teams: [] };
+    if (!drawn) return out;
+    const open = B.filter(g => ptMain(g) && g.w == null);
+    const final = B.find(g => g.p === 1);
+    out.done = !!(final && final.w != null);
+    out.curR = open.length ? Math.min(...open.map(g => g.r)) : Math.max(...B.map(g => g.r));
+    out.week = season.pws + out.curR - 1;
+    const pr = ptPricer(season, model, plan, out.week - 1);
+    out.pre = rid => pr.pre(rid, out.week);
+    // Sleeper's w: the winner on points in the winners bracket, the loser on points in the toilet bowl.
+    const pOf = (g, a, b) => { const p = pr.beat(a, b, season.pws + g.r - 1); return bowl ? 1 - p : p; };
+    out.beat = (a, b) => pr.beat(a, b, out.week);
+    Object.assign(out, ptOdds(B, pOf, out.curR));
+    const teams = new Set([...out.r1.flat(), ...out.byes]);
+    for (const g of B) for (const t of [g.t1, g.t2]) if (t != null) teams.add(t);
+    out.teams = [...teams];
+    // This week's main-path games; undecided ones carry their what-ifs.
+    let gi = 0;
+    for (const g0 of B.filter(g => ptMain(g) && g.r === out.curR).sort((x, y) => x.m - y.m)) {
+      let a = g0.t1, b = g0.t2;
+      if (a == null || b == null) continue;
+      const G = { g: g0, a, b, n: ++gi, final: g0.w != null, wi: {} };
+      if (!G.final) for (const t of [a, b]) G.wi[t] = ptOdds(B, pOf, out.curR, { m: g0.m, w: t });
+      out.games.push(G);
+    }
+    out.games.sort((x, y) => x.final - y.final || x.g.m - y.g.m);
+    // Who lost their way out (winners) or won their way out (toilet bowl).
+    out.out = new Map();
+    for (const g of B) if (ptMain(g) && g.w != null && g.l != null) out.out.set(g.l, { by: g.w, r: g.r });
+    return out;
+  };
+  const P = season ? one(wb, false) : null, T = season ? one(lb, true) : null;
+  return { season, uid, rec, P, T, plan: !!plan, hist: playoffHistory() };
+}
+
+/** Completed past seasons' brackets, by manager uid, for managers in the league now. */
+function playoffHistory() {
+  const cur = DB.seasons[0];
+  const now = new Set(cur ? [...cur.uidOf.values()].filter(Boolean) : []);
+  const past = DB.seasons.filter(s => s !== cur && (s.wb || []).some(g => g.p === 1 && g.w != null))
+    .sort((a, b) => Number(a.season) - Number(b.season));
+  const rows = new Map();
+  const row = u => rows.get(u) || (rows.set(u, { uid: u, seasons: {}, po: 0, titles: 0, finals: 0, gw: 0, gl: 0, tb: 0, last: 0 }), rows.get(u));
+  const ord = n => n + (n % 10 === 1 && n % 100 !== 11 ? "st" : n % 10 === 2 && n % 100 !== 12 ? "nd" : n % 10 === 3 && n % 100 !== 13 ? "rd" : "th");
+  for (const s of past) {
+    const U = rid => s.uidOf.get(rid);
+    const inB = B => new Set((B || []).flatMap(g => [g.t1, g.t2]).filter(x => x != null));
+    const wbT = inB(s.wb), lbT = inB(s.lb);
+    const placeOf = new Map(Object.entries(s.places || {}).map(([k, rid]) => [rid, Number(k)]));
+    for (const rid of wbT) {
+      const u = U(rid); if (!u || !now.has(u)) continue;
+      const r = row(u), y = r.seasons[s.season] = { po: true, gw: 0, gl: 0 };
+      r.po++;
+      for (const g of s.wb) if (ptMain(g) && g.w != null && g.l != null) {
+        if (g.w === rid) { y.gw++; r.gw++; }
+        if (g.l === rid) { y.gl++; r.gl++; }
+      }
+      const f = s.wb.find(g => g.p === 1);
+      if (f && (f.t1 === rid || f.t2 === rid)) r.finals++;
+      if (f && f.w === rid) r.titles++;
+      const pl = placeOf.get(rid);
+      y.finish = pl === 1 ? "Champion" : pl === 2 ? "Runner-up" : pl ? ord(pl) : null;
+    }
+    const lf = (s.lb || []).find(g => g.p === 1);
+    for (const rid of lbT) {
+      const u = U(rid); if (!u || !now.has(u)) continue;
+      const r = row(u), y = r.seasons[s.season] = r.seasons[s.season] || { po: false, gw: 0, gl: 0 };
+      y.tb = true; r.tb++;
+      if (lf && lf.w === rid) { y.last = true; r.last++; }
+    }
+    for (const u of now) if (s.users.some(x => x.user_id === u) || [...s.uidOf.values()].includes(u)) {
+      const r = row(u); if (!r.seasons[s.season]) r.seasons[s.season] = { po: false, gw: 0, gl: 0 };
+    }
+  }
+  for (const u of now) row(u);
+  return { years: past.map(s => s.season), rows: [...rows.values()] };
+}
+
+function ptPaint() {
+  const D = playoffData();
+  PT_PLAN_USED = D.plan;
+  const P = D.P, T = D.T;
+  window.__PLAYOFFS = {
+    title: P ? { ...P.top } : {}, last: T ? { ...T.top } : {},
+    r1: P ? P.r1 : [], byes: P ? P.byes : [], bowlR1: T ? T.r1 : [], bowlByes: T ? T.byes : [],
+    week: P && P.week, plan: D.plan,
+  };
+  const ph = $("#ptPlayoffsHost"), th = $("#ptBowlHost");
+  if (ph) ph.innerHTML = ptPlayoffsHTML(D);
+  if (th) th.innerHTML = ptBowlHTML(D);
+  document.body.dataset.playoffsReady = "1";
+}
+
+/* ---- drawing ---- */
+const ptName = (D, rid) => esc(nameOf(D.uid(rid)));
+const ptAv = (D, rid) => avatarHTML(D.uid(rid));
+function ptRec(D, rid) {
+  const r = D.rec.get(rid);
+  if (!r || !r.n) return "";
+  return `${r.w}-${r.l}${r.t ? "-" + r.t : ""} · avg ${Math.round(r.pts / r.n)} / wk`;
+}
+function ptNext(D, nx) {
+  if (!nx) return "";
+  const ks = Object.keys(nx).sort((a, b) => nx[b] - nx[a]);
+  return ks.length === 1 ? ptName(D, +ks[0]) : ks.map(k => `${ptName(D, +k)} ${ptPct(nx[k])}`).join(" · ");
+}
+function ptMovers(D, before, after, bad) {
+  const ks = new Set([...Object.keys(before), ...Object.keys(after)]);
+  const rows = [...ks].map(k => [k, (after[k] || 0) - (before[k] || 0)]).filter(x => Math.abs(x[1]) >= 0.01)
+    .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 4);
+  if (!rows.length) return `<div class="pt-wl"><span class="pt-k">No one moves by a point or more</span></div>`;
+  return rows.map(([k, d]) => `<div class="pt-wl"><span>${ptName(D, +k)}</span><span class="pt-dl">${ptPct(before[k] || 0)} → <b class="${(d > 0) !== bad ? "pt-up" : "pt-dn"}">${ptPct(after[k] || 0)}</b></span></div>`).join("");
+}
+function ptMore(label, body) {
+  return `<details class="pt-more"><summary>${label}${ptChev}</summary><div class="pt-dbody">${body}</div></details>`;
+}
+function ptGameLabel(X, G) {
+  return `${G.g.p === 1 ? (X.bowl ? "Toilet bowl final" : "Final") : `Game ${G.n} · Round ${G.g.r}`} · Week ${X.week}`;
+}
+
+/** One of this week's games. Bowl percentages are each side's chance to LOSE (and fall a rung). */
+function ptGameCard(D, X, G, badge, extra) {
+  const { a, b } = G, bowl = X.bowl;
+  if (G.final) {
+    const adv = G.g.w;
+    return `<div class="pt-card pt-game" data-m="${G.g.m}"><div class="pt-gh"><span class="pt-gl">${ptGameLabel(X, G)}</span><span class="pt-tag">Final</span></div>
+      ${[a, b].map(t => `<div class="pt-gt" data-rid="${t}">${ptAv(D, t)}<div class="pt-who"><span class="pt-nm">${ptName(D, t)}</span><span class="pt-sub">${t === adv ? (bowl ? "Lost, falls a rung" : "Won, advances") : (bowl ? "Won, escapes" : "Out")}</span></div></div>`).join("")}</div>`;
+  }
+  const win = X.beat(a, b), pa = bowl ? 1 - win : win, pb = 1 - pa;
+  const fav = pa >= pb ? a : b, pf = Math.max(pa, pb), dog = fav === a ? b : a;
+  const rows = [[a, pa], [b, pb]].map(([t, p]) => `<div class="pt-gt" data-rid="${t}">${ptAv(D, t)}<div class="pt-who"><span class="pt-nm">${ptName(D, t)}</span><span class="pt-sub">${esc(ptRec(D, t))}</span></div><div class="pt-p pt-num${!bowl && p >= 0.5 ? " pt-fav" : ""}">${Math.round(p * 100)}%</div></div>`).join("");
+  const eA = X.pre(fav), eB = X.pre(dog);
+  const proj = eA && eB ? `, projected ${Math.round(eA.expected)} to ${Math.round(eB.expected)}` : "";
+  const ins = bowl ? `<b>${ptName(D, fav)}</b> is more likely to lose (${Math.round(pf * 100)}%) and fall a rung${proj}.`
+    : `<b>${ptName(D, fav)}</b> is the favourite (${Math.round(pf * 100)}%)${proj}.`;
+  const base = X.top;
+  const body = [a, b].map(t => {
+    const W = G.wi[t], nx = W.nxt[t];
+    const lab = bowl ? `If <b>${ptName(D, t)}</b> loses` : `If <b>${ptName(D, t)}</b> wins`;
+    const then = G.g.p === 1 ? (bowl ? "Finishes last" : "Wins the title") : nx ? ptNext(D, nx) : "";
+    return `<div class="pt-wi"><h4>${bowl ? "Last-place odds" : "Title odds"} · ${lab}</h4>${ptMovers(D, base, W.top, bowl)}${then ? `<div class="pt-wl"><span class="pt-k">${G.g.p === 1 ? "Then" : "Then plays"}</span><span>${then}</span></div>` : ""}</div>`;
+  }).join("");
+  return `<div class="pt-card pt-game" data-m="${G.g.m}"><div class="pt-gh"><span class="pt-gl">${ptGameLabel(X, G)}</span>${badge || ""}</div>${rows}
+    <div class="pt-split${bowl ? " pt-tb" : ""}"><i style="width:${(pa * 100).toFixed(1)}%"></i><i style="width:${(pb * 100).toFixed(1)}%"></i></div>
+    <p class="pt-ins">${ins}</p>${extra || ""}${ptMore(bowl ? "What changes" : "What’s at stake", body)}</div>`;
+}
+
+/** "Winner plays X" when both sides would meet the same team next. */
+function ptWinnerPlays(D, G, word) {
+  if (G.final || G.g.p === 1) return "";
+  const n1 = G.wi[G.a].nxt[G.a], n2 = G.wi[G.b].nxt[G.b];
+  const k1 = n1 && Object.keys(n1), k2 = n2 && Object.keys(n2);
+  if (k1 && k2 && k1.length === 1 && k2.length === 1 && k1[0] === k2[0]) return `<span class="pt-tag">${word} plays ${ptName(D, +k1[0])}</span>`;
+  return "";
+}
+
+function ptByeBox(D, X) {
+  if (X.curR !== 1 || !X.byes.length) return "";
+  const names = X.byes.map(t => ptName(D, t));
+  const list = names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names[names.length - 1] : names[0];
+  return `<div class="pt-card pt-byebox"><span class="pt-avs">${X.byes.map(t => ptAv(D, t)).join("")}</span><span><b>Bye this week:</b> ${list} ${X.bowl ? (names.length > 1 ? "are" : "is") + " already one defeat from the final." : "wait" + (names.length > 1 ? "" : "s") + " for Round 2."}</span></div>`;
+}
+
+/** The ranked odds list: title (playoffs) or last place (bowl). */
+function ptOddsRows(D, X) {
+  const bowl = X.bowl, odds = X.top;
+  const order = [...X.teams].sort((a, b) => (odds[b] || 0) - (odds[a] || 0) || (X.fin[b] || 0) - (X.fin[a] || 0));
+  const max = Math.max(0.0001, ...order.map(t => odds[t] || 0));
+  return order.map((t, i) => {
+    const o = odds[t] || 0, out = X.out.get(t) && !(o > 0);
+    let line;
+    if (X.done && o >= 1) line = bowl ? "Finished last" : "Champion";
+    else if (out) { const x = X.out.get(t); line = `${bowl ? "Escaped" : "Out"} · ${bowl ? "beat" : "lost to"} ${nameOf(D.uid(x.by))} in round ${x.r}`; }
+    else if (X.curR === 1 && X.byes.includes(t)) line = bowl ? "Bye · one defeat from the final" : `Bye · ${ptPct(X.fin[t] || 0)} to reach the final`;
+    else line = `${ptPct(X.fin[t] || 0)} to reach the final`;
+    const e = X.pre(t);
+    const tiles = `<div class="pt-tiles"><div class="pt-tile"><div class="pt-l">Round 2</div><div class="pt-v">${ptPct(X.r2[t] || 0)}</div></div><div class="pt-tile"><div class="pt-l">Final</div><div class="pt-v">${ptPct(X.fin[t] || 0)}</div></div><div class="pt-tile"><div class="pt-l">${bowl ? "Last" : "Title"}</div><div class="pt-v">${ptPct(o)}</div></div></div>`;
+    const cur = X.games.find(G => !G.final && (G.a === t || G.b === t));
+    const nx = X.nxt[t] ? ptNext(D, X.nxt[t]) : cur ? ptName(D, cur.a === t ? cur.b : cur.a) + " (this week)" : "";
+    const d = tiles + (nx && !out ? `<div class="pt-wl"><span class="pt-k">Next up</span><span style="text-align:right">${nx}</span></div>` : "")
+      + `<div class="pt-wl"><span class="pt-k">Record</span><span class="pt-dl">${esc(ptRec(D, t) || "—")}</span></div>`
+      + (e ? `<div class="pt-wl"><span class="pt-k">Model</span><span class="pt-dl">${Math.round(e.expected)} expected · range ${Math.round(e.expected - e.sd)}–${Math.round(e.expected + e.sd)}</span></div>` : "");
+    return `<details class="pt-card pt-rrow${bowl ? " pt-tb" : ""}${out ? " pt-out" : ""}" data-rid="${t}"><summary>${ptAv(D, t)}<div class="pt-main"><div class="pt-nm"><span class="pt-rank">${i + 1}</span><span class="pt-t">${ptName(D, t)}</span></div><div class="pt-line">${esc(line)}</div></div><div class="pt-big pt-num">${ptPct(o)}<small>${bowl ? "last" : "title"}</small></div>${ptChev}<div class="pt-barline"><i style="width:${o > 0 ? Math.max(2, o / max * 94) : 0}%"></i></div></summary><div class="pt-dbody">${d}</div></details>`;
+  }).join("");
+}
+
+function ptFoot(D) {
+  const sd = window.__ODDS && window.__ODDS.weekSd;
+  return `<div class="pt-foot"><details><summary>How the odds work${ptChev}</summary><div class="pt-dbody">Each game uses the Odds tab's pregame line: every team's scoring level through the week before the round (this season's scores blended with what the model expected of the team), with a spread of week-to-week noise${sd ? ` (about ${Math.round(sd)} points)` : ""} plus the uncertainty in that level${D.plan ? ", and this week's injury report taken off the level" : ""}. Later rounds use the same levels. The bracket is exactly as Sleeper has it, and every way the rest of it can go is added up exactly, so the odds sum to 100%. Live scores from a game in progress are not used.</div></details></div>`;
+}
+
+function ptHistPlayoffs(D) {
+  const H = D.hist, n = H.years.length;
+  if (!n) return "";
+  const rows = [...H.rows].sort((a, b) => b.titles - a.titles || b.finals - a.finals || b.gw - a.gw || b.po - a.po || a.gl - b.gl);
+  const dry = rows.filter(x => x.titles === 0 && x.po > 0).sort((a, b) => b.po - a.po || b.gl - a.gl)[0];
+  const span = n > 1 ? `${H.years[0]} to ${H.years[n - 1]}` : H.years[0];
+  const html = rows.map(x => {
+    const seas = H.years.map(y => {
+      const s = x.seasons[y];
+      if (!s) return `<div class="pt-wl"><span>${esc(y)}</span><span class="pt-dl">Not in the league</span></div>`;
+      const fin = s.po ? (s.finish || (s.gw ? "Out in the semifinals" : "Out in their first game")) : s.tb ? "Missed (toilet bowl)" : "Missed";
+      return `<div class="pt-wl"><span>${esc(y)}</span><span class="pt-dl">${esc(fin)}${s.po ? ` · ${s.gw}-${s.gl}` : ""}</span></div>`;
+    }).join("");
+    const trips = `${x.po} ${x.po === 1 ? "trip" : "trips"}`;
+    const line = x.titles ? `${x.titles} ${x.titles > 1 ? "titles" : "title"} · ${x.finals} ${x.finals === 1 ? "final" : "finals"} · ${trips}`
+      : x.finals ? `Lost ${x.finals} ${x.finals === 1 ? "final" : "finals"} · ${trips}` : x.po ? `No finals · ${trips}` : "Never made the playoffs";
+    return `<details class="pt-card pt-rrow" data-uid="${esc(x.uid)}"><summary>${avatarHTML(x.uid)}<div class="pt-main"><div class="pt-nm"><span class="pt-t">${esc(nameOf(x.uid))}</span></div><div class="pt-line">${esc(line)}</div></div><div class="pt-big pt-sm pt-num">${x.gw}-${x.gl}<small>playoff W-L</small></div>${ptChev}</summary><div class="pt-dbody">${seas}</div></details>`;
+  });
+  const lede = dry ? ` <b>${esc(nameOf(dry.uid))}</b> has made the playoffs ${dry.po} of ${n} ${n === 1 ? "year" : "years"} and is ${dry.gw}-${dry.gl} in playoff games, with no title.` : "";
+  return `<div class="pt-sechead"><h2>Playoff history</h2><p>Every playoff bracket from ${esc(span)}.${lede}</p></div><div class="pt-rows">${html.slice(0, 6).join("")}${html.length > 6 ? `<details class="pt-allmore"><summary>Show the other ${html.length - 6}${ptChev}</summary><div class="pt-rows">${html.slice(6).join("")}</div></details>` : ""}</div>`;
+}
+
+function ptHistBowl(D) {
+  const H = D.hist, n = H.years.length;
+  if (!n) return "";
+  const inB = H.rows.filter(x => x.tb > 0).sort((a, b) => b.last - a.last || b.tb - a.tb);
+  const never = H.rows.filter(x => x.tb === 0).map(x => nameOf(x.uid));
+  const span = n > 1 ? `${H.years[0]} to ${H.years[n - 1]}` : H.years[0];
+  const html = inB.map(x => {
+    const seas = H.years.filter(y => x.seasons[y] && x.seasons[y].tb).map(y => `<div class="pt-wl"><span>${esc(y)}</span><span class="pt-dl${x.seasons[y].last ? " pt-dn" : ""}">${x.seasons[y].last ? "Finished last" : "In the bowl, escaped last"}</span></div>`).join("");
+    const line = `${x.tb} toilet ${x.tb === 1 ? "bowl" : "bowls"} · ${x.last ? `finished last ${x.last} ${x.last === 1 ? "time" : "times"}` : "never last"}`;
+    return `<details class="pt-card pt-rrow pt-tb" data-uid="${esc(x.uid)}"><summary>${avatarHTML(x.uid)}<div class="pt-main"><div class="pt-nm"><span class="pt-t">${esc(nameOf(x.uid))}</span></div><div class="pt-line">${esc(line)}</div></div><div class="pt-big pt-sm pt-num">${x.last}<small>times last</small></div>${ptChev}</summary><div class="pt-dbody">${seas}</div></details>`;
+  });
+  const nl = inB.filter(x => x.last > 0).length;
+  return `<div class="pt-sechead"><h2>Toilet bowl history</h2><p>${esc(span)}. Last place is whoever lost the final, not always the worst record.</p></div><div class="pt-rows">${html.slice(0, nl).join("")}${html.length > nl ? `<details class="pt-allmore"><summary>Show the other ${html.length - nl}${ptChev}</summary><div class="pt-rows">${html.slice(nl).join("")}</div></details>` : ""}</div>${never.length ? `<p class="pt-note">Never been in the toilet bowl: ${esc(never.join(", "))}.</p>` : ""}`;
+}
+
+function ptPlayoffsHTML(D) {
+  const X = D.P;
+  let left;
+  if (!X || !X.drawn) {
+    left = `<div class="pt-sechead pt-first"><h2>Playoffs</h2></div><div class="empty"><b>The bracket is drawn after the regular season</b>Sleeper sets it once the last regular-season week is final.</div>`;
+  } else {
+    const champ = X.done ? X.B.find(g => g.p === 1).w : null;
+    left = champ != null
+      ? `<div class="pt-card pt-hl"><div class="pt-k">${esc(D.season.season)} champion</div><p><b>${ptName(D, champ)}</b> won the title.</p></div>`
+      : "";
+    const open = X.games.filter(G => !G.final);
+    if (X.games.length && !X.done) {
+      left += `<div class="pt-sechead${champ == null ? " pt-first" : ""}"><h2>This week</h2><p>Week ${X.week} · ${X.games.some(G => G.g.p === 1) ? "The final" : `Round ${X.curR}`}. Win chances are the Odds tab's pregame lines.</p></div><div class="pt-stack pt-games">`;
+      left += X.games.map(G => ptGameCard(D, X, G, G.final ? "" : ptWinnerPlays(D, G, "Winner"))).join("");
+      left += ptByeBox(D, X) + `</div>`;
+    }
+    left += `<div class="pt-sechead${!X.games.length || X.done ? " pt-first" : ""}"><h2>Title odds</h2><p>${X.done ? "How it finished." : "Chance to win the championship. Tap a team for its path."}</p></div><div class="pt-rows">${ptOddsRows(D, X)}</div>`;
+    if (!open.length && !X.done) left += `<p class="pt-note">Waiting on Sleeper to fill in the next round.</p>`;
+  }
+  return `<div class="pt-cols"><div>${left}</div><div>${ptHistPlayoffs(D)}${ptFoot(D)}</div></div>`;
+}
+
+function ptBowlHTML(D) {
+  const X = D.T;
+  let left;
+  if (!X || !X.drawn) {
+    left = `<div class="pt-sechead pt-first"><h2>Toilet Bowl Odds</h2></div><div class="empty"><b>The bracket is drawn after the regular season</b>Sleeper sets the toilet bowl once the last regular-season week is final.</div>`;
+  } else {
+    const last = X.done ? X.B.find(g => g.p === 1).w : null;
+    left = `<div class="pt-sechead pt-first"><h2>The Toilet Bowl</h2><p>It runs backwards: <b>lose to advance</b>, and losing the final means finishing last. Percentages in the games are each team's chance to lose.</p></div>`;
+    if (last != null) left += `<div class="pt-card pt-hl"><div class="pt-k">${esc(D.season.season)} last place</div><p><b>${ptName(D, last)}</b> lost the toilet bowl final and finished last.</p></div>`;
+    if (X.games.length && !X.done) {
+      // The game whose result moves last-place odds the most, in total.
+      const sw = X.games.filter(G => !G.final).map(G => {
+        const A = G.wi[G.a].top, B = G.wi[G.b].top;
+        const ks = new Set([...Object.keys(A), ...Object.keys(B)]);
+        let tv = 0; for (const k of ks) tv += Math.abs((A[k] || 0) - (B[k] || 0));
+        const top = [G.a, G.b].sort((x, y) => Math.abs((A[y] || 0) - (B[y] || 0)) - Math.abs((A[x] || 0) - (B[x] || 0)))[0];
+        return { G, tv: tv / 2, top };
+      });
+      const most = sw.length > 1 ? sw.reduce((m, s) => s.tv > m.tv ? s : m) : null;
+      left += `<div class="pt-stack pt-games">` + X.games.map(G => {
+        const s = sw.find(x => x.G === G);
+        if (!s) return ptGameCard(D, X, G);
+        const t = s.top, other = t === G.a ? G.b : G.a;
+        // Sleeper's w is the points loser: t loses → w = t; t wins → w = other.
+        const ifLose = G.wi[t].top[t] || 0, ifWin = G.wi[other].top[t] || 0;
+        const extra = `<p class="pt-ins"><b>${ptName(D, t)}</b>'s last-place odds: ${ptPct(ifWin)} with a win, ${ptPct(ifLose)} with a loss.</p>`;
+        const badge = most ? (s === most ? `<span class="pt-pill">Matters most</span>` : `<span class="pt-tag">Smaller swing</span>`) : "";
+        return ptGameCard(D, X, G, badge, extra);
+      }).join("") + ptByeBox(D, X) + `</div>`;
+    }
+    left += `<div class="pt-sechead"><h2>Odds of finishing last</h2><p>${X.done ? "How it finished." : `Chance to lose the final in Week ${D.season.pws + Math.max(...X.B.map(g => g.r)) - 1}. A bye doesn't protect you, it speeds you towards the bottom.`}</p></div><div class="pt-rows">${ptOddsRows(D, X)}</div>`;
+  }
+  return `<div class="pt-cols"><div>${left}</div><div>${ptHistBowl(D)}${ptFoot(D)}</div></div>`;
+}
+
 /* ===================================== STANDINGS AND TIEBREAKERS ===== */
 /*
  * Two tabs off one table. Final games only, the way Sleeper keeps standings: a
@@ -16176,6 +16708,8 @@ async function boot() {
     app.appendChild(panelToilet());
     app.appendChild(panelPlayoffPath());
     app.appendChild(panelToiletPath());
+    app.appendChild(panelPlayoffTab("playoffs"));
+    app.appendChild(panelPlayoffTab("bowl"));
     app.appendChild(panelDraft());
     app.appendChild(panelTrades());
     app.appendChild(panelRankings());
