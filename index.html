@@ -5565,6 +5565,62 @@ function coverDisc(cx, cy, r, ringW, ring, person, ringOpacity = 1) {
 const coverPic = (person, players) => person ? person.avatar
   : players && players.length ? `https://sleepercdn.com/content/nfl/players/${String(players[0])}.jpg` : null;
 
+/*
+ * What the poster's figure is, in a word or two from a fixed vocabulary, or "" (never made up).
+ *   stat: the stat block the figure came from (null when it came from the headline); fig: the figure.
+ * From a stat: "$" in its n, else its text read in priority order (whole words, any case):
+ *   FAAB (faab/bid/paid/spent), TITLE ODDS, PLAYOFF ODDS, WON BY (margin/won by/beat … by), BENCH POINTS,
+ *   SEASON POINTS (points for/season total/points … this season), PCT POINTS (percentage points, no odds named),
+ *   POINTS, else a count ("5", "teams are …") names its noun if it is one of a few.
+ *   When the text names several, its first clause (to the first , ; : — or .) decides.
+ *   "N of M" / "N / M" figures take only a count noun.
+ * From the headline: a label only when the unit stands right by the number ("964.24 Points", "$36").
+ */
+const COVER_COUNT_NOUNS = ["teams", "managers", "games", "wins", "losses", "weeks", "trades"];
+function coverStatLabel(a, stat, kind, fig) {
+  const lab = s => {
+    const t = " " + s.toLowerCase().replace(/[’']s\b/g, "") + " ", has = re => re.test(t), out = [];
+    // paid/spent are money only beside money words ("minutes … spent on a roster" is not FAAB)
+    if (has(/\b(?:faab|bids?)\b/) || (has(/\b(?:paid|spent)\b/) && has(/\$|\b(?:budget|dollars?)\b/))) out.push("FAAB");
+    if (has(/\btitle (?:odds|chances?|price)\b/)) out.push("TITLE ODDS");
+    if (has(/\bplayoff (?:odds|chances?|probability)\b/)) out.push("PLAYOFF ODDS");
+    if (has(/\b(?:margin|won by)\b|\bbeat\b.*\bby\b/)) out.push("WON BY");
+    if (has(/\b(?:bench|unplayed)\b/)) out.push("BENCH POINTS");
+    const pts = t.replace(/\bpercentage points?\b/g, " ");
+    // a gap between two totals is points, not a season total
+    if (!/\b(?:gap|differential|separate|apart)\b/.test(pts) &&
+      (/\b(?:points for|season total)\b/.test(pts) || (/\bpoints?\b/.test(pts) && /\bthis season\b/.test(pts)))) out.push("SEASON POINTS");
+    if (/\bpercentage points?\b/.test(t) && !out.some(l => / ODDS$/.test(l))) out.push("PCT POINTS");
+    if (/\bpoints?\b/.test(pts)) out.push("POINTS");
+    return out;
+  };
+  const count = s => {
+    const m = String(s).trim().toLowerCase().match(/^(?:the\s+)?([a-z]+)\s+(?:are|were|is|was|have|has|had|still|made|clinched|remain|that|who|whose|with)\b/);
+    return m && COVER_COUNT_NOUNS.includes(m[1]) ? m[1].toUpperCase() : "";
+  };
+  if (!stat) {
+    // The headline's own unit, right by its number.
+    const h = plainText(a.headline), f = String(fig || "");
+    if (!f) return "";
+    if (/^\$/.test(f)) return "FAAB";
+    const m = h.match(new RegExp(`(?:^|[\\s(])${coverRe(f)}\\s+([A-Za-z]+(?:\\s+[A-Za-z]+)?)`));
+    if (!m) return "";
+    const unit = m[1].toLowerCase();
+    if (/^(?:faab|bid)\b/.test(unit)) return "FAAB";
+    if (/^bench points?\b/.test(unit)) return "BENCH POINTS";
+    if (/^(?:points?|pts)\b/.test(unit)) return "POINTS";
+    const c = COVER_COUNT_NOUNS.find(w => unit.split(" ")[0] === w);
+    return c ? c.toUpperCase() : "";
+  }
+  const n = plainText(stat.n), text = plainText(stat.text);
+  if (/\d\s*(?:of|for|\/)\s*\d/i.test(n)) return count(text);
+  if (/\$/.test(n)) return "FAAB";
+  // A whole count ("5", "teams are …") is its noun when the text starts with one.
+  if (/^-?\d+$/.test(n.trim()) && count(text)) return count(text);
+  const first = lab(text.split(/\s*(?:[,;:(]|\s[—–-]\s|\.\s)\s*/)[0]);
+  return first[0] || lab(text)[0] || "";
+}
+
 /** Stat Poster (data-layout "poster") and its no-figure form (data-layout "headline"). */
 function coverPoster(a, v, kind) {
   const G = COVER_GEOM[v], { W, H, pad } = G, T = COVER_TYPE, P = COVER_PALETTE[kind];
@@ -5628,12 +5684,11 @@ function coverPoster(a, v, kind) {
     n = (m.map(s => s.trim().replace(/^\(/, "")).find((s, i, all) => !/^(?:19|20)\d\d$/.test(s) &&
       !new RegExp(`\\bweek\\s+${coverRe(s)}\\b`, "i").test(plainText(a.headline)))) || "";
   }
-  // Its line: the stat's first clause, whole words, one line, or nothing.
+  // Its label, just above it: what the number is, from a fixed vocabulary, whole at the kicker's size, or nothing.
   let sub = "";
-  if (n && st) {
-    const clause = plainText(st.text).split(/\s*(?:[,;:(]|\s[—–-]\s|\.\s)\s*/)[0].toUpperCase();
-    // Whole or not at all: a cut clause ("POINTS SIZZLEMC2 HAS…") says nothing.
-    if (clause && coverFits(clause, kf, tw, T.kick)) sub = clause;
+  if (n) {
+    const l = coverStatLabel(a, st && coverFigure(st.n) === n ? st : null, kind, n);
+    if (l && coverFits(l, kf, tw, T.kick)) sub = l;
   }
 
   const head = plainText(a.headline), bottom = H - pad * .8;
@@ -5643,7 +5698,7 @@ function coverPoster(a, v, kind) {
     // label goes first if that is what it takes, then the poster gives way to the headline cover.
     const w100 = coverWidth(n, 100, T.stat), fsW = 100 * tw * COVER_SAFE / w100;
     // Last resort (cut = true): the smallest headline, cut on a whole word, under a figure that still leads.
-    const plan = (withSub, cut) => {
+    const plan = (withSub, cut, lead) => {
       const statTop = kickY + kf * .5 + (withSub ? kf * (COVER_CAP + .5) : 0), sizes = coverSizes(G, G.head);
       for (const fs of cut ? sizes.slice(-1) : sizes) for (let lines = cut ? G.lines : 1; lines <= G.lines; lines++) {
         const r = coverWrap(head, fs, tw, lines, T.head);
@@ -5651,16 +5706,23 @@ function coverPoster(a, v, kind) {
         const lh = fs * 1.1, headTop = bottom - fs * .22 - (r.lines.length - 1) * lh - fs * COVER_CAP_G;
         const base = headTop - fs * .5;
         const nf = Math.floor(Math.min(fsW, (base - statTop) / (COVER_CAP + .02), base / COVER_ASC, H * G.stat));
-        if (nf >= Math.min(fsW, fs * (cut ? 1.8 : 2.4))) return { fs, lines: r.lines, nf, headTop, statTop, withSub };
+        if (nf >= Math.min(fsW, fs * (lead || (cut ? 1.8 : 2.4)))) return { fs, lines: r.lines, nf, headTop, statTop, withSub };
       }
       return null;
     };
-    const p = (sub && plan(true)) || plan(false) || plan(false, true);
+    // The label over a figure that leads by 2.4, else by 2 (it says what the number is), before none.
+    const p = (sub && (plan(true) || plan(true, false, 2))) || plan(false) || (sub && plan(true, true)) || plan(false, true);
     if (p && p.nf >= p.fs * 1.8) {
       layout = "poster";
       const lh = p.fs * 1.1, y0 = bottom - p.fs * .22 - (p.lines.length - 1) * lh;
-      body = (p.withSub ? coverText(x0, kickY + kf * (.5 + COVER_CAP), sub, kf, WHITE, T.kick, tw, ` class="cv-sub"`) : "") +
-        coverText(x0, p.headTop - p.fs * .5, n, p.nf, GOLD, T.stat, tw, ` class="cv-stat"`) +
+      // The label sits kf * .45 over the figure's caps; plan() kept kf * (cap + .5) clear under the kicker for it.
+      const statY = p.headTop - p.fs * .5;
+      // No room above: right beside the figure, tops aligned, if it fits whole in the column; else left out.
+      const sx = x0 + coverWidth(n, p.nf, T.stat) + kf * .7;
+      const beside = sub && !p.withSub && coverFits(sub, kf, x0 + tw - sx, T.kick);
+      body = (p.withSub ? coverText(x0, statY - p.nf * COVER_CAP - kf * .45, sub, kf, INK2, T.kick, tw, ` class="cv-sub"`)
+        : beside ? coverText(sx, statY - (p.nf - kf) * COVER_CAP, sub, kf, INK2, T.kick, x0 + tw - sx, ` class="cv-sub"`) : "") +
+        coverText(x0, statY, n, p.nf, GOLD, T.stat, tw, ` class="cv-stat"`) +
         p.lines.map((l, i) => coverText(x0, y0 + i * lh, l, p.fs, WHITE, T.head, tw, ` class="cv-title"`)).join("");
     }
   }
@@ -16830,7 +16892,7 @@ async function boot() {
       weekMovers, panelRecaps, allPowerRankings, keepersOf, keepersFor, loadStatedKeepers,
       preDraftOwners, playerModal, openPlayer, posClass,
       articleCard, articleBlock, articleTeaser, openArticle, articleBySlug, teaserBox, copyTeaser, coverHTML, bracketHTML,
-      coverSVG, coverKind, COVER_PALETTE, coverPeople, coverMgr, coverSubject, coverSeasonOf, COVER_GEOM,
+      coverSVG, coverStatLabel, coverKind, COVER_PALETTE, coverPeople, coverMgr, coverSubject, coverSeasonOf, COVER_GEOM,
       COVER_HUES, COVER_VARS, coverDim, mixHex,
       POWER_W, FORM_WEEKS, JARGON,
       positionRooms: roomsOnce().rows, positionRoomsOf, roomsOnce, roomsSection, ROOMS,

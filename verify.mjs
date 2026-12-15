@@ -4827,6 +4827,77 @@ group("Article covers: every article, every season");
   const anton = await cp.request.get(BASE + "/fonts/anton.woff2");
   check("Anton is loaded on the News tab and fonts/anton.woff2 is served 200", A1280.antonLoaded && A390.antonLoaded && anton.status() === 200,
     `loaded ${A1280.antonLoaded}/${A390.antonLoaded}, HTTP ${anton.status()}`);
+  // The poster's stat label (text.cv-sub): what the figure is, from a fixed vocabulary, or nothing.
+  const LABEL_VOCAB = ["FAAB", "TITLE ODDS", "PLAYOFF ODDS", "WON BY", "BENCH POINTS", "SEASON POINTS", "POINTS", "PCT POINTS",
+    "TEAMS", "MANAGERS", "GAMES", "WINS", "LOSSES", "WEEKS", "TRADES"];
+  const LABEL_WANT = { "jadencha-ended-the-streak-still-trails-by-a-game": "SEASON POINTS", "willie12w-has-the-leagues-biggest-title-climb": "TITLE ODDS",
+    "the-leagues-biggest-swing-still-isnt-a-lock": "PLAYOFF ODDS", "bradyrife-bought-the-backup-too": "FAAB" };
+  const labelAudit = async () => cp.evaluate(async ({ VOCAB, WANT }) => {
+    const D = window.__DFFL, out = { want: [], vocab: [], fn: [], overlap: [], small: [], posters: 0, labelled: 0 };
+    const arts = ((await (await fetch("recaps.json", { cache: "no-cache" })).json()).articles || []);
+    const plain = s => String(s || "").replace(/<[^>]+>/g, "").trim();
+    const synth = { slug: "verify-label-none", season: "2026", date: "2026-10-01", kicker: "2026 · week 6 · column", headline: "Something Happened Here",
+      blocks: [{ type: "stat", n: "42.5", text: "Something nobody can name, measured oddly" }] };
+    const host = document.createElement("div");
+    host.style.cssText = "position:absolute;left:0;top:0;width:100%";
+    document.body.appendChild(host);
+    for (const a of [...arts, synth]) for (const v of ["card", "hero", "wide"]) {
+      host.innerHTML = D.coverHTML(a, v);
+      const svg = host.querySelector("svg");
+      if (!svg || svg.dataset.layout !== "poster" && !host.querySelector('[data-layout="poster"]')) continue;
+      out.posters++;
+      const tag = `${v}:${a.slug}`, lab = svg.querySelector("text.cv-sub"), got = lab ? lab.textContent.trim() : "";
+      if (a.slug in WANT && got !== WANT[a.slug]) out.want.push(`${tag} "${got}"`);
+      if (a === synth && got) out.want.push(`${tag} synthetic drew "${got}"`);
+      if (!lab) continue;
+      out.labelled++;
+      if (!VOCAB.includes(got)) out.vocab.push(`${tag} "${got}"`);
+      const st = (a.blocks || []).find(b => b && b.type === "stat");
+      const fromStat = st && plain(st.n) && plain(st.n).length <= 10;
+      const fig = (svg.querySelector("text.cv-stat") || {}).textContent || "";
+      const exp = D.coverStatLabel(a, fromStat ? st : null, D.coverKind(a), fromStat ? st.n : fig);
+      if (exp !== got) out.fn.push(`${tag} drew "${got}", coverStatLabel "${exp}"`);
+      const k = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+      const px = parseFloat(lab.getAttribute("font-size")) * k;
+      // A wide cover forced into a 390px host shrinks everything; there the label must match the kicker,
+      // whose 11px floor as placed on the page the audit above holds.
+      const mark = svg.querySelector("text.cv-mark"), mpx = mark ? parseFloat(mark.getAttribute("font-size")) * k : 11;
+      if (px < Math.min(11, mpx) - .05) out.small.push(`${tag} ${px.toFixed(1)}px (kicker ${mpx.toFixed(1)}px)`);
+      const b = lab.getBBox(), cap = parseFloat(lab.getAttribute("font-size")) * .86, y1 = parseFloat(lab.getAttribute("y"));
+      // the label's ink: its caps, not the line box (Anton's line box runs well past its caps)
+      const L = { x0: b.x, x1: b.x + b.width, y0: y1 - cap, y1 };
+      const hit = (o, pad = 1) => L.x0 < o.x1 + pad && L.x1 > o.x0 - pad && L.y0 < o.y1 + pad && L.y1 > o.y0 - pad;
+      for (const t of svg.querySelectorAll("text")) {
+        if (t === lab || !t.textContent.trim() || t.classList.contains("cv-ini")) continue;
+        const o = t.getBBox(), fs = parseFloat(t.getAttribute("font-size")), y = parseFloat(t.getAttribute("y"));
+        const anton = /Anton/i.test(t.getAttribute("font-family") || "");
+        const ink = { x0: o.x, x1: o.x + o.width, y0: y - fs * (anton ? .86 : .72), y1: y + (anton ? 0 : fs * .22) };
+        if (hit(ink)) out.overlap.push(`${tag} "${got}" vs "${t.textContent.slice(0, 20)}"`);
+      }
+      for (const c of svg.querySelectorAll("circle")) {
+        if (c.getAttribute("fill") === "none") continue;
+        const cx = +c.getAttribute("cx"), cy = +c.getAttribute("cy"), r = +c.getAttribute("r");
+        const nx = Math.max(L.x0, Math.min(cx, L.x1)), ny = Math.max(L.y0, Math.min(cy, L.y1));
+        if (Math.hypot(nx - cx, ny - cy) < r) out.overlap.push(`${tag} "${got}" vs the portrait`);
+      }
+      for (const r of svg.querySelectorAll("rect[rx]")) {
+        const o = r.getBBox();
+        if (hit({ x0: o.x, x1: o.x + o.width, y0: o.y, y1: o.y + o.height }, 0)) out.overlap.push(`${tag} "${got}" vs the name pill`);
+      }
+    }
+    host.remove();
+    return out;
+  }, { VOCAB: LABEL_VOCAB, WANT: LABEL_WANT });
+  for (const w of [1280, 390]) {
+    await cp.setViewportSize({ width: w, height: w === 390 ? 844 : 900 });
+    const L = await labelAudit();
+    check(`${w}px stat label: the four known pieces read SEASON POINTS / TITLE ODDS / PLAYOFF ODDS / FAAB at card, hero and wide; a stat naming nothing draws none`,
+      L.want.length === 0, L.want.slice(0, 4).join(" ; "));
+    check(`${w}px stat label: every drawn label (${L.labelled} of ${L.posters} posters) is a vocabulary word and is what coverStatLabel returns`,
+      L.vocab.length === 0 && L.fn.length === 0 && L.labelled > 0, L.vocab.concat(L.fn).slice(0, 4).join(" ; "));
+    check(`${w}px stat label: clear of every other text, the portrait and the name pill (getBBox)`, L.overlap.length === 0, L.overlap.slice(0, 4).join(" ; "));
+    check(`${w}px stat label: at least 11px as shown`, L.small.length === 0, L.small.slice(0, 4).join(" ; "));
+  }
   await cp.close();
   check("the cover group ran in under 60s", Date.now() - t0 < 60000, `${((Date.now() - t0) / 1000).toFixed(1)}s`);
 }
