@@ -1,9 +1,9 @@
 {
  "_comment": "Written by build-pulse.mjs. A current, factual picture of the league for the story watch to judge. It records what is true; it does not decide what is interesting.",
- "generated": "2026-12-15T04:42:04.591Z",
- "at": 1797309724591,
+ "generated": "2026-12-15T05:19:11.856Z",
+ "at": 1797311951856,
  "season": "2026",
- "nfl_week": 14,
+ "nfl_week": 15,
  "season_type": "regular",
  "week_in_progress": true,
  "standings": [
@@ -130,151 +130,77 @@
   {
    "a": {
     "manager": "Domo112",
-    "points": 122.58,
-    "startersLeftToPlay": 0
+    "points": 0,
+    "startersLeftToPlay": 10
    },
    "b": {
-    "manager": "jadencha",
-    "points": 211.74,
-    "startersLeftToPlay": 0
+    "manager": "saucebossandrew",
+    "points": 0,
+    "startersLeftToPlay": 10
    }
   },
   {
    "a": {
-    "manager": "chassinator",
-    "points": 173.88,
-    "startersLeftToPlay": 0
+    "manager": "jadencha",
+    "points": 0,
+    "startersLeftToPlay": 10
    },
    "b": {
-    "manager": "victorthompson",
-    "points": 131.04,
-    "startersLeftToPlay": 0
+    "manager": "chassinator",
+    "points": 0,
+    "startersLeftToPlay": 10
    }
   },
   {
    "a": {
     "manager": "willie12w",
-    "points": 134.54,
-    "startersLeftToPlay": 0
+    "points": 0,
+    "startersLeftToPlay": 10
    },
    "b": {
+    "manager": "victorthompson",
+    "points": 0,
+    "startersLeftToPlay": 10
+   }
+  },
+  {
+   "a": {
     "manager": "jskule23",
-    "points": 119.22,
-    "startersLeftToPlay": 0
+    "points": 0,
+    "startersLeftToPlay": 10
+   },
+   "b": {
+    "manager": "moseslin",
+    "points": 0,
+    "startersLeftToPlay": 10
    }
   },
   {
    "a": {
     "manager": "wesley55",
-    "points": 108.68,
-    "startersLeftToPlay": 0
+    "points": 0,
+    "startersLeftToPlay": 10
    },
    "b": {
-    "manager": "sizzlemc2",
-    "points": 99.5,
-    "startersLeftToPlay": 0
+    "manager": "bradyrife",
+    "points": 0,
+    "startersLeftToPlay": 10
    }
   },
   {
    "a": {
     "manager": "drewkim",
-    "points": 104.48,
-    "startersLeftToPlay": 0
+    "points": 0,
+    "startersLeftToPlay": 10
    },
    "b": {
-    "manager": "moseslin",
-    "points": 121.44,
-    "startersLeftToPlay": 0
-   }
-  },
-  {
-   "a": {
-    "manager": "bradyrife",
-    "points": 91.6,
-    "startersLeftToPlay": 1
-   },
-   "b": {
-    "manager": "saucebossandrew",
-    "points": 111.28,
-    "startersLeftToPlay": 0
+    "manager": "sizzlemc2",
+    "points": 0,
+    "startersLeftToPlay": 10
    }
   }
  ],
  "trades": [],
- "waivers": [
-  {
-   "week": 13,
-   "type": "waiver",
-   "managers": [
-    "jadencha"
-   ],
-   "adds": [
-    {
-     "name": "Kansas City Chiefs",
-     "pos": "DEF",
-     "team": "KC",
-     "status": null,
-     "to": "jadencha"
-    }
-   ],
-   "drops": [],
-   "faab": 8,
-   "picks": []
-  },
-  {
-   "week": 13,
-   "type": "waiver",
-   "managers": [
-    "moseslin"
-   ],
-   "adds": [
-    {
-     "name": "Cleveland Browns",
-     "pos": "DEF",
-     "team": "CLE",
-     "status": null,
-     "to": "moseslin"
-    }
-   ],
-   "drops": [
-    {
-     "name": "Cincinnati Bengals",
-     "pos": "DEF",
-     "team": "CIN",
-     "status": null,
-     "from": "moseslin"
-    }
-   ],
-   "faab": 8,
-   "picks": []
-  },
-  {
-   "week": 13,
-   "type": "waiver",
-   "managers": [
-    "Domo112"
-   ],
-   "adds": [
-    {
-     "name": "Pat Bryant",
-     "pos": "WR",
-     "team": "DEN",
-     "status": null,
-     "to": "Domo112"
-    }
-   ],
-   "drops": [
-    {
-     "name": "AJ Barner",
-     "pos": "TE",
-     "team": "SEA",
-     "status": null,
-     "from": "Domo112"
-    }
-   ],
-   "faab": 3,
-   "picks": []
-  }
- ],
- "free_agent_moves": 41
+ "waivers": [],
+ "free_agent_moves": 16
 }
