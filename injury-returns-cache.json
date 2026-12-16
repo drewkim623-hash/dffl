@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-15T14:30:28.631Z",
+ "generated": "2026-12-16T08:19:45.743Z",
  "week": 15,
  "entries": {
   "2133": {
@@ -26,25 +26,25 @@
   },
   "2505": {
    "n": "Darren Waller",
-   "s": "Out",
+   "s": "Questionable",
    "ret": null,
    "retWeeks": 1,
    "retSource": "default",
    "retEstimated": true,
-   "retNote": "default: Out = coming week only",
-   "retChecked": "2026-12-15",
-   "statusSince": "2026-12-13"
+   "retNote": "default: Questionable = coming week only",
+   "retChecked": "2026-12-16",
+   "statusSince": "2026-12-16"
   },
   "4037": {
    "n": "Chris Godwin Jr.",
-   "s": "Out",
+   "s": "Questionable",
    "ret": null,
    "retWeeks": 1,
    "retSource": "default",
    "retEstimated": true,
-   "retNote": "default: Out = coming week only",
-   "retChecked": "2026-12-15",
-   "statusSince": "2026-12-13"
+   "retNote": "default: Questionable = coming week only",
+   "retChecked": "2026-12-16",
+   "statusSince": "2026-12-16"
   },
   "4046": {
    "n": "Patrick Mahomes",
@@ -54,7 +54,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-15"
+   "retChecked": "2026-12-16"
   },
   "4881": {
    "n": "Lamar Jackson",
@@ -70,12 +70,12 @@
   "5859": {
    "n": "A.J. Brown",
    "s": "IR",
-   "ret": null,
-   "retWeeks": 1,
-   "retSource": "report",
-   "retEstimated": true,
-   "retNote": "https://www.espn.com/nfl/player/_/id/4047646/aj-brown — High-ankle sprain (right). Eligible off IR; Vrabel: 'a chance' to practice this week. ESPN return date 2026-10-22 => out Week 6, back Week 7. Consensus: matches audit; consensus.",
-   "retChecked": "2026-12-03",
+   "ret": "2027-01-16",
+   "retWeeks": null,
+   "retSource": "espn-return-date",
+   "retEstimated": false,
+   "retNote": "ESPN return date",
+   "retChecked": "2026-12-16",
    "irSince": 12
   },
   "5872": {
@@ -91,12 +91,12 @@
   "5892": {
    "n": "David Montgomery",
    "s": "IR",
-   "ret": "2027-02-15",
-   "retWeeks": null,
-   "retSource": "espn-return-date",
-   "retEstimated": false,
-   "retNote": "ESPN return date",
-   "retChecked": "2026-12-15",
+   "ret": null,
+   "retWeeks": 0,
+   "retSource": "report",
+   "retEstimated": true,
+   "retNote": "https://www.espn.com/nfl/player/_/id/4035538/david-montgomery — Groin. Ryans: week-to-week; trending to miss Week 6. HOU bye Week 8; could extend to Week 7. Consensus: matches audit; consensus.",
+   "retChecked": "2026-11-15",
    "irSince": 14
   },
   "6786": {
@@ -109,17 +109,6 @@
    "retNote": "https://www.espn.com/nfl/player/_/id/4241389/ceedee-lamb — Quad bruise. 'Not considered serious'; Q for Week 6. Consensus: matches audit; consensus.",
    "retChecked": "2026-10-14"
   },
-  "6790": {
-   "n": "D'Andre Swift",
-   "s": "Out",
-   "ret": null,
-   "retWeeks": 0,
-   "retSource": "report",
-   "retEstimated": true,
-   "retNote": "consensus.mjs — Consensus: matches audit; uncertain (audit tiebreak wk 14).",
-   "retChecked": "2026-12-13",
-   "statusSince": "2026-12-13"
-  },
   "7523": {
    "n": "Trevor Lawrence",
    "s": "Questionable",
@@ -128,7 +117,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-15"
+   "retChecked": "2026-12-16"
   },
   "7588": {
    "n": "Javonte Williams",
@@ -138,7 +127,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-15"
+   "retChecked": "2026-12-16"
   },
   "8142": {
    "n": "Alec Pierce",
@@ -148,7 +137,7 @@
    "retSource": "espn-return-date",
    "retEstimated": false,
    "retNote": "ESPN return date",
-   "retChecked": "2026-12-15",
+   "retChecked": "2026-12-16",
    "irSince": 6
   },
   "8800": {
@@ -164,14 +153,14 @@
   },
   "9221": {
    "n": "Jahmyr Gibbs",
-   "s": "Out",
+   "s": "Questionable",
    "ret": null,
-   "retWeeks": 0,
-   "retSource": "report",
+   "retWeeks": 1,
+   "retSource": "default",
    "retEstimated": true,
-   "retNote": "consensus.mjs — Consensus: matches audit; uncertain (audit tiebreak wk 14).",
-   "retChecked": "2026-12-13",
-   "statusSince": "2026-12-13"
+   "retNote": "default: Questionable = coming week only (report entry checked 2026-12-13 ignored: status changed 2026-12-16)",
+   "retChecked": "2026-12-16",
+   "statusSince": "2026-12-16"
   },
   "9226": {
    "n": "De'Von Achane",
@@ -192,19 +181,19 @@
    "retSource": "espn-return-date",
    "retEstimated": false,
    "retNote": "ESPN return date",
-   "retChecked": "2026-12-15",
+   "retChecked": "2026-12-16",
    "statusSince": "2026-12-14"
   },
   "9487": {
    "n": "Parker Washington",
-   "s": "Out",
+   "s": "Questionable",
    "ret": null,
-   "retWeeks": 0,
-   "retSource": "report",
+   "retWeeks": 1,
+   "retSource": "default",
    "retEstimated": true,
-   "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
-   "retChecked": "2026-12-13",
-   "statusSince": "2026-12-12"
+   "retNote": "default: Questionable = coming week only (report entry checked 2026-12-13 ignored: status changed 2026-12-16)",
+   "retChecked": "2026-12-16",
+   "statusSince": "2026-12-16"
   },
   "9493": {
    "n": "Puka Nacua",
@@ -214,7 +203,7 @@
    "retSource": "espn-return-date",
    "retEstimated": false,
    "retNote": "ESPN return date",
-   "retChecked": "2026-12-15",
+   "retChecked": "2026-12-16",
    "irSince": 10
   },
   "10222": {
@@ -236,7 +225,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: IR minimum 4 weeks from wk 10 has run out; still IR, so the coming week only",
-   "retChecked": "2026-12-15",
+   "retChecked": "2026-12-16",
    "irSince": 10
   },
   "11564": {
@@ -247,29 +236,18 @@
    "retSource": "espn-return-date",
    "retEstimated": false,
    "retNote": "ESPN return date",
-   "retChecked": "2026-12-15"
+   "retChecked": "2026-12-16"
   },
-  "11729": {
-   "n": "Sione Vaki",
-   "s": "Out",
+  "12495": {
+   "n": "Ollie Gordon II",
+   "s": "Doubtful",
    "ret": null,
    "retWeeks": 1,
    "retSource": "default",
    "retEstimated": true,
-   "retNote": "default: Out = coming week only",
-   "retChecked": "2026-12-15",
-   "statusSince": "2026-12-13"
-  },
-  "12495": {
-   "n": "Ollie Gordon II",
-   "s": "Out",
-   "ret": null,
-   "retWeeks": 0,
-   "retSource": "report",
-   "retEstimated": true,
-   "retNote": "https://www.espn.com/nfl/player/_/id/4711533/ollie-gordon-ii — Undisclosed (brief exit). ESPN lists Active; MIA bye Week 6. 0 games. Consensus: matches audit; uncertain (audit tiebreak wk 14).",
-   "retChecked": "2026-12-13",
-   "statusSince": "2026-12-13"
+   "retNote": "default: Doubtful = coming week only (report entry checked 2026-12-13 ignored: status changed 2026-12-16)",
+   "retChecked": "2026-12-16",
+   "statusSince": "2026-12-16"
   },
   "12508": {
    "n": "Jaxson Dart",
@@ -284,14 +262,14 @@
   },
   "12512": {
    "n": "Quinshon Judkins",
-   "s": "Out",
+   "s": "Questionable",
    "ret": null,
-   "retWeeks": 0,
-   "retSource": "report",
+   "retWeeks": 1,
+   "retSource": "default",
    "retEstimated": true,
-   "retNote": "https://www.espn.com/nfl/player/_/id/4685702/quinshon-judkins — Ankle/foot tweak (walking boot). Monken: day-to-day, not ruled out for Week 6. Q = coming week only. Consensus: matches audit; uncertain (audit tiebreak wk 14).",
-   "retChecked": "2026-12-11",
-   "statusSince": "2026-12-11"
+   "retNote": "default: Questionable = coming week only (report entry checked 2026-12-11 ignored: status changed 2026-12-16)",
+   "retChecked": "2026-12-16",
+   "statusSince": "2026-12-16"
   },
   "12517": {
    "n": "Colston Loveland",
@@ -301,7 +279,7 @@
    "retSource": "espn-return-date",
    "retEstimated": false,
    "retNote": "ESPN return date",
-   "retChecked": "2026-12-15"
+   "retChecked": "2026-12-16"
   },
   "12529": {
    "n": "TreVeyon Henderson",
@@ -337,24 +315,25 @@
   },
   "13301": {
    "n": "Antonio Williams",
-   "s": "Out",
-   "ret": null,
-   "retWeeks": 1,
-   "retSource": "report",
-   "retEstimated": true,
-   "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
-   "retChecked": "2026-12-07"
-  },
-  "13346": {
-   "n": "Denzel Boston",
-   "s": "Out",
+   "s": "Questionable",
    "ret": null,
    "retWeeks": 1,
    "retSource": "default",
    "retEstimated": true,
-   "retNote": "default: Out = coming week only (report entry checked 2026-11-29 ignored: status changed 2026-12-13)",
-   "retChecked": "2026-12-15",
-   "statusSince": "2026-12-13"
+   "retNote": "default: Questionable = coming week only (report entry checked 2026-12-07 ignored: status changed 2026-12-16)",
+   "retChecked": "2026-12-16",
+   "statusSince": "2026-12-16"
+  },
+  "13346": {
+   "n": "Denzel Boston",
+   "s": "Questionable",
+   "ret": null,
+   "retWeeks": 1,
+   "retSource": "default",
+   "retEstimated": true,
+   "retNote": "default: Questionable = coming week only (report entry checked 2026-11-29 ignored: status changed 2026-12-16)",
+   "retChecked": "2026-12-16",
+   "statusSince": "2026-12-16"
   },
   "13417": {
    "n": "De'Zhaun Stribling",
@@ -364,7 +343,7 @@
    "retSource": "espn-return-date",
    "retEstimated": false,
    "retNote": "ESPN return date",
-   "retChecked": "2026-12-15",
+   "retChecked": "2026-12-16",
    "irSince": 6
   }
  }

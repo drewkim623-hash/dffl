@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-12-15T14:30:51.110Z",
- "at": 1797345051110,
+ "generated": "2026-12-16T08:20:30.474Z",
+ "at": 1797409230474,
  "season": "2026",
  "week": null,
  "liveWeek": null,
@@ -168,8 +168,18 @@
  "games": [],
  "hurt": [
   {
+   "manager": "Domo112",
+   "cost": 0.19999999999999996,
+   "players": [
+    {
+     "name": "Jahmyr Gibbs",
+     "status": "Out"
+    }
+   ]
+  },
+  {
    "manager": "sizzlemc2",
-   "cost": 0.09682848380581943,
+   "cost": 0.10137833816273789,
    "players": [
     {
      "name": "CeeDee Lamb",
@@ -178,6 +188,16 @@
     {
      "name": "Javonte Williams",
      "status": "Questionable"
+    }
+   ]
+  },
+  {
+   "manager": "victorthompson",
+   "cost": 0.08076798818479713,
+   "players": [
+    {
+     "name": "Ollie Gordon II",
+     "status": "Out"
     }
    ]
   },
@@ -192,26 +212,6 @@
     {
      "name": "Mike Evans",
      "status": "Questionable"
-    }
-   ]
-  },
-  {
-   "manager": "bradyrife",
-   "cost": 0.03449199133683989,
-   "players": [
-    {
-     "name": "Trevor Lawrence",
-     "status": "Questionable"
-    }
-   ]
-  },
-  {
-   "manager": "Domo112",
-   "cost": 0.00454844089553752,
-   "players": [
-    {
-     "name": "Sione Vaki",
-     "status": "Out"
     }
    ]
   }
