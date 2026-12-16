@@ -28,6 +28,79 @@ function check(name, cond, detail = "") {
 const near = (a, b, tol) => Math.abs(a - b) <= tol;
 function group(title) { console.log(`\n${title}`); }
 
+/* ---------------------------------------------------- nav: 5 sections */
+// Every panel id and where a visitor finds it: the section (bottom bar on a
+// phone, the section nav on a wide screen), the sub pill, the view toggle, or
+// the "How ties break" expander under Standings.
+const NAV_PATH = {
+  home: { sec: "home" },
+  standings: { sec: "standings", sub: "standings" },
+  tiebreakers: { sec: "standings", sub: "standings", tie: true },
+  playoffs: { sec: "standings", sub: "playoffs", view: "playoffs" },
+  picture: { sec: "standings", sub: "playoffs", view: "picture" },
+  "playoff-path": { sec: "standings", sub: "playoffs", view: "playoff-path" },
+  bowl: { sec: "standings", sub: "bowl", view: "bowl" },
+  toilet: { sec: "standings", sub: "bowl", view: "toilet" },
+  "toilet-path": { sec: "standings", sub: "bowl", view: "toilet-path" },
+  odds: { sec: "standings", sub: "odds" },
+  scores: { sec: "games", sub: "scores" },
+  matchups: { sec: "games", sub: "matchups" },
+  power: { sec: "games", sub: "power" },
+  injuries: { sec: "games", sub: "injuries" },
+  recaps: { sec: "stories" },
+  managers: { sec: "league", sub: "managers" },
+  records: { sec: "league", sub: "records", view: "records" },
+  stats: { sec: "league", sub: "records", view: "stats" },
+  rankings: { sec: "league", sub: "rankings" },
+  draft: { sec: "league", sub: "draft" },
+  trades: { sec: "league", sub: "trades" },
+};
+const NAV_PANELS = Object.keys(NAV_PATH);
+// In the page: the panel the nav says is open, read from its aria state only
+// (section aria-current, sub pill aria-selected, view aria-pressed, expander aria-expanded).
+const NAV_CURRENT = () => {
+  const sec = (document.querySelector('#secNav button[aria-current="page"]') || document.querySelector('#bottomNav button[aria-current="page"]'))?.dataset.sec;
+  if (!sec) return null;
+  const vn = document.querySelector("#viewNav");
+  const row = document.querySelector("#subTabs");
+  let id = vn && !vn.hidden ? vn.querySelector('button[aria-pressed="true"]')?.dataset.go
+    : row && !row.hidden ? row.querySelector('button[aria-selected="true"]')?.dataset.sub
+    : ({ home: "home", stories: "recaps" })[sec];
+  if (id === "standings" && document.querySelector("#tbBtn")?.getAttribute("aria-expanded") === "true") id = "tiebreakers";
+  return id || null;
+};
+const currentTab = p => p.evaluate(NAV_CURRENT);
+/** Opens panel `id` the way a visitor would: section button, then sub pill, then view or expander. */
+async function openTab(p, id) {
+  const at = NAV_PATH[id];
+  if (!at) throw new Error(`openTab: no nav path for "${id}"`);
+  // An open Menu sheet sits over the nav; a visitor closes it first.
+  if (await p.evaluate(() => document.querySelector("#tabAll")?.getAttribute("aria-expanded") === "true")) {
+    await p.keyboard.press("Escape");
+    await p.waitForFunction(() => document.querySelector("#secSheet").hidden, null, { timeout: 5000 }).catch(() => {});
+  }
+  const pill = at.sub ? `#subTabs button[data-sub="${at.sub}"]` : null;
+  // Already in the section (its pill row is showing): no need to tap the section again.
+  if (!pill || !(await p.locator(pill).isVisible())) {
+    const bot = `#bottomNav button[data-sec="${at.sec}"]`;
+    await p.click((await p.locator(bot).isVisible()) ? bot : `#secNav button[data-sec="${at.sec}"]`);
+  }
+  if (pill && (await p.locator(pill).count()) && (await p.getAttribute(pill, "aria-selected")) !== "true") await p.click(pill);
+  if (at.view) {
+    const vb = `#viewNav button[data-go="${at.view}"]`;
+    if ((await p.getAttribute(vb, "aria-pressed")) !== "true") await p.click(vb);
+  }
+  if (at.sub === "standings") {
+    const open = (await p.getAttribute("#tbBtn", "aria-expanded")) === "true";
+    if (open !== !!at.tie) await p.click("#tbBtn");
+  }
+  await p.waitForFunction(t => {
+    const el = document.querySelector(`[data-panel="${t}"]`);
+    if (!el || el.hidden || !el.getClientRects().length) return false;
+    return t !== "tiebreakers" || !document.querySelector("#tbBody").hidden;
+  }, id, { timeout: 15000 });
+}
+
 /* ------------------------------------------------------------- server */
 const server = createServer(async (req, res) => {
   try {
@@ -42,6 +115,9 @@ const BASE = `http://127.0.0.1:${server.address().port}`;
 
 /* -------------------------------------------------------------- start */
 const browser = await chromium.launch({ headless: !HEADED });
+// Every page gets window.__navCurrent (the same NAV_CURRENT reader) so in-page checks can ask which panel the nav shows.
+{ const mk = browser.newContext.bind(browser);
+  browser.newContext = async (...a) => { const c = await mk(...a); await c.addInitScript(`window.__navCurrent = ${NAV_CURRENT.toString()};`); return c; }; }
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
 const page = await ctx.newPage();
 const errors = [];
@@ -67,7 +143,7 @@ const meta = await page.evaluate(() => {
     seasons: D.DB.seasons.map(s => s.season),
     games: D.DB.games.length,
     managers: D.DB.mgr.size,
-    tabs: [...document.querySelectorAll("#tabs button")].map(b => b.dataset.tab),
+    secs: [...document.querySelectorAll("#secNav button")].map(b => b.dataset.sec),
     title: document.title,
   };
 });
@@ -78,55 +154,75 @@ check("twelve managers known", meta.managers >= 12, `${meta.managers}`);
 check("__DFFL internals exposed", await page.evaluate(() => !!window.__DFFL));
 
 group("Tabs");
-const EXPECT = ["home", "scores", "managers", "records", "stats", "matchups", "power", "odds", "injuries", "standings", "tiebreakers", "picture", "toilet", "playoff-path", "toilet-path", "playoffs", "bowl", "draft", "trades", "rankings", "recaps", "ask"];
-check("every tab present and in order", JSON.stringify(meta.tabs) === JSON.stringify(EXPECT), meta.tabs.join(","));
-const toiletNav = await page.evaluate(() => {
-  const p=document.querySelector('#tabs button[data-tab="picture"]'),t=document.querySelector('#tabs button[data-tab="toilet"]');
-  return {label:t?.textContent.trim(),next:p?.nextElementSibling===t,role:t?.getAttribute("role"),tablist:t?.parentElement?.getAttribute("role"),selected:t?.getAttribute("aria-selected")};
-});
-check("Toilet Bowl tab follows Playoff Picture with matching tab semantics",toiletNav.label==="Toilet Bowl"&&toiletNav.next&&toiletNav.role==="tab"&&toiletNav.tablist==="tablist",JSON.stringify(toiletNav));
-// The two path tabs sit right after Toilet Bowl, in this order, as ordinary tabs;
-// the path hosts live only there, and each board links to its path tab.
+// The five sections, and per section its sub pills in order (one-sub sections show none).
+const EXPECT = ["home", "standings", "games", "stories", "league"];
+const EXPECT_SUBS = {
+  home: [], standings: ["Standings", "Playoffs", "Toilet Bowl", "Odds"], games: ["Scoreboard", "Matchups", "Power", "Injuries"],
+  stories: [], league: ["Managers", "Records", "Position Ranks", "Draft", "Trades"],
+};
+check("every section present and in order", JSON.stringify(meta.secs) === JSON.stringify(EXPECT), meta.secs.join(","));
+for (const sid of EXPECT) {
+  await page.click(`#secNav button[data-sec="${sid}"]`);
+  const subs = await page.evaluate(() => { const r = document.querySelector("#subTabs"); return r.hidden ? [] : [...r.querySelectorAll("button")].map(b => b.textContent.trim()); });
+  check(`${sid}: sub pills in order`, JSON.stringify(subs) === JSON.stringify(EXPECT_SUBS[sid]), subs.join(","));
+}
+// A sub with views: open it and read its view toggle.
+const viewsOf = async sub => {
+  await openTab(page, sub === "playoffs" ? "playoffs" : "bowl");
+  return page.evaluate(() => {
+    const vn = document.querySelector("#viewNav"), pill = document.querySelector('#subTabs button[aria-selected="true"]');
+    return { views: [...vn.querySelectorAll("button")].map(b => ({ id: b.dataset.go, label: b.textContent.trim(), pressed: b.getAttribute("aria-pressed") })),
+      group: vn.getAttribute("role"), vnLabel: vn.getAttribute("aria-label"), pill: pill?.textContent.trim(), pillRole: pill?.getAttribute("role"),
+      tablist: pill?.parentElement?.getAttribute("role") };
+  });
+};
+const poNav = await viewsOf("playoffs"), tbNav = await viewsOf("bowl");
+const viewIds = v => v.views.map(x => x.id).join(","), viewLabels = v => v.views.map(x => x.label).join(",");
+// Toilet Bowl is the pill right after Playoffs, a tab like it, with the same three views in the same order.
+check("Toilet Bowl sub follows Playoffs with matching tab semantics",
+  poNav.pill === "Playoffs" && tbNav.pill === "Toilet Bowl" && EXPECT_SUBS.standings.indexOf("Toilet Bowl") === EXPECT_SUBS.standings.indexOf("Playoffs") + 1
+  && poNav.pillRole === "tab" && tbNav.pillRole === "tab" && tbNav.tablist === "tablist", JSON.stringify({ poNav, tbNav }));
+// The path views sit last in each sub, after the bracket and the picture, as view buttons of a labelled group.
 const pathNav = await page.evaluate(() => {
-  const t = document.querySelector('#tabs button[data-tab="toilet"]');
-  const a = document.querySelector('#tabs button[data-tab="playoff-path"]'), b = document.querySelector('#tabs button[data-tab="toilet-path"]');
   const panel = id => document.querySelector(`[data-panel="${id}"]`);
   const has = (id, sel) => !!(panel(id) && panel(id).querySelector(sel));
   const link = id => { const l = panel(id) && panel(id).querySelector("[data-path-link] a"); return l ? { href: l.getAttribute("href"), text: l.textContent.trim() } : null; };
-  return { a: a?.textContent.trim(), b: b?.textContent.trim(), order: t?.nextElementSibling === a && a?.nextElementSibling === b,
-    roles: [a, b].every(x => x && x.getAttribute("role") === "tab"),
+  return {
     pictureHosts: ["#playoffPathHost", "#byePathHost", "#bowlPathHost"].filter(s => has("picture", s) || has("toilet", s)),
     playoffTab: has("playoff-path", "#playoffPathHost") && has("playoff-path", "#byePathHost") && !has("playoff-path", "#bowlPathHost"),
     toiletTab: has("toilet-path", "#bowlPathHost") && has("toilet-path", "#toiletEscapeHost") && !has("toilet-path", "#playoffPathHost"),
     pictureLink: link("picture"), toiletLink: link("toilet") };
 });
-check('nav: "Path to Playoffs" then "Path to Toilet Bowl" come right after Toilet Bowl, as tabs',
-  pathNav.a === "Path to Playoffs" && pathNav.b === "Path to Toilet Bowl" && pathNav.order && pathNav.roles, JSON.stringify(pathNav));
+check('nav: Playoffs views are "Bracket & odds", "Picture", "Every path"; Toilet Bowl the same, path views last, as a view group',
+  viewIds(poNav) === "playoffs,picture,playoff-path" && viewIds(tbNav) === "bowl,toilet,toilet-path"
+  && viewLabels(poNav) === "Bracket & odds,Picture,Every path" && viewLabels(tbNav) === "Bracket & odds,Picture,Every path"
+  && poNav.group === "group" && tbNav.group === "group" && /Playoffs/.test(poNav.vnLabel || "") && /Toilet Bowl/.test(tbNav.vnLabel || "")
+  && poNav.views[0].pressed === "true" && tbNav.views[0].pressed === "true", JSON.stringify({ poNav, tbNav }));
 check("the Playoff Picture and Toilet Bowl panels no longer hold any path section", pathNav.pictureHosts.length === 0, pathNav.pictureHosts.join(","));
 check("Path to Playoffs holds the playoff and first-round-bye paths; Path to Toilet Bowl the bottom-two path and the last-place block",
   pathNav.playoffTab && pathNav.toiletTab, JSON.stringify(pathNav));
 check("each board links to its path tab through the normal hash route",
   pathNav.pictureLink?.href === "#playoff-path" && /See every path → Path to Playoffs/.test(pathNav.pictureLink?.text || "")
   && pathNav.toiletLink?.href === "#toilet-path" && /See every path → Path to Toilet Bowl/.test(pathNav.toiletLink?.text || ""), JSON.stringify(pathNav));
-for (const id of EXPECT) {
-  await page.click(`#tabs button[data-tab="${id}"]`);
+for (const id of NAV_PANELS) {
+  await openTab(page, id);
   const shown = await page.evaluate(t => {
     const p = document.querySelector(`[data-panel="${t}"]`);
-    return { exists: !!p, visible: p && !p.hidden, selected: document.querySelector(`#tabs button[data-tab="${t}"]`).getAttribute("aria-selected") === "true", kids: p ? p.children.length : 0 };
+    return { exists: !!p, visible: p && !p.hidden, kids: p ? p.children.length : 0 };
   }, id);
+  shown.selected = (await currentTab(page)) === id;
   check(`${id}: panel renders and is selectable`, shown.exists && shown.visible && shown.selected && shown.kids > 0, JSON.stringify(shown));
 }
-check("hash routing follows the tab", (await page.evaluate(() => location.hash)) === "#" + EXPECT[EXPECT.length - 1]);
+check("hash routing follows the tab", (await page.evaluate(() => location.hash)) === "#" + NAV_PANELS[NAV_PANELS.length - 1]);
 check("the Trade Machine is gone: no tab, no panel", await page.evaluate(() =>
-  !document.querySelector('#tabs button[data-tab="trade"]') && !document.querySelector('[data-panel="trade"]') &&
-  ![...document.querySelectorAll("#tabs button")].some(b => /trade machine/i.test(b.textContent))));
+  !document.querySelector('#secGrid button[data-go="trade"], #viewNav button[data-go="trade"], #subTabs button[data-sub="trade"]') && !document.querySelector('[data-panel="trade"]') &&
+  ![...document.querySelectorAll("#secNav button, #bottomNav button, #subTabs button, #viewNav button, #secGrid button")].some(b => /trade machine/i.test(b.textContent))));
 // Old Trade Machine links land on Trades, on a direct load and on a hash change.
-const onTrades = p => p.evaluate(() => ({
+const onTrades = async p => ({ selected: await currentTab(p), ...(await p.evaluate(() => ({
   hash: location.hash,
-  selected: (document.querySelector('#tabs button[aria-selected="true"]') || {}).dataset?.tab || null,
   visible: [...document.querySelectorAll("#app > [data-panel]")].filter(x => !x.hidden).map(x => x.dataset.panel).join(","),
-  machine: !!document.querySelector('[data-panel="trade"], #tabs button[data-tab="trade"]'),
-}));
+  machine: !!document.querySelector('[data-panel="trade"], #secGrid button[data-go="trade"]'),
+}))) });
 const landedOnTrades = d => d.hash === "#trades" && d.selected === "trades" && d.visible === "trades" && !d.machine;
 for (const old of ["trade", "machine"]) {
   const direct = await ctx.newPage();
@@ -434,7 +530,7 @@ check("re-running the simulation reproduces the board exactly", det);
 
 /* ======================================================== odds: DOM == */
 group("Odds tab renders");
-await page.click('#tabs button[data-tab="odds"]');
+await openTab(page, "odds");
 const dom = await page.evaluate(() => {
   const p = document.querySelector('[data-panel="odds"]');
   // fmtOdds prints "—" for an outcome no simulated season produced (0.0%, or
@@ -882,7 +978,7 @@ check("every component stays between 0 and 1", power.componentsInRange);
 check("a week-N board counts exactly N weeks of games", power.cumulative);
 
 group("Power rankings: the page");
-await page.click('#tabs button[data-tab="power"]');
+await openTab(page, "power");
 await page.waitForTimeout(150);
 const powerDom = await page.evaluate(() => {
   const panel = document.querySelector('[data-panel="power"]');
@@ -1315,8 +1411,10 @@ check("nobody is structurally safe from last", lastSim.zeroes === 0, `${lastSim.
 
 group("News & Articles");
 const tabName = await page.evaluate(() =>
-  document.querySelector('#tabs button[data-tab="recaps"]').textContent);
-check("the tab is named for what it holds now", tabName === "News & Articles", tabName);
+  document.querySelector('#secGrid button[data-go="recaps"] b').textContent);
+await openTab(page, "recaps");
+const tabTitle = await page.evaluate(() => document.querySelector("#navTtl").textContent);
+check("the tab is named for what it holds now", tabName === "News & Articles" && tabTitle === "Stories", tabName + " / " + tabTitle);
 check("the old #recaps link still works", (await page.evaluate(() => !!document.querySelector('[data-panel="recaps"]'))));
 
 const artl = await page.evaluate(async () => {
@@ -1404,7 +1502,7 @@ group("News: the Allen three-team trade");
   }
 }
 
-await page.click('#tabs button[data-tab="recaps"]');
+await openTab(page, "recaps");
 await page.waitForFunction(() => document.querySelectorAll('[data-panel="recaps"] .teaser').length > 0, null, { timeout: 20000 });
 // Open pieces by name. Selecting by position meant that publishing anything new
 // silently retargeted these checks at a different article.
@@ -1903,14 +2001,14 @@ const coverTextSizes = async (width, height) => {
           weakFigures.push(`${where} ${stat.getAttribute("font-size")} over ${sub.getAttribute("font-size")}`);
       }
     };
-    document.querySelector('#tabs button[data-tab="home"]').click();
+    (document.querySelector('#secNav button[data-sec="home"]').offsetParent ? document.querySelector('#secNav button[data-sec="home"]') : document.querySelector('#bottomNav button[data-sec="home"]')).click();
     for (let i = 0; i < 200 && !document.body.dataset.homeWeek; i++) await sleep(100);
     await sleep(50);
     const homeWeek = document.body.dataset.homeWeek || null;
     const hw = document.querySelector("#homeWeek");
     if (hw) measure("home", hw);
     const homeCovers = hw ? hw.querySelectorAll(".teaser .cover").length : 0;
-    document.querySelector('#tabs button[data-tab="recaps"]').click();
+    (document.querySelector('#secNav button[data-sec="stories"]').offsetParent ? document.querySelector('#secNav button[data-sec="stories"]') : document.querySelector('#bottomNav button[data-sec="stories"]')).click();
     for (let i = 0; i < 100 && !document.querySelector('[data-panel="recaps"]:not([hidden]) .teaser'); i++) await sleep(100);
     const news = document.querySelector('[data-panel="recaps"]');
     measure("news", news);
@@ -2010,7 +2108,7 @@ check("no articles and no weeks still shows the waiting state", noArt.artl === 0
 
 
 group("Draft: keepers, views and the player card");
-await page.click('#tabs button[data-tab="draft"]');
+await openTab(page, "draft");
 await page.waitForFunction(() => document.querySelectorAll('[data-panel="draft"] .bc').length > 0, null, { timeout: 30000 });
 const draftT = await page.evaluate(async () => {
   const D = window.__DFFL, DB = D.DB;
@@ -2231,7 +2329,7 @@ await lazyPage.reload({ waitUntil: "domcontentloaded" });
 await lazyPage.waitForFunction(() => document.body.dataset.ready === "1", null, { timeout: 90000 });
 const raceLink = await lazyPage.evaluate(() => ({
   hash: location.hash,
-  selected: (document.querySelector('#tabs button[aria-selected="true"]') || {}).dataset?.tab || null,
+  selected: window.__navCurrent(),
   visible: !!document.querySelector('[data-panel="picture"]') && !document.querySelector('[data-panel="picture"]').hidden,
 }));
 check("#race opens the Playoff Picture", raceLink.hash === "#picture" && raceLink.selected === "picture" && raceLink.visible, JSON.stringify(raceLink));
@@ -2245,7 +2343,7 @@ check("opening Playoff Picture alone draws no path tab and runs no detail pass",
 await lazyPage.click('[data-panel="picture"] [data-path-link] a');
 await lazyPage.waitForTimeout(300);
 const viaLink = await lazyPage.evaluate(() => ({ hash: location.hash,
-  selected: (document.querySelector('#tabs button[aria-selected="true"]') || {}).dataset?.tab || null,
+  selected: window.__navCurrent(),
   visible: !document.querySelector('[data-panel="playoff-path"]').hidden }));
 check("the Playoff Picture's path link opens Path to Playoffs", viaLink.hash === "#playoff-path" && viaLink.selected === "playoff-path" && viaLink.visible, JSON.stringify(viaLink));
 await lazyPage.close();
@@ -2257,7 +2355,7 @@ for (const [hash, hostSel, head] of [["playoff-path", "#byePathHost", /Path to a
   await direct.goto(BASE + "#" + hash, { waitUntil: "domcontentloaded" });
   await direct.waitForFunction(() => document.body.dataset.ready === "1", null, { timeout: 90000 });
   const opened = await direct.evaluate(h => ({ hash: location.hash,
-    selected: (document.querySelector('#tabs button[aria-selected="true"]') || {}).dataset?.tab || null,
+    selected: window.__navCurrent(),
     visible: !document.querySelector(`[data-panel="${h}"]`).hidden,
     pictureVisited: !document.querySelector('[data-panel="picture"]').hidden }), hash);
   check(`a direct load of #${hash} opens that tab`, opened.hash === "#" + hash && opened.selected === hash && opened.visible && !opened.pictureVisited, JSON.stringify(opened));
@@ -2284,15 +2382,15 @@ for (const [hash, hostSel, head] of [["playoff-path", "#byePathHost", /Path to a
 
 group("Playoff Picture: the tab");
 const ppTab = await page.evaluate(() => ({
-  label: (document.querySelector('#tabs button[data-tab="picture"]') || {}).textContent || null,
-  race: !!document.querySelector('#tabs button[data-tab="race"]') || !!document.querySelector('[data-panel="race"]'),
+  label: (document.querySelector('#secGrid button[data-go="picture"] b') || {}).textContent || null,
+  race: !!document.querySelector('#secGrid button[data-go="race"], #viewNav button[data-go="race"], #subTabs button[data-sub="race"]') || !!document.querySelector('[data-panel="race"]'),
   raceExports: ["ensureRace", "raceOdds", "leverageBoard", "renderRace", "raceEmpty", "RACE_SIMS", "LEVERAGE_SIMS"]
     .filter(k => k in window.__DFFL),
 }));
 check('a "Playoff Picture" tab exists', ppTab.label === "Playoff Picture", ppTab.label);
 check("the Race tab is gone", ppTab.race === false);
 check("the Race engine is no longer exported", ppTab.raceExports.length === 0, ppTab.raceExports.join(","));
-await page.click('#tabs button[data-tab="picture"]');
+await openTab(page, "picture");
 await page.waitForFunction(() => document.body.dataset.pictureReady, null, { timeout: 180000 });
 const ppLive = await page.evaluate(() => {
   const panel = document.querySelector('[data-panel="picture"]');
@@ -2563,7 +2661,7 @@ const ppLiveGames = await page.evaluate(() => (window.__DFFL.DB.seasons[0].live 
 if (!ppLiveGames) {
   check("a hidden picture waits for the next visit (skipped: no live week)", true);
 } else {
-  await page.click('#tabs button[data-tab="odds"]');
+  await openTab(page, "odds");
   const hid = await page.evaluate(async () => {
     const D = window.__DFFL, g = D.DB.seasons[0].live[0], prev = window.__PICTURE;
     const t0 = document.querySelector("#pictureHost .pp table");
@@ -2575,7 +2673,7 @@ if (!ppLiveGames) {
     window.__ppHidPrev = prev; window.__ppHidTable = t0;
     return { untouched: window.__PICTURE === prev && document.querySelector("#pictureHost .pp table") === t0 };
   });
-  await page.click('#tabs button[data-tab="picture"]');
+  await openTab(page, "picture");
   const back = await page.evaluate(async () => {
     const prev = window.__ppHidPrev;
     for (let t = 0; t < 150 && window.__PICTURE === prev; t++) await new Promise(r => setTimeout(r, 100));
@@ -3444,7 +3542,7 @@ check("magic: the chip solver matches a brute force over every win/loss/tie on r
   mgSelf.agree === mgSelf.trials && mgSelf.nonTrivial > 50,
   `${mgSelf.agree}/${mgSelf.trials}, ${mgSelf.nonTrivial} non-trivial, ${mgSelf.withTies} with past ties ${mgSelf.firstBad.slice(0, 400)}`);
 // Both boards have to be drawn before they are read.
-await page.click('#tabs button[data-tab="toilet"]');
+await openTab(page, "toilet");
 const mgLive = await page.evaluate(() => {
   const P = window.__PICTURE, full = P && P.full;
   const host = document.querySelector("#pictureHost .ppv"), bowlHost = document.querySelector("#toiletHost");
@@ -3716,9 +3814,9 @@ group("Paths, eliminations and Needs-help cards (live board, exact)");
 // and the DOM, window.__PATH_DRAW and every host carry that draw's number.
 // The board is built on the Playoff Picture tab, then Path to Playoffs is open
 // so a pending board's paths are drawn, not parked.
-await page.click('#tabs button[data-tab="picture"]');
+await openTab(page, "picture");
 await page.waitForFunction(() => document.body.dataset.pictureReady, null, { timeout: 180000 }).catch(() => {});
-await page.click('#tabs button[data-tab="playoff-path"]');
+await openTab(page, "playoff-path");
 let pathLive = { stale: true }, pathTries = 0;
 for (; pathTries < 6 && pathLive.stale; pathTries++) {
   await page.waitForFunction(() => document.body.dataset.pathsDetail === "1" || document.body.dataset.pictureReady !== "1", null, { timeout: 150000 }).catch(() => {});
@@ -3826,7 +3924,7 @@ else {
     await fresh.waitForFunction(() => document.body.dataset.longShotsReady || document.body.dataset.pictureReady !== "1", null, { timeout: 180000 }).catch(() => {});
     const fr = await fresh.evaluate(() => ({
       ready: document.body.dataset.pictureReady, longReady: document.body.dataset.longShotsReady || null,
-      tab: (document.querySelector('#tabs button[aria-selected="true"]') || {}).dataset?.tab || null,
+      tab: window.__navCurrent(),
       detail: document.body.dataset.pathsDetail || null, pathDraw: !!window.__PATH_DRAW,
       chips: [...document.querySelectorAll("#pictureHost .pp-li[data-rid], #pictureHost .pp-hero[data-rid]")]
         .map(li => ({ rid: li.dataset.rid, got: (li.querySelector(".pp-mg[data-magic]") || { dataset: {} }).dataset.magic || null })),
@@ -4014,7 +4112,7 @@ else {
   await page.setViewportSize({ width: 390, height: 844 });
   const ov = [];
   for (const tab of ["playoff-path", "toilet-path"]) {
-    await page.click(`#tabs button[data-tab="${tab}"]`);
+    await openTab(page, tab);
     await page.waitForTimeout(400);
     // Measured with every "All N ways" list, every team's expanded hero + card and every week of Games that matter opened.
     ov.push(await page.evaluate(() => { document.querySelectorAll(".pa-host details").forEach(d => { d.open = true; }); document.querySelectorAll(".pa-host .pa-x").forEach(x => { x.hidden = false; });
@@ -4130,7 +4228,7 @@ else {
     check("live: the tier grid has one row per team in its tier (rule off the tallies), each cell's verdict — and each split slice's — equals the brute force, every row carries its hero and full card, and the only percentages are the sim's",
       !gridBad.length, gridBad.slice(0, 6).join("; "));
     // Interactions: the Playoffs / First-round bye toggle, tapping a row, tapping a cell.
-    await page.click('#tabs button[data-tab="playoff-path"]');
+    await openTab(page, "playoff-path");
     await page.waitForTimeout(200);
     const ui = await page.evaluate(() => {
       const q = s => document.querySelector(s), vis = s => { const h = q(s); return !!h && !h.hidden && !!h.offsetParent; };
@@ -4238,7 +4336,7 @@ else {
       syn.pl === null && syn.root.length === 1 && syn.root[0].g === 1 && syn.root[0].w === 2 && syn.root[0].es.length === 1 && syn.root[0].es[0].race === "bye" && syn.root[0].es[0].str === "must",
       JSON.stringify(syn));
   }
-  await page.click('#tabs button[data-tab="toilet"]');
+  await openTab(page, "toilet");
 }
 
 group("Path to Playoffs: points and how realistic");
@@ -4263,7 +4361,7 @@ group("Path to Playoffs: points and how realistic");
   check("gameLine returns each side's sd (sdA / sdB) alongside its existing fields", !!pure.gl && pure.gl.sdA === 24.88 && pure.gl.sdB === 20 && pure.gl.pA > 0.5 && pure.gl.pA < 1, JSON.stringify(pure.gl));
   check("no chances when the remaining games span two weeks (phase 1 is the last week only)", pure.multiWeek === null, JSON.stringify(pure.multiWeek));
 
-  await page.click('#tabs button[data-tab="playoff-path"]');
+  await openTab(page, "playoff-path");
   await page.waitForFunction(() => document.body.dataset.pathsDetail === "1" && document.body.dataset.pathChances, null, { timeout: 180000 }).catch(() => {});
   const st = await page.evaluate(() => ({ ch: document.body.dataset.pathChances || null, final: document.body.dataset.pathsFinal === "1" }));
   if (st.ch !== "1") {
@@ -4405,11 +4503,11 @@ group("Path to Playoffs: points and how realistic");
     if (vp1) await page.setViewportSize(vp1);
   }
   // The toilet-bowl path tab shares renderPaths and must carry none of it.
-  await page.click('#tabs button[data-tab="toilet-path"]');
+  await openTab(page, "toilet-path");
   await page.waitForTimeout(300);
   const bowl = await page.evaluate(() => { const h = document.querySelector("#bowlPathHost"); return h ? h.querySelectorAll('.rc[data-pips], .pr-strip, .pr-line, .pr-legend, [data-chance]').length : -1; });
   check("the toilet-bowl path tab has no realism chips, strips or chances", bowl === 0, String(bowl));
-  await page.click('#tabs button[data-tab="toilet"]');
+  await openTab(page, "toilet");
   // The realism chip styles are scoped to .rc[data-pips]: the Matchups tab's plain
   // .rc record labels must stay unstyled text (no pill border or background).
   {
@@ -4452,7 +4550,7 @@ group("Playoffs and Toilet Bowl Odds tabs");
   await pp.waitForFunction(() => document.body.dataset.ready === "1", null, { timeout: 90000 });
   const tabState = {};
   for (const id of ["playoffs", "bowl"]) {
-    await pp.click(`#tabs button[data-tab="${id}"]`);
+    await openTab(pp, id);
     await pp.waitForFunction(() => document.body.dataset.playoffsReady === "1", null, { timeout: 60000 }).catch(() => {});
     tabState[id] = await pp.evaluate(t => {
       const p = document.querySelector(`[data-panel="${t}"]`);
@@ -4493,7 +4591,7 @@ group("Playoffs and Toilet Bowl Odds tabs");
 
   // Opening the first game card's details shows what-if rows.
   for (const id of ["playoffs", "bowl"]) {
-    await pp.click(`#tabs button[data-tab="${id}"]`);
+    await openTab(pp, id);
     const wi = await pp.evaluate(t => {
       const d = document.querySelector(`[data-panel="${t}"] .pt-game details`);
       if (!d) return null;
@@ -4508,7 +4606,7 @@ group("Playoffs and Toilet Bowl Odds tabs");
   for (const w of [390, 1280]) {
     await pp.setViewportSize({ width: w, height: 900 });
     for (const id of ["playoffs", "bowl"]) {
-      await pp.click(`#tabs button[data-tab="${id}"]`);
+      await openTab(pp, id);
       await pp.waitForTimeout(150);
       const lay = await pp.evaluate(t => {
         const p = document.querySelector(`[data-panel="${t}"]`), vw = document.documentElement.clientWidth;
@@ -4527,9 +4625,10 @@ group("Row cards (.rowc): stat chips stay in one row inside the card at desktop 
 {
   const rctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const rp = await rctx.newPage();
-  const openTab = async (id) => {
+  const openRow = async (id) => {
     await rp.goto(BASE + "#" + id, { waitUntil: "domcontentloaded" });
-    await rp.evaluate(t => document.querySelector(`#tabs button[data-tab="${t}"]`)?.click(), id);
+    await rp.waitForFunction(() => document.body.dataset.ready, null, { timeout: 90000 });
+    await openTab(rp, id);
     if (id === "matchups") {
       // "Look back at a season" (Matchups tab) defaults to the newest season, which may have no games yet; pick the first one with standings.
       const sel = rp.locator('[data-panel="matchups"] select[aria-label="Season to look back at"]');
@@ -4556,7 +4655,7 @@ group("Row cards (.rowc): stat chips stay in one row inside the card at desktop 
     return { n: cards.length, bad, overflow: document.documentElement.scrollWidth > window.innerWidth };
   }, id);
 
-  await openTab("managers");
+  await openRow("managers");
   const d = await measure("managers");
   check("1280px: at least 12 manager cards", d.n >= 12, `n=${d.n}`);
   check("1280px: every manager card's chips are inside the card", d.bad.outside.length === 0, JSON.stringify(d.bad.outside));
@@ -4564,12 +4663,12 @@ group("Row cards (.rowc): stat chips stay in one row inside the card at desktop 
   check("1280px: manager stats block starts right of the name block", d.bad.order.length === 0, JSON.stringify(d.bad.order));
   check("1280px: manager cards are one row tall (<=90px)", d.bad.tall.length === 0, JSON.stringify(d.bad.tall));
 
-  await openTab("matchups");
+  await openRow("matchups");
   const rr = await measure("matchups");
   check("1280px: 'Look back at a season' cards' chips are inside the card, in one row", rr.n > 0 && rr.bad.outside.length === 0 && rr.bad.rows.length === 0, `n=${rr.n} ${JSON.stringify(rr.bad)}`);
 
   await rp.setViewportSize({ width: 390, height: 844 });
-  await openTab("managers");
+  await openRow("managers");
   const m = await measure("managers");
   check("390px: every manager card's chips are inside the card", m.n >= 12 && m.bad.outside.length === 0, `n=${m.n} ${JSON.stringify(m.bad.outside)}`);
   check("390px: every manager card's chips sit in a single row", m.bad.rows.length === 0, JSON.stringify(m.bad.rows));
@@ -4738,7 +4837,7 @@ group("Article covers: every article, every season");
   const audit = vw => cp.evaluate(async ({ vw }) => {
     const D = window.__DFFL, sleep = ms => new Promise(r => setTimeout(r, ms)), out = {};
     const arts = ((await (await fetch("recaps.json", { cache: "no-cache" })).json()).articles || []);
-    document.querySelector('#tabs button[data-tab="recaps"]').click();
+    (document.querySelector('#secNav button[data-sec="stories"]').offsetParent ? document.querySelector('#secNav button[data-sec="stories"]') : document.querySelector('#bottomNav button[data-sec="stories"]')).click();
     for (let i = 0; i < 100 && !document.querySelector('[data-panel="recaps"]:not([hidden]) .teaser'); i++) await sleep(100);
     await sleep(100);
     out.pageOverflow = document.documentElement.scrollWidth - innerWidth;
@@ -4902,6 +5001,174 @@ group("Article covers: every article, every season");
   check("the cover group ran in under 60s", Date.now() - t0 < 60000, `${((Date.now() - t0) / 1000).toFixed(1)}s`);
 }
 
+/* The five-section nav: bottom bar on a phone, section nav on a wide screen,
+ * sub pills, view toggles, the "How ties break" expander and the Menu sheet. */
+group("Simplified nav");
+{
+  const t0 = Date.now();
+  const SECTIONS = ["Home", "Standings", "Games", "Stories", "League"];
+  const OLD_HASHES = ["home", "scores", "managers", "records", "stats", "matchups", "power", "odds", "injuries", "standings", "tiebreakers",
+    "picture", "toilet", "playoff-path", "toilet-path", "playoffs", "bowl", "draft", "trades", "rankings", "recaps"];
+  const ALIASES = [["race", "picture"], ["trade", "trades"]];
+  // Section aria-current (on the visible bar), sub aria-selected, view aria-pressed, expander and hash, for panel id.
+  const highlights = (p, id) => p.evaluate(([id, at]) => {
+    const shown = n => !!n && n.getClientRects().length > 0;
+    const bar = shown(document.querySelector("#bottomNav")) ? document.querySelector("#bottomNav") : document.querySelector("#secNav");
+    const cur = [...bar.querySelectorAll('button[aria-current="page"]')].map(b => b.dataset.sec);
+    const row = document.querySelector("#subTabs"), vn = document.querySelector("#viewNav");
+    const sel = row.hidden ? [] : [...row.querySelectorAll('button[aria-selected="true"]')].map(b => b.dataset.sub);
+    const pressed = vn.hidden ? [] : [...vn.querySelectorAll('button[aria-pressed="true"]')].map(b => b.dataset.go);
+    const tie = document.querySelector("#tbBtn")?.getAttribute("aria-expanded") === "true";
+    const tbBody = document.querySelector("#tbBody");
+    const panel = document.querySelector(`[data-panel="${id}"]`);
+    const ok = cur.join() === at.sec && (at.sub ? sel.join() === at.sub : row.hidden) && (at.view ? pressed.join() === at.view : vn.hidden)
+      && (at.sub === "standings" ? tie === !!at.tie && tbBody.hidden === !at.tie : true)
+      && !!panel && !panel.hidden && shown(panel) && location.hash === "#" + id && window.__navCurrent() === id;
+    return { ok, cur, sel, pressed, tie, hash: location.hash, nav: window.__navCurrent() };
+  }, [id, NAV_PATH[id]]);
+  const visibleAskText = p => p.evaluate(() => {
+    const vis = n => !!n && n.getClientRects().length > 0 && getComputedStyle(n).visibility !== "hidden";
+    return [...document.querySelectorAll("body *")].filter(n => vis(n) && [...n.childNodes].some(c => c.nodeType === 3 && /ask the league/i.test(c.textContent)))
+      .map(n => n.tagName + (n.id ? "#" + n.id : ""));
+  });
+  for (const [w, h] of [[390, 844], [1280, 900]]) {
+    const phone = w === 390;
+    const nctx = await browser.newContext(phone ? { viewport: { width: w, height: h }, isMobile: true, hasTouch: true } : { viewport: { width: w, height: h } });
+    const np = await nctx.newPage();
+    const nErr = [];
+    np.on("pageerror", e => nErr.push(String(e)));
+    await np.goto(BASE, { waitUntil: "domcontentloaded" });
+    await np.waitForFunction(() => document.body.dataset.ready === "1", null, { timeout: 90000 });
+    const bars = await np.evaluate(() => {
+      const shown = n => !!n && n.getClientRects().length > 0 && getComputedStyle(n).display !== "none";
+      const labels = sel => [...document.querySelectorAll(sel + " button")].map(b => b.textContent.trim());
+      return { bottom: shown(document.querySelector("#bottomNav")), sec: shown(document.querySelector("#secNav")),
+        bottomLabels: labels("#bottomNav"), secLabels: labels("#secNav") };
+    });
+    check(`${w}px: the ${phone ? "bottom bar is visible and the desktop section nav hidden" : "desktop section nav is visible and the bottom bar hidden"}`,
+      phone ? bars.bottom && !bars.sec : bars.sec && !bars.bottom, JSON.stringify(bars));
+    check(`${w}px: exactly 5 sections: Home, Standings, Games, Stories, League`,
+      JSON.stringify(bars.bottomLabels) === JSON.stringify(SECTIONS) && JSON.stringify(bars.secLabels) === JSON.stringify(SECTIONS), JSON.stringify(bars));
+    if (phone) {
+      const tall = await np.evaluate(() => [...document.querySelectorAll("#bottomNav button")].map(b => Math.round(b.getBoundingClientRect().height)));
+      check("390px: every bottom bar button is at least 44px tall", tall.length === 5 && tall.every(x => x >= 44), tall.join(","));
+    }
+
+    // Every panel through the visible UI, with the right highlights; the nav never overflows.
+    const bad = [], over = [];
+    for (const id of NAV_PANELS) {
+      await openTab(np, id);
+      const hl = await highlights(np, id);
+      if (!hl.ok) bad.push(id + " " + JSON.stringify(hl));
+      const o = await np.evaluate(() => {
+        const W = innerWidth, r = n => n && n.getClientRects().length ? n.getBoundingClientRect() : null;
+        const nav = r(document.querySelector("nav.tabs")), row = r(document.querySelector("#subTabs")), bot = r(document.querySelector("#bottomNav"));
+        return { doc: document.documentElement.scrollWidth, W, nav: nav ? Math.round(nav.right) : 0, row: row ? Math.round(row.right) : 0, bot: bot ? Math.round(bot.right) : 0 };
+      });
+      if (o.doc > o.W || o.nav > o.W || o.row > o.W || o.bot > o.W) over.push(id + " " + JSON.stringify(o));
+    }
+    check(`${w}px: every panel opens through the nav with the right section, sub and view highlighted`, bad.length === 0, bad.slice(0, 3).join(" | "));
+    check(`${w}px: the sticky nav and sub row never overflow the viewport (scrollWidth <= innerWidth on every panel)`, over.length === 0, over.slice(0, 3).join(" | "));
+
+    // The Records sub holds Stats as a view; Rankings is labelled Position Ranks.
+    await openTab(np, "stats");
+    const rec = await np.evaluate(() => ({ pill: document.querySelector('#subTabs button[aria-selected="true"]')?.textContent.trim(),
+      views: [...document.querySelectorAll("#viewNav button")].map(b => b.textContent.trim()),
+      rankLabel: document.querySelector('#subTabs button[data-sub="rankings"]')?.textContent.trim(),
+      rankings: [...document.querySelectorAll("#secNav button, #bottomNav button, #subTabs button, #viewNav button, #secGrid button b")].filter(b => /^\s*Rankings\s*$/.test(b.textContent)).length }));
+    check(`${w}px: Stats is a view inside Records`, rec.pill === "Records" && JSON.stringify(rec.views) === JSON.stringify(["Record book", "Stats"]), JSON.stringify(rec));
+    check(`${w}px: the nav says "Position Ranks", never "Rankings"`, rec.rankLabel === "Position Ranks" && rec.rankings === 0, JSON.stringify(rec));
+
+    // Sub pills on a phone: the row scrolls sideways when it overflows, with no scrollbar, and fades the hidden edge.
+    if (phone) {
+      for (const id of ["standings", "managers"]) {
+        await openTab(np, id);
+        const sr = await np.evaluate(async () => {
+          const row = document.querySelector("#subTabs"), cs = getComputedStyle(row);
+          const o = { overflowX: cs.overflowX, sbw: cs.scrollbarWidth, bar: row.offsetHeight - row.clientHeight, over: row.scrollWidth > row.clientWidth + 2 };
+          if (o.over) {
+            o.startMore = row.classList.contains("more");
+            row.scrollLeft = row.scrollWidth; row.dispatchEvent(new Event("scroll"));
+            await new Promise(r => setTimeout(r, 50));
+            o.scrolled = row.scrollLeft > 0; o.endLess = row.classList.contains("less") && !row.classList.contains("more");
+            row.scrollLeft = 0; row.dispatchEvent(new Event("scroll"));
+          }
+          o.pageW = document.documentElement.scrollWidth <= innerWidth;
+          return o;
+        });
+        check(`390px: the ${id === "standings" ? "Standings" : "League"} sub row scrolls sideways without a scrollbar${sr.over ? " (it overflows: fades, scrolls)" : " (it fits)"}`,
+          /auto|scroll/.test(sr.overflowX) && sr.sbw === "none" && sr.bar <= 0 && sr.pageW && (!sr.over || (sr.startMore && sr.scrolled && sr.endLess)), JSON.stringify(sr));
+      }
+      // The footer is never under the bottom bar.
+      await openTab(np, "home");
+      await np.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+      await np.waitForTimeout(150);
+      const foot = await np.evaluate(() => { const f = document.querySelector("footer").getBoundingClientRect(), b = document.querySelector("#bottomNav").getBoundingClientRect();
+        return { footBottom: Math.round(f.bottom), barTop: Math.round(b.top), H: innerHeight }; });
+      check("390px: scrolled to the bottom, the footer is not covered by the bottom bar", foot.footBottom <= foot.barTop + 1, JSON.stringify(foot));
+    }
+
+    // Every old hash and alias still opens its panel, with the right highlights.
+    const hashBad = [];
+    for (const [hash, id] of [...OLD_HASHES.map(x => [x, x]), ...ALIASES]) {
+      await np.evaluate(x => { location.hash = x; }, hash);
+      await np.waitForFunction(id => location.hash === "#" + id && window.__navCurrent() === id, id, { timeout: 5000 }).catch(() => {});
+      const hl = await highlights(np, id);
+      if (!hl.ok) hashBad.push("#" + hash + " " + JSON.stringify(hl));
+    }
+    check(`${w}px: every old #hash (and #race, #trade) opens its panel with the right highlights`, hashBad.length === 0, hashBad.slice(0, 3).join(" | "));
+    await np.evaluate(() => { location.hash = "tiebreakers"; });
+    await np.waitForFunction(() => location.hash === "#tiebreakers" && window.__navCurrent() === "tiebreakers", null, { timeout: 5000 }).catch(() => {});
+    const tbOpen = await highlights(np, "tiebreakers");
+    await np.evaluate(() => { location.hash = "standings"; });
+    await np.waitForFunction(() => location.hash === "#standings" && window.__navCurrent() === "standings", null, { timeout: 5000 }).catch(() => {});
+    const tbShut = await highlights(np, "standings");
+    check(`${w}px: #tiebreakers opens Standings with "How ties break" open; #standings with it closed`,
+      tbOpen.ok && tbOpen.tie && tbOpen.cur.join() === "standings" && tbShut.ok && !tbShut.tie, JSON.stringify({ tbOpen, tbShut }));
+    await np.evaluate(() => { location.hash = "ask"; });
+    await np.waitForFunction(() => location.hash === "#home", null, { timeout: 5000 }).catch(() => {});
+    const ask = await highlights(np, "home");
+    check(`${w}px: #ask lands on Home`, ask.ok, JSON.stringify(ask));
+
+    // Ask the League is gone from the UI.
+    const askUi = { text: await visibleAskText(np), hdr: await np.locator(".ask-hdr").isVisible().catch(() => false), fab: await np.locator("#askFab").isVisible().catch(() => false) };
+    check(`${w}px: no visible "Ask the League" anywhere; .ask-hdr and #askFab absent or hidden`, !askUi.text.length && !askUi.hdr && !askUi.fab, JSON.stringify(askUi));
+
+    // The Menu: every destination, search, Enter, Escape.
+    await np.click("#tabAll");
+    await np.waitForFunction(() => !document.querySelector("#secSheet").hidden, null, { timeout: 5000 }).catch(() => {});
+    const menu = await np.evaluate(() => ({ open: !document.querySelector("#secSheet").hidden && document.querySelector("#tabAll").getAttribute("aria-expanded") === "true",
+      gos: [...document.querySelectorAll("#secGrid button")].map(b => b.dataset.go),
+      names: [...document.querySelectorAll("#secGrid button b")].map(b => b.textContent.trim()) }));
+    const missing = NAV_PANELS.filter(id => !menu.gos.includes(id));
+    const names = ["Tiebreakers", "Stats", "Playoff Picture", "Path to Playoffs", "Toilet Bowl Odds"].filter(n => !menu.names.includes(n));
+    check(`${w}px: the Menu opens #secSheet and lists every destination (Tiebreakers, Stats, Playoff Picture, Path to Playoffs, Toilet Bowl Odds among them)`,
+      menu.open && !missing.length && !names.length, JSON.stringify({ open: menu.open, missing, names }));
+    for (const [q, want] of [["tiebreak", "tiebreakers"], ["rankings", "rankings"], ["stats", "stats"]]) {
+      await np.fill("#secQ", q);
+      const hits = await np.evaluate(() => [...document.querySelectorAll("#secGrid button")].filter(b => !b.hidden).map(b => b.dataset.go));
+      check(`${w}px: searching the Menu for "${q}" shows ${want}`, hits.includes(want), hits.join(","));
+    }
+    const first = await np.evaluate(() => [...document.querySelectorAll("#secGrid button")].find(b => !b.hidden)?.dataset.go);
+    await np.focus("#secQ");
+    await np.keyboard.press("Enter");
+    await np.waitForFunction(() => document.querySelector("#secSheet").hidden, null, { timeout: 3000 }).catch(() => {});
+    const entered = { first, nav: await currentTab(np), hash: await np.evaluate(() => location.hash),
+      closed: await np.evaluate(() => document.querySelector("#secSheet").hidden && document.querySelector("#tabAll").getAttribute("aria-expanded") === "false") };
+    check(`${w}px: Enter in the Menu search opens the first match and closes the sheet`, !!first && entered.nav === first && entered.hash === "#" + first && entered.closed, JSON.stringify(entered));
+    await np.click("#tabAll");
+    await np.waitForFunction(() => !document.querySelector("#secSheet").hidden, null, { timeout: 3000 }).catch(() => {});
+    await np.keyboard.press("Escape");
+    await np.waitForFunction(() => document.querySelector("#secSheet").hidden, null, { timeout: 3000 }).catch(() => {});
+    const esc = await np.evaluate(() => ({ hidden: document.querySelector("#secSheet").hidden, exp: document.querySelector("#tabAll").getAttribute("aria-expanded") }));
+    check(`${w}px: Escape closes the Menu`, esc.hidden && esc.exp === "false", JSON.stringify(esc));
+
+    check(`${w}px: no page errors while using the nav`, nErr.length === 0, nErr.slice(0, 2).join(" | "));
+    await nctx.close();
+  }
+  console.log(`  (Simplified nav took ${((Date.now() - t0) / 1000).toFixed(1)}s)`);
+}
+
 group("Toilet Bowl Picture: section and chip proofs");
 const tbNameLines = await page.evaluate(() => {
   const host=document.querySelector("#toiletHost"), cells=[...(host?.querySelectorAll(".pp-tnm,.pp-nm .tb-name-text,.tb-slotname")||[])];
@@ -4960,7 +5227,7 @@ check("the final is labelled Final and shows no punishment or lower-place distri
 check("chip helper maps only exact clinch/elimination and completed escape proofs",tbProof.fixture[0].label==="Safe from last"&&tbProof.fixture[0].provingSource==="exactClinch.clinchedPlayoff"&&tbProof.fixture[1].label==="Locked into the bowl"&&tbProof.fixture[1].provingSource==="exactClinch.eliminated"&&!tbProof.fixture[2].label&&tbProof.escaped[0].label==="Safe from last"&&tbProof.escaped[0].provingSource==="completed inverted bracket",JSON.stringify({fixture:tbProof.fixture,escaped:tbProof.escaped}));
 check("scored bowl winners escape without placements; placements-only and last-place teams do not",tbProof.escapeGate.length===1&&String(tbProof.escapeGate[0])==="40"&&!tbProof.escapeGate.includes(41)&&!tbProof.escapeGate.includes(42),JSON.stringify(tbProof.escapeGate));
 check("every live chip is backed by the exposed exact or completed-bracket proof",tbProof.liveChips,JSON.stringify(tbProof.liveChipDetails));
-await page.click('#tabs button[data-tab="picture"]');
+await openTab(page, "picture");
 
 group("Playoff Picture: the board renders");
 const ppDrawn = await page.evaluate(async () => {
@@ -5032,7 +5299,7 @@ check("the biggest swing of the week is called out", ppDrawn.swings);
 
 group("Trades: loading and shape");
 // The tab is lazy on purpose — nothing is fetched until it is opened.
-await page.click('#tabs button[data-tab="trades"]');
+await openTab(page, "trades");
 await page.waitForFunction(() => document.body.dataset.tradesReady, null, { timeout: 180000 });
 const tradesState = await page.evaluate(() => document.body.dataset.tradesReady);
 check("the trades tab loads its own data on first open", tradesState === "1", tradesState);
@@ -5491,7 +5758,7 @@ check("games still on record", split.games > 300, `${split.games}`);
 // The standings, the record book and every simulation read DB.games, so the
 // split above is the whole guarantee — but check the one place that is allowed
 // to show a live week shows it as scores rather than as results.
-await page.click('#tabs button[data-tab="scores"]');
+await openTab(page, "scores");
 await page.waitForTimeout(150);
 const sb = await page.evaluate(() => {
   const panel = document.querySelector('[data-panel="scores"]');
@@ -6610,7 +6877,7 @@ for (const [url, want] of [
 group("Futures markets");
 const fxErr0 = errors.length;
 const FX_MARKETS = ["title", "divWin", "playoff", "bye", "wins", "divLast", "last"];
-await page.click('#tabs button[data-tab="odds"]');
+await openTab(page, "odds");
 await page.waitForSelector('[data-panel="odds"] .fxm', { timeout: 30000 });
 await page.waitForFunction(() => document.body.dataset.liveReady, null, { timeout: 180000 });
 const fxLive = await page.evaluate(() => {
@@ -6949,7 +7216,7 @@ const mobile = await ctx.newPage();
 await mobile.goto(BASE, { waitUntil: "domcontentloaded" });
 await mobile.setViewportSize({ width: 390, height: 844 });
 await mobile.waitForFunction(() => document.body.dataset.ready === "1", null, { timeout: 90000 });
-await mobile.click('#tabs button[data-tab="odds"]');
+await openTab(mobile, "odds");
 await mobile.waitForTimeout(150);
 const narrow = await mobile.evaluate(() => {
   const de = document.documentElement;
@@ -7049,7 +7316,7 @@ check("game lines: no horizontal overflow at 390px", glNarrow.doc <= glNarrow.in
 check("game lines: cards render at 390px", glNarrow.cards > 0, `${glNarrow.cards}`);
 
 // the trade block, fully loaded, at phone width
-await mobile.click('#tabs button[data-tab="trades"]');
+await openTab(mobile, "trades");
 await mobile.waitForFunction(() => document.body.dataset.tradesReady, null, { timeout: 180000 });
 const tradeNarrow = await mobile.evaluate(() => {
   const panel = document.querySelector('[data-panel="trades"]');
@@ -7087,7 +7354,7 @@ check("trades: nothing outside a scroller overflows at 390px", tradeNarrow.overf
 check("trades: the whole board still renders at 390px", tradeNarrow.cards === 20 && tradeNarrow.tiles === 4, `${tradeNarrow.cards} cards, ${tradeNarrow.tiles} tiles`);
 
 // the playoff picture at phone width, with a season that actually has a race in it
-await mobile.click('#tabs button[data-tab="picture"]');
+await openTab(mobile, "picture");
 await mobile.waitForFunction(() => document.body.dataset.pictureReady, null, { timeout: 180000 });
 const ppNarrow = await mobile.evaluate(async () => {
   const D = window.__DFFL, M = window.__ODDS;
@@ -7115,10 +7382,10 @@ check("picture: nothing outside a scroller overflows at 390px", ppNarrow.over.le
 check("picture: the whole board renders at 390px", ppNarrow.rows >= 18, `${ppNarrow.rows} rows`);
 check("picture: the manager column stays pinned and compact at 390px",
   ppNarrow.sticky === "sticky" && ppNarrow.nameW > 60 && ppNarrow.nameW <= 170, `${ppNarrow.sticky}, ${Math.round(ppNarrow.nameW)}px`);
-await mobile.click('#tabs button[data-tab="toilet"]');
+await openTab(mobile, "toilet");
 const tbNarrow=await mobile.evaluate(()=>{const h=document.querySelector("#toiletHost"),l=h&&h.querySelector(".pp-lay"),over=[];for(const n of h?.querySelectorAll(".tbv *")||[]){const r=n.getBoundingClientRect();if(r.width&&r.right>innerWidth+1)over.push(n.className||n.tagName);}return {cols:l?getComputedStyle(l).gridTemplateColumns.split(" ").length:0,doc:document.documentElement.scrollWidth,W:innerWidth,host:h&&h.getBoundingClientRect().width,section:!!h?.querySelector(".tbv"),over:over.slice(0,5)};});
 check("toilet picture: one column and no overflow at 390px",tbNarrow.section&&tbNarrow.cols===1&&tbNarrow.doc<=tbNarrow.W&&tbNarrow.host<=tbNarrow.W&&!tbNarrow.over.length,JSON.stringify(tbNarrow));
-await mobile.click('#tabs button[data-tab="picture"]');
+await openTab(mobile, "picture");
 
 // Clinch badges at 390px, on a week late enough that somebody has clinched.
 const ppBadges = await mobile.evaluate(async () => {
@@ -7198,7 +7465,7 @@ check("v4: 2025 week 13 has somebody eliminated to show", ppV4Narrow.some(r => r
   await direct.waitForFunction(() => document.body.dataset.pictureReady, null, { timeout: 180000 });
   const d = await direct.evaluate(() => ({
     state: document.body.dataset.pictureReady,
-    selected: (document.querySelector('#tabs button[aria-selected="true"]') || {}).dataset?.tab || null,
+    selected: window.__navCurrent(),
     visible: !document.querySelector('[data-panel="picture"]').hidden,
     board: !!document.querySelector("#pictureHost .ppv .pp-seeds"),
     empty: !!document.querySelector("#pictureHost .empty"),
@@ -7215,8 +7482,10 @@ check("v4: 2025 week 13 has somebody eliminated to show", ppV4Narrow.some(r => r
   await direct.goto(BASE + "#toilet", { waitUntil: "domcontentloaded" });
   await direct.waitForFunction(() => document.body.dataset.pictureReady, null, { timeout: 180000 });
   const d = await direct.evaluate(() => {
-    const button=document.querySelector('#tabs button[data-tab="toilet"]'),panel=document.querySelector('[data-panel="toilet"]');
-    const pictureButton=document.querySelector('#tabs button[data-tab="picture"]');
+    // Toilet Bowl is a sub pill (role=tab in the tablist); its "Picture" view is pressed, the Playoffs pill is not selected.
+    const button=document.querySelector('#subTabs button[data-sub="bowl"]'),panel=document.querySelector('[data-panel="toilet"]');
+    const pictureButton=document.querySelector('#subTabs button[data-sub="playoffs"]');
+    if (window.__navCurrent() !== "toilet") return { notToilet: window.__navCurrent() };
     return {state:document.body.dataset.pictureReady,selected:button?.getAttribute("aria-selected"),pictureSelected:pictureButton?.getAttribute("aria-selected"),visible:panel&&!panel.hidden,host:!!document.querySelector("#toiletHost .tbv"),role:button?.getAttribute("role"),tablist:button?.parentElement?.getAttribute("role"),outside:!document.querySelector('[data-panel="picture"] #toiletHost')};
   });
   check("v4: direct #toilet opens and loads the separate bowl tab",d.state&&d.selected==="true"&&d.pictureSelected==="false"&&d.visible&&d.host&&d.role==="tab"&&d.tablist==="tablist"&&d.outside,JSON.stringify(d));
@@ -7224,7 +7493,7 @@ check("v4: 2025 week 13 has somebody eliminated to show", ppV4Narrow.some(r => r
 }
 
 // the power board at phone width, on a week with movement in it
-await mobile.click('#tabs button[data-tab="power"]');
+await openTab(mobile, "power");
 await mobile.waitForTimeout(150);
 const powerNarrow = await mobile.evaluate(() => {
   const panel = document.querySelector('[data-panel="power"]');
@@ -7245,7 +7514,7 @@ check("power: nothing overflows at 390px", powerNarrow.over.length === 0, powerN
 check("power: the whole board renders at 390px", powerNarrow.rows === 12 && powerNarrow.arrows > 0, `${powerNarrow.rows} rows, ${powerNarrow.arrows} arrows`);
 
 // the draft board at phone width: it may scroll inside its card, never the page
-await mobile.click('#tabs button[data-tab="draft"]');
+await openTab(mobile, "draft");
 await mobile.waitForFunction(() => document.querySelectorAll('[data-panel="draft"] .bc').length > 0, null, { timeout: 30000 });
 const draftNarrow = await mobile.evaluate(() => {
   const panel = document.querySelector('[data-panel="draft"]');
@@ -7263,8 +7532,8 @@ check("draft: nothing outside the board's scroller overflows at 390px", draftNar
 check("draft: the board still renders at 390px", draftNarrow.cells === 180, `${draftNarrow.cells}`);
 
 // every other tab too, so the new CSS didn't break anything narrow
-for (const id of EXPECT.filter(t => t !== "odds")) {
-  await mobile.click(`#tabs button[data-tab="${id}"]`);
+for (const id of NAV_PANELS.filter(t => t !== "odds")) {
+  await openTab(mobile, id);
   await mobile.waitForTimeout(80);
   const w = await mobile.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
   check(`${id}: no horizontal overflow at 390px`, w);
@@ -7308,7 +7577,7 @@ group("Wide tables as phone cards");
       headVisible: ths.every(th => th.getBoundingClientRect().width > 0 && th.getBoundingClientRect().right <= cr.right + 1) };
   };
   for (const s of PHONE_TABLES) {
-    await mobile.click(`#tabs button[data-tab="${s.tab}"]`);
+    await openTab(mobile, s.tab);
     await mobile.waitForTimeout(120);
     const m = await mobile.evaluate(measureTable, s.head);
     if (!m) { check(`${s.head}: table found at 390px`, false); continue; }
@@ -7318,13 +7587,13 @@ group("Wide tables as phone cards");
     check(`${s.head}: card text stays at 11px or larger`, m.minFont >= 11, `${m.minFont}px`);
   }
   // A playoff week keeps its PO tag in the card.
-  await mobile.click('#tabs button[data-tab="records"]');
+  await openTab(mobile, "records");
   const po = await mobile.evaluate(() => [...document.querySelectorAll('[data-panel="records"] table.phone-cards .badge')]
     .filter(b => b.textContent.trim() === "PO").map(b => b.getBoundingClientRect().width > 0));
   check("best/worst weeks: PO tags still show at 390px", po.every(Boolean), `${po.filter(x => !x).length} hidden`);
 
   // Desktop: the ledger names every column and nothing runs off the card.
-  await page.click('#tabs button[data-tab="trades"]');
+  await openTab(page, "trades");
   await page.waitForTimeout(150);
   const L1280 = await page.evaluate(measureTable, "All-time trade ledger");
   check("trade ledger at 1280: a header for every column", L1280 && L1280.heads.length === L1280.cols && L1280.heads.every(Boolean),
@@ -7417,7 +7686,7 @@ group("Jargon explainers");
     /40%/.test(JX.rating || "") && /25%/.test(JX.rating || "") && /20%/.test(JX.rating || "") && /15%/.test(JX.rating || ""), JX.rating);
 
   // Managers: Luck sits inside a row that is itself a button to the profile.
-  await page.click('#tabs button[data-tab="managers"]');
+  await openTab(page, "managers");
   await page.waitForTimeout(200);
   const luckL = await isLabel(page, '[data-panel="managers"] .rowc .cl .jx[data-jx="luck"]');
   check("Managers: every Luck chip label is a role=button with aria-expanded", luckL.ok && luckL.n >= 12, `${luckL.n} labels`);
@@ -7437,7 +7706,7 @@ group("Jargon explainers");
   check("clicking outside closes it", !st.open && st.expanded === 0);
 
   // Power: All-play, Form, Rating chips on a played week (not the projected board).
-  await page.click('#tabs button[data-tab="power"]');
+  await openTab(page, "power");
   await page.waitForTimeout(200);
   await page.evaluate(() => {
     const sel = document.querySelector('[data-panel="power"] select[aria-label="Season"]');
@@ -7461,7 +7730,7 @@ group("Jargon explainers");
   await page.keyboard.press("Escape");
 
   // Records: PO badges in the best/worst weeks tables, and the trophy cards.
-  await page.click('#tabs button[data-tab="records"]');
+  await openTab(page, "records");
   await page.waitForTimeout(200);
   const poL = await isLabel(page, '[data-panel="records"] td .badge button.jx[data-jx="po"]');
   check("Records: every PO badge is a <button> with aria-expanded", poL.ok, `${poL.n} labels`);
@@ -7500,7 +7769,7 @@ group("Jargon explainers");
   await page.evaluate(() => document.getElementById("jxOtbProbe")?.remove());
 
   // Draft: K on the board sits inside a pick button that opens the player card.
-  await page.click('#tabs button[data-tab="draft"]');
+  await openTab(page, "draft");
   await page.waitForFunction(() => document.querySelectorAll('[data-panel="draft"] .bc').length > 0, null, { timeout: 30000 });
   const kL = await isLabel(page, '[data-panel="draft"] .bc .k .jx[data-jx="keeper"]');
   const kLeg = await isLabel(page, '[data-panel="draft"] .legend .badge button.jx[data-jx="keeper"]');
@@ -7524,7 +7793,7 @@ group("Jargon explainers");
 
   // 390px: the popover is clamped inside a phone screen.
   await mobile.setViewportSize({ width: 390, height: 844 });
-  await mobile.click('#tabs button[data-tab="managers"]');
+  await openTab(mobile, "managers");
   await mobile.waitForTimeout(200);
   for (const nth of [0, 5]) {
     const b = mobile.locator('[data-panel="managers"] .rowc .jx[data-jx="luck"]').nth(nth);
@@ -7550,7 +7819,7 @@ group("Scoreboard: players left and deciding games");
   const realPage = await ctx.newPage();
   await realPage.goto(BASE, { waitUntil: "domcontentloaded" });
   await realPage.waitForFunction(() => document.body.dataset.ready, null, { timeout: 90000 });
-  await realPage.click('#tabs button[data-tab="scores"]');
+  await openTab(realPage, "scores");
   const realPls = await realPage.waitForFunction(
     () => document.querySelectorAll('[data-panel="scores"] .pl').length, null, { timeout: 8000 })
     .then(h => h.jsonValue()).catch(() => 0);
@@ -7567,7 +7836,7 @@ group("Scoreboard: players left and deciding games");
   await realPage.close();
 
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.click('#tabs button[data-tab="scores"]');
+  await openTab(page, "scores");
   await page.waitForTimeout(150);
   const pick = await page.evaluate(() => {
     const p = document.querySelector('[data-panel="scores"]');
@@ -7694,7 +7963,7 @@ group("Scoreboard: players left and deciding games");
 group("Position rooms");
 {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.click('#tabs button[data-tab="power"]');
+  await openTab(page, "power");
   await page.waitForTimeout(150);
   const pr = await page.evaluate(async () => {
     const D = window.__DFFL, s = D.DB.seasons[0];
@@ -7823,7 +8092,7 @@ group("Position rooms");
       pr.text.includes("Points only count weeks a player was on that roster, so a recent pickup or trade arrival is credited only from the week he joined."));
   }
 
-  await mobile.click('#tabs button[data-tab="power"]');
+  await openTab(mobile, "power");
   await mobile.waitForTimeout(150);
   const roomsNarrow = await mobile.evaluate(() => {
     const sec = document.querySelector('[data-panel="power"] [data-section="rooms"]');
@@ -7865,14 +8134,14 @@ const injRoute = async () => {
   }
   return injPage.evaluate(() => {
     const p = document.querySelector('[data-panel="injuries"]');
-    const b = document.querySelector('#tabs button[data-tab="injuries"]');
-    return { hash: location.hash, tab: !!b, label: b && b.textContent, selected: b && b.getAttribute("aria-selected"),
+    const b = document.querySelector('#subTabs button[data-sub="injuries"]');
+    return { hash: location.hash, tab: !!b, label: b && b.textContent, selected: b && window.__navCurrent() === "injuries" ? b.getAttribute("aria-selected") : "false",
       visible: !!p && !p.hidden, others: [...document.querySelectorAll("#app > .panel")].filter(x => x !== p && !x.hidden).length };
   });
 };
 await injPage.goto(BASE + "#injuries", { waitUntil: "domcontentloaded" });
 const injDirect = await injRoute();
-check("injuries: the tab is in the tab row", injDirect.tab && injDirect.label === "Injuries", `${injDirect.label}`);
+check("injuries: the tab is in the Games sub row", injDirect.tab && injDirect.label === "Injuries", `${injDirect.label}`);
 check("injuries: #injuries opens the tab on a direct load", injDirect.visible && injDirect.selected === "true"
   && injDirect.others === 0 && injDirect.hash === "#injuries", JSON.stringify(injDirect));
 await injPage.reload({ waitUntil: "domcontentloaded" });
@@ -8703,7 +8972,7 @@ check("injuries: stacked rows, not a sideways table", injNarrow.tables === 0, `$
 check("injuries: no text in the tab under 11px at 390px", injNarrow.small.length === 0, injNarrow.small.join(" | "));
 
 // The Odds tab's injury report lists the whole roster's injuries too.
-await injPage.click('#tabs button[data-tab="odds"]');
+await openTab(injPage, "odds");
 await injPage.waitForFunction(() => document.body.dataset.liveReady, null, { timeout: 180000 });
 const injBoard = await injPage.evaluate(() => {
   const D = window.__DFFL, inj = window.__INJ, avail = window.__AVAIL;
@@ -8760,126 +9029,6 @@ check("injuries: no uncaught page errors", injErrs.length === 0, injErrs.slice(0
   check("injuries: section ran to the end", false, String(e).split("\n")[0]);
 }
 await injCtx.close();
-
-/* The tab row's scroll hint at phone width: fades, chevron, first-visit nudge. */
-group("Tab bar scroll hint");
-{
-  const op = (pg, sel, pseudo) => pg.evaluate(([s, p]) => {
-    const n = document.querySelector(s); return n ? Number(getComputedStyle(n, p).opacity) : -1;
-  }, [sel, pseudo || null]);
-  const settle = pg => pg.waitForFunction(() => document.querySelector("#tabs button"), null, { timeout: 60000 });
-  // A first visit at 390: the row overflows, the right fade and chevron show, the nudge runs once.
-  const tctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
-  const tp = await tctx.newPage();
-  await tp.goto(BASE, { waitUntil: "domcontentloaded" });
-  await settle(tp);
-  await tp.waitForFunction(() => document.body.dataset.tabNudge, null, { timeout: 10000 }).catch(() => {});
-  await tp.waitForTimeout(1400);
-  const first = await tp.evaluate(() => {
-    const bar = document.querySelector("#tabs"), w = bar.parentElement, chev = w.querySelector(".tabarr-r");
-    return { over: bar.scrollWidth > bar.clientWidth, more: w.classList.contains("more"), nudge: document.body.dataset.tabNudge || "",
-      stored: localStorage.getItem("tabNudgeSeen"), left: bar.scrollLeft,
-      pe: [getComputedStyle(w, "::after").pointerEvents, getComputedStyle(w, "::before").pointerEvents],
-      arrow: chev ? { hidden: chev.hidden, label: chev.getAttribute("aria-label"), tag: chev.tagName, w: chev.getBoundingClientRect().width, h: chev.getBoundingClientRect().height } : null,
-      sticky: getComputedStyle(document.querySelector("nav.tabs")).position };
-  });
-  check("tab hint: at 390 the tab row overflows", first.over);
-  check("tab hint: the right fade shows when the row overflows", first.more && await op(tp, "nav.tabs .wrap", "::after") > 0.9);
-  check("tab hint: a right arrow button shows when the row overflows", first.arrow && !first.arrow.hidden && first.arrow.tag === "BUTTON" && first.arrow.label === "Scroll tabs right", JSON.stringify(first.arrow));
-  check("tab hint: the arrow is a 32px+ tap target", first.arrow && first.arrow.w >= 32 && first.arrow.h >= 32, JSON.stringify(first.arrow));
-  check("tab hint: no left arrow at the start", await tp.evaluate(() => document.querySelector(".tabarr-l").hidden));
-  check("tab hint: no left fade at the start", await op(tp, "nav.tabs .wrap", "::before") < 0.1);
-  check("tab hint: the fades never take taps", first.pe.every(v => v === "none"), first.pe.join(","));
-  check("tab hint: the tab bar is still sticky", first.sticky === "sticky", first.sticky);
-  check("tab hint: the first visit nudges once and remembers it", first.nudge === "ran" && first.stored === "1" && first.left < 2,
-    `${first.nudge} ${first.stored} left=${first.left}`);
-  // A tab still takes a tap where the fade sits.
-  const lastVisible = await tp.evaluate(() => {
-    const bar = document.querySelector("#tabs"), r = bar.getBoundingClientRect();
-    const b = [...bar.children].find(x => { const q = x.getBoundingClientRect(); return q.left < r.right - 10 && q.right > r.right - 30; });
-    return b ? b.dataset.tab : null;
-  });
-  if (lastVisible) {
-    const r = await tp.evaluate(t => { const q = document.querySelector(`#tabs button[data-tab="${t}"]`).getBoundingClientRect(); return { x: q.left + 8, y: q.top + q.height / 2 }; }, lastVisible);
-    await tp.mouse.click(r.x, r.y);
-    await tp.waitForTimeout(150);
-  }
-  const tapped = lastVisible ? await tp.evaluate(t => document.querySelector(`#tabs button[data-tab="${t}"]`).getAttribute("aria-selected"), lastVisible) : null;
-  check("tab hint: a tab under the right fade still takes a tap", tapped === "true", `${lastVisible} ${tapped}`);
-  const tapped0 = await tp.evaluate(() => document.querySelector('#tabs [aria-selected="true"]').dataset.tab);
-  // The right arrow pages the row; the left arrow pages it back.
-  await tp.evaluate(() => { const b = document.querySelector("#tabs"); b.scrollLeft = 0; b.dispatchEvent(new Event("scroll")); });
-  await tp.waitForTimeout(250);
-  await tp.click(".tabarr-r");
-  await tp.waitForTimeout(700);
-  const paged = await tp.evaluate(() => { const b = document.querySelector("#tabs"); return { left: b.scrollLeft, cw: b.clientWidth, sel: document.querySelector('#tabs [aria-selected="true"]').dataset.tab }; });
-  check("tab hint: tapping the right arrow pages the row and changes no tab", paged.left >= paged.cw * 0.5 && paged.sel === tapped0, JSON.stringify(paged));
-  await tp.click(".tabarr-l");
-  await tp.waitForTimeout(700);
-  check("tab hint: the left arrow pages it back", await tp.evaluate(l => document.querySelector("#tabs").scrollLeft < l, paged.left));
-  // Scrolled partway: the left fade shows. Scrolled to the end: right fade and chevron hide.
-  await tp.evaluate(() => { const b = document.querySelector("#tabs"); b.scrollLeft = 60; b.dispatchEvent(new Event("scroll")); });
-  await tp.waitForTimeout(300);
-  check("tab hint: scrolling past the start shows the left fade", await op(tp, "nav.tabs .wrap", "::before") > 0.9);
-  await tp.evaluate(() => { const b = document.querySelector("#tabs"); b.scrollLeft = b.scrollWidth; b.dispatchEvent(new Event("scroll")); });
-  await tp.waitForTimeout(300);
-  check("tab hint: at the end the right fade hides", await op(tp, "nav.tabs .wrap", "::after") < 0.1);
-  check("tab hint: at the end the right arrow hides and the left one shows", await tp.evaluate(() => document.querySelector(".tabarr-r").hidden && !document.querySelector(".tabarr-l").hidden));
-  // A direct load of the last tab scrolls the row so that tab is in view.
-  const lastId = await tp.evaluate(() => [...document.querySelectorAll("#tabs button")].pop().dataset.tab);
-  const rp0 = await tctx.newPage();
-  await rp0.goto(BASE + "#" + lastId, { waitUntil: "domcontentloaded" });
-  await settle(rp0);
-  await rp0.waitForTimeout(1500);
-  const vis = await rp0.evaluate(id => { const bar = document.querySelector("#tabs"), b = bar.querySelector(`[data-tab="${id}"]`), r = b.getBoundingClientRect(), q = bar.getBoundingClientRect();
-    return { sel: b.getAttribute("aria-selected"), inView: r.left >= q.left - 1 && r.right <= q.right + 1, left: bar.scrollLeft }; }, lastId);
-  check("tab hint: on load the selected tab is scrolled into view", vis.sel === "true" && vis.inView && vis.left > 0, JSON.stringify(vis));
-  // Switching tabs keeps the new one in view.
-  await rp0.evaluate(() => document.querySelector('#tabs button[data-tab="home"]').click());
-  await rp0.waitForTimeout(700);
-  check("tab hint: changing tab scrolls the new one into view", await rp0.evaluate(() => { const b = document.querySelector('#tabs [aria-selected="true"]'), r = b.getBoundingClientRect(), q = document.querySelector("#tabs").getBoundingClientRect(); return b.dataset.tab === "home" && r.left >= q.left - 1 && r.right <= q.right + 1; }));
-  await rp0.close();
-  // A second visit in the same browser: no nudge.
-  await tp.reload({ waitUntil: "domcontentloaded" });
-  await settle(tp);
-  await tp.waitForTimeout(1200);
-  const again = await tp.evaluate(() => document.body.dataset.tabNudge || "");
-  check("tab hint: the nudge does not run on a second visit", again === "seen", again);
-  await tctx.close();
-  // Reduced motion: no nudge, nothing stored.
-  const rctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
-  const rp = await rctx.newPage();
-  await rp.goto(BASE, { waitUntil: "domcontentloaded" });
-  await settle(rp);
-  await rp.waitForTimeout(1200);
-  const red = await rp.evaluate(() => ({ n: document.body.dataset.tabNudge || "", s: localStorage.getItem("tabNudgeSeen"), left: document.querySelector("#tabs").scrollLeft }));
-  check("tab hint: no nudge under prefers-reduced-motion", red.n === "reduced" && red.s === null && red.left === 0, JSON.stringify(red));
-  await rctx.close();
-  // Desktop, where the row fits: nothing at all.
-  const dctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
-  const dp = await dctx.newPage();
-  await dp.goto(BASE, { waitUntil: "domcontentloaded" });
-  await settle(dp);
-  await dp.waitForTimeout(1200);
-  const desk = await dp.evaluate(() => {
-    const bar = document.querySelector("#tabs"), w = bar.parentElement;
-    return { over: bar.scrollWidth > bar.clientWidth + 2, cls: ["more", "less"].filter(c => w.classList.contains(c)).join(","), nudge: document.body.dataset.tabNudge || "" };
-  });
-  check("tab hint: at 1280 the hint matches the row (fade only if it really overflows)",
-    desk.over ? desk.cls.includes("more") : !desk.cls && !desk.nudge, JSON.stringify(desk));
-  // Where the row fits, nothing shows: trim it to three tabs and let the resize handler re-check.
-  const fit = await dp.evaluate(async () => {
-    const bar = document.querySelector("#tabs"), w = bar.parentElement;
-    [...bar.children].slice(3).forEach(b => { b.style.display = "none"; });
-    bar.scrollLeft = 0; window.dispatchEvent(new Event("resize"));
-    await new Promise(r => setTimeout(r, 300));
-    const op = (n, p) => Number(getComputedStyle(n, p).opacity);
-    return { over: bar.scrollWidth > bar.clientWidth + 2, cls: ["over", "more", "less"].filter(c => w.classList.contains(c)).join(","),
-      after: op(w, "::after"), before: op(w, "::before"), chev: w.querySelector(".tabarr-r").hidden && w.querySelector(".tabarr-l").hidden ? 0 : 1 };
-  });
-  check("tab hint: on desktop with a row that fits, no fade or chevron", !fit.over && !fit.cls && fit.after < 0.1 && fit.before < 0.1 && fit.chev < 0.1, JSON.stringify(fit));
-  await dctx.close();
-}
 
 group("Injury odds: healthy optimal minus available remaining roster, weighted by status");
 {
@@ -9828,7 +9977,7 @@ group("Injury odds: healthy optimal minus available remaining roster, weighted b
 
   for (const [w, h] of [[390, 844], [1280, 900]]) {
     await page.setViewportSize({ width: w, height: h });
-    await page.click('#tabs button[data-tab="odds"]');
+    await openTab(page, "odds");
     await page.waitForTimeout(400);
     const r = await page.evaluate(() => {
       const p = document.querySelector('[data-panel="odds"]');
@@ -9842,315 +9991,102 @@ group("Injury odds: healthy optimal minus available remaining roster, weighted b
 }
 
 /* --------------------------------------------- ask the league (chat) */
-// The chat Worker is always mocked here with page.route: no real Worker, no
-// Anthropic. The committed CHAT_WORKER_URL is the live Worker; the test hook
-// clears it first ("not set up"), then points it at a mock origin.
+// The chat is off: no tab, no header control, no floating launcher. Its code
+// stays dormant on the page; nothing a visitor can see or tap reaches it, and
+// it never contacts the Worker or Anthropic.
 group("Ask the league");
 {
-  const MOCK_URL = "https://chat-mock.test";
   const ap = await ctx.newPage();
   const workerHits = [];
   ap.on("request", r => { if (/chat-mock\.test|workers\.dev|api\.anthropic\.com/.test(r.url())) workerHits.push(r.method() + " " + r.url()); });
   await ap.goto(BASE, { waitUntil: "domcontentloaded" });
   await ap.waitForFunction(() => document.body.dataset.ready === "1", null, { timeout: 90000 });
-  const chatState = p => p.evaluate(() => document.querySelector("#askLeague").dataset.chatState);
-  const waitState = (p, s) => p.waitForFunction(s => document.querySelector("#askLeague").dataset.chatState === s, s, { timeout: 5000 }).then(() => true, () => false);
-  const bodyText = p => p.evaluate(() => document.querySelector("#askBody").textContent);
-
+  const chatState = p => p.evaluate(() => document.querySelector("#askLeague")?.dataset.chatState ?? "absent");
+  // Anything a visitor could see or tap that leads to the chat.
+  const entry = p => p.evaluate(() => {
+    const vis = n => !!n && n.getClientRects().length > 0 && getComputedStyle(n).visibility !== "hidden";
+    const txt = [...document.querySelectorAll("body *")].filter(n => vis(n) && [...n.childNodes].some(c => c.nodeType === 3 && /ask the league/i.test(c.textContent)))
+      .map(n => n.tagName + "." + n.className);
+    return { hdr: vis(document.querySelector(".ask-hdr")), fab: vis(document.querySelector("#askFab")),
+      openers: [...document.querySelectorAll("[data-ask-open]")].filter(vis).length, panel: vis(document.querySelector("#askLeaguePanel")),
+      navAsk: [...document.querySelectorAll("#secNav button, #bottomNav button, #subTabs button, #viewNav button, #secGrid button")].filter(b => /\bask\b/i.test(b.textContent) || b.dataset.go === "ask" || b.dataset.sec === "ask" || b.dataset.sub === "ask").length,
+      txt };
+  });
+  const noEntry = e => !e.hdr && !e.fab && !e.openers && !e.panel && !e.navAsk && !e.txt.length;
   check("Ask the league: committed CHAT_WORKER_URL is the deployed DFFL Worker", await ap.evaluate(() => window.__DFFL_CHAT.getWorkerUrl()) === "https://dffl-ask-the-league.drewkim623.workers.dev");
-  // Clear it so the rest of this group runs against "not set up" and the mock, never the real Worker.
-  await ap.evaluate(() => window.__DFFL_CHAT.setWorkerUrl(""));
-  check("Ask the league: starts closed with the header control visible at 1280",
-    (await chatState(ap)) === "closed" && await ap.locator(".ask-hdr").isVisible() && await ap.locator("#askLeaguePanel").isHidden());
-  await ap.click(".ask-hdr");
-  check("Ask the league: opening with no Worker URL shows 'Chat not set up yet'",
-    (await chatState(ap)) === "not-set-up" && /Chat not set up yet/.test(await bodyText(ap)), await chatState(ap));
-  check("Ask the league: entry control reports aria-expanded", await ap.getAttribute(".ask-hdr", "aria-expanded") === "true");
-  const dialog = await ap.evaluate(() => {
-    const d = document.querySelector("#askLeaguePanel"), t = document.getElementById(d.getAttribute("aria-labelledby") || "");
-    return { role: d.getAttribute("role"), modal: d.getAttribute("aria-modal"), name: (t?.textContent || d.getAttribute("aria-label") || "").trim() };
-  });
-  check("Ask the league: the sheet is a modal dialog with an accessible name",
-    dialog.role === "dialog" && dialog.modal === "true" && /ask the league/i.test(dialog.name), JSON.stringify(dialog));
-  const nsu = await ap.evaluate(() => {
-    const vis = n => !!n && n.getClientRects().length > 0;
-    const usable = n => vis(n) && !n.disabled;
-    return { chips: [...document.querySelectorAll("#askChips button")].filter(vis).length, input: usable(document.querySelector("#askInput")),
-      send: usable(document.querySelector("#askSend")), inputDisabled: document.querySelector("#askInput").disabled, form: vis(document.querySelector("#askForm")) };
-  });
-  check("Ask the league: not-set-up hides the chips, text field and Ask button",
-    nsu.chips === 0 && !nsu.input && !nsu.send && !nsu.form && nsu.inputDisabled, JSON.stringify(nsu));
-  await ap.evaluate(() => window.__DFFL_CHAT.ask("Who leads the playoff odds?"));
-  await ap.waitForTimeout(150);
-  check("Ask the league: asking in not-set-up stays put and makes no request",
-    (await chatState(ap)) === "not-set-up" && workerHits.length === 0, workerHits.join(" | "));
+  const e0 = await entry(ap);
+  check("Ask the league: no visible entry point at 1280 (no tab, header control, floating launcher or label)", noEntry(e0), JSON.stringify(e0));
+  check("Ask the league: starts closed and stays closed", (await chatState(ap)) === "closed");
+  // The Menu lists no Ask destination, and searching for it finds nothing.
+  await ap.click("#tabAll");
+  await ap.fill("#secQ", "ask");
+  const menuAsk = await ap.evaluate(() => [...document.querySelectorAll("#secGrid button")].filter(b => !b.hidden).map(b => b.dataset.go));
+  check("Ask the league: the Menu has no Ask entry", !menuAsk.some(g => g === "ask"), menuAsk.join(","));
   await ap.keyboard.press("Escape");
-  check("Ask the league: Escape closes the panel", (await chatState(ap)) === "closed" && await ap.locator("#askLeaguePanel").isHidden());
-  check("Ask the league: Escape returns focus to the header entry button at 1280",
-    await ap.evaluate(() => document.activeElement?.classList.contains("ask-hdr")));
-
-  // Scroll lock: the page behind the sheet stays put and comes back to the same place.
-  await ap.evaluate(() => window.scrollTo({ top: 600, behavior: "instant" }));
-  const y0 = await ap.evaluate(() => Math.round(window.scrollY));
-  await ap.evaluate(() => window.__DFFL_CHAT.open());
-  const locked = await ap.evaluate(() => {
-    const b = document.body, cs = getComputedStyle(b);
-    window.scrollBy({ top: 400, behavior: "instant" });
-    return { position: cs.position, overflow: cs.overflow, scrollY: Math.round(window.scrollY), top: b.style.top };
-  });
-  check("Ask the league: body scroll is locked while the sheet is open",
-    locked.position === "fixed" && locked.overflow === "hidden" && locked.scrollY === 0 && locked.top === `-${y0}px`, JSON.stringify({ y0, ...locked }));
-  await ap.click("#askClose");
-  const unlocked = await ap.evaluate(() => ({ position: document.body.style.position, overflow: document.body.style.overflow, scrollY: Math.round(window.scrollY),
-    focus: document.activeElement?.classList.contains("ask-hdr") }));
-  check("Ask the league: closing restores the body styles and scroll position",
-    unlocked.position === "" && unlocked.overflow === "" && Math.abs(unlocked.scrollY - y0) <= 1, JSON.stringify({ y0, ...unlocked }));
-  check("Ask the league: the X returns focus to the visible entry button", unlocked.focus);
-  await ap.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-
-  // Mock Worker. Each POST takes the next handler off the queue.
-  const queue = [];
-  const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "content-type, x-dffl-session", "access-control-allow-methods": "POST, OPTIONS" };
-  const reply = (status, obj) => route => route.fulfill({ status, headers: { ...CORS, "content-type": "application/json" }, body: JSON.stringify(obj) });
-  await ap.route(MOCK_URL + "/**", async route => {
-    if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers: CORS });
-    const h = queue.shift() || reply(500, { ok: false, code: "ERROR", error: "unexpected" });
-    await h(route);
-  });
-  await ap.evaluate(u => window.__DFFL_CHAT.setWorkerUrl(u), MOCK_URL);
-  await ap.click(".ask-hdr");
-  check("Ask the league: with a Worker URL the panel opens with chips",
-    (await chatState(ap)) === "open" && await ap.locator("#askChips button").count() >= 4, await chatState(ap));
-  const chipText = await ap.evaluate(() => [...document.querySelectorAll("#askChips button")].map(b => b.textContent));
-  const MANAGERS = /drewkim|jadencha|domo112|moseslin|chassinator|sizzlemc2|wesley55|victorthompson|jskule23|saucebossandrew|bertalicious|willie12w|bradyrife|jakevickers5|\bI'?m\b|my roster/i;
-  check("Ask the league: no suggested chip names a manager", chipText.length >= 4 && chipText.length <= 6 && !chipText.some(t => MANAGERS.test(t)), chipText.join(" | "));
-  check("Ask the league: before the first question the chips wrap (not compact)",
-    await ap.evaluate(() => document.querySelector("#askLeague").dataset.chatChips !== "compact"));
-
-  // Loading, then an answer card. The answer carries markup that must be escaped.
-  let release;
-  const held = new Promise(r => { release = r; });
-  queue.push(async route => { await held; await reply(200, {
-    ok: true,
-    answer: "**jadencha leads the playoff odds** at 100% with a title line of -105.\njadencha is 8-1 through week 9. <img src=x onerror=\"window.__chatPwned=1\">",
-    sources: ["odds-snapshot", "week 10"], asOf: "2026-11-10T15:13:00Z",
-  })(route); });
-  await ap.click("#askChips button >> nth=1");
-  const sawLoading = await waitState(ap, "loading");
-  check("Ask the league: loading state shows 'Checking the league books…'",
-    sawLoading && /Checking the league books…/.test(await bodyText(ap)) && await ap.locator("#askBody .ask-pulse").count() === 1);
-  release();
-  const sawAnswer = await waitState(ap, "answer");
-  const lastCard = () => ap.evaluate(() => {
-    const all = document.querySelectorAll("#askBody .ask-card"), c = all[all.length - 1];
-    const src = c?.querySelector(".ask-src"), scs = src && getComputedStyle(src);
-    return { cards: all.length, res: c?.querySelector(".ask-res")?.textContent, text: c?.textContent || "", src: src?.textContent || "",
-      srcPx: scs ? parseFloat(scs.fontSize) : 0, srcColor: scs?.color || "",
-      imgs: c ? c.querySelectorAll("img").length : -1, pwned: !!window.__chatPwned,
-      nums: [...(c?.querySelectorAll(".num") || [])].map(n => ({ t: n.textContent, font: getComputedStyle(n).fontFamily, ws: getComputedStyle(n).whiteSpace, wt: getComputedStyle(n).fontWeight })),
-      mono: c ? c.querySelectorAll(".mono").length : -1 };
-  });
-  const card = await lastCard();
-  check("Ask the league: answer card shows the bold result line", sawAnswer && card.res === "jadencha leads the playoff odds at 100% with a title line of -105.", JSON.stringify(card));
-  check("Ask the league: model text is escaped, never parsed as HTML", card.imgs === 0 && !card.pwned && /<img src=x/.test(card.text), JSON.stringify(card));
-  check("Ask the league: source line is plain words with week and an ET as-of time",
-    card.src === "Playoff odds · week 10 · as of Nov 10, 10:13 AM ET", card.src);
-  check("Ask the league: source line never shows file names or slugs",
-    !/\.json|odds-snapshot|wrangler|\b[a-z]+-[a-z]+\b/i.test(card.src), card.src);
-  check("Ask the league: source line is at least 11px in --ink-2", card.srcPx >= 11 && card.srcColor === "rgb(212, 203, 224)", `${card.srcPx}px ${card.srcColor}`);
-  const numText = card.nums.map(n => n.t);
-  check("Ask the league: records, odds and percents are marked as numbers",
-    numText.includes("8-1") && numText.includes("-105") && numText.includes("100%") && card.mono === 0, numText.join(","));
-  check("Ask the league: answer numbers use Space Grotesk bold, not monospace, and never wrap",
-    card.nums.length && card.nums.every(n => /Space Grotesk/.test(n.font) && !/mono|Menlo|Consolas|Courier/i.test(n.font) && n.ws === "nowrap" && Number(n.wt) >= 700), JSON.stringify(card.nums[0]));
-  const compact = await ap.evaluate(() => {
-    const ch = document.querySelector("#askChips"), f = document.querySelector("#askForm"), cs = getComputedStyle(ch);
-    const a = ch.getBoundingClientRect(), b = f.getBoundingClientRect();
-    return { mode: document.querySelector("#askLeague").dataset.chatChips, wrap: cs.flexWrap, ox: cs.overflowX, next: ch.nextElementSibling === f,
-      gap: Math.round(b.top - a.bottom), rows: new Set([...ch.querySelectorAll("button")].map(x => Math.round(x.getBoundingClientRect().top))).size };
-  });
-  check("Ask the league: after an answer the chips fold into one sideways row",
-    compact.mode === "compact" && compact.wrap === "nowrap" && compact.ox === "auto" && compact.rows === 1, JSON.stringify(compact));
-  check("Ask the league: the compact chip row sits directly above the composer", compact.next && compact.gap >= -1 && compact.gap <= 2, JSON.stringify(compact));
-
-  // I don't know.
-  queue.push(reply(200, { ok: true, answer: "I don't know — that isn't in the league data.", sources: [], asOf: "2026-11-10T15:13:00Z" }));
-  await ap.fill("#askInput", "Who won the 1998 Super Bowl?");
-  await ap.press("#askInput", "Enter");
-  check("Ask the league: an 'I don't know' answer shows the unknown state",
-    await waitState(ap, "unknown") && /I don’t know — that isn’t in the league data\./.test(await bodyText(ap)));
-
-  // Error, then retry resends the last question.
-  queue.push(reply(500, { ok: false, code: "ERROR", error: "boom" }));
-  await ap.click("#askChips button >> nth=0");
-  const sawError = await waitState(ap, "error");
-  check("Ask the league: an error shows 'Couldn't reach the league books' and a retry control",
-    sawError && /Couldn’t reach the league books\. Try again\./.test(await bodyText(ap)) && await ap.locator("[data-ask-retry]").count() === 1);
-  let resent = null;
-  queue.push(async route => { resent = JSON.parse(route.request().postData() || "{}").question; await reply(200, { ok: true, answer: "jadencha has 1,443.12 points.", sources: ["Sleeper rosters"], asOf: "2026-11-10T16:00:00Z" })(route); });
-  await ap.click("[data-ask-retry]");
-  check("Ask the league: retry resends the last question and shows the answer",
-    await waitState(ap, "answer") && resent === "Who has the most points this season?", String(resent));
-  const stack = await ap.evaluate(() => ({ turns: document.querySelectorAll("#askBody [data-ask-turn]").length,
-    firstStill: /leads the playoff odds/.test(document.querySelector("#askBody [data-ask-turn]")?.textContent || ""), src: [...document.querySelectorAll("#askBody .ask-src")].pop()?.textContent }));
-  check("Ask the league: answers stack; earlier questions stay in the panel", stack.turns === 4 && stack.firstStill, JSON.stringify(stack));
-  check("Ask the league: Sleeper sources get a plain label", /^Sleeper standings · as of Nov 10, 11:00 AM ET$/.test(stack.src || ""), stack.src);
-
-  // Monthly cap.
-  queue.push(reply(402, { ok: false, code: "MONTHLY_CAP", error: "Out of questions this month" }));
-  await ap.click("#askChips button >> nth=2");
-  const sawCap = await waitState(ap, "monthly-cap");
-  const capInfo = await ap.evaluate(() => ({ chips: [...document.querySelectorAll("#askChips button")].map(b => b.disabled), input: document.querySelector("#askInput").disabled }));
-  check("Ask the league: MONTHLY_CAP shows 'Out of questions this month'",
-    sawCap && /Out of questions this month/.test(await bodyText(ap)) && /opens again on the 1st/.test(await bodyText(ap)));
-  check("Ask the league: MONTHLY_CAP disables the suggested chips", capInfo.chips.length >= 5 && capInfo.chips.every(Boolean) && capInfo.input, JSON.stringify(capInfo));
-  check("Ask the league: only the mock origin was ever contacted", workerHits.every(h => /chat-mock\.test/.test(h)), workerHits.join(" | "));
-  await ap.click("#askClose");
-  check("Ask the league: close button closes; tabs still switch",
-    (await chatState(ap)) === "closed" && await ap.locator("#tabs button").count() === EXPECT.length &&
-    await ap.click('#tabs button[data-tab="odds"]').then(() => ap.evaluate(() => !!document.querySelector('[data-panel="odds"]')?.offsetParent)));
-
-  // The X: a labelled, thumb-sized close that hands focus back to the opener.
-  await ap.evaluate(u => window.__DFFL_CHAT.setWorkerUrl(u), MOCK_URL);
-  await ap.click(".ask-hdr");
-  queue.push(reply(200, { ok: true, answer: "jadencha leads the playoff odds at 100%.", sources: ["odds-snapshot"], asOf: "2026-11-10T15:13:00Z" }));
-  await ap.click("#askChips button >> nth=1");
-  await waitState(ap, "answer");
-  const xInfo =await ap.evaluate(() => { const x = document.querySelector("#askClose"), r = x.getBoundingClientRect();
-    return { label: x.getAttribute("aria-label"), w: Math.round(r.width), h: Math.round(r.height), text: x.textContent.trim() }; });
-  check("Ask the league: the X is labelled 'Close Ask the league' with a 44px hit area",
-    xInfo.label === "Close Ask the league" && xInfo.w >= 44 && xInfo.h >= 44 && xInfo.text === "×", JSON.stringify(xInfo));
-  await ap.click("#askClose");
-  const xClosed = await ap.evaluate(() => ({ state: document.querySelector("#askLeague").dataset.chatState, hidden: document.querySelector("#askLeaguePanel").hidden,
-    expanded: [...document.querySelectorAll("[data-ask-open]")].map(b => b.getAttribute("aria-expanded")), focus: document.activeElement?.classList.contains("ask-hdr") }));
-  check("Ask the league: the X closes, sets aria-expanded false and returns focus to the opener",
-    xClosed.state === "closed" && xClosed.hidden && xClosed.expanded.every(v => v === "false") && xClosed.focus, JSON.stringify(xClosed));
-
-  // The tab: the same chat, full page, with the launchers out of the way.
-  const turnsBefore = await ap.evaluate(() => document.querySelectorAll("#askBody [data-ask-turn]").length);
-  await ap.click('#tabs button[data-tab="ask"]');
-  const tabInfo = () => ap.evaluate(() => {
-    const p = document.querySelector('[data-panel="ask"]'), s = document.querySelector("#askLeaguePanel"), b = document.querySelector('#tabs button[data-tab="ask"]');
-    const vis = n => !!n && n.getClientRects().length > 0;
-    const sr = s.getBoundingClientRect(), pr = p?.getBoundingClientRect();
-    return { hash: location.hash, label: b?.textContent, role: b?.getAttribute("role"), selected: b?.getAttribute("aria-selected"),
-      others: [...document.querySelectorAll("#app > [data-panel]")].filter(x => x !== p && !x.hidden).length,
-      inPanel: !!p?.contains(s), shown: vis(s), position: getComputedStyle(s).position, sheetRole: s.getAttribute("role"), modal: s.getAttribute("aria-modal"),
-      fill: pr ? Math.round(sr.width) >= Math.round(pr.width) - 2 : false, h: Math.round(sr.height),
-      state: document.querySelector("#askLeague").dataset.chatState, chips: document.querySelectorAll("#askChips button").length,
-      x: vis(document.querySelector("#askClose")), fab: vis(document.querySelector("#askFab")), hdr: vis(document.querySelector(".ask-hdr")),
-      turns: document.querySelectorAll("#askBody [data-ask-turn]").length };
-  });
-  const onTab = await tabInfo();
-  check("Ask the League tab: is the last tab, labelled 'Ask the League', role=tab, selected, with #ask in the hash",
-    onTab.label === "Ask the League" && onTab.role === "tab" && onTab.selected === "true" && onTab.hash === "#ask" && onTab.others === 0, JSON.stringify(onTab));
-  check("Ask the League tab: renders the chat full page inside the tab panel, not as a dialog",
-    onTab.inPanel && onTab.shown && onTab.position === "static" && onTab.sheetRole !== "dialog" && onTab.modal === null && onTab.fill && onTab.h >= 400 && !onTab.x, JSON.stringify(onTab));
-  check("Ask the League tab: same chat state (earlier turns and chips carry over)",
-    turnsBefore === 1 && onTab.turns === turnsBefore && onTab.chips >= 5 && onTab.state !== "closed", JSON.stringify({ turnsBefore, ...onTab }));
-  check("Ask the League tab: the floating launcher and header control are hidden", !onTab.fab && !onTab.hdr, JSON.stringify(onTab));
-  queue.push(reply(200, { ok: true, answer: "jadencha has 1,443.12 points.", sources: ["Sleeper rosters"], asOf: "2026-11-10T16:00:00Z" }));
-  await ap.fill("#askInput", "Who has the most points this season?");
-  await ap.press("#askInput", "Enter");
-  check("Ask the League tab: asking on the tab goes through the same mocked Worker and answers",
-    await waitState(ap, "answer") && (await tabInfo()).turns === turnsBefore + 1 && workerHits.every(h => /chat-mock\.test/.test(h)), workerHits.join(" | "));
-  await ap.keyboard.press("Escape");
-  check("Ask the League tab: Escape does not tear the chat off the page", (await tabInfo()).shown && (await chatState(ap)) === "answer");
-  await ap.click('#tabs button[data-tab="home"]');
-  const leftTab = await ap.evaluate(() => ({ state: document.querySelector("#askLeague").dataset.chatState, hidden: document.querySelector("#askLeaguePanel").hidden,
-    out: !document.querySelector('[data-panel="ask"]').contains(document.querySelector("#askLeague")), role: document.querySelector("#askLeaguePanel").getAttribute("role"),
-    hdr: !!document.querySelector(".ask-hdr").getClientRects().length }));
-  check("Ask the League tab: leaving it puts the chat back as a closed dialog and brings the launcher back",
-    leftTab.state === "closed" && leftTab.hidden && leftTab.out && leftTab.role === "dialog" && leftTab.hdr, JSON.stringify(leftTab));
-  await ap.click(".ask-hdr");
-  check("Ask the League tab: the floating sheet keeps the conversation from the tab",
-    await ap.evaluate(n => document.querySelectorAll("#askBody [data-ask-turn]").length === n, turnsBefore + 1));
-  await ap.keyboard.press("Escape");
+  // Old #ask links land on Home with the chat still closed.
+  await ap.evaluate(() => { location.hash = "ask"; });
+  await ap.waitForFunction(() => location.hash === "#home", null, { timeout: 5000 }).catch(() => {});
+  const viaHash = { tab: await currentTab(ap), hash: await ap.evaluate(() => location.hash), state: await chatState(ap) };
+  check("Ask the league: changing the hash to #ask lands on Home, chat closed", viaHash.tab === "home" && viaHash.hash === "#home" && viaHash.state === "closed", JSON.stringify(viaHash));
+  // Every section still switches and none of them reveals the chat.
+  for (const id of ["standings", "scores", "recaps", "managers", "home"]) await openTab(ap, id);
+  const e1 = await entry(ap);
+  check("Ask the league: after walking every section, still no entry point and the chat stays closed", noEntry(e1) && (await chatState(ap)) === "closed", JSON.stringify(e1));
   await ap.close();
 
-  // Deep link straight to the tab. The real Worker is blocked here, and nothing should even try it.
-  const dl = await ctx.newPage();
-  const dlHits = [];
-  dl.on("request", r => { if (/workers\.dev|chat-mock\.test|api\.anthropic\.com/.test(r.url())) dlHits.push(r.url()); });
-  await dl.route(/workers\.dev/, route => route.abort());
-  await dl.goto(BASE + "#ask", { waitUntil: "domcontentloaded" });
-  await dl.waitForFunction(() => document.body.dataset.ready === "1", null, { timeout: 90000 });
-  const deep = await dl.evaluate(() => {
-    const p = document.querySelector('[data-panel="ask"]'), s = document.querySelector("#askLeaguePanel");
-    return { hash: location.hash, selected: document.querySelector('#tabs button[aria-selected="true"]')?.dataset.tab, visible: !!p && !p.hidden,
-      inPanel: !!p?.contains(s), shown: s.getClientRects().length > 0, fab: !!document.querySelector("#askFab").getClientRects().length,
-      hdr: !!document.querySelector(".ask-hdr").getClientRects().length };
-  });
-  check("Ask the League tab: a direct load of #ask opens the tab with the chat on the page",
-    deep.hash === "#ask" && deep.selected === "ask" && deep.visible && deep.inPanel && deep.shown && !deep.fab && !deep.hdr && dlHits.length === 0, JSON.stringify({ ...deep, dlHits }));
-  await dl.close();
-
-  // Phone width: the floating launcher is absent; the Ask tab remains the entry point.
+  // A direct load of #ask, at phone width: Home, no launcher, no chat, no overflow.
   const ph = await ctx.newPage();
   await ph.setViewportSize({ width: 390, height: 844 });
-  await ph.goto(BASE, { waitUntil: "domcontentloaded" });
+  ph.on("request", r => { if (/chat-mock\.test|workers\.dev|api\.anthropic\.com/.test(r.url())) workerHits.push(r.method() + " " + r.url()); });
+  await ph.goto(BASE + "#ask", { waitUntil: "domcontentloaded" });
   await ph.waitForFunction(() => document.body.dataset.ready === "1", null, { timeout: 90000 });
-  const fit = () => ph.evaluate(() => {
-    const W = window.innerWidth, over = [];
-    for (const n of document.querySelectorAll("#askLeague *")) {
-      const r = n.getBoundingClientRect();
-      if (r.width && (r.right > W + 1 || r.left < -1)) over.push((n.id || n.className || n.tagName) + " → " + Math.round(r.left) + ".." + Math.round(r.right));
-    }
-    return { doc: document.documentElement.scrollWidth, body: document.body.scrollWidth, W, over };
-  });
-  const launcher = await ph.evaluate(() => {
-    const wrap = document.querySelector("#askFabWrap"), buttons = [document.querySelector("#askFab"), document.querySelector("#askFabHide")];
-    return { hidden: wrap.hidden, inert: wrap.inert, ariaHidden: wrap.getAttribute("aria-hidden"), shown: wrap.getClientRects().length > 0,
-      buttonsFocusable: buttons.some(b => b.tabIndex >= 0 && !b.closest("[hidden], [inert]")) };
-  });
-  check("Ask the league at 390px: floating launcher is hidden and unavailable to focus", launcher.hidden && launcher.inert && launcher.ariaHidden === "true" && !launcher.shown && !launcher.buttonsFocusable, JSON.stringify(launcher));
-  const closed = await fit();
-  check("Ask the league at 390px: no horizontal overflow", closed.doc <= closed.W && closed.body <= closed.W && !closed.over.length, JSON.stringify(closed));
-  await ph.click('#tabs button[data-tab="records"]');
+  const deep = { tab: await currentTab(ph), hash: await ph.evaluate(() => location.hash), state: await chatState(ph),
+    home: await ph.evaluate(() => !document.querySelector('[data-panel="home"]').hidden), ask: await ph.evaluate(() => !!document.querySelector('[data-panel="ask"]:not([hidden])')),
+    doc: await ph.evaluate(() => document.documentElement.scrollWidth - innerWidth) };
+  check("Ask the league: a direct load of #ask at 390px opens Home with the chat closed",
+    deep.tab === "home" && deep.hash === "#home" && deep.home && !deep.ask && deep.state === "closed" && deep.doc <= 0, JSON.stringify(deep));
+  const e2 = await entry(ph);
+  check("Ask the league at 390px: no visible entry point", noEntry(e2), JSON.stringify(e2));
+  await openTab(ph, "records");
   check("Ask the league at 390px: tabs remain tappable", await ph.evaluate(() => !!document.querySelector('[data-panel="records"]')?.offsetParent));
-  await ph.click('#tabs button[data-tab="ask"]');
-  const phTab = await fit();
-  const phSheet = await ph.evaluate(() => { const s = document.querySelector("#askLeaguePanel"), r = s.getBoundingClientRect();
-    return { shown: r.width > 0, inPanel: !!document.querySelector('[data-panel="ask"]').contains(s), left: Math.round(r.left), right: Math.round(r.right), W: innerWidth }; });
-  check("Ask the League tab at 390px: reachable, chat on the page, no overflow",
-    phSheet.shown && phSheet.inPanel && phSheet.left >= 0 && phSheet.right <= phSheet.W && phTab.doc <= phTab.W && phTab.body <= phTab.W && !phTab.over.length, JSON.stringify({ phSheet, over: phTab.over }));
   await ph.close();
+  check("Ask the league: the Worker and Anthropic were never contacted", workerHits.length === 0, workerHits.join(" | "));
 }
 
 group("Screenshots");
-await page.click('#tabs button[data-tab="power"]');
+await openTab(page, "power");
 await page.waitForTimeout(200);
 await page.screenshot({ path: "power-desktop.png", fullPage: true });
-await mobile.click('#tabs button[data-tab="power"]');
+await openTab(mobile, "power");
 await mobile.waitForTimeout(200);
 await mobile.screenshot({ path: "power-mobile.png", fullPage: true });
-await page.click('#tabs button[data-tab="picture"]');
+await openTab(page, "picture");
 await page.waitForTimeout(200);
 await page.screenshot({ path: "picture-desktop.png", fullPage: true });
-await mobile.click('#tabs button[data-tab="picture"]');
+await openTab(mobile, "picture");
 await mobile.waitForTimeout(200);
 await mobile.screenshot({ path: "picture-mobile.png", fullPage: true });
-await page.click('#tabs button[data-tab="trades"]');
+await openTab(page, "trades");
 await page.waitForTimeout(200);
 await page.screenshot({ path: "trades-desktop.png", fullPage: true });
-await mobile.click('#tabs button[data-tab="trades"]');
+await openTab(mobile, "trades");
 await mobile.waitForTimeout(200);
 await mobile.screenshot({ path: "trades-mobile.png", fullPage: true });
-await page.click('#tabs button[data-tab="odds"]');
+await openTab(page, "odds");
 await page.waitForTimeout(200);
 await page.screenshot({ path: "odds-desktop.png", fullPage: true });
-await mobile.click('#tabs button[data-tab="odds"]');
+await openTab(mobile, "odds");
 await mobile.screenshot({ path: "odds-mobile.png", fullPage: true });
-await page.click('#tabs button[data-tab="scores"]');
+await openTab(page, "scores");
 await page.waitForTimeout(200);
 await page.screenshot({ path: "scores-desktop.png", fullPage: true });
-await mobile.click('#tabs button[data-tab="scores"]');
+await openTab(mobile, "scores");
 await mobile.waitForTimeout(200);
 await mobile.screenshot({ path: "scores-mobile.png", fullPage: true });
-await page.click('#tabs button[data-tab="home"]');
+await openTab(page, "home");
 await page.waitForTimeout(200);
 await page.screenshot({ path: "home-desktop.png", fullPage: true });
-await mobile.click('#tabs button[data-tab="home"]');
+await openTab(mobile, "home");
 await mobile.waitForTimeout(200);
 await mobile.screenshot({ path: "home-mobile.png", fullPage: true });
 check("screenshots written", true);
@@ -10624,11 +10560,11 @@ group("Rankings: tab, routing and live board");
   rp.on("pageerror", e => rErr.push(String(e)));
   await rp.goto(BASE + "?t=rankings", { waitUntil: "domcontentloaded" });
   await rp.waitForFunction(() => document.body.dataset.ready, null, { timeout: 90000 });
-  const routed = await rp.evaluate(() => ({ hash: location.hash, sel: document.querySelector('#tabs button[aria-selected="true"]')?.dataset.tab,
+  const routed = await rp.evaluate(() => ({ hash: location.hash, sel: window.__navCurrent(),
     vis: [...document.querySelectorAll("#app > [data-panel]")].filter(x => !x.hidden).map(x => x.dataset.panel).join(","),
-    label: document.querySelector('#tabs button[data-tab="rankings"]')?.textContent }));
+    label: document.querySelector('#subTabs button[data-sub="rankings"]')?.textContent }));
   check("?t=rankings opens the Rankings tab", routed.sel === "rankings" && routed.vis === "rankings" && routed.hash === "#rankings", JSON.stringify(routed));
-  check("the tab is labelled Rankings", routed.label === "Rankings", routed.label);
+  check("the tab is labelled Position Ranks", routed.label === "Position Ranks", routed.label);
   await rp.waitForFunction(() => document.body.dataset.rankingsReady === "1" || document.body.dataset.rankingsReady === "error", null, { timeout: 90000 });
   const rReady = await rp.evaluate(() => document.body.dataset.rankingsReady);
   check("rankings load from Sleeper", rReady === "1", rReady);
@@ -10740,7 +10676,7 @@ group("Rankings: tab, routing and live board");
   const hp = await rctx.newPage();
   await hp.goto(BASE + "#rankings", { waitUntil: "domcontentloaded" });
   await hp.waitForFunction(() => document.body.dataset.ready, null, { timeout: 90000 });
-  check("#rankings opens the Rankings tab", await hp.evaluate(() => !document.querySelector('[data-panel="rankings"]').hidden && document.querySelector('#tabs button[data-tab="rankings"]').getAttribute("aria-selected") === "true"));
+  check("#rankings opens the Rankings tab", await hp.evaluate(() => !document.querySelector('[data-panel="rankings"]').hidden && document.querySelector('#subTabs button[data-sub="rankings"]').getAttribute("aria-selected") === "true" && window.__navCurrent() === "rankings"));
   await hp.close();
   check("Rankings raised no page errors", rErr.length === 0, rErr.slice(0, 2).join(" | "));
 
