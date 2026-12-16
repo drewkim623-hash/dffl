@@ -66,6 +66,12 @@ jobs:
       # The build scripts have no npm dependencies — they share fetch-json.mjs
       # out of the repo and use the built-in fetch — so there is deliberately no
       # install step here to go stale. The browser below is a separate matter.
+      # Capture the Sleeper fingerprint BEFORE any Sleeper build, into a temp
+      # pending file that the --write step below commits (no fetch there), so
+      # the recorded state is never newer than what was built. Always exits 0.
+      - name: Snapshot the Sleeper fingerprint
+        run: node sleeper-fingerprint.mjs --snapshot
+
       - name: Build the finished week
         run: |
           if [ -n "${{ inputs.week }}" ]; then
@@ -138,7 +144,8 @@ jobs:
       - name: Rebuild trade grades
         run: node build-trade-grades.mjs || echo "::warning::trade grades not updated"
 
-      # So the next sleeper-poll.yml run does not redo this one's work.
+      # So the next sleeper-poll.yml run does not redo this one's work. Writes
+      # the pre-build snapshot above (no fetch), and only once the builds passed.
       - name: Record the Sleeper fingerprint
         run: node sleeper-fingerprint.mjs --write
 
@@ -147,15 +154,29 @@ jobs:
           git config user.name  "dffl-data[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           branch="${GITHUB_REF_NAME:-main}"
+          # Returns 1 only when nothing is staged. Called inside `if !`, where
+          # bash ignores failures, so a failed add / diff / commit exits here
+          # with ::error:: instead of passing for "Nothing changed".
           commit() {
-            git add -A data injuries.json injury-returns-cache.json rosters.json
-            if git diff --staged --quiet; then return 1; fi
-            git commit -m "Data: $(node -e "
+            if ! git add -A data injuries.json injury-returns-cache.json rosters.json; then
+              echo "::error::git add failed; nothing pushed."
+              exit 1
+            fi
+            rc=0; git diff --cached --quiet || rc=$?
+            if [ "$rc" -eq 0 ]; then return 1; fi
+            if [ "$rc" -ne 1 ]; then
+              echo "::error::git diff --cached failed (exit $rc); nothing pushed."
+              exit 1
+            fi
+            if ! git commit -m "Data: $(node -e "
               try {
                 const l = require('./data/latest.json');
                 process.stdout.write('week ' + l.week + ' of ' + l.season);
               } catch (e) { process.stdout.write('injury refresh'); }
-            ")"
+            ")"; then
+              echo "::error::git commit failed; nothing pushed."
+              exit 1
+            fi
           }
           if ! commit; then
             echo "Nothing changed."

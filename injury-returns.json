@@ -1,17 +1,17 @@
 {
-  "_comment": "Hand-curated return timetables, read by injury-returns.mjs. entries: { \"<sleeper player_id>\": { \"kind\": \"team\" | \"report\", \"ret\": \"YYYY-MM-DD\" (or \"weeks\": N | \"season\"), \"source\": \"url or publisher\", \"checked\": \"YYYY-MM-DD\", \"note\": \"what was said\" } }. kind \"team\" = the club's own timetable: it wins over everything and is not estimated. kind \"report\" (the default) = a media report: used only when ESPN has no return date and no timetable in its outlook; a dated report is not estimated, a weeks-only one is. flag = the audit's confidence (verified/uncertain). weeks_list = the exact fantasy weeks out (e.g. [6] or [6,7]; [] = not out). When present it wins over weeks/unit: contiguous from the current week it becomes a return date (the Sunday after the last listed week), with a gap the list itself (retWeeksList) is charged week by week; the entry is stale once every listed week is past and it was checked in an earlier week. Entries are rewritten by consensus.mjs (the 2026-10-14 audit merged with the Sleeper/ESPN projection and DraftKings props consensus); weeks there is the count of listed weeks.",
+  "_comment": "Hand-curated return timetables, read by injury-returns.mjs. entries: { \"<sleeper player_id>\": { \"kind\": \"team\" | \"report\", \"ret\": \"YYYY-MM-DD\" (or \"weeks\": N | \"season\"), \"source\": \"url or publisher\", \"checked\": \"YYYY-MM-DD\", \"note\": \"what was said\" } }. kind \"team\" = the club's own timetable: it wins over everything and is not estimated. kind \"report\" (the default) = a media report or the consensus: ESPN's dated return outranks it (dated or not), unless it carries a non-empty override (an approved/official timetable), which ranks with kind \"team\" ahead of ESPN's date and season-ending prose; otherwise it comes before ESPN's outlook prose and the defaults. A report with its own ret date is not estimated; one with weeks / weeks_list / unit games is. flag = the audit's confidence (verified/uncertain). weeks_list = the exact fantasy weeks out (e.g. [6] or [6,7]; [] = not out). When present it wins over weeks/unit: contiguous from the current week it becomes retWeeks (the same out weeks, estimated; only a kind \"team\" entry turns it into a return date, the Sunday after the last listed week), with a gap the list itself (retWeeksList) is charged week by week; the entry is stale once every listed week is past and it was checked in an earlier week. Entries are rewritten by consensus.mjs (the 2026-10-14 audit merged with the Sleeper/ESPN projection and DraftKings props consensus); weeks there is the count of listed weeks.",
   "entries": {
     "2133": {
       "kind": "report",
       "source": "consensus.mjs",
       "weeks_list": [
-        13,
-        14
+        14,
+        15
       ],
       "weeks": 2,
-      "checked": "2026-12-07",
+      "checked": "2026-12-14",
       "flag": "consensus",
-      "note": "Consensus: changed from audit [13]; consensus."
+      "note": "Consensus: matches audit; consensus."
     },
     "2216": {
       "kind": "report",
@@ -101,8 +101,8 @@
       ],
       "weeks": 1,
       "checked": "2026-12-02",
-      "flag": "consensus",
-      "note": "Consensus: matches audit; consensus."
+      "flag": "uncertain",
+      "note": "Consensus: matches audit; uncertain (audit tiebreak wk 14)."
     },
     "5844": {
       "kind": "report",
@@ -159,8 +159,8 @@
       ],
       "source": "https://www.espn.com/nfl/player/_/id/3126486/deebo-samuel-sr",
       "checked": "2026-12-05",
-      "note": "Hamstring strain. Shanahan: miss at least a couple weeks; SF bye Week 8, return Week 9 likely. Consensus: matches audit; uncertain (audit tiebreak wk 13).",
-      "flag": "uncertain"
+      "note": "Hamstring strain. Shanahan: miss at least a couple weeks; SF bye Week 8, return Week 9 likely. Consensus: matches audit; consensus.",
+      "flag": "consensus"
     },
     "5892": {
       "kind": "report",
@@ -182,6 +182,17 @@
       "note": "Quad bruise. 'Not considered serious'; Q for Week 6. Consensus: matches audit; consensus.",
       "flag": "consensus"
     },
+    "6790": {
+      "kind": "report",
+      "source": "consensus.mjs",
+      "weeks_list": [
+        14
+      ],
+      "weeks": 1,
+      "checked": "2026-12-13",
+      "flag": "uncertain",
+      "note": "Consensus: matches audit; uncertain (audit tiebreak wk 14)."
+    },
     "6797": {
       "kind": "report",
       "source": "consensus.mjs",
@@ -201,8 +212,8 @@
       ],
       "weeks": 1,
       "checked": "2026-12-06",
-      "flag": "uncertain",
-      "note": "Consensus: matches audit; uncertain (audit tiebreak wk 13)."
+      "flag": "consensus",
+      "note": "Consensus: matches audit; consensus."
     },
     "6904": {
       "kind": "report",
@@ -378,6 +389,17 @@
       "note": "Hip surgery. Season-ending IR. Consensus: matches audit; consensus.",
       "flag": "consensus"
     },
+    "9221": {
+      "kind": "report",
+      "source": "consensus.mjs",
+      "weeks_list": [
+        14
+      ],
+      "weeks": 1,
+      "checked": "2026-12-13",
+      "flag": "consensus",
+      "note": "Consensus: matches audit; consensus."
+    },
     "9226": {
       "kind": "report",
       "weeks": "season",
@@ -407,17 +429,30 @@
       ],
       "weeks": 1,
       "checked": "2026-12-05",
-      "flag": "uncertain",
-      "note": "Consensus: matches audit; uncertain (audit tiebreak wk 13)."
+      "flag": "consensus",
+      "note": "Consensus: matches audit; consensus."
+    },
+    "9484": {
+      "kind": "report",
+      "source": "consensus.mjs",
+      "weeks_list": [
+        15,
+        16,
+        17
+      ],
+      "weeks": "season",
+      "checked": "2026-12-14",
+      "flag": "consensus",
+      "note": "Consensus: matches audit; consensus."
     },
     "9487": {
       "kind": "report",
       "source": "consensus.mjs",
       "weeks_list": [
-        13
+        14
       ],
       "weeks": 1,
-      "checked": "2026-12-02",
+      "checked": "2026-12-13",
       "flag": "consensus",
       "note": "Consensus: matches audit; consensus."
     },
@@ -538,6 +573,17 @@
       "flag": "consensus",
       "note": "Consensus: matches audit; consensus."
     },
+    "11584": {
+      "kind": "report",
+      "source": "consensus.mjs",
+      "weeks_list": [
+        15
+      ],
+      "weeks": 1,
+      "checked": "2026-12-16",
+      "flag": "consensus",
+      "note": "Consensus: changed from audit []; consensus."
+    },
     "11604": {
       "kind": "report",
       "source": "consensus.mjs",
@@ -607,8 +653,8 @@
       ],
       "weeks": 1,
       "checked": "2026-12-05",
-      "flag": "uncertain",
-      "note": "Consensus: matches audit; uncertain (audit tiebreak wk 13)."
+      "flag": "consensus",
+      "note": "Consensus: matches audit; consensus."
     },
     "12489": {
       "kind": "report",
@@ -637,10 +683,12 @@
     },
     "12495": {
       "kind": "report",
-      "weeks": 0,
-      "weeks_list": [],
+      "weeks": 1,
+      "weeks_list": [
+        14
+      ],
       "source": "https://www.espn.com/nfl/player/_/id/4711533/ollie-gordon-ii",
-      "checked": "2026-10-14",
+      "checked": "2026-12-13",
       "note": "Undisclosed (brief exit). ESPN lists Active; MIA bye Week 6. 0 games. Consensus: matches audit; consensus.",
       "flag": "consensus"
     },
@@ -668,10 +716,10 @@
       "kind": "report",
       "weeks": 1,
       "weeks_list": [
-        6
+        14
       ],
       "source": "https://www.espn.com/nfl/player/_/id/4685702/quinshon-judkins",
-      "checked": "2026-10-18",
+      "checked": "2026-12-11",
       "note": "Ankle/foot tweak (walking boot). Monken: day-to-day, not ruled out for Week 6. Q = coming week only. Consensus: matches audit; consensus.",
       "flag": "consensus"
     },
@@ -721,8 +769,8 @@
       ],
       "source": "https://www.espn.com/nfl/player/_/id/4432710/treveyon-henderson",
       "checked": "2026-11-15",
-      "note": "High-ankle sprain (right). Expected to miss multiple weeks; no surgery. Exact length unknown (2 weeks assumed from 'multiple'). Consensus: matches audit; consensus.",
-      "flag": "consensus"
+      "note": "High-ankle sprain (right). Expected to miss multiple weeks; no surgery. Exact length unknown (2 weeks assumed from 'multiple'). Consensus: matches audit; uncertain (audit tiebreak wk 15).",
+      "flag": "uncertain"
     },
     "12533": {
       "kind": "report",
@@ -824,15 +872,11 @@
     "13301": {
       "kind": "report",
       "source": "consensus.mjs",
-      "weeks_list": [
-        13,
-        14,
-        15
-      ],
-      "weeks": 3,
-      "checked": "2026-12-07",
+      "weeks_list": [],
+      "weeks": 0,
+      "checked": "2026-12-16",
       "flag": "consensus",
-      "note": "Consensus: changed from audit [13,14]; consensus."
+      "note": "Consensus: changed from audit [15]; consensus."
     },
     "13345": {
       "kind": "report",
@@ -851,19 +895,19 @@
       ],
       "weeks": 1,
       "checked": "2026-11-29",
-      "flag": "uncertain",
-      "note": "Consensus: matches audit; uncertain (audit tiebreak wk 13)."
+      "flag": "consensus",
+      "note": "Consensus: matches audit; consensus."
     },
     "13417": {
       "kind": "report",
       "weeks": 3,
       "weeks_list": [
-        13,
         14,
-        15
+        15,
+        16
       ],
       "source": "https://www.espn.com/nfl/story/_/id/49960208/49ers-dezhaun-stribling-surgery-miss-10-weeks",
-      "checked": "2026-12-03",
+      "checked": "2026-12-10",
       "note": "Ankle deltoid ligament surgery. ~10 weeks from Sep 16 => ~Nov 25, Week 12 (SF bye Week 8). Consensus: matches audit; consensus.",
       "flag": "consensus"
     },

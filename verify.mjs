@@ -28,6 +28,79 @@ function check(name, cond, detail = "") {
 const near = (a, b, tol) => Math.abs(a - b) <= tol;
 function group(title) { console.log(`\n${title}`); }
 
+/* ---------------------------------------------------- nav: 5 sections */
+// Every panel id and where a visitor finds it: the section (bottom bar on a
+// phone, the section nav on a wide screen), the sub pill, the view toggle, or
+// the "How ties break" expander under Standings.
+const NAV_PATH = {
+  home: { sec: "home" },
+  standings: { sec: "standings", sub: "standings" },
+  tiebreakers: { sec: "standings", sub: "standings", tie: true },
+  playoffs: { sec: "standings", sub: "playoffs", view: "playoffs" },
+  picture: { sec: "standings", sub: "playoffs", view: "picture" },
+  "playoff-path": { sec: "standings", sub: "playoffs", view: "playoff-path" },
+  bowl: { sec: "standings", sub: "bowl", view: "bowl" },
+  toilet: { sec: "standings", sub: "bowl", view: "toilet" },
+  "toilet-path": { sec: "standings", sub: "bowl", view: "toilet-path" },
+  odds: { sec: "standings", sub: "odds" },
+  scores: { sec: "games", sub: "scores" },
+  matchups: { sec: "games", sub: "matchups" },
+  power: { sec: "games", sub: "power" },
+  injuries: { sec: "games", sub: "injuries" },
+  recaps: { sec: "stories" },
+  managers: { sec: "league", sub: "managers" },
+  records: { sec: "league", sub: "records", view: "records" },
+  stats: { sec: "league", sub: "records", view: "stats" },
+  rankings: { sec: "league", sub: "rankings" },
+  draft: { sec: "league", sub: "draft" },
+  trades: { sec: "league", sub: "trades" },
+};
+const NAV_PANELS = Object.keys(NAV_PATH);
+// In the page: the panel the nav says is open, read from its aria state only
+// (section aria-current, sub pill aria-selected, view aria-pressed, expander aria-expanded).
+const NAV_CURRENT = () => {
+  const sec = (document.querySelector('#secNav button[aria-current="page"]') || document.querySelector('#bottomNav button[aria-current="page"]'))?.dataset.sec;
+  if (!sec) return null;
+  const vn = document.querySelector("#viewNav");
+  const row = document.querySelector("#subTabs");
+  let id = vn && !vn.hidden ? vn.querySelector('button[aria-pressed="true"]')?.dataset.go
+    : row && !row.hidden ? row.querySelector('button[aria-selected="true"]')?.dataset.sub
+    : ({ home: "home", stories: "recaps" })[sec];
+  if (id === "standings" && document.querySelector("#tbBtn")?.getAttribute("aria-expanded") === "true") id = "tiebreakers";
+  return id || null;
+};
+const currentTab = p => p.evaluate(NAV_CURRENT);
+/** Opens panel `id` the way a visitor would: section button, then sub pill, then view or expander. */
+async function openTab(p, id) {
+  const at = NAV_PATH[id];
+  if (!at) throw new Error(`openTab: no nav path for "${id}"`);
+  // An open Menu sheet sits over the nav; a visitor closes it first.
+  if (await p.evaluate(() => document.querySelector("#tabAll")?.getAttribute("aria-expanded") === "true")) {
+    await p.keyboard.press("Escape");
+    await p.waitForFunction(() => document.querySelector("#secSheet").hidden, null, { timeout: 5000 }).catch(() => {});
+  }
+  const pill = at.sub ? `#subTabs button[data-sub="${at.sub}"]` : null;
+  // Already in the section (its pill row is showing): no need to tap the section again.
+  if (!pill || !(await p.locator(pill).isVisible())) {
+    const bot = `#bottomNav button[data-sec="${at.sec}"]`;
+    await p.click((await p.locator(bot).isVisible()) ? bot : `#secNav button[data-sec="${at.sec}"]`);
+  }
+  if (pill && (await p.locator(pill).count()) && (await p.getAttribute(pill, "aria-selected")) !== "true") await p.click(pill);
+  if (at.view) {
+    const vb = `#viewNav button[data-go="${at.view}"]`;
+    if ((await p.getAttribute(vb, "aria-pressed")) !== "true") await p.click(vb);
+  }
+  if (at.sub === "standings") {
+    const open = (await p.getAttribute("#tbBtn", "aria-expanded")) === "true";
+    if (open !== !!at.tie) await p.click("#tbBtn");
+  }
+  await p.waitForFunction(t => {
+    const el = document.querySelector(`[data-panel="${t}"]`);
+    if (!el || el.hidden || !el.getClientRects().length) return false;
+    return t !== "tiebreakers" || !document.querySelector("#tbBody").hidden;
+  }, id, { timeout: 15000 });
+}
+
 /* ------------------------------------------------------------- server */
 const server = createServer(async (req, res) => {
   try {
@@ -42,6 +115,9 @@ const BASE = `http://127.0.0.1:${server.address().port}`;
 
 /* -------------------------------------------------------------- start */
 const browser = await chromium.launch({ headless: !HEADED });
+// Every page gets window.__navCurrent (the same NAV_CURRENT reader) so in-page checks can ask which panel the nav shows.
+{ const mk = browser.newContext.bind(browser);
+  browser.newContext = async (...a) => { const c = await mk(...a); await c.addInitScript(`window.__navCurrent = ${NAV_CURRENT.toString()};`); return c; }; }
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
 const page = await ctx.newPage();
 const errors = [];
@@ -67,7 +143,7 @@ const meta = await page.evaluate(() => {
     seasons: D.DB.seasons.map(s => s.season),
     games: D.DB.games.length,
     managers: D.DB.mgr.size,
-    tabs: [...document.querySelectorAll("#tabs button")].map(b => b.dataset.tab),
+    secs: [...document.querySelectorAll("#secNav button")].map(b => b.dataset.sec),
     title: document.title,
   };
 });
@@ -78,55 +154,75 @@ check("twelve managers known", meta.managers >= 12, `${meta.managers}`);
 check("__DFFL internals exposed", await page.evaluate(() => !!window.__DFFL));
 
 group("Tabs");
-const EXPECT = ["home", "scores", "managers", "records", "stats", "matchups", "power", "odds", "injuries", "standings", "tiebreakers", "picture", "toilet", "playoff-path", "toilet-path", "draft", "trades", "rankings", "recaps", "ask"];
-check("every tab present and in order", JSON.stringify(meta.tabs) === JSON.stringify(EXPECT), meta.tabs.join(","));
-const toiletNav = await page.evaluate(() => {
-  const p=document.querySelector('#tabs button[data-tab="picture"]'),t=document.querySelector('#tabs button[data-tab="toilet"]');
-  return {label:t?.textContent.trim(),next:p?.nextElementSibling===t,role:t?.getAttribute("role"),tablist:t?.parentElement?.getAttribute("role"),selected:t?.getAttribute("aria-selected")};
-});
-check("Toilet Bowl tab follows Playoff Picture with matching tab semantics",toiletNav.label==="Toilet Bowl"&&toiletNav.next&&toiletNav.role==="tab"&&toiletNav.tablist==="tablist",JSON.stringify(toiletNav));
-// The two path tabs sit right after Toilet Bowl, in this order, as ordinary tabs;
-// the path hosts live only there, and each board links to its path tab.
+// The five sections, and per section its sub pills in order (one-sub sections show none).
+const EXPECT = ["home", "standings", "games", "stories", "league"];
+const EXPECT_SUBS = {
+  home: [], standings: ["Standings", "Playoffs", "Toilet Bowl", "Odds"], games: ["Scoreboard", "Matchups", "Power", "Injuries"],
+  stories: [], league: ["Managers", "Records", "Position Ranks", "Draft", "Trades"],
+};
+check("every section present and in order", JSON.stringify(meta.secs) === JSON.stringify(EXPECT), meta.secs.join(","));
+for (const sid of EXPECT) {
+  await page.click(`#secNav button[data-sec="${sid}"]`);
+  const subs = await page.evaluate(() => { const r = document.querySelector("#subTabs"); return r.hidden ? [] : [...r.querySelectorAll("button")].map(b => b.textContent.trim()); });
+  check(`${sid}: sub pills in order`, JSON.stringify(subs) === JSON.stringify(EXPECT_SUBS[sid]), subs.join(","));
+}
+// A sub with views: open it and read its view toggle.
+const viewsOf = async sub => {
+  await openTab(page, sub === "playoffs" ? "playoffs" : "bowl");
+  return page.evaluate(() => {
+    const vn = document.querySelector("#viewNav"), pill = document.querySelector('#subTabs button[aria-selected="true"]');
+    return { views: [...vn.querySelectorAll("button")].map(b => ({ id: b.dataset.go, label: b.textContent.trim(), pressed: b.getAttribute("aria-pressed") })),
+      group: vn.getAttribute("role"), vnLabel: vn.getAttribute("aria-label"), pill: pill?.textContent.trim(), pillRole: pill?.getAttribute("role"),
+      tablist: pill?.parentElement?.getAttribute("role") };
+  });
+};
+const poNav = await viewsOf("playoffs"), tbNav = await viewsOf("bowl");
+const viewIds = v => v.views.map(x => x.id).join(","), viewLabels = v => v.views.map(x => x.label).join(",");
+// Toilet Bowl is the pill right after Playoffs, a tab like it, with the same three views in the same order.
+check("Toilet Bowl sub follows Playoffs with matching tab semantics",
+  poNav.pill === "Playoffs" && tbNav.pill === "Toilet Bowl" && EXPECT_SUBS.standings.indexOf("Toilet Bowl") === EXPECT_SUBS.standings.indexOf("Playoffs") + 1
+  && poNav.pillRole === "tab" && tbNav.pillRole === "tab" && tbNav.tablist === "tablist", JSON.stringify({ poNav, tbNav }));
+// The path views sit last in each sub, after the bracket and the picture, as view buttons of a labelled group.
 const pathNav = await page.evaluate(() => {
-  const t = document.querySelector('#tabs button[data-tab="toilet"]');
-  const a = document.querySelector('#tabs button[data-tab="playoff-path"]'), b = document.querySelector('#tabs button[data-tab="toilet-path"]');
   const panel = id => document.querySelector(`[data-panel="${id}"]`);
   const has = (id, sel) => !!(panel(id) && panel(id).querySelector(sel));
   const link = id => { const l = panel(id) && panel(id).querySelector("[data-path-link] a"); return l ? { href: l.getAttribute("href"), text: l.textContent.trim() } : null; };
-  return { a: a?.textContent.trim(), b: b?.textContent.trim(), order: t?.nextElementSibling === a && a?.nextElementSibling === b,
-    roles: [a, b].every(x => x && x.getAttribute("role") === "tab"),
+  return {
     pictureHosts: ["#playoffPathHost", "#byePathHost", "#bowlPathHost"].filter(s => has("picture", s) || has("toilet", s)),
     playoffTab: has("playoff-path", "#playoffPathHost") && has("playoff-path", "#byePathHost") && !has("playoff-path", "#bowlPathHost"),
     toiletTab: has("toilet-path", "#bowlPathHost") && has("toilet-path", "#toiletEscapeHost") && !has("toilet-path", "#playoffPathHost"),
     pictureLink: link("picture"), toiletLink: link("toilet") };
 });
-check('nav: "Path to Playoffs" then "Path to Toilet Bowl" come right after Toilet Bowl, as tabs',
-  pathNav.a === "Path to Playoffs" && pathNav.b === "Path to Toilet Bowl" && pathNav.order && pathNav.roles, JSON.stringify(pathNav));
+check('nav: Playoffs views are "Bracket & odds", "Picture", "Every path"; Toilet Bowl the same, path views last, as a view group',
+  viewIds(poNav) === "playoffs,picture,playoff-path" && viewIds(tbNav) === "bowl,toilet,toilet-path"
+  && viewLabels(poNav) === "Bracket & odds,Picture,Every path" && viewLabels(tbNav) === "Bracket & odds,Picture,Every path"
+  && poNav.group === "group" && tbNav.group === "group" && /Playoffs/.test(poNav.vnLabel || "") && /Toilet Bowl/.test(tbNav.vnLabel || "")
+  && poNav.views[0].pressed === "true" && tbNav.views[0].pressed === "true", JSON.stringify({ poNav, tbNav }));
 check("the Playoff Picture and Toilet Bowl panels no longer hold any path section", pathNav.pictureHosts.length === 0, pathNav.pictureHosts.join(","));
 check("Path to Playoffs holds the playoff and first-round-bye paths; Path to Toilet Bowl the bottom-two path and the last-place block",
   pathNav.playoffTab && pathNav.toiletTab, JSON.stringify(pathNav));
 check("each board links to its path tab through the normal hash route",
   pathNav.pictureLink?.href === "#playoff-path" && /See every path → Path to Playoffs/.test(pathNav.pictureLink?.text || "")
   && pathNav.toiletLink?.href === "#toilet-path" && /See every path → Path to Toilet Bowl/.test(pathNav.toiletLink?.text || ""), JSON.stringify(pathNav));
-for (const id of EXPECT) {
-  await page.click(`#tabs button[data-tab="${id}"]`);
+for (const id of NAV_PANELS) {
+  await openTab(page, id);
   const shown = await page.evaluate(t => {
     const p = document.querySelector(`[data-panel="${t}"]`);
-    return { exists: !!p, visible: p && !p.hidden, selected: document.querySelector(`#tabs button[data-tab="${t}"]`).getAttribute("aria-selected") === "true", kids: p ? p.children.length : 0 };
+    return { exists: !!p, visible: p && !p.hidden, kids: p ? p.children.length : 0 };
   }, id);
+  shown.selected = (await currentTab(page)) === id;
   check(`${id}: panel renders and is selectable`, shown.exists && shown.visible && shown.selected && shown.kids > 0, JSON.stringify(shown));
 }
-check("hash routing follows the tab", (await page.evaluate(() => location.hash)) === "#" + EXPECT[EXPECT.length - 1]);
+check("hash routing follows the tab", (await page.evaluate(() => location.hash)) === "#" + NAV_PANELS[NAV_PANELS.length - 1]);
 check("the Trade Machine is gone: no tab, no panel", await page.evaluate(() =>
-  !document.querySelector('#tabs button[data-tab="trade"]') && !document.querySelector('[data-panel="trade"]') &&
-  ![...document.querySelectorAll("#tabs button")].some(b => /trade machine/i.test(b.textContent))));
+  !document.querySelector('#secGrid button[data-go="trade"], #viewNav button[data-go="trade"], #subTabs button[data-sub="trade"]') && !document.querySelector('[data-panel="trade"]') &&
+  ![...document.querySelectorAll("#secNav button, #bottomNav button, #subTabs button, #viewNav button, #secGrid button")].some(b => /trade machine/i.test(b.textContent))));
 // Old Trade Machine links land on Trades, on a direct load and on a hash change.
-const onTrades = p => p.evaluate(() => ({
+const onTrades = async p => ({ selected: await currentTab(p), ...(await p.evaluate(() => ({
   hash: location.hash,
-  selected: (document.querySelector('#tabs button[aria-selected="true"]') || {}).dataset?.tab || null,
   visible: [...document.querySelectorAll("#app > [data-panel]")].filter(x => !x.hidden).map(x => x.dataset.panel).join(","),
-  machine: !!document.querySelector('[data-panel="trade"], #tabs button[data-tab="trade"]'),
-}));
+  machine: !!document.querySelector('[data-panel="trade"], #secGrid button[data-go="trade"]'),
+}))) });
 const landedOnTrades = d => d.hash === "#trades" && d.selected === "trades" && d.visible === "trades" && !d.machine;
 for (const old of ["trade", "machine"]) {
   const direct = await ctx.newPage();
@@ -434,7 +530,7 @@ check("re-running the simulation reproduces the board exactly", det);
 
 /* ======================================================== odds: DOM == */
 group("Odds tab renders");
-await page.click('#tabs button[data-tab="odds"]');
+await openTab(page, "odds");
 const dom = await page.evaluate(() => {
   const p = document.querySelector('[data-panel="odds"]');
   // fmtOdds prints "—" for an outcome no simulated season produced (0.0%, or
@@ -882,7 +978,7 @@ check("every component stays between 0 and 1", power.componentsInRange);
 check("a week-N board counts exactly N weeks of games", power.cumulative);
 
 group("Power rankings: the page");
-await page.click('#tabs button[data-tab="power"]');
+await openTab(page, "power");
 await page.waitForTimeout(150);
 const powerDom = await page.evaluate(() => {
   const panel = document.querySelector('[data-panel="power"]');
@@ -1315,8 +1411,10 @@ check("nobody is structurally safe from last", lastSim.zeroes === 0, `${lastSim.
 
 group("News & Articles");
 const tabName = await page.evaluate(() =>
-  document.querySelector('#tabs button[data-tab="recaps"]').textContent);
-check("the tab is named for what it holds now", tabName === "News & Articles", tabName);
+  document.querySelector('#secGrid button[data-go="recaps"] b').textContent);
+await openTab(page, "recaps");
+const tabTitle = await page.evaluate(() => document.querySelector("#navTtl").textContent);
+check("the tab is named for what it holds now", tabName === "News & Articles" && tabTitle === "Stories", tabName + " / " + tabTitle);
 check("the old #recaps link still works", (await page.evaluate(() => !!document.querySelector('[data-panel="recaps"]'))));
 
 const artl = await page.evaluate(async () => {
@@ -1327,7 +1425,8 @@ const artl = await page.evaluate(async () => {
   const out = {
     teasers: teasers.length,
     covers: panel.querySelectorAll(".teaser .cover").length,
-    faces: panel.querySelectorAll(".teaser .cover img").length,
+    // Portraits are allowed now (manager pictures), NFL-style headshot art from anywhere else is not.
+    faces: [...panel.querySelectorAll(".teaser .cover img")].map(i => i.getAttribute("src") || ""),
     headlines: teasers.map(t => t.querySelector("h3").textContent),
     // the index is a list of links, not the articles themselves
     noBodyOnIndex: panel.querySelectorAll(".apara").length === 0,
@@ -1337,7 +1436,7 @@ const artl = await page.evaluate(async () => {
   // What the file says should lead, rather than a headline frozen into a test
   // that every new piece would then break.
   const j = await (await fetch("recaps.json", { cache: "no-cache" })).json();
-  const byDate = (j.articles || []).slice()
+  const byDate = (j.articles || []).slice().reverse() // same date: the later-added piece leads
     .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
   out.published = byDate.length;
   out.expectedLead = byDate.length ? byDate[0].headline : null;
@@ -1347,7 +1446,13 @@ const artl = await page.evaluate(async () => {
 check("every published piece is on the index",
   artl.teasers === artl.published && artl.teasers >= 3 && artl.noBodyOnIndex,
   `${artl.teasers} teasers for ${artl.published} articles`);
-check("every headline carries a cover, with no headshots on the index", artl.covers === artl.teasers && artl.faces === 0, `${artl.covers} covers, ${artl.faces} faces`);
+{
+  const SLEEPER_PIC = /^https:\/\/sleepercdn\.com\/(?:avatars\/|uploads\/|content\/nfl\/players\/)/;
+  const strays = artl.faces.filter(s => !SLEEPER_PIC.test(s));
+  check("every headline carries a cover, and every face on the index is a Sleeper avatar",
+    artl.covers === artl.teasers && strays.length === 0,
+    `${artl.covers} covers, ${artl.faces.length} faces${strays.length ? "; not Sleeper: " + strays.slice(0, 3).join(" ") : ""}`);
+}
 check("the newest piece leads", artl.newestFirst, `${artl.headlines[0]} — expected ${artl.expectedLead}`);
 check("a column is flagged as a column", artl.columnFlagged === 1, `${artl.columnFlagged}`);
 
@@ -1397,7 +1502,7 @@ group("News: the Allen three-team trade");
   }
 }
 
-await page.click('#tabs button[data-tab="recaps"]');
+await openTab(page, "recaps");
 await page.waitForFunction(() => document.querySelectorAll('[data-panel="recaps"] .teaser').length > 0, null, { timeout: 20000 });
 // Open pieces by name. Selecting by position meant that publishing anything new
 // silently retargeted these checks at a different article.
@@ -1653,8 +1758,45 @@ const covers = await page.evaluate(async () => {
     fallbacks: panel.querySelectorAll(".cfall").length,
     fills: [...new Set([...panel.querySelectorAll(".cover svg text")].map(x => x.getAttribute("fill")))],
   };
-  panel.remove();
   const arts = ((await (await fetch("recaps.json", { cache: "no-cache" })).json()).articles || []);
+  // The palette: white, --ink-2, gold, the dark ink on a gold pill, and the dimmed
+  // loser tints (white pulled toward a manager colour). Each text must clear 4.5:1 on
+  // what is behind it: its split half, the pill, the disc, or the poster ground's stops.
+  {
+    const V = D.COVER_VARS;
+    const lum = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
+      .map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
+      .reduce((s, v, i) => s + v * [.2126, .7152, .0722][i], 0);
+    const ratio = (x, y) => { const [hi, lo] = [lum(x), lum(y)].sort((p, q) => q - p); return (hi + .05) / (lo + .05); };
+    const tints = new Set(D.COVER_HUES.map(h => { const mid = D.mixHex(h[0], h[1], .55); return D.coverDim(mid, [h[0], mid]); }));
+    const pal = new Set(["#ffffff", V["ink-2"], V.gold, "#1a1000", ...tints]);
+    const holder = document.createElement("div");
+    holder.innerHTML = arts.flatMap(a => ["card", "hero", "wide"].map(v => D.coverSVG(a, v))).join("") +
+      panel.querySelector(".cover svg").outerHTML;
+    out.offPalette = []; out.lowContrast = []; out.worstText = Infinity;
+    for (const svg of holder.querySelectorAll("svg")) {
+      const split = svg.dataset.layout === "split", halves = [...svg.querySelectorAll("path")].slice(0, 2);
+      const [xt, xb] = split ? (halves[0].getAttribute("d").match(/H([\d.]+)L([\d.]+)/) || []).slice(1).map(Number) : [];
+      const H = svg.viewBox.baseVal.height || +svg.getAttribute("viewBox").split(" ")[3];
+      const stops = (String(svg.getAttribute("style")).split("linear-gradient")[1] || "").match(/#[0-9a-f]{6}(?![0-9a-f])/g) || [];
+      for (const t of svg.querySelectorAll("text")) {
+        const f = (t.getAttribute("fill") || "").toLowerCase();
+        if (!pal.has(f)) out.offPalette.push(`${svg.dataset.layout}/${svg.dataset.variant} "${t.textContent}" ${f}`);
+        const prev = t.previousElementSibling, x = +t.getAttribute("x"), y = +t.getAttribute("y");
+        const behind = f === "#1a1000" ? [V.gold]
+          : t.classList.contains("cv-ini") ? [prev.getAttribute("fill")]
+          : t.classList.contains("cv-vs") ? [prev.getAttribute("fill")]
+          : t.classList.contains("cv-who") ? [prev.getAttribute("fill")]
+          : split ? [halves[x < xt + (xb - xt) * y / H ? 0 : 1].getAttribute("fill")] : stops;
+        for (const b of behind) {
+          const r = ratio(f, b);
+          out.worstText = Math.min(out.worstText, r);
+          if (r < 4.5) out.lowContrast.push(`${svg.dataset.layout}/${svg.dataset.variant} "${t.textContent}" ${f} on ${b} ${r.toFixed(2)}`);
+        }
+      }
+    }
+  }
+  panel.remove();
   // Same article, fresh object, empty cache: the same bytes.
   out.deterministic = arts.every(a => {
     const s = D.coverSVG(a, false) + D.coverSVG(a, true);
@@ -1675,8 +1817,9 @@ const covers = await page.evaluate(async () => {
   const trade = { slug: "verify-trade", season: "2026", date: "2026-10-01", headline: "A Trade", blocks: [],
     cover: { trade: { a: "drewkim", b: "moseslin", aGets: ["Bijan Robinson"], bGets: ["Ja'Marr Chase", "a 2027 1st"] } } };
   const tsvg = D.coverSVG(trade, false);
-  out.trade = D.coverKind(trade) === "trade" && /data-layout="trade"/.test(tsvg) &&
-    /drewkim/.test(tsvg) && /moseslin/.test(tsvg) && /Bijan Robinson/.test(tsvg);
+  // A trade is a Score Split with the ⇄ mark in the middle and both managers named.
+  out.trade = D.coverKind(trade) === "trade" && /data-layout="split"/.test(tsvg) && /class="cv-swap"/.test(tsvg) &&
+    /DREWKIM/.test(tsvg) && /MOSESLIN/.test(tsvg) && !/class="cv-score"/.test(tsvg);
   const evil = { season: "2026", date: "2026-01-01", headline: "<img src=x onerror=alert(1)>",
     kicker: "<b>k</b>", cover: { players: ["not-a-player"] }, blocks: [] };
   const esvg = D.coverSVG(evil, false) + D.coverSVG(evil, true);
@@ -1697,11 +1840,14 @@ const covers = await page.evaluate(async () => {
 check("every teaser draws one cover with words on it, and no fallback plates",
   covers.drawn === covers.teasers && covers.teasers > 0 && covers.fallbacks === 0,
   `${covers.drawn} of ${covers.teasers} drawn, ${covers.fallbacks} fallbacks`);
-check("cover text is only white or --ink-2", covers.fills.every(f => f === "#ffffff" || f === "#d4cbe0"), covers.fills.join(" "));
+check("cover text is only from the cover palette (white, --ink-2, gold, on-gold ink, manager tints)", covers.offPalette.length === 0,
+  covers.offPalette.slice(0, 4).join(" ; ") || covers.fills.join(" "));
+check("every cover text clears 4.5:1 on what is behind it", covers.lowContrast.length === 0,
+  covers.lowContrast.slice(0, 4).join(" ; ") || `worst ${covers.worstText.toFixed(2)}`);
 check("covers are deterministic and no two alike", covers.deterministic && covers.distinct && (covers.kinds >= 4 || covers.pairs >= 4),
   `${covers.kinds} kinds, ${covers.pairs} gradients`);
 check("every cover gradient stop reads at 4.5:1 for both text colours", covers.worst >= 4.5, covers.worst.toFixed(2));
-check("a trade draws the trade layout", covers.trade);
+check("a trade draws the split layout with the ⇄ mark and both managers", covers.trade);
 check("markup in a headline is escaped into the cover, not run", covers.evilSafe && covers.evilAsText);
 check("an article with no cover field still gets a hero cover", covers.bareHero === 1, `${covers.bareHero}`);
 
@@ -1752,22 +1898,30 @@ const coverAudit = () => coverPage.evaluate(async () => {
     const head = plain(a.headline).toUpperCase(), joined = words.join(" "), layout = svg.dataset.layout;
     const blocks = (a.blocks || []).filter(Boolean);
     const cards = blocks.find(b => b.type === "cards" && (b.items || []).length === 2);
+    // The headline as drawn (its lines joined) must be the headline, or a cut of it after a whole word.
+    const wordPrefix = (cut, whole) => { const c = cut.replace(/…$/, "").trim();
+      return !!c && whole.startsWith(c) && (whole.length === c.length || !/[\p{L}\p{N}]/u.test(whole[c.length])); };
+    const titles = [...svg.querySelectorAll("text.cv-title")].map(t => t.textContent).join(" ");
+    const stat = svg.querySelector("text.cv-stat");
     let ok;
-    if (layout === "title") ok = !!head && joined.includes(head);
-    else if (layout === "stat") ok = joined.includes(head) && words.includes(plain(blocks.find(b => b.type === "stat").n));
-    else if (layout === "versus") ok = cards && ["odds", "analysis"].includes(svg.dataset.kind)
-      ? cards.items.flatMap(i => [i.title, i.big]).map(plain).every(s => words.includes(s))
-      : svg.querySelectorAll("text.cv-name").length === 2 && svg.querySelectorAll("text.cv-num").length === 2 &&
-        [...svg.querySelectorAll("text.cv-name")].every(t => t.textContent && JSON.stringify(a).includes(t.textContent));
+    if (layout === "headline") ok = wordPrefix(titles, head);
+    // a poster: the headline, and a figure taken from the piece itself
+    else if (layout === "poster") ok = wordPrefix(titles, plain(a.headline)) && !!stat &&
+      JSON.stringify(a).replace(/[−–]/g, "-").includes(stat.textContent);
+    else if (layout === "split") ok = svg.querySelectorAll("text.cv-name").length === 2 &&
+      (svg.querySelectorAll("text.cv-score").length === 2 || !!svg.querySelector(".cv-vs, .cv-swap"));
     else ok = false;
     if (!ok) out.content.push(`${tag} (${layout}): ${words.join(" | ")}`);
     // The label: there, and cut (if at all) only after a whole word of the piece's own copy.
     const tok = s => String(s).toUpperCase().split(/[\s·,;:—–]+/).filter(Boolean);
-    const allowed = new Set([...tok([a.cover && a.cover.caption, a.kicker, a.season, a.headline].map(plain).join(" ")),
+    // A poster's label is the "· label" after DFFL; a split's is its gold pill ("WEEK 1 RECAP").
+    const allowed = new Set([...tok([a.cover && a.cover.caption, a.kicker, a.season, a.week, a.headline].map(plain).join(" ")),
       "WEEK", ...Object.keys(D.COVER_PALETTE).map(k => k.toUpperCase())]);
-    const lab = svg.querySelector("text.cv-label"), lt = lab ? lab.textContent : "";
+    const lab = svg.querySelector("text.cv-label, text.cv-pill"), lt = lab ? lab.textContent : "";
     const bad = tok(lt.replace(/…$/, "")).filter(w => !allowed.has(w));
-    if (!lt.trim() || bad.length || /…./.test(lt)) out.labels.push(`${tag}: "${lt}"${bad.length ? " (" + bad.join(",") + ")" : ""}`);
+    const strand = /…$/.test(lt) && /^(?:the|by|of|a|an|and|&|·|—|–|-)$/i.test(lt.replace(/…$/, "").trim().split(" ").pop());
+    if (!lt.replace(/^·\s*/, "").trim() || bad.length || /…./.test(lt) || strand)
+      out.labels.push(`${tag}: "${lt}"${bad.length ? " (" + bad.join(",") + ")" : ""}`);
     if (svg.dataset.kind !== D.coverKind(a)) out.kinds.push(`${tag}: drawn ${svg.dataset.kind}, coverKind ${D.coverKind(a)}`);
     for (const n of svg.querySelectorAll("*")) {
       const w = n.getAttribute("font-weight") || n.style.fontWeight;
@@ -1775,11 +1929,14 @@ const coverAudit = () => coverPage.evaluate(async () => {
     }
   }
   const one = (slug, where) => covers.find(c => c.a.slug === slug && c.where === where);
-  const rows = c => Object.fromEntries([...c.svg.querySelectorAll("text.cv-name")].map(t => [t.textContent, t.getAttribute("fill")]));
-  out.steep = ["card", "hero"].map(w => rows(one("the-steepest-fall-on-the-board", w)));
-  // Who is drawn in white, where the copy names both managers and the figures must decide.
-  out.lit = Object.fromEntries(["week-1-game-by-game", "the-nine-game-difference"].flatMap(s => ["card", "hero"].map(w =>
-    [`${w}:${s}`, Object.entries(rows(one(s, w))).filter(([, f]) => f === "#ffffff").map(([n]) => n).join("+")])));
+  // The odds column is a poster now: whom it features (the name pill), not a lit row.
+  out.steep = ["card", "hero"].map(w => { const c = one("the-steepest-fall-on-the-board", w);
+    return c ? { layout: c.svg.dataset.layout, who: (c.svg.querySelector("text.cv-who") || {}).textContent || "" } : null; });
+  // On a scoreboard split, whose score is drawn in white (the loser's is dimmed): side by side, name i ↔ score i.
+  const lit = c => { if (!c) return "missing";
+    const n = [...c.svg.querySelectorAll("text.cv-name")].map(t => t.textContent), s = [...c.svg.querySelectorAll("text.cv-score")];
+    return c.svg.dataset.layout + ":" + n.filter((x, i) => s[i] && s[i].getAttribute("fill") === "#ffffff").join("+"); };
+  out.lit = Object.fromEntries(["card", "hero"].map(w => [`${w}:week-1-game-by-game`, lit(one("week-1-game-by-game", w))]));
   out.nine = ["card", "hero"].map(w => [...one("the-nine-game-difference", w).svg.querySelectorAll("text")].map(t => t.textContent));
   out.kindOf = Object.fromEntries(arts.map(a => [a.slug, D.coverKind(a)]));
   holder.remove();
@@ -1795,14 +1952,18 @@ const coverEdge = await coverPage.evaluate(() => {
   out.draftDay = D.coverKind({ slug: "draft-day-regrets", season: "2026", kicker: "2026 · week 4", headline: "Draft Day Regrets", blocks: [] });
   const noHead = { slug: "verify-no-headline", date: "2026-10-02", blocks: [] };
   out.dffl = ["card", "hero", "wide"].map(v => texts(D.coverSVG(noHead, v)).filter(t => t === "DFFL").length);
-  const empty = { slug: "verify-empty-cards", source: "saturday", headline: "Empty Cards Here", date: "2026-10-03",
-    blocks: [{ type: "cards", items: [{}, {}] }] };
-  const half = { slug: "verify-half-cards", source: "saturday", headline: "Half a Scoreboard", date: "2026-10-04",
-    blocks: [{ type: "cards", items: [{ title: "drewkim", big: "12.0" }, { title: "moseslin" }] }] };
+  // A matchup with an empty side never draws a half-empty split: the headline cover instead.
+  const empty = { slug: "verify-empty-side", season: "2026", kicker: "2026 · week 2", headline: "Empty Side Here", date: "2026-10-03",
+    cover: { matchup: { a: "drewkim", b: "" } }, blocks: [] };
+  const half = { slug: "verify-half-side", season: "2026", kicker: "week 3 preview", headline: "Half a Scoreboard", date: "2026-10-04",
+    cover: { matchup: { a: "", b: "moseslin", bPts: "12.0" } }, blocks: [{ type: "cards", items: [{ title: "drewkim", big: "12.0" }, { title: "moseslin" }] }] };
   out.emptyCards = [empty, half].flatMap(a => ["card", "wide"].map(v => {
     const s = D.coverSVG(a, v);
-    return /data-layout="title"/.test(s) && texts(s).join(" ").includes(a.headline.toUpperCase());
+    return /data-layout="headline"/.test(s) && texts(s).join(" ").includes(a.headline.toUpperCase());
   }));
+  // A record in a headline is one figure: "28-28", never a bare "28".
+  const rec = { slug: "verify-record", season: "2026", date: "2026-10-07", headline: "Both Sides Went 28-28", blocks: [] };
+  out.record = ["card", "hero", "wide"].map(v => texts(D.coverSVG(rec, v)));
   try {
     const s = { slug: "verify-string-players", headline: "String Players", date: "2026-10-05", cover: { players: "8150" }, blocks: [] };
     const h = D.coverHTML(s, false) + D.coverHTML(s, true) + D.coverSVG(s, "wide");
@@ -1840,14 +2001,14 @@ const coverTextSizes = async (width, height) => {
           weakFigures.push(`${where} ${stat.getAttribute("font-size")} over ${sub.getAttribute("font-size")}`);
       }
     };
-    document.querySelector('#tabs button[data-tab="home"]').click();
+    (document.querySelector('#secNav button[data-sec="home"]').offsetParent ? document.querySelector('#secNav button[data-sec="home"]') : document.querySelector('#bottomNav button[data-sec="home"]')).click();
     for (let i = 0; i < 200 && !document.body.dataset.homeWeek; i++) await sleep(100);
     await sleep(50);
     const homeWeek = document.body.dataset.homeWeek || null;
     const hw = document.querySelector("#homeWeek");
     if (hw) measure("home", hw);
     const homeCovers = hw ? hw.querySelectorAll(".teaser .cover").length : 0;
-    document.querySelector('#tabs button[data-tab="recaps"]').click();
+    (document.querySelector('#secNav button[data-sec="stories"]').offsetParent ? document.querySelector('#secNav button[data-sec="stories"]') : document.querySelector('#bottomNav button[data-sec="stories"]')).click();
     for (let i = 0; i < 100 && !document.querySelector('[data-panel="recaps"]:not([hidden]) .teaser'); i++) await sleep(100);
     const news = document.querySelector('[data-panel="recaps"]');
     measure("news", news);
@@ -1872,19 +2033,22 @@ const coverTextSizes = async (width, height) => {
 const size390 = await coverTextSizes(390, 844);
 const size360 = await coverTextSizes(360, 780);
 const size1280 = await coverTextSizes(1280, 900);
-// Labels long enough to wrap in any font: the break goes after the comma, and a
-// comma-less one still never leaves THE or AND hanging at the end of line one.
+// Labels too long for any cover: the label is one line now, cut after a whole word of
+// the caption, and the cut never leaves THE, AND (or a separator) hanging before the "…".
 const labelBreaks = await coverPage.evaluate(() => {
   const D = window.__DFFL, why = [];
-  const lines = caption => {
+  const cut = (caption, v) => {
     const b = document.createElement("div");
-    b.innerHTML = D.coverSVG({ slug: "verify-label-" + caption.length, date: "2026-10-06", headline: "Label Test", blocks: [], cover: { caption } }, "wide");
+    b.innerHTML = D.coverSVG({ slug: "verify-label-" + caption.length, date: "2026-10-06", headline: "Label Test", blocks: [], cover: { caption } }, v);
     return [...b.querySelectorAll("text.cv-label")].map(t => t.textContent.trim());
   };
-  const comma = lines("What the schedule has taken from us all, and what the board has given back");
-  if (comma.length !== 2 || !/,$/.test(comma[0])) why.push(`comma label: ${comma.join(" / ")}`);
-  const plain = lines("The biggest mover of the week and the one that nobody on the board saw coming at all");
-  if (plain.length !== 2 || /\b(?:the|by|of|a|an|and)$/i.test(plain[0]) || /…/.test(plain.join(" "))) why.push(`plain label: ${plain.join(" / ")}`);
+  for (const caption of ["What the schedule has taken from us all, and what the board has given back",
+    "The biggest mover of the week and the one that nobody on the board saw coming at all"]) for (const v of ["card", "hero", "wide"]) {
+    const got = cut(caption, v), t = (got[0] || "").replace(/^·\s*/, ""), body = t.replace(/…$/, "").trim(), up = caption.toUpperCase();
+    if (got.length !== 1 || !body || !up.startsWith(body) || /[\p{L}\p{N}]/u.test(up[body.length] || "") ||
+      /\b(?:THE|BY|OF|A|AN|AND)$/.test(body) || /[,·—–&-]$/.test(body))
+      why.push(`${v} "${caption.slice(0, 20)}…": ${got.join(" / ") || "(none)"}`);
+  }
   return { ok: !why.length, why };
 });
 await coverPage.close();
@@ -1899,13 +2063,13 @@ check("no cover text runs past the art's edge at 1280px", cov1280.overflow.lengt
 check("no cover text runs past the art's edge at 390px", cov390.overflow.length === 0, cov390.overflow.slice(0, 6).join(" ; "));
 check("every cover carries its label, cut only after a whole word", both.every(c => c.labels.length === 0),
   both.flatMap(c => c.labels).slice(0, 6).join(" ; "));
-check("The Steepest Fall lights bertalicious and mutes drewkim",
-  cov1280.steep.every(r => r.bertalicious === "#ffffff" && r.drewkim === "#d4cbe0"), JSON.stringify(cov1280.steep));
-check("a scoreboard naming both managers lights the winner: Week 1 → Domo112, Nine-Game → saucebossandrew (37-19)",
-  both.every(c => ["card", "hero"].every(w => c.lit[`${w}:week-1-game-by-game`] === "Domo112" &&
-    c.lit[`${w}:the-nine-game-difference`] === "saucebossandrew")), JSON.stringify(cov1280.lit));
+check("The Steepest Fall features bertalicious, not drewkim",
+  cov1280.steep.every(r => r && r.who === "BERTALICIOUS"), JSON.stringify(cov1280.steep));
+check("a scoreboard naming both managers lights the winner: Week 1 → Domo112 (loser's score dimmed)",
+  both.every(c => ["card", "hero"].every(w => c.lit[`${w}:week-1-game-by-game`] === "split:DOMO112")), JSON.stringify(cov1280.lit));
 check("a 28-28 record is drawn whole, as a record",
-  cov1280.nine.every(t => t.includes("28-28") && t.includes("37-19") && !t.includes("28")), JSON.stringify(cov1280.nine[0]));
+  cov1280.nine.every(t => !t.includes("28") && !t.includes("37")) &&
+    coverEdge.record.every(t => t.join(" ").includes("28-28") && !t.includes("28")), JSON.stringify(coverEdge.record[0]));
 check("the desktop hero stands 240-330px tall at 1280", cov1280.heroH.every(h => h >= 240 && h <= 330), cov1280.heroH.map(Math.round).join(" "));
 check("the phone hero keeps at least 140px at 390", cov390.heroH.every(h => h >= 140), cov390.heroH.map(Math.round).join(" "));
 check("a recap kicker outranks a word in the headline", coverEdge.draftDay === "recap", coverEdge.draftDay);
@@ -1926,7 +2090,7 @@ for (const [w, z] of [[390, size390], [360, size360], [1280, size1280]]) {
 const sizesAll = [size360, size390, size1280];
 check("no real cover squeezes a word to fit its line (360, 390, 1280)", sizesAll.every(z => z.squeezed.length === 0),
   sizesAll.flatMap(z => z.squeezed).slice(0, 6).join(" ; "));
-check("a two-line cover label never strands a word after THE, BY, OF, A, AN, AND or a separator",
+check("a cut cover label never strands a word after THE, BY, OF, A, AN, AND or a separator",
   sizesAll.every(z => z.strands.length === 0) && labelBreaks.ok, sizesAll.flatMap(z => z.strands).concat(labelBreaks.why).slice(0, 6).join(" ; "));
 check(`on every stat cover the figure stands at least 2.5x its headline (360, 390, 1280)`, sizesAll.every(z => z.weakFigures.length === 0),
   sizesAll.flatMap(z => z.weakFigures).slice(0, 6).join(" ; "));
@@ -1944,7 +2108,7 @@ check("no articles and no weeks still shows the waiting state", noArt.artl === 0
 
 
 group("Draft: keepers, views and the player card");
-await page.click('#tabs button[data-tab="draft"]');
+await openTab(page, "draft");
 await page.waitForFunction(() => document.querySelectorAll('[data-panel="draft"] .bc').length > 0, null, { timeout: 30000 });
 const draftT = await page.evaluate(async () => {
   const D = window.__DFFL, DB = D.DB;
@@ -2165,7 +2329,7 @@ await lazyPage.reload({ waitUntil: "domcontentloaded" });
 await lazyPage.waitForFunction(() => document.body.dataset.ready === "1", null, { timeout: 90000 });
 const raceLink = await lazyPage.evaluate(() => ({
   hash: location.hash,
-  selected: (document.querySelector('#tabs button[aria-selected="true"]') || {}).dataset?.tab || null,
+  selected: window.__navCurrent(),
   visible: !!document.querySelector('[data-panel="picture"]') && !document.querySelector('[data-panel="picture"]').hidden,
 }));
 check("#race opens the Playoff Picture", raceLink.hash === "#picture" && raceLink.selected === "picture" && raceLink.visible, JSON.stringify(raceLink));
@@ -2179,7 +2343,7 @@ check("opening Playoff Picture alone draws no path tab and runs no detail pass",
 await lazyPage.click('[data-panel="picture"] [data-path-link] a');
 await lazyPage.waitForTimeout(300);
 const viaLink = await lazyPage.evaluate(() => ({ hash: location.hash,
-  selected: (document.querySelector('#tabs button[aria-selected="true"]') || {}).dataset?.tab || null,
+  selected: window.__navCurrent(),
   visible: !document.querySelector('[data-panel="playoff-path"]').hidden }));
 check("the Playoff Picture's path link opens Path to Playoffs", viaLink.hash === "#playoff-path" && viaLink.selected === "playoff-path" && viaLink.visible, JSON.stringify(viaLink));
 await lazyPage.close();
@@ -2191,7 +2355,7 @@ for (const [hash, hostSel, head] of [["playoff-path", "#byePathHost", /Path to a
   await direct.goto(BASE + "#" + hash, { waitUntil: "domcontentloaded" });
   await direct.waitForFunction(() => document.body.dataset.ready === "1", null, { timeout: 90000 });
   const opened = await direct.evaluate(h => ({ hash: location.hash,
-    selected: (document.querySelector('#tabs button[aria-selected="true"]') || {}).dataset?.tab || null,
+    selected: window.__navCurrent(),
     visible: !document.querySelector(`[data-panel="${h}"]`).hidden,
     pictureVisited: !document.querySelector('[data-panel="picture"]').hidden }), hash);
   check(`a direct load of #${hash} opens that tab`, opened.hash === "#" + hash && opened.selected === hash && opened.visible && !opened.pictureVisited, JSON.stringify(opened));
@@ -2199,7 +2363,11 @@ for (const [hash, hostSel, head] of [["playoff-path", "#byePathHost", /Path to a
   // and its only percentages are the simulation's ("Bye N% in the sim").
   const drawn = await direct.waitForFunction(() => document.body.dataset.pathsDetail === "1" || document.body.dataset.pathsReady === "empty" || document.body.dataset.pictureReady === "error", null, { timeout: 180000 })
     .then(() => direct.evaluate(([sel, src]) => {
-      const h = document.querySelector(sel), txt = h ? h.textContent : "";
+      // Path-to-Playoffs chance markup ([data-chance]: every figure from fmtChance, checked in its own group)
+      // and the realism legend are taken out of a copy first; what's left may only carry the sim's %.
+      const h = document.querySelector(sel), c = h ? h.cloneNode(true) : null;
+      if (c) c.querySelectorAll("[data-chance], .pr-legend").forEach(e => e.remove());
+      const txt = c ? c.textContent : "";
       return { ready: document.body.dataset.pathsReady || null, detail: document.body.dataset.pathsDetail || null, final: document.body.dataset.pathsFinal === "1",
         head: new RegExp(src).test(txt), PS: window.__PATHS !== undefined,
         stray: txt.replace(/(Bye|Playoffs|Bowl bye|Bottom two) [<>]?[\d.]+% in the sim/g, "").match(/[^ ]*%[^ ]*/g) };
@@ -2214,15 +2382,15 @@ for (const [hash, hostSel, head] of [["playoff-path", "#byePathHost", /Path to a
 
 group("Playoff Picture: the tab");
 const ppTab = await page.evaluate(() => ({
-  label: (document.querySelector('#tabs button[data-tab="picture"]') || {}).textContent || null,
-  race: !!document.querySelector('#tabs button[data-tab="race"]') || !!document.querySelector('[data-panel="race"]'),
+  label: (document.querySelector('#secGrid button[data-go="picture"] b') || {}).textContent || null,
+  race: !!document.querySelector('#secGrid button[data-go="race"], #viewNav button[data-go="race"], #subTabs button[data-sub="race"]') || !!document.querySelector('[data-panel="race"]'),
   raceExports: ["ensureRace", "raceOdds", "leverageBoard", "renderRace", "raceEmpty", "RACE_SIMS", "LEVERAGE_SIMS"]
     .filter(k => k in window.__DFFL),
 }));
 check('a "Playoff Picture" tab exists', ppTab.label === "Playoff Picture", ppTab.label);
 check("the Race tab is gone", ppTab.race === false);
 check("the Race engine is no longer exported", ppTab.raceExports.length === 0, ppTab.raceExports.join(","));
-await page.click('#tabs button[data-tab="picture"]');
+await openTab(page, "picture");
 await page.waitForFunction(() => document.body.dataset.pictureReady, null, { timeout: 180000 });
 const ppLive = await page.evaluate(() => {
   const panel = document.querySelector('[data-panel="picture"]');
@@ -2259,9 +2427,8 @@ const ppV4 = await page.evaluate(() => {
   const N = live.teams.length, PT = P.rules.playoffTeams, B = P.rules.byes;
   // Today's seeding, worked out here from the raw records and the shared rule
   // (DFFLTiebreak.tieOrder: wins; two level: head to head, then division record
-  // if they share a division, then points for; three or more: if all share one
-  // division, combined head to head among them, then division record, then
-  // points for — otherwise straight to points for), not
+  // if they share a division, then points for; three or more: straight to
+  // points for, one pass, even if all share a division), not
   // read off the board: each division's winner is the top of its own division,
   // the winners are ordered among themselves, then everyone else in league order.
   const TB = window.DFFLTiebreak, all = live.teams.map((_, i) => i), divOf = i => live.teams[i].div;
@@ -2325,7 +2492,7 @@ if (ppV4.skip) {
     JSON.stringify(ppV4.heroSeeds) === JSON.stringify(Array.from({ length: ppV4.B }, (_, k) => k + 1))
     && JSON.stringify(ppV4.heroRids) === JSON.stringify(ppV4.expectTop), `${ppV4.heroSeeds} / ${ppV4.heroRids}`);
   check("v4: one list row per team, seeds 1..N shown in order", ppV4.rows === ppV4.N && ppV4.seedsShown, `${ppV4.rows} rows`);
-  check("v4: the list order is today's seeding (division winners first, then the league tiebreak: head to head, division record for a same-division pair, points for; 3+ level all in one division: combined head to head, division record, points for; 3+ level across divisions: points for)",
+  check("v4: the list order is today's seeding (division winners first, then the league tiebreak: head to head, division record for a same-division pair, points for; 3+ level: points for only, even in one division)",
     JSON.stringify(ppV4.order) === JSON.stringify(ppV4.expect) && ppV4.sameAsPicture && ppV4.sectionsAscend, `${ppV4.order} vs ${ppV4.expect}`);
   check("v4: every Bye % is the sim's seed-1 + seed-2 share, exactly", ppV4.badBye.length === 0 && ppV4.checked >= ppV4.N, ppV4.badBye.join(","));
   check("v4: every Playoff % is the Odds tab's number", ppV4.badPo.length === 0, ppV4.badPo.join(","));
@@ -2494,7 +2661,7 @@ const ppLiveGames = await page.evaluate(() => (window.__DFFL.DB.seasons[0].live 
 if (!ppLiveGames) {
   check("a hidden picture waits for the next visit (skipped: no live week)", true);
 } else {
-  await page.click('#tabs button[data-tab="odds"]');
+  await openTab(page, "odds");
   const hid = await page.evaluate(async () => {
     const D = window.__DFFL, g = D.DB.seasons[0].live[0], prev = window.__PICTURE;
     const t0 = document.querySelector("#pictureHost .pp table");
@@ -2506,7 +2673,7 @@ if (!ppLiveGames) {
     window.__ppHidPrev = prev; window.__ppHidTable = t0;
     return { untouched: window.__PICTURE === prev && document.querySelector("#pictureHost .pp table") === t0 };
   });
-  await page.click('#tabs button[data-tab="picture"]');
+  await openTab(page, "picture");
   const back = await page.evaluate(async () => {
     const prev = window.__ppHidPrev;
     for (let t = 0; t < 150 && window.__PICTURE === prev; t++) await new Promise(r => setTimeout(r, 100));
@@ -2639,10 +2806,10 @@ const tb = await page.evaluate(() => {
   const H2 = [[0, 1, 0, 0], [1, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]];
   const split = D.tieOrder([0, 1, 2, 3], [8, 8, 5, 3], [1300, 1600, 1500, 1000], H2);
   // Three-way tie, no divisions (so not all in one): straight to points for,
-  // though combined head to head (0 2-0, 1 1-1, 2 0-2) says the reverse.
+  // though head to head among them (0 2-0, 1 1-1, 2 0-2) says the reverse.
   const H3 = [[0, 1, 1], [0, 0, 1], [0, 0, 0]];
   const three = D.tieOrder([0, 1, 2], [7, 7, 7], [1000, 1200, 1100], H3);
-  // The same three all in one division: combined head to head beats the points order.
+  // The same three all in one division: still points for only (no head to head for 3+).
   const threeSame = D.tieOrder([0, 1, 2], [7, 7, 7], [1000, 1200, 1100], H3, () => 1);
   // Division: 0 and 1 tie inside div 1 while 4 (div 2) is on the same wins —
   // a three-way league tie, but two-way in the division, so head to head names the winner.
@@ -2655,7 +2822,7 @@ const tb = await page.evaluate(() => {
 check("a two-way tie goes to head to head over points", tb.two.join() === "0,1,2,3", tb.two.join());
 check("a split series falls back to points for", tb.split.join() === "1,0,2,3", tb.split.join());
 check("a three-way tie not all in one division goes straight to points for", tb.three.join() === "1,2,0", tb.three.join());
-check("a three-way tie all in one division goes to combined head to head first", tb.threeSame.join() === "0,1,2", tb.threeSame.join());
+check("a three-way tie all in one division also goes straight to points for (head to head would say 0,1,2)", tb.threeSame.join() === "1,2,0", tb.threeSame.join());
 check("a division tie is sized inside the division", tb.champs.includes(0) && !tb.champs.includes(1), JSON.stringify(tb));
 
 group("Final tiebreak rule: division record for ANY two same-division teams, everywhere");
@@ -2683,7 +2850,7 @@ const tb2 = await page.evaluate(() => {
   const Hy = Array.from({ length: N }, () => new Array(N).fill(0)); Hy[1][0] = 2;                 // never met: points, despite 1's division record
   const crossPF = D.tieOrder([1, 4], W2, [0, 900, 0, 0, 1700, 0], Hy, divOf);
   // Three level (mixed divisions): straight to points for (2 1300, 4 1200, 1 1100), though
-  // combined head to head (1 2-0, 4 none = .500, 2 0-2) would say 1, 4, 2.
+  // head to head among them (1 2-0, 4 none, 2 0-2) would say 1, 4, 2.
   const Hz = Array.from({ length: N }, () => new Array(N).fill(0)); Hz[1][2] = 2; Hz[1][0] = 1;
   const three = D.tieOrder([1, 2, 4], [0, 6, 6, 0, 6, 0], [0, 1100, 1300, 0, 1200, 0], Hz, divOf);
   // The shared module agrees with the page, and the old rule would have said otherwise.
@@ -2698,7 +2865,7 @@ check("…and the path seeder agrees (in set and top-two set)", tb2.inSet[1] ===
   && tb2.top[3] === 1 && tb2.top[0] === 1 && tb2.top.reduce((a, b) => a + b, 0) === 2, JSON.stringify(tb2));
 check("a two-team cross-division tie goes head to head, then points for (no division record)",
   tb2.crossH2H.join() === "4,1" && tb2.crossPF.join() === "4,1", JSON.stringify([tb2.crossH2H, tb2.crossPF]));
-check("a three-team cross-division tie goes straight to points for (no combined head to head)", tb2.three.join() === "2,4,1", tb2.three.join());
+check("a three-team cross-division tie goes straight to points for (no head to head among them)", tb2.three.join() === "2,4,1", tb2.three.join());
 check("the picture worker gets the same shared tieOrder", tb2.worker);
 
 // Synthetic multi-team ties, each run through the page's tieOrder, the shared
@@ -2706,28 +2873,47 @@ check("the picture worker gets the same shared tieOrder", tb2.worker);
 // whole-league seeding) and — in the writers group — node's DFFLTiebreak.
 // games: [winner, loser] pairs; div per team; want = expected order.
 const TB_CASES = [
-  { name: "(a) 3 tied, same division: combined head to head separates all (points for says the reverse)",
-    N: 3, W: [5, 5, 5], PF: [100, 200, 300], div: [1, 1, 1], games: [[0, 1], [0, 2], [1, 2]], list: [0, 1, 2], want: "0,1,2" },
-  { name: "(b) 3 tied, same division, head to head a .500 cycle: division record decides",
-    N: 4, W: [5, 5, 5, 0], PF: [300, 200, 100, 0], div: [1, 1, 1, 1], games: [[0, 1], [1, 2], [2, 0], [2, 3], [1, 3], [3, 1], [3, 0]], list: [0, 1, 2], want: "2,1,0" },
-  { name: "(b2) 3 tied, same division, .500 cycle and division records level: points for",
+  { name: "(a) 3 tied, same division: points for orders all three (head to head 0>1>2 says the reverse)",
+    N: 3, W: [5, 5, 5], PF: [100, 200, 300], div: [1, 1, 1], games: [[0, 1], [0, 2], [1, 2]], list: [0, 1, 2], want: "2,1,0" },
+  { name: "(b) 3 tied, same division, head to head a cycle and division record would say 2,1,0: points for decides",
+    N: 4, W: [5, 5, 5, 0], PF: [300, 200, 100, 0], div: [1, 1, 1, 1], games: [[0, 1], [1, 2], [2, 0], [2, 3], [1, 3], [3, 1], [3, 0]], list: [0, 1, 2], want: "0,1,2" },
+  { name: "(b2) 3 tied, same division, cycle and division records level: points for",
     N: 3, W: [5, 5, 5], PF: [100, 300, 200], div: [1, 1, 1], games: [[0, 1], [1, 2], [2, 0]], list: [0, 1, 2], want: "1,2,0" },
   { name: "(c) 3 tied, mixed divisions: straight to points for (head to head would have put 0 first)",
     N: 4, W: [5, 5, 5, 0], PF: [100, 300, 200, 0], div: [1, 2, 2, 2], games: [[0, 1], [0, 2], [1, 2], [2, 1], [2, 3]], list: [0, 1, 2], want: "1,2,0" },
-  { name: "(c2) 3 tied, mixed divisions: points for leaves a cross-division pair exactly level, which goes to the two-team rule — head to head, against the incoming order (combined head to head would say 2,1,0)",
-    N: 3, W: [5, 5, 5], PF: [200, 200, 100], div: [1, 2, 3], games: [[1, 0], [2, 0], [2, 1]], list: [0, 1, 2], want: "1,0,2" },
-  { name: "(c3) 3 tied, mixed divisions: points for places one and leaves a same-division pair exactly level — series split, so division record",
-    N: 4, W: [5, 5, 5, 0], PF: [200, 200, 300, 0], div: [1, 1, 2, 1], games: [[0, 1], [1, 0], [1, 3], [3, 0]], list: [0, 1, 2], want: "2,1,0" },
+  { name: "(c2) 3 tied, mixed divisions: points for leaves a cross-division pair exactly level — they keep the incoming order, no restart to head to head (1 beat 0)",
+    N: 3, W: [5, 5, 5], PF: [200, 200, 100], div: [1, 2, 3], games: [[1, 0], [2, 0], [2, 1]], list: [0, 1, 2], want: "0,1,2" },
+  { name: "(c3) 3 tied, mixed divisions: points for places one and leaves a same-division pair exactly level — they keep the incoming order, no restart to division record (1's is better)",
+    N: 4, W: [5, 5, 5, 0], PF: [200, 200, 300, 0], div: [1, 1, 2, 1], games: [[0, 1], [1, 0], [1, 3], [3, 0]], list: [0, 1, 2], want: "2,0,1" },
   { name: "(d) 3 tied, mixed divisions, no games among them: points for",
     N: 3, W: [5, 5, 5], PF: [100, 300, 200], div: [1, 2, 3], games: [], list: [0, 1, 2], want: "1,2,0" },
-  { name: "(e) 4 tied, same division: combined head to head splits 2+2, each pair then goes head to head",
-    N: 4, W: [5, 5, 5, 5], PF: [400, 300, 200, 100], div: [1, 1, 1, 1], games: [[0, 2], [0, 3], [1, 0], [1, 2], [3, 1], [2, 3]], list: [0, 1, 2, 3], want: "1,0,2,3" },
-  { name: "(e2) 4 tied, mixed divisions: straight to points for (combined head to head would say 1,0,2,3)",
+  { name: "(e) 4 tied, same division: points for orders all four in one pass (head to head would split 2+2 and say 1,0,2,3)",
+    N: 4, W: [5, 5, 5, 5], PF: [400, 300, 200, 100], div: [1, 1, 1, 1], games: [[0, 2], [0, 3], [1, 0], [1, 2], [3, 1], [2, 3]], list: [0, 1, 2, 3], want: "0,1,2,3" },
+  { name: "(e2) 4 tied, mixed divisions: straight to points for (head to head among them would say 1,0,2,3)",
     N: 4, W: [5, 5, 5, 5], PF: [400, 300, 200, 100], div: [1, 2, 3, 4], games: [[0, 2], [0, 3], [1, 0], [1, 2], [3, 1], [2, 3]], list: [0, 1, 2, 3], want: "0,1,2,3" },
-  { name: "(f) 3 tied, NOT all one division, combined head to head and points for disagree: points for decides",
+  { name: "(f) 3 tied, NOT all one division, head to head and points for disagree: points for decides",
     N: 3, W: [5, 5, 5], PF: [100, 200, 300], div: [1, 1, 2], games: [[0, 1], [0, 2], [1, 2]], list: [0, 1, 2], want: "2,1,0" },
-  { name: "(g) 3 tied, ALL one division, combined head to head and points for disagree: combined head to head decides",
-    N: 3, W: [5, 5, 5], PF: [100, 200, 300], div: [2, 2, 2], games: [[0, 1], [0, 2], [1, 2]], list: [0, 1, 2], want: "0,1,2" },
+  { name: "(g) 3 tied, ALL one division, head to head and points for disagree: points for decides",
+    N: 3, W: [5, 5, 5], PF: [100, 200, 300], div: [2, 2, 2], games: [[0, 1], [0, 2], [1, 2]], list: [0, 1, 2], want: "2,1,0" },
+  // New rule (no combined head to head, no division-record step for 3+, no restart).
+  { name: "(h) 3 tied, ALL one division, head to head (0>1>2) and division record (0 best) both disagree with points for: points for only",
+    N: 4, W: [5, 5, 5, 0], PF: [100, 200, 300, 0], div: [1, 1, 1, 1], games: [[0, 1], [0, 2], [1, 2], [0, 3], [0, 3], [3, 2], [3, 1]], list: [0, 1, 2], want: "2,1,0" },
+  { name: "(i) 4 tied, ALL one division, head to head 0>2>3>1 against points for 1>3>2>0: points for only",
+    N: 4, W: [5, 5, 5, 5], PF: [100, 400, 200, 300], div: [1, 1, 1, 1], games: [[0, 1], [0, 2], [0, 3], [2, 1], [2, 3], [3, 1]], list: [0, 1, 2, 3], want: "1,3,2,0" },
+  { name: "(j) 3 tied, ALL one division: points for places 0 and leaves 1 and 2 exactly level — incoming order kept, no restart to head to head (2 beat 1 twice)",
+    N: 3, W: [5, 5, 5], PF: [300, 200, 200], div: [1, 1, 1], games: [[2, 1], [2, 1]], list: [0, 1, 2], want: "0,1,2" },
+  { name: "(j2) 4 tied, ALL one division: points for leaves a pair level at the top and one at the bottom — both keep incoming order, no head to head (1 beat 0, 3 beat 2)",
+    N: 4, W: [5, 5, 5, 5], PF: [300, 300, 100, 100], div: [1, 1, 1, 1], games: [[1, 0], [1, 0], [3, 2]], list: [0, 1, 2, 3], want: "0,1,2,3" },
+  { name: "(k) 2 tied, same division: head to head first, even against points for",
+    N: 2, W: [5, 5], PF: [100, 200], div: [1, 1], games: [[0, 1]], list: [0, 1], want: "0,1" },
+  { name: "(k2) 2 tied, same division, series split: division record next, even against points for",
+    N: 3, W: [5, 5, 0], PF: [100, 200, 0], div: [1, 1, 1], games: [[0, 1], [1, 0], [0, 2]], list: [0, 1], want: "0,1" },
+  { name: "(k3) 2 tied, same division, series split and division records level: points for",
+    N: 3, W: [5, 5, 0], PF: [100, 200, 0], div: [1, 1, 1], games: [[0, 1], [1, 0], [0, 2], [1, 2]], list: [0, 1], want: "1,0" },
+  { name: "(k4) 2 tied, different divisions, series split: division record skipped (0's is better), points for",
+    N: 4, W: [5, 5, 0, 0], PF: [100, 200, 0, 0], div: [1, 2, 1, 2], games: [[0, 1], [1, 0], [0, 2]], list: [0, 1], want: "1,0" },
+  { name: "(k5) 2 tied, different divisions: head to head first, even against points for",
+    N: 2, W: [5, 5], PF: [100, 200], div: [1, 2], games: [[0, 1]], list: [0, 1], want: "0,1" },
 ];
 const tbCaseH = c => { const H = Array.from({ length: c.N }, () => new Array(c.N).fill(0)); for (const [w, l] of c.games) H[w][l]++; return H; };
 const tbCases = await page.evaluate(cases => cases.map(c => {
@@ -2738,15 +2924,19 @@ const tbCases = await page.evaluate(cases => cases.map(c => {
   const shared = TB.tieOrder(c.list, c.W, c.PF, H, divOf).join();
   // The path seeder, everyone in one big tie: with all but the first team in
   // the set "playoffs" (P = list length - 1) the one left out must be the
-  // rule's last; with the top-1 set its first (when no division title splits them).
+  // last of the wild-card pool; with the top-1 set the rule's first.
   const flat = new Float64Array(c.N * c.N); for (let a = 0; a < c.N; a++) for (let b = 0; b < c.N; b++) flat[a * c.N + b] = H[a][b];
   const pfOrd = [...Array(c.N).keys()].sort((a, b) => c.PF[b] - c.PF[a]);
   let seeder = null;
   if (new Set(c.div).size === 1 && c.list.length === c.N) {
     const inS = new Uint8Array(c.N), by = new Uint8Array(c.N), top = new Uint8Array(c.N);
     D.makePathSeeder(c.N, c.div, c.N - 1, 1)(pfOrd, Float64Array.from(c.W), flat, inS, by, top);
+    // The division winner is the rule's first; the one left out is the last of
+    // the wild-card pool ranked on its own (a tie is sized inside the list being
+    // ranked, so a 3-way division tie leaves a 2-way pool tie: head to head).
     const want = c.want.split(",").map(Number);
-    seeder = !inS[want[want.length - 1]] && !!top[want[0]];
+    const pool = D.tieOrder(c.list.filter(i => i !== want[0]), c.W, c.PF, H, divOf);
+    seeder = !inS[pool[pool.length - 1]] && !!top[want[0]];
   }
   return { page, shared, seeder };
 }), TB_CASES);
@@ -2811,14 +3001,30 @@ group("Tiebreak: the data writers share the rule (tiebreak.js)");
       const H = tbCaseH(c), flat = H.flat(), fn = (a, b) => H[a][b];
       return tieOrder(c.list, c.W, c.PF, flat, i => c.div[i]).join() !== c.want || tieOrder(c.list, c.W, c.PF, fn, i => c.div[i]).join() !== c.want;
     }).map(c => c.name);
-    // A trace records each step: (e) is head to head on all four, then head to head on each pair.
-    const e = TB_CASES.find(c => c.name.startsWith("(e)")), tr = [];
-    tieOrder(e.list, e.W, e.PF, tbCaseH(e), i => e.div[i], null, tr);
-    const steps = tr.map(t => `${t.step}:${t.teams.length}${t.level ? "=" : ""}`).join(" ");
-    // (c2): points for on all three (no combined head to head), then the exactly-level pair restarts on head to head.
-    const c2 = TB_CASES.find(x => x.name.startsWith("(c2)")), tr2 = [];
-    tieOrder(c2.list, c2.W, c2.PF, tbCaseH(c2), i => c2.div[i], null, tr2);
-    const steps2 = tr2.map(t => `${t.step}:${t.teams.length}${t.level ? "=" : ""}`).join(" ");
+    // A trace records each step taken. (e), four in one division: a single points-for pass.
+    const stepsOf = name => { const x = TB_CASES.find(c => c.name.startsWith(name)), tr = [];
+      tieOrder(x.list, x.W, x.PF, tbCaseH(x), i => x.div[i], null, tr);
+      return tr.map(t => `${t.step}:${t.teams.length}${t.level ? "=" : ""}`).join(" "); };
+    const steps = stepsOf("(e)");
+    // (c2) / (j) / (j2): points for once over the whole group; the exactly-level pair does NOT go back to head to head.
+    const steps2 = stepsOf("(c2)"), stepsJ = stepsOf("(j)"), stepsJ2 = stepsOf("(j2)");
+    // Two-team ties: (k) stops at head to head, (k2) at division record, (k3) runs to points for, (k4) skips division record.
+    const stepsK = ["(k)", "(k2)", "(k3)", "(k4)"].map(stepsOf);
+    // "h2h" in a trace only ever covers exactly two teams, on every synthetic case.
+    const h2hOnlyPairs = TB_CASES.every(x => { const tr = []; tieOrder(x.list, x.W, x.PF, tbCaseH(x), i => x.div[i], null, tr);
+      return tr.every(t => (t.step === "pf" ? true : t.teams.length === 2)); });
+    // Worked example ("wes beats sizzle, jskule23 beats willie, brady loses in week 14"): brady, sizzle and
+    // jskule23 all finish 7-7; sizzle beat jskule23 head to head earlier; points for jskule23 > sizzle > brady.
+    // A 3-way tie, so points for alone: jskule23, sizzle, brady — sizzle's head-to-head win doesn't matter,
+    // whether or not the three share a division.
+    const wx = (div3) => {
+      const r = (id, w, l, pf, d) => ({ roster_id: id, wins: w, losses: l, ties: 0, points_for: pf, division: d });
+      const rows = [r("wes", 9, 5, 1700, 1), r("willie", 6, 8, 1350, 2), r("brady", 7, 7, 1400, div3[0]), r("sizzle", 7, 7, 1450, div3[1]), r("jskule23", 7, 7, 1500, div3[2])];
+      const games = [{ a: "sizzle", b: "jskule23", a_pts: 120, b_pts: 100 }, { a: "brady", b: "sizzle", a_pts: 90, b_pts: 110 }, { a: "brady", b: "jskule23", a_pts: 130, b_pts: 100 },
+        { a: "wes", b: "sizzle", a_pts: 130, b_pts: 100 }, { a: "jskule23", b: "willie", a_pts: 130, b_pts: 100 }, { a: "wes", b: "brady", a_pts: 130, b_pts: 100 }];
+      return rankStandings(rows, games).map(x => x.roster_id).join();
+    };
+    const worked = [wx([1, 1, 1]), wx([1, 2, 1]), wx([2, 1, 2])];
     // rankStandings on (c): rows with divisions + games give the same order.
     const c = TB_CASES.find(x => x.name.startsWith("(c)"));
     const rs = rankStandings(c.list.map(i => ({ roster_id: i + 1, wins: c.W[i], losses: 0, ties: 0, points_for: c.PF[i], division: c.div[i] }))
@@ -2826,11 +3032,26 @@ group("Tiebreak: the data writers share the rule (tiebreak.js)");
       c.games.map(([w, l]) => ({ a: w + 1, b: l + 1, a_pts: 100, b_pts: 90 }))).map(r => r.roster_id - 1).filter(i => i < 3).join();
     check("node: DFFLTiebreak.tieOrder passes every synthetic multi-team case", !bad.length, bad.join("; "));
     check("node: tieOrder gives the same order for row, flat and function head to head", !flatBad.length, flatBad.join("; "));
-    check("node: tieOrder's trace shows the 2+2 split re-run from the start on each pair", steps === "h2h:4 h2h:2 h2h:2", steps);
-    check("node: a cross-division 3-way trace is points for only, then the level pair's head to head", steps2 === "pf:3 h2h:2", steps2);
+    check("node: a 4-way same-division trace is a single points-for pass (no combined head to head, no restart)", steps === "pf:4", steps);
+    check("node: a 3-way trace with a pair exactly level on points for is points for only — the pair never restarts on head to head",
+      steps2 === "pf:3" && stepsJ === "pf:3" && stepsJ2 === "pf:4", `${steps2} | ${stepsJ} | ${stepsJ2}`);
+    check("node: two-team traces: head to head; head to head then division record; then points for; cross-division skips division record",
+      JSON.stringify(stepsK) === JSON.stringify(["h2h:2", "h2h:2= div:2", "h2h:2= div:2= pf:2", "h2h:2= pf:2"]), JSON.stringify(stepsK));
+    check("node: a trace's head-to-head step only ever covers exactly two teams", h2hOnlyPairs);
+    check("node: worked example (wes beats sizzle, jskule23 beats willie, brady loses in week 14): brady, sizzle, jskule23 all 7-7, sizzle beat jskule23 — points for alone puts jskule23 ahead of sizzle (same division or not)",
+      worked.every(w => w === "wes,jskule23,sizzle,brady,willie"), JSON.stringify(worked));
     check("node: rankStandings applies the same rule (case c)", rs === c.want, rs);
-    check("node: RULE_TEXT states combined head to head only if all share a division, otherwise points for, and the restart",
-      /if all share a division, combined head to head/.test(RULE_TEXT) && /otherwise straight to points for/.test(RULE_TEXT) && /starts the rule over/.test(RULE_TEXT), RULE_TEXT);
+    check("node: RULE_TEXT: two teams head to head, division record if same division, points for; three or more straight to points for even in one division",
+      /two teams level: head to head, then — if they share a division — division record, then points for/.test(RULE_TEXT)
+      && /three or more level: straight to points for/.test(RULE_TEXT) && /even if all share a division/.test(RULE_TEXT), RULE_TEXT);
+    // (e) static guard: nothing states the old rule (combined head to head, a division-record step for 3+, restarting).
+    const OLD_RULE = /restarts? the rule|restarting on|starts? the rule over|start(s)? over\b|starts again at step|still-level (sub)?groups? start|if all share (one|a) division, (to )?combined|combined head to head (among|first|—|\(|separates|splits|decides)|Partly separated|re-runs? this whole rule/i;
+    const oldHits = ["tiebreak.js", "index.html", "build-week.mjs", "build-pulse.mjs", "week-final.mjs", "chat-worker/src/tools.js"]
+      .flatMap(f => fs.readFileSync(join(ROOT, f), "utf8").split("\n").map((l, k) => OLD_RULE.test(l) ? `${f}:${k + 1}` : null).filter(Boolean));
+    check("static: tiebreak.js, index.html and the writers never state the old rule (restart / starts the rule over / combined head to head)", !oldHits.length, oldHits.join(" "));
+    check("static: RULE_TEXT says nothing of a restart or combined head to head", !/restart|start(s)? (the rule )?over|combined/i.test(RULE_TEXT), RULE_TEXT);
+    check("static: the Playoff Picture note no longer says a step \"restarts the rule\"",
+      !/restarts the rule/.test(fs.readFileSync(join(ROOT, "index.html"), "utf8")) && /three or more level: straight to points for, even if all share a division — one pass/.test(fs.readFileSync(join(ROOT, "index.html"), "utf8")));
   }
   check("rankStandings: missing divisions → head to head, then points for", ids(noDiv) === "5,4,3" && ids(noDivH2H) === "2,1", `${ids(noDiv)} ${ids(noDivH2H)}`);
   // foldWeekIntoStandings: week 3 folded in, then ordered on the league rule.
@@ -2887,13 +3108,12 @@ await page.evaluate(() => show("tiebreakers"));
 const tbTab = await page.evaluate(() => ({ rules: !!document.querySelector('#tiebreakHost .tb-rules'),
   h2h: document.querySelectorAll('#tiebreakHost .tb-h2h').length, ties: document.querySelectorAll('#tiebreakHost .tb-tie, #tiebreakHost .empty').length,
   ruleText: (document.querySelector('#tiebreakHost .tb-rules') || {}).textContent || "",
-  // Every multi-team tie shown opens with exactly one path: all in one division → combined head to head;
-  // otherwise → straight to points for. Never the old "skips head to head".
+  // Every multi-team tie shown goes straight to points for, in or out of one division —
+  // never combined head to head, never a later head-to-head step for a level pair.
   multiOk: [...document.querySelectorAll('#tiebreakHost .tb-tie .tb-why')].every(w => {
     const t = w.textContent;
     if (!/-way tie/.test(t)) return true;
-    const same = /-way tie\. Combined head to head/.test(t), cross = /-way tie, not all in one division, so it goes to points for/.test(t);
-    return same !== cross;
+    return /-way tie, so it goes straight to points for/.test(t) && !/combined head to head|Between .+: head to head/i.test(t);
   }),
   // tieReason on synthetic ties (real team names): the wording follows the division question.
   reason: (() => {
@@ -2906,18 +3126,23 @@ const tbTab = await page.evaluate(() => ({ rules: !!document.querySelector('#tie
     const pair = D.tieReason(mk([1, 2, 3], [[0, 0, 0], [1, 0, 0], [1, 1, 0]], [200, 200, 100]), [0, 1, 2]);
     return { cross, same, pair };
   })() }));
-check("tie note: a 3-way tie not all in one division says it goes to points for (no combined head to head), labelled Points for",
-  /^A 3-way tie, not all in one division, so it goes to points for: /.test(tbTab.reason.cross.text) && !/combined/i.test(tbTab.reason.cross.text)
+check("tie note: a 3-way tie not all in one division says it goes straight to points for (no combined head to head), labelled Points for",
+  /^A 3-way tie, so it goes straight to points for/.test(tbTab.reason.cross.text) && !/combined/i.test(tbTab.reason.cross.text)
   && tbTab.reason.cross.how === "Points for", JSON.stringify(tbTab.reason.cross));
-check("tie note: a 3-way tie all in one division still leads with combined head to head",
-  /^A 3-way tie\. Combined head to head/.test(tbTab.reason.same.text) && tbTab.reason.same.how === "Head to head", JSON.stringify(tbTab.reason.same));
-check("tie note: points for leaving a pair exactly level hands the pair to head to head",
-  /not all in one division, so it goes to points for/.test(tbTab.reason.pair.text) && / Between .+ and .+: head to head: /.test(tbTab.reason.pair.text)
-  && tbTab.reason.pair.how === "Points for → Head to head", JSON.stringify(tbTab.reason.pair));
+check("tie note: a 3-way tie ALL in one division also goes straight to points for, in points order, labelled Points for",
+  /^A 3-way tie, so it goes straight to points for/.test(tbTab.reason.same.text) && !/combined|head to head:/i.test(tbTab.reason.same.text)
+  && tbTab.reason.same.how === "Points for"
+  && tbTab.reason.same.text.indexOf(" 300.0") < tbTab.reason.same.text.indexOf(" 200.0") && tbTab.reason.same.text.indexOf(" 200.0") < tbTab.reason.same.text.indexOf(" 100.0"),
+  JSON.stringify(tbTab.reason.same));
+check("tie note: points for leaving a pair exactly level keeps their order — no restart to head to head",
+  /so it goes straight to points for/.test(tbTab.reason.pair.text) && /are exactly level on points, so they keep their order/.test(tbTab.reason.pair.text)
+  && !/Between .+: head to head/.test(tbTab.reason.pair.text) && tbTab.reason.pair.how === "Points for", JSON.stringify(tbTab.reason.pair));
 check("Tiebreakers shows the rule, the ties (or none), and a head-to-head grid per division", tbTab.rules && tbTab.h2h >= 1 && tbTab.ties >= 1, JSON.stringify({ ...tbTab, ruleText: undefined }));
-check("Tiebreakers states the rule: combined head to head only for 3+ all in one division, otherwise straight to points for, restart for those still level",
-  /Three or more tied, all in the same division: combined head to head/i.test(tbTab.ruleText)
-  && /Three or more tied, not all in the same division: straight to points for/i.test(tbTab.ruleText) && /starts the rule over/i.test(tbTab.ruleText)
+check("Tiebreakers states the rule: 2 teams head to head, division record if same division, points for; 3+ straight to points for (no combined head to head, no restart)",
+  /Two teams tied:\s*head to head/i.test(tbTab.ruleText) && /Still level, and the two are in the same division:\s*division record/i.test(tbTab.ruleText)
+  && /Three or more tied:\s*straight to points for\s*—\s*even if they are all in the same division/i.test(tbTab.ruleText)
+  && /no combined head to head/i.test(tbTab.ruleText) && /no restart/i.test(tbTab.ruleText)
+  && !/Three or more tied, all in the same division/i.test(tbTab.ruleText) && !/Partly separated/i.test(tbTab.ruleText) && !/starts the rule over/i.test(tbTab.ruleText)
   && !/Head to head is skipped/.test(tbTab.ruleText) && tbTab.multiOk, tbTab.ruleText.slice(0, 300));
 await page.evaluate(() => show("home"));
 
@@ -3317,7 +3542,7 @@ check("magic: the chip solver matches a brute force over every win/loss/tie on r
   mgSelf.agree === mgSelf.trials && mgSelf.nonTrivial > 50,
   `${mgSelf.agree}/${mgSelf.trials}, ${mgSelf.nonTrivial} non-trivial, ${mgSelf.withTies} with past ties ${mgSelf.firstBad.slice(0, 400)}`);
 // Both boards have to be drawn before they are read.
-await page.click('#tabs button[data-tab="toilet"]');
+await openTab(page, "toilet");
 const mgLive = await page.evaluate(() => {
   const P = window.__PICTURE, full = P && P.full;
   const host = document.querySelector("#pictureHost .ppv"), bowlHost = document.querySelector("#toiletHost");
@@ -3589,9 +3814,9 @@ group("Paths, eliminations and Needs-help cards (live board, exact)");
 // and the DOM, window.__PATH_DRAW and every host carry that draw's number.
 // The board is built on the Playoff Picture tab, then Path to Playoffs is open
 // so a pending board's paths are drawn, not parked.
-await page.click('#tabs button[data-tab="picture"]');
+await openTab(page, "picture");
 await page.waitForFunction(() => document.body.dataset.pictureReady, null, { timeout: 180000 }).catch(() => {});
-await page.click('#tabs button[data-tab="playoff-path"]');
+await openTab(page, "playoff-path");
 let pathLive = { stale: true }, pathTries = 0;
 for (; pathTries < 6 && pathLive.stale; pathTries++) {
   await page.waitForFunction(() => document.body.dataset.pathsDetail === "1" || document.body.dataset.pictureReady !== "1", null, { timeout: 150000 }).catch(() => {});
@@ -3638,7 +3863,8 @@ for (; pathTries < 6 && pathLive.stale; pathTries++) {
       dupName: [...li.querySelectorAll('[data-req="needs"], .pa-alt, details li')].map(e => [...e.querySelectorAll(".pa-ph")].map(p => p.dataset.who))
         .filter(ns => new Set(ns).size < ns.length).length,
       tooSmall: [...li.querySelectorAll("*")].filter(e => e.offsetParent !== null && parseFloat(getComputedStyle(e).fontSize) < 11).length })),
-    wait: !!ul.querySelector(".pa-wait"), pct: /\d%/.test(ul.textContent),
+    // Percentages outside the Path-to-Playoffs chance markup ([data-chance], every one from fmtChance; checked in its own group).
+    wait: !!ul.querySelector(".pa-wait"), pct: /\d%/.test((() => { const c = ul.cloneNode(true); c.querySelectorAll("[data-chance]").forEach(e => e.remove()); return c.textContent; })()),
     needs: ul.querySelectorAll('[data-req="needs"], [data-req="oneof"], [data-req="all"], [data-req="helps"], [data-req="needs-all"]').length }));
   const longs = [...document.querySelectorAll("#playoffPathHost .pa-long [data-rid]")].map(e => e.dataset.rid);
   const hostText = Object.fromEntries(["playoff", "bye", "bowl"].map(m => [m, (document.querySelector(`#${m}PathHost`) || {}).textContent || ""]));
@@ -3698,7 +3924,7 @@ else {
     await fresh.waitForFunction(() => document.body.dataset.longShotsReady || document.body.dataset.pictureReady !== "1", null, { timeout: 180000 }).catch(() => {});
     const fr = await fresh.evaluate(() => ({
       ready: document.body.dataset.pictureReady, longReady: document.body.dataset.longShotsReady || null,
-      tab: (document.querySelector('#tabs button[aria-selected="true"]') || {}).dataset?.tab || null,
+      tab: window.__navCurrent(),
       detail: document.body.dataset.pathsDetail || null, pathDraw: !!window.__PATH_DRAW,
       chips: [...document.querySelectorAll("#pictureHost .pp-li[data-rid], #pictureHost .pp-hero[data-rid]")]
         .map(li => ({ rid: li.dataset.rid, got: (li.querySelector(".pp-mg[data-magic]") || { dataset: {} }).dataset.magic || null })),
@@ -3886,7 +4112,7 @@ else {
   await page.setViewportSize({ width: 390, height: 844 });
   const ov = [];
   for (const tab of ["playoff-path", "toilet-path"]) {
-    await page.click(`#tabs button[data-tab="${tab}"]`);
+    await openTab(page, tab);
     await page.waitForTimeout(400);
     // Measured with every "All N ways" list, every team's expanded hero + card and every week of Games that matter opened.
     ov.push(await page.evaluate(() => { document.querySelectorAll(".pa-host details").forEach(d => { d.open = true; }); document.querySelectorAll(".pa-host .pa-x").forEach(x => { x.hidden = false; });
@@ -3912,7 +4138,7 @@ else {
         cells: [...r.querySelectorAll(":scope > .pa-cells > .pa-c")].map(c => ({ wins: +c.dataset.wins, kind: c.dataset.kind,
           sl: [...c.querySelectorAll(".pa-sl")].map(s => ({ kind: s.dataset.kind, owns: (s.dataset.owns || "").split(" ").filter(Boolean).map(Number) })) })),
         card: r.querySelectorAll(":scope > .pa-x ul.pa-lines[data-rid]").length, hero: !!r.querySelector(":scope > .pa-x .pp-hero"),
-        pcts: (r.textContent.match(/\d%/g) || []).length }));
+        pcts: ((() => { const c = r.cloneNode(true); c.querySelectorAll("[data-chance]").forEach(e => e.remove()); return c.textContent; })().match(/\d%/g) || []).length }));
       const gm = Object.fromEntries([["playoff", "#playoffGamesHost"], ["bowl", "#bowlGamesHost"]].map(([m, s]) => { const h = document.querySelector(s); return [m, h && h.childElementCount ? {
         outer: !!h.querySelector("details.pa-gms[open]"),
         weeks: [...h.querySelectorAll("details.pa-gw[data-wk]")].map(d => ({ wk: +d.dataset.wk, open: d.open })),
@@ -4002,7 +4228,7 @@ else {
     check("live: the tier grid has one row per team in its tier (rule off the tallies), each cell's verdict — and each split slice's — equals the brute force, every row carries its hero and full card, and the only percentages are the sim's",
       !gridBad.length, gridBad.slice(0, 6).join("; "));
     // Interactions: the Playoffs / First-round bye toggle, tapping a row, tapping a cell.
-    await page.click('#tabs button[data-tab="playoff-path"]');
+    await openTab(page, "playoff-path");
     await page.waitForTimeout(200);
     const ui = await page.evaluate(() => {
       const q = s => document.querySelector(s), vis = s => { const h = q(s); return !!h && !h.hidden && !!h.offsetParent; };
@@ -4110,7 +4336,837 @@ else {
       syn.pl === null && syn.root.length === 1 && syn.root[0].g === 1 && syn.root[0].w === 2 && syn.root[0].es.length === 1 && syn.root[0].es[0].race === "bye" && syn.root[0].es[0].str === "must",
       JSON.stringify(syn));
   }
-  await page.click('#tabs button[data-tab="toilet"]');
+  await openTab(page, "toilet");
+}
+
+group("Path to Playoffs: points and how realistic");
+{
+  // Pure functions: the realism buckets (a boundary goes to the higher label) and the percent format.
+  const pure = await page.evaluate(() => {
+    const D = window.__DFFL, rb = (p, l) => D.riskBucket(p, l).word;
+    const gl = D.gameLine({ expected: 120, sd: 24.88 }, { expected: 110, sd: 20 });
+    return {
+      buckets: [[1, true], [1, false], [0.98, false], [0.9799, false], [0.6, false], [0.5999, false], [0.35, false], [0.3499, false], [0.1, false], [0.0999, false], [0.02, false], [0.0199, false], [0, false], [0.99, true]].map(([p, l]) => rb(p, l)),
+      pips: D.PATH_RISK_WORDS.map(w => ({ w, n: (D.rcChip({ "Locked in": 1, "Near lock": 0.99, Likely: 0.8, "Coin flip": 0.5, "Long shot": 0.2, "Very unlikely": 0.05, "Basically impossible": 0.001 }[w], w === "Locked in").match(/<i class="on">/g) || []).length })),
+      fmt: [1, 0.99995, 0.0293, 0.0000004, 0, 0.971, 0.0005, 0.99949].map(D.fmtChance),
+      gl: gl && { sdA: gl.sdA, sdB: gl.sdB, pA: gl.pA },
+      multiWeek: D.pathLinesFor({ remaining: [[0, 1, 13], [2, 3, 14]], teams: [0, 1, 2, 3].map(i => ({ i, rid: i + 1 })) }),
+    };
+  });
+  check("riskBucket: boundaries 0.98 / 0.60 / 0.35 / 0.10 / 0.02 go to the higher label; Locked in only for a locked p of exactly 1",
+    pure.buckets.join("|") === ["Locked in", "Near lock", "Near lock", "Likely", "Likely", "Coin flip", "Coin flip", "Long shot", "Long shot", "Very unlikely", "Very unlikely", "Basically impossible", "Basically impossible", "Near lock"].join("|"), pure.buckets.join("|"));
+  check("realism chips: seven words, pips 6/6/5/4/3/2/1", pure.pips.map(x => `${x.w}:${x.n}`).join() === "Locked in:6,Near lock:6,Likely:5,Coin flip:4,Long shot:3,Very unlikely:2,Basically impossible:1", JSON.stringify(pure.pips));
+  check("fmtChance: 100%, >99.9%, one decimal, <0.1%, 0% only for 0",
+    pure.fmt.join("|") === "100%|>99.9%|2.9%|<0.1%|0%|97.1%|0.1%|99.9%", pure.fmt.join("|"));
+  check("gameLine returns each side's sd (sdA / sdB) alongside its existing fields", !!pure.gl && pure.gl.sdA === 24.88 && pure.gl.sdB === 20 && pure.gl.pA > 0.5 && pure.gl.pA < 1, JSON.stringify(pure.gl));
+  check("no chances when the remaining games span two weeks (phase 1 is the last week only)", pure.multiWeek === null, JSON.stringify(pure.multiWeek));
+
+  await openTab(page, "playoff-path");
+  await page.waitForFunction(() => document.body.dataset.pathsDetail === "1" && document.body.dataset.pathChances, null, { timeout: 180000 }).catch(() => {});
+  const st = await page.evaluate(() => ({ ch: document.body.dataset.pathChances || null, final: document.body.dataset.pathsFinal === "1" }));
+  if (st.ch !== "1") {
+    console.log(`  (live chances not shown: ${st.final ? "season over" : st.ch === "none" ? "no game lines for a single remaining week" : "never finished"} — the tab renders as before)`);
+    const plain = await page.evaluate(() => ({ rc: document.querySelectorAll("#playoffPathHost .rc[data-pips], #playoffPathHost .pr-sb, #byePathHost .rc[data-pips]").length }));
+    check("without chances the playoff path tab carries no realism markup", plain.rc === 0, JSON.stringify(plain));
+  } else {
+    const L = await page.evaluate(async () => {
+      const D = window.__DFFL, PS = window.__PATHS, PP = window.__PICTURE.full, C = D.pathChancesNow(PS, PP), host = document.querySelector("#playoffPathHost");
+      const nm = i => ((host.querySelector(`.pa-row[data-rid="${PS.teams[i].rid}"] .pa-rb .pp-nm`) || {}).textContent || String(PS.teams[i].rid));
+      const words = new Set(D.PATH_RISK_WORDS), pipsOf = { "Locked in": 6, "Near lock": 6, Likely: 5, "Coin flip": 4, "Long shot": 3, "Very unlikely": 2, "Basically impossible": 1 };
+      const rows = [...host.querySelectorAll(".pa-row[data-rid]")].map(r => {
+        const sb = r.querySelector(":scope > .pr-strip .pr-sb"), rb = r.querySelector(".pa-rb");
+        return { rid: r.dataset.rid, tier: r.dataset.tier, strip: !!sb, sbH: sb ? sb.getBoundingClientRect().height : 0, rbH: rb.getBoundingClientRect().height,
+          ctl: sb ? sb.getAttribute("aria-controls") : null, rbCtl: rb.getAttribute("aria-controls"), sbExp: sb ? sb.getAttribute("aria-expanded") : null, rbExp: rb.getAttribute("aria-expanded"),
+          text: sb ? sb.textContent.trim() : "" };
+      });
+      const chips = [...document.querySelectorAll("#playoffPathHost .rc[data-pips], #byePathHost .rc[data-pips]")].map(c => ({ w: c.textContent.trim(), on: c.querySelectorAll(".pips i.on").length, all: c.querySelectorAll(".pips i").length }));
+      const badChips = chips.filter(c => !words.has(c.w) || c.on !== pipsOf[c.w] || c.all !== 6);
+      const fmtRe = /^(100%|>99\.9%|<0\.1%|0%|\d{1,2}\.\d%)$/;
+      const badPct = [...document.querySelectorAll("#playoffPathHost .pr-p, #byePathHost .pr-p")].map(e => e.textContent.trim()).filter(t => !fmtRe.test(t));
+      const badLine = [...document.querySelectorAll("#playoffPathHost .pr-chance")].map(e => e.textContent.trim()).filter(t => !fmtRe.test(t.replace(/ chance$/, "")));
+      // Long-shot toggles: hidden by default, named, 44px+, and they open and close.
+      const lts = [...document.querySelectorAll("#playoffPathHost .pr-lt, #byePathHost .pr-lt")];
+      const ltBad = [];
+      for (const b of lts) {
+        const t = document.getElementById(b.getAttribute("aria-controls") || "");
+        // The label is .pr-ltx (the button's own text also carries the › chevron).
+        const lab = ((b.querySelector(".pr-ltx") || {}).textContent || "").trim();
+        if (!t || b.getAttribute("aria-expanded") !== "false" || !t.hidden || !/^Show long shots \(\d+\)$/.test(lab))
+          ltBad.push(`initial ${b.getAttribute("aria-controls")}: expanded ${b.getAttribute("aria-expanded")}, hidden ${t ? t.hidden : "no block"}, "${lab}"`);
+      }
+      const t0 = Date.now();
+      const again = await D.pathChances(PS, PP, D.pathLinesFor(PS), PS._det);
+      const ms = Date.now() - t0;
+      const same = C.keys.every(k => C[k].every((T, i) => T.pIn === again[k][i].pIn && T.lines.every((x, q) => x.pInL === again[k][i].lines[q].pInL)));
+      // Record lines add up to the team's chance: Σ P(record) · P(in | record) = P(in).
+      const sumBad = [];
+      for (const k of C.keys) C[k].forEach((T, i) => { const s = T.lines.reduce((a, x) => a + x.pL * x.pInL, 0); if (T.lines.length && Math.abs(s - T.pIn) > 1e-6 && T.pIn > 1e-6 && T.pIn < 1 - 1e-6) sumBad.push(`${k} ${nm(i)} ${s} vs ${T.pIn}`); });
+      // Result-only chances are exact: two different games, either one, is 1 − (1 − p)(1 − q).
+      const rem = PS.remaining, l1 = [0, rem[0][0]], l2 = rem.length > 1 ? [1, rem[1][1]] : null;
+      const uOk = !l2 || Math.abs(C.union([[l1], [l2]]) - (1 - (1 - C.pLit(l1)) * (1 - C.pLit(l2)))) < 1e-12;
+      // Every points need's gap is the real points-for gap.
+      const pf = PP.pathIn.teams.map(t => t.pf), gapBad = [];
+      const ways = [];
+      for (const k of C.keys) C[k].forEach((T, i) => T.lines.forEach(x => x.ways.forEach(w => {
+        if (w.gauge && Math.abs(w.gauge.need - Math.abs(pf[w.gauge.r] - pf[i])) > 1e-9) gapBad.push(`${nm(i)} v ${nm(w.gauge.r)}`);
+        if (k === "playoff") ways.push({ team: nm(i), line: x.kx, level: w.level.map(nm), lits: w.lits.map(([g, z]) => `${nm(z)} wins g${g}`), pW: w.pW, inW: w.inW, inCond: w.inCond, real: w.real,
+          rival: w.gauge ? nm(w.gauge.r) : null, need: w.gauge ? w.gauge.need : null, alone: w.gauge ? w.gauge.alone : null, given: w.gauge ? w.gauge.given : null, set: w.best ? w.best.set.map(nm) : null });
+      })));
+      const sims = PS.teams.map((_, i) => ({ team: nm(i), ours: C.playoff[i].pIn, sim: PP.rows[i].playoff, lines: C.playoff[i].lines.map(x => ({ kx: x.kx, wins: PS._det.playoff[i][x.kx].wins, pL: x.pL, pInL: x.pInL, pts: x.qL / (x.pL || 1) })) }));
+      const hostTxt = ["#playoffPathHost", "#byePathHost"].map(s => (document.querySelector(s) || {}).textContent || "").join(" ");
+      const longTier = [...document.querySelectorAll('#playoffPathHost .pa-tier[data-tier="long"] > .pp-eye, #byePathHost .pa-tier[data-tier="long"] > .pp-eye')].map(e => e.textContent.trim());
+      // Spots: every outcome seeds exactly playoffTeams teams in (and `byes` byes), so the chances add up to them;
+      // the teams not locked in share what the locked ones leave open.
+      const spots = C.keys.map(k => { const want = k === "bye" ? PP.rules.byes : PP.rules.playoffTeams, all = C[k].reduce((s, T) => s + T.pIn, 0);
+        const locked = C[k].filter(T => T.locked).length, open = C[k].filter(T => !T.locked && T.pIn > 0);
+        return { k, want, all, open: want - locked, openSum: open.reduce((s, T) => s + T.pIn, 0), who: open.map(T => `${nm(C[k].indexOf(T))} ${(T.pIn * 100).toFixed(2)}%`).join(", ") }; });
+      return { spots, rows, nChips: chips.length, badChips, badPct, badLine, nLt: lts.length, ltBad, same, ms, sumBad, uOk, gapBad, ways, sims, longTier,
+        whoever: /whoever it ends level with/.test(hostTxt), games: rem.map(([a, b], g) => `${nm(a)} ${C.lines.exp[a].toFixed(1)}±${C.lines.sd[a].toFixed(2)} v ${nm(b)} ${C.lines.exp[b].toFixed(1)}±${C.lines.sd[b].toFixed(2)} · ${nm(a)} win ${(C.lines.pA[g] * 100).toFixed(1)}%`) };
+    });
+    console.log(`  game lines used: ${L.games.join(" | ")}`);
+    for (const s of L.sims.filter(s => s.ours > 0 && s.ours < 1)) console.log(`  ${s.team}: in ${(s.ours * 100).toFixed(2)}% (sim ${(s.sim * 100).toFixed(2)}%) · ${s.lines.map(x => `${x.wins}W: ${(x.pL * 100).toFixed(1)}% of the time, in ${(x.pInL * 100).toFixed(2)}% from there (down to points ${(x.pts * 100).toFixed(1)}%)`).join(" · ")}`);
+    for (const w of L.ways) console.log(`  way ${w.team} line ${w.line}: level ${w.level.join("/")} [${w.lits.join(", ")}] p ${(w.pW * 100).toFixed(2)}% in-and-this ${(w.inW * 100).toFixed(3)}% in|way ${(w.inCond * 100).toFixed(1)}% realistic-event ${(w.real * 100).toFixed(3)}% · deciding ${w.set ? w.set.join("+") : "-"} (key ${w.rival}, gap ${w.need == null ? "-" : w.need.toFixed(2)}, alone ${w.alone == null ? "-" : (w.alone * 100).toFixed(1)}%, given ${w.given == null ? "-" : (w.given * 100).toFixed(1)}%)`);
+    for (const r of L.rows.filter(r => r.strip)) console.log(`  strip ${r.rid}: ${r.text}`);
+    const contenders = L.rows.filter(r => r.tier !== "lock" && r.tier !== "out");
+    check("live: every contender row (not clinched, not out) has a 48px+ strip button that controls the same card as the row, in step with it; clinched and out rows have none",
+      contenders.every(r => r.strip && r.sbH >= 48 && r.ctl === r.rbCtl && r.sbExp === r.rbExp) && L.rows.filter(r => r.tier === "lock" || r.tier === "out").every(r => !r.strip),
+      JSON.stringify(L.rows.filter(r => (r.tier !== "lock" && r.tier !== "out") !== r.strip || (r.strip && (r.sbH < 48 || r.ctl !== r.rbCtl || r.sbExp !== r.rbExp)))));
+    check("live: row buttons are 44px+ tall", L.rows.every(r => r.rbH >= 44), L.rows.filter(r => r.rbH < 44).map(r => `${r.rid} ${r.rbH}`).join(" "));
+    check("live: every realism chip has a word from the seven labels and the matching pips (of 6)", L.nChips > 0 && !L.badChips.length, `${L.nChips} chips ${JSON.stringify(L.badChips.slice(0, 4))}`);
+    check("live: every chance on the cards is in the fmtChance format", !L.badPct.length && !L.badLine.length, [...L.badPct, ...L.badLine].slice(0, 6).join(" | "));
+    check("live: \"Show long shots (n)\" toggles start closed, aria-expanded false, controlling a hidden block", !L.ltBad.length, `${L.nLt} toggles ${L.ltBad.slice(0, 4).join("; ")}`);
+    check("live: chances are seeded (a second run gives identical numbers)", L.same, `${L.ms} ms`);
+    check("live: for every team, Σ P(record) × P(in | record) equals its chance", !L.sumBad.length, L.sumBad.slice(0, 4).join("; "));
+    check("live: the chances add up to the spots — all teams to playoffTeams (byes: the bye count), the contenders to the spots still open (within 0.001)",
+      L.spots.every(s => Math.abs(s.all - s.want) <= 0.001 && Math.abs(s.openSum - s.open) <= 0.001),
+      L.spots.map(s => `${s.k}: all ${s.all.toFixed(5)} / ${s.want}, open ${s.openSum.toFixed(5)} / ${s.open} (${s.who})`).join(" · "));
+    check("live: result-only chances are exact (either of two games = 1 − Π(1 − p))", L.uOk);
+    check("live: every points need is the real points-for gap to the deciding rival", !L.gapBad.length, L.gapBad.slice(0, 4).join("; "));
+    const off = L.sims.filter(s => Math.abs(s.ours - s.sim) > 0.006);
+    check("live: each team's chance is within 0.6 points of the site's sim %", !off.length, off.map(s => `${s.team} ${(s.ours * 100).toFixed(2)} v ${(s.sim * 100).toFixed(2)}`).join("; "));
+    check("live: the rival copy names the deciding rival, never \"whoever it ends level with\"", !L.whoever);
+    check("live: the points-only tier reads \"Down to points\" (not \"Long shot\")", L.longTier.every(t => /^Down to points · \d+$/.test(t)), L.longTier.length ? L.longTier.join(" | ") : "(no points-only tier this week)");
+    // Toggle one long-shot block open and shut.
+    const tog = await page.evaluate(() => {
+      const b = document.querySelector("#playoffPathHost .pr-lt, #byePathHost .pr-lt");
+      if (!b) return null;
+      const x = b.closest(".pa-x"), row = b.closest(".pa-row"), wasHidden = x.hidden;
+      if (wasHidden) row.querySelector(".pa-rb").click();
+      const t = document.getElementById(b.getAttribute("aria-controls"));
+      b.click();
+      const opened = !t.hidden && b.getAttribute("aria-expanded") === "true" && /^Hide long shots/.test(b.textContent.trim()) && b.getBoundingClientRect().height >= 44;
+      b.click();
+      const closed = t.hidden && b.getAttribute("aria-expanded") === "false" && /^Show long shots/.test(b.textContent.trim());
+      if (wasHidden) row.querySelector(".pa-rb").click();
+      return { opened, closed };
+    });
+    check("live: a long-shot toggle is 44px+ and opens / closes its block (aria-expanded and label follow)", tog === null || (tog.opened && tog.closed), tog === null ? "(no long shots this week)" : JSON.stringify(tog));
+    // The strip opens the card like the row does, both buttons in step.
+    const sbt = await page.evaluate(() => {
+      const sb = document.querySelector("#playoffPathHost .pr-sb");
+      if (!sb) return null;
+      const row = sb.closest(".pa-row"), x = row.querySelector(".pa-x"), rb = row.querySelector(".pa-rb"), was = x.hidden;
+      sb.click();
+      const a = { open: !x.hidden === was, rb: rb.getAttribute("aria-expanded"), sb: sb.getAttribute("aria-expanded") };
+      sb.click();
+      return { ...a, back: x.hidden === was, rb2: rb.getAttribute("aria-expanded"), sb2: sb.getAttribute("aria-expanded") };
+    });
+    check("live: the strip button toggles the team's card and keeps the row button's aria-expanded in step", sbt === null || (sbt.open && sbt.back && sbt.rb === sbt.sb && sbt.rb2 === sbt.sb2), JSON.stringify(sbt));
+    // 390px: every card open, every long shot shown — no sideways overflow, nothing under 11px, chip contrast 4.5:1+.
+    const vp1 = page.viewportSize();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(300);
+    const m390 = await page.evaluate(() => {
+      const host = document.querySelector("#playoffPathHost");
+      host.querySelectorAll(".pa-x").forEach(x => { x.hidden = false; });
+      host.querySelectorAll(".pr-long").forEach(x => { x.hidden = false; });
+      const out = [...host.querySelectorAll("*")].filter(e => e.getBoundingClientRect().right > innerWidth + 1).map(e => e.className.baseVal != null ? e.tagName : e.className).slice(0, 6);
+      const prs = [...host.querySelectorAll('.rc[data-pips], [class*="pr-"]')].filter(e => e.offsetParent !== null || e.closest("svg"));
+      const small = prs.filter(e => !(e instanceof SVGElement) && [...e.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim()) && parseFloat(getComputedStyle(e).fontSize) < 11).map(e => e.className).slice(0, 6);
+      const rgba = s => { const m = s.match(/rgba?\(([^)]+)\)/); if (!m) return [0, 0, 0, 0]; const v = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return [v[0], v[1], v[2], v.length > 3 ? v[3] : 1]; };
+      const over = (top, bot) => { const a = top[3]; return [0, 1, 2].map(k => top[k] * a + bot[k] * (1 - a)).concat(1); };
+      const bgOf = e => { const st = []; for (let n = e; n && n.nodeType === 1; n = n.parentElement) { const c = rgba(getComputedStyle(n).backgroundColor); if (c[3] > 0) st.push(c); if (c[3] >= 1) break; } let b = [11, 7, 16, 1]; for (let k = st.length - 1; k >= 0; k--) b = over(st[k], b); return b; };
+      const lum = c => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+      const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+      const lowC = [...host.querySelectorAll(".rc[data-pips], .pr-st, .pr-p2, .pr-tog, .pr-chance, .pr-gnote, .pr-gax, .pr-lt, .pr-sum")].filter(e => e.offsetParent !== null).map(e => ({ c: e.className, r: ratio(over(rgba(getComputedStyle(e).color), bgOf(e)), bgOf(e)) })).filter(x => x.r < 4.5).slice(0, 6);
+      return { out, small, lowC, doc: document.documentElement.scrollWidth, inner: innerWidth };
+    });
+    check("live: at 390px the playoff path with every card and long shot open has no sideways overflow", !m390.out.length && m390.doc <= m390.inner, JSON.stringify(m390.out) + ` doc ${m390.doc}/${m390.inner}`);
+    check("live: no realism text under 11px, and chip / new text contrast is 4.5:1 or better", !m390.small.length && !m390.lowC.length, JSON.stringify({ small: m390.small, low: m390.lowC }));
+    // A picture of each contender's opened card at 390 (shot-*.png is git-ignored).
+    for (const r of contenders.slice(0, 4)) {
+      const el = await page.$(`#playoffPathHost .pa-row[data-rid="${r.rid}"]`);
+      if (el) await el.screenshot({ path: join(ROOT, `shot-path-points-${r.rid}.png`) }).catch(() => {});
+    }
+    await page.evaluate(() => { const host = document.querySelector("#playoffPathHost"); host.querySelectorAll(".pr-long").forEach(x => { x.hidden = true; });
+      host.querySelectorAll(".pa-x").forEach(x => { x.hidden = x.closest(".pa-row").querySelector(".pa-rb").getAttribute("aria-expanded") !== "true"; }); });
+    if (vp1) await page.setViewportSize(vp1);
+  }
+  // The toilet-bowl path tab shares renderPaths and must carry none of it.
+  await openTab(page, "toilet-path");
+  await page.waitForTimeout(300);
+  const bowl = await page.evaluate(() => { const h = document.querySelector("#bowlPathHost"); return h ? h.querySelectorAll('.rc[data-pips], .pr-strip, .pr-line, .pr-legend, [data-chance]').length : -1; });
+  check("the toilet-bowl path tab has no realism chips, strips or chances", bowl === 0, String(bowl));
+  await openTab(page, "toilet");
+  // The realism chip styles are scoped to .rc[data-pips]: the Matchups tab's plain
+  // .rc record labels must stay unstyled text (no pill border or background).
+  {
+    const mp = await ctx.newPage();
+    await mp.goto(BASE + "#matchups", { waitUntil: "domcontentloaded" });
+    const mpr = await mp.waitForSelector(".mpc .mpt .rc", { timeout: 90000 }).then(() => mp.evaluate(() => {
+      const rs = [...document.querySelectorAll(".mpc .mpt .rc")];
+      const bad = rs.map(e => getComputedStyle(e)).filter(c => ["Top", "Right", "Bottom", "Left"].some(k => parseFloat(c[`border${k}Width`]) > 0 && c[`border${k}Style`] !== "none") || c.borderRadius !== "0px" || c.display !== "block");
+      return { n: rs.length, bad: bad.length };
+    })).catch(e => ({ err: String(e) }));
+    check("Matchups records (.mpc .mpt .rc) keep their plain style — no realism-chip border, radius or pill layout", mpr.n > 0 && mpr.bad === 0, JSON.stringify(mpr));
+    await mp.close();
+  }
+}
+
+group("Playoffs and Toilet Bowl Odds tabs");
+{
+  // Sleeper's own brackets, fetched here in node, are the reference.
+  const leagueId = await page.evaluate(() => window.__DFFL.DB.seasons[0].leagueId);
+  const getB = side => fetch(`https://api.sleeper.app/v1/league/${leagueId}/${side}`).then(r => r.ok ? r.json() : []).catch(() => []);
+  const [WB, LB] = await Promise.all([getB("winners_bracket"), getB("losers_bracket")]);
+  const main = g => !g.p || g.p === 1;
+  const r1Of = B => (B || []).filter(g => g.r === 1 && g.t1 != null && g.t2 != null).sort((a, b) => a.m - b.m).map(g => [g.t1, g.t2]);
+  const byesOf = B => {
+    const r1 = new Set((B || []).filter(g => g.r === 1).flatMap(g => [g.t1, g.t2]).filter(x => x != null));
+    const out = [];
+    for (const g of (B || []).filter(g => g.r === 2 && main(g)).sort((a, b) => a.m - b.m))
+      for (const t of [g.t1, g.t2]) if (t != null && !r1.has(t) && !out.includes(t)) out.push(t);
+    return out;
+  };
+  const drawnW = r1Of(WB).length > 0, drawnL = r1Of(LB).length > 0;
+  const pairKey = ps => JSON.stringify(ps.map(p => [...p].sort((a, b) => a - b)).sort((a, b) => a[0] - b[0]));
+  const setKey = xs => JSON.stringify([...xs].sort((a, b) => a - b));
+
+  const pctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const pp = await pctx.newPage();
+  const pErr = [];
+  pp.on("pageerror", e => pErr.push(String(e)));
+  await pp.goto(BASE, { waitUntil: "domcontentloaded" });
+  await pp.waitForFunction(() => document.body.dataset.ready === "1", null, { timeout: 90000 });
+  const tabState = {};
+  for (const id of ["playoffs", "bowl"]) {
+    await openTab(pp, id);
+    await pp.waitForFunction(() => document.body.dataset.playoffsReady === "1", null, { timeout: 60000 }).catch(() => {});
+    tabState[id] = await pp.evaluate(t => {
+      const p = document.querySelector(`[data-panel="${t}"]`);
+      const cards = [...p.querySelectorAll(".pt-game")].map(c => [...c.querySelectorAll(".pt-gt[data-rid]")].map(r => Number(r.dataset.rid)));
+      return { visible: !!p && !p.hidden, built: !!p.querySelector(".pt-rows, .empty"), cards,
+        details: p.querySelectorAll("details").length, open: [...p.querySelectorAll("details")].filter(d => d.open).length };
+    }, id);
+    check(`${id}: tab opens and renders`, tabState[id].visible && tabState[id].built, JSON.stringify(tabState[id]));
+    check(`${id}: every <details> starts closed`, tabState[id].open === 0, `${tabState[id].open} of ${tabState[id].details} open`);
+  }
+  check("Playoffs and Toilet Bowl Odds raised no page errors", pErr.length === 0, pErr.slice(0, 2).join(" | "));
+
+  const PO = await pp.evaluate(() => window.__PLAYOFFS || null);
+  check("window.__PLAYOFFS is exposed", !!PO);
+  const sum = o => Object.values(o || {}).reduce((a, b) => a + b, 0);
+  if (drawnW) check("title odds sum to 100% (±1)", PO && Math.abs(sum(PO.title) - 1) <= 0.01, `${(sum(PO && PO.title) * 100).toFixed(2)}%`);
+  else check("title odds: winners bracket not drawn yet (passes trivially)", true);
+  if (drawnL) check("last-place odds sum to 100% (±1)", PO && Math.abs(sum(PO.last) - 1) <= 0.01, `${(sum(PO && PO.last) * 100).toFixed(2)}%`);
+  else check("last-place odds: losers bracket not drawn yet (passes trivially)", true);
+
+  // Round-1 pairs and byes against Sleeper, in __PLAYOFFS and in the rendered cards.
+  const cardsMatch = (cards, pairs, isRound1) => !isRound1 || pairKey(cards.filter(c => c.length === 2)) === pairKey(pairs);
+  const wbR1 = r1Of(WB), lbR1 = r1Of(LB);
+  // The cards show this week's round; they are round 1 only while round 1 is unplayed.
+  const r1Live = B => (B || []).some(g => g.r === 1 && main(g) && g.w == null);
+  if (drawnW) {
+    check("Playoffs: round-1 pairs match Sleeper's winners_bracket", PO && pairKey(PO.r1) === pairKey(wbR1), `${JSON.stringify(PO && PO.r1)} vs ${JSON.stringify(wbR1)}`);
+    check("Playoffs: bye teams match Sleeper's winners_bracket", PO && setKey(PO.byes) === setKey(byesOf(WB)), `${JSON.stringify(PO && PO.byes)} vs ${JSON.stringify(byesOf(WB))}`);
+    check("Playoffs: game cards' data-rid match Sleeper's round 1", cardsMatch(tabState.playoffs.cards, wbR1, r1Live(WB)), JSON.stringify(tabState.playoffs.cards));
+  } else check("Playoffs bracket checks: not drawn yet (passes trivially)", true);
+  if (drawnL) {
+    check("Toilet Bowl Odds: round-1 pairs match Sleeper's losers_bracket", PO && pairKey(PO.bowlR1) === pairKey(lbR1), `${JSON.stringify(PO && PO.bowlR1)} vs ${JSON.stringify(lbR1)}`);
+    check("Toilet Bowl Odds: bye teams match Sleeper's losers_bracket", PO && setKey(PO.bowlByes) === setKey(byesOf(LB)), `${JSON.stringify(PO && PO.bowlByes)} vs ${JSON.stringify(byesOf(LB))}`);
+    check("Toilet Bowl Odds: game cards' data-rid match Sleeper's round 1", cardsMatch(tabState.bowl.cards, lbR1, r1Live(LB)), JSON.stringify(tabState.bowl.cards));
+  } else check("Toilet Bowl Odds bracket checks: not drawn yet (passes trivially)", true);
+
+  check('no "Bench regret" text anywhere on the page', await pp.evaluate(() => !/bench regret/i.test(document.body.textContent)));
+
+  // Opening the first game card's details shows what-if rows.
+  for (const id of ["playoffs", "bowl"]) {
+    await openTab(pp, id);
+    const wi = await pp.evaluate(t => {
+      const d = document.querySelector(`[data-panel="${t}"] .pt-game details`);
+      if (!d) return null;
+      d.querySelector("summary").click();
+      return { open: d.open, rows: d.querySelectorAll(".pt-wi .pt-wl").length };
+    }, id);
+    const drawn = id === "playoffs" ? drawnW : drawnL;
+    if (wi) check(`${id}: opening the first game card shows what-if rows`, wi.open && wi.rows > 0, JSON.stringify(wi));
+    else check(`${id}: no undecided game card to open (${drawn ? "every game this round is final" : "bracket not drawn"})`, true);
+  }
+
+  for (const w of [390, 1280]) {
+    await pp.setViewportSize({ width: w, height: 900 });
+    for (const id of ["playoffs", "bowl"]) {
+      await openTab(pp, id);
+      await pp.waitForTimeout(150);
+      const lay = await pp.evaluate(t => {
+        const p = document.querySelector(`[data-panel="${t}"]`), vw = document.documentElement.clientWidth;
+        const over = [...p.querySelectorAll("*")].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.right > vw + 1 || r.left < -1); }).map(e => e.className || e.tagName);
+        const small = [...p.querySelectorAll("*")].filter(e => e.getClientRects().length && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 11).map(e => e.className || e.tagName);
+        return { doc: document.documentElement.scrollWidth <= vw, over: over.slice(0, 4), small: small.slice(0, 4) };
+      }, id);
+      check(`${w}px: no horizontal overflow on ${id}`, lay.doc && lay.over.length === 0, JSON.stringify(lay.over));
+      check(`${w}px: no ${id} text under 11px`, lay.small.length === 0, JSON.stringify(lay.small));
+    }
+  }
+  await pctx.close();
+}
+
+group("Row cards (.rowc): stat chips stay in one row inside the card at desktop and phone widths");
+{
+  const rctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const rp = await rctx.newPage();
+  const openRow = async (id) => {
+    await rp.goto(BASE + "#" + id, { waitUntil: "domcontentloaded" });
+    await rp.waitForFunction(() => document.body.dataset.ready, null, { timeout: 90000 });
+    await openTab(rp, id);
+    if (id === "matchups") {
+      // "Look back at a season" (Matchups tab) defaults to the newest season, which may have no games yet; pick the first one with standings.
+      const sel = rp.locator('[data-panel="matchups"] select[aria-label="Season to look back at"]');
+      await sel.waitFor({ timeout: 15000 });
+      for (const v of await sel.locator("option").evaluateAll(os => os.map(o => o.value))) {
+        await sel.selectOption(v);
+        if (await rp.locator('[data-panel="matchups"] .rowc').count()) break;
+      }
+    }
+    await rp.waitForSelector(`[data-panel="${id}"] .rowc`, { timeout: 15000 });
+  };
+  const measure = (id) => rp.evaluate(pid => {
+    const cards = [...document.querySelectorAll(`[data-panel="${pid}"] .rowc`)].filter(c => c.getClientRects().length);
+    const bad = { outside: [], rows: [], order: [], tall: [] };
+    cards.forEach((c, i) => {
+      const r = c.getBoundingClientRect();
+      const chips = [...c.querySelectorAll(".stats .chip")].map(x => x.getBoundingClientRect());
+      if (chips.some(k => k.left < r.left - 1 || k.right > r.right + 1 || k.top < r.top - 1 || k.bottom > r.bottom + 1)) bad.outside.push(i);
+      if (chips.length && Math.max(...chips.map(k => k.top)) - Math.min(...chips.map(k => k.top)) > 1) bad.rows.push(i);
+      const st = c.querySelector(".stats")?.getBoundingClientRect(), idr = c.querySelector(".id")?.getBoundingClientRect();
+      if (st && idr && st.left < idr.right - 1) bad.order.push(i);
+      if (r.height > 90) bad.tall.push([i, Math.round(r.height)]);
+    });
+    return { n: cards.length, bad, overflow: document.documentElement.scrollWidth > window.innerWidth };
+  }, id);
+
+  await openRow("managers");
+  const d = await measure("managers");
+  check("1280px: at least 12 manager cards", d.n >= 12, `n=${d.n}`);
+  check("1280px: every manager card's chips are inside the card", d.bad.outside.length === 0, JSON.stringify(d.bad.outside));
+  check("1280px: every manager card's chips sit in a single row", d.bad.rows.length === 0, JSON.stringify(d.bad.rows));
+  check("1280px: manager stats block starts right of the name block", d.bad.order.length === 0, JSON.stringify(d.bad.order));
+  check("1280px: manager cards are one row tall (<=90px)", d.bad.tall.length === 0, JSON.stringify(d.bad.tall));
+
+  await openRow("matchups");
+  const rr = await measure("matchups");
+  check("1280px: 'Look back at a season' cards' chips are inside the card, in one row", rr.n > 0 && rr.bad.outside.length === 0 && rr.bad.rows.length === 0, `n=${rr.n} ${JSON.stringify(rr.bad)}`);
+
+  await rp.setViewportSize({ width: 390, height: 844 });
+  await openRow("managers");
+  const m = await measure("managers");
+  check("390px: every manager card's chips are inside the card", m.n >= 12 && m.bad.outside.length === 0, `n=${m.n} ${JSON.stringify(m.bad.outside)}`);
+  check("390px: every manager card's chips sit in a single row", m.bad.rows.length === 0, JSON.stringify(m.bad.rows));
+  check("390px: no horizontal page overflow on Managers", !m.overflow);
+  await rctx.close();
+}
+
+group("Article covers: every article, every season");
+{
+  const t0 = Date.now();
+  const cp = await ctx.newPage();
+  cp.on("pageerror", e => errors.push(String(e)));
+  await cp.setViewportSize({ width: 1280, height: 900 });
+  await cp.goto(BASE, { waitUntil: "domcontentloaded" });
+  await cp.waitForFunction(() => document.body.dataset.ready, null, { timeout: 90000 });
+  const LAYOUTS = ["poster", "split", "headline"];
+
+  // 1, 2, 3, 4, 8: drawn from the real data and from synthetic pieces built on each season's real games.
+  const R = await cp.evaluate(async (LAYOUTS) => {
+    const D = window.__DFFL, DB = D.DB, out = {};
+    const arts = ((await (await fetch("recaps.json", { cache: "no-cache" })).json()).articles || []);
+    const parse = s => { const b = document.createElement("div"); b.innerHTML = s; return b.querySelector("svg"); };
+    out.n = arts.length;
+    // 1. every article, every variant, without a throw, in a new-style layout
+    out.throws = []; out.badSvg = [];
+    for (const a of arts) for (const v of ["card", "hero", "wide"]) {
+      try {
+        const svg = parse(D.coverSVG(a, v)), html = D.coverHTML(a, v);
+        if (!svg || !LAYOUTS.includes(svg.dataset.layout) || svg.dataset.variant !== v || !/<svg[^>]*data-layout=/.test(html))
+          out.badSvg.push(`${v}:${a.slug} ${svg && svg.dataset.layout}/${svg && svg.dataset.variant}`);
+      } catch (e) { out.throws.push(`${v}:${a.slug}: ${e.message}`); }
+    }
+    const panel = await D.panelRecaps();
+    document.body.appendChild(panel);
+    const cards = [...panel.querySelectorAll(".teaser .cover svg")];
+    out.cards = cards.length;
+    out.badCards = cards.filter(s => !LAYOUTS.includes(s.dataset.layout) || s.dataset.variant !== "card").length;
+    panel.remove();
+    out.badHeroes = [];
+    for (const a of arts) {
+      D.openArticle(a, true);
+      const s = document.querySelector('[data-panel="article"] .cover.big svg');
+      if (!s || !LAYOUTS.includes(s.dataset.layout) || s.dataset.variant !== "wide") out.badHeroes.push(a.slug);
+    }
+
+    // The season's managers, worked out here from users and rosters (not through the cover code).
+    const roster = s => {
+      const byOwner = new Map((s.rosters || []).map(r => [String(r.owner_id), r]));
+      const users = Array.isArray(s.users) ? s.users : s.userById ? [...s.userById.values()] : [];
+      return users.filter(u => u && u.user_id && u.display_name).map(u => {
+        const r = byOwner.get(String(u.user_id)) || {};
+        const pic = (r.metadata && r.metadata.avatar) || (u.metadata && u.metadata.avatar);
+        return { uid: String(u.user_id), name: String(u.display_name), avatar: /^https:\/\//.test(pic || "") ? pic : null };
+      });
+    };
+    const YEARS = ["2022", "2023", "2024", "2025", "2026"];
+    const seasons = YEARS.map(y => DB.seasons.find(s => String(s.season) === y)).filter(Boolean);
+    out.seasons = seasons.map(s => String(s.season));
+
+    // 2. synthetic pieces on each season's real games
+    out.synth = []; out.synthBad = [];
+    for (const s of seasons) {
+      const y = String(s.season), people = roster(s), byUid = new Map(people.map(p => [p.uid, p]));
+      const games = (Array.isArray(s.games) ? s.games : DB.games.filter(g => String(g.season) === y))
+        .filter(g => g && g.a && g.b && byUid.has(String(g.a.uid)) && byUid.has(String(g.b.uid)));
+      const g = games.find(g => +g.a.pts > 0 && +g.b.pts > 0) || games[0];
+      const A = g ? byUid.get(String(g.a.uid)).name : people[0] && people[0].name;
+      const B = g ? byUid.get(String(g.b.uid)).name : people[1] && people[1].name;
+      const wk = g ? g.week : 1;
+      const pieces = [
+        [{ slug: `verify-${y}-recap`, season: y, date: `${y}-10-01`, kicker: `${y} · week ${wk}`, headline: `Week ${wk} Went Down to the Wire`,
+          blocks: [{ type: "p", text: `<b>${A} 100.10, ${B} 90.20</b>. The rest followed.` }] }, "split"],
+        [{ slug: `verify-${y}-stat`, season: y, date: `${y}-10-02`, kicker: `${y} · analysis`, headline: `${A} Put Up 151.30 in One Week`,
+          blocks: [{ type: "stat", n: "151.30", text: "points in a single week" }] }, "poster"],
+        [{ slug: `verify-${y}-plain`, season: y, date: `${y}-10-03`, kicker: `${y} · column`, headline: `${A} Is Still Here`, blocks: [] }, "headline"],
+      ];
+      for (const [a, want] of pieces) for (const v of ["card", "hero", "wide"]) {
+        let got = "throw";
+        try {
+          const svg = parse(D.coverSVG(a, v));
+          got = svg.dataset.layout;
+          if (want === "split") {
+            const sc = [...svg.querySelectorAll("text.cv-score")].map(t => t.textContent);
+            if (!(sc.includes("100.10") && sc.includes("90.20"))) got += " (scores " + sc.join("/") + ")";
+          }
+        } catch (e) { got = "throw " + e.message; }
+        out.synth.push(got);
+        if (got !== want) out.synthBad.push(`${y} ${v} ${a.slug}: ${got}, want ${want}`);
+      }
+    }
+
+    // 3. split for a matchup, VS for an unscored preview, no empty split without a matchup
+    const wk1 = arts.find(a => a.slug === "week-1-game-by-game");
+    const wsvg = wk1 && parse(D.coverSVG(wk1, "card"));
+    out.wk1 = wsvg ? `${wsvg.dataset.layout} ${[...wsvg.querySelectorAll("text.cv-score")].map(t => t.textContent).join("/")}` : "missing";
+    out.wk1ok = !!wsvg && wsvg.dataset.layout === "split" && wsvg.querySelectorAll("text.cv-score").length === 2;
+    const cur = seasons[seasons.length - 1], curP = roster(cur), curU = new Map(curP.map(p => [p.uid, p]));
+    const pool = [...DB.games, ...(DB.live || [])].filter(g => String(g.season) === String(cur.season) && g.a && g.b &&
+      curU.has(String(g.a.uid)) && curU.has(String(g.b.uid)));
+    const open = pool.find(g => !(+g.a.pts > 0) && !(+g.b.pts > 0));
+    const pg = open || pool[0];
+    const pa = curU.get(String(pg.a.uid)).name, pb = curU.get(String(pg.b.uid)).name;
+    const prev = { slug: "verify-preview", season: String(cur.season), date: `${cur.season}-11-01`, kicker: `week ${pg.week} preview`,
+      headline: `${pa} and ${pb} Meet This Week`, blocks: [], ...(open ? {} : { cover: { matchup: { a: pa, b: pb } } }) };
+    const psvg = parse(D.coverSVG(prev, "card"));
+    out.preview = `${open ? "unplayed DB game" : "cover.matchup (no unplayed game in the data)"}: ${psvg.dataset.layout}` +
+      ` ${[...psvg.querySelectorAll("text")].map(t => t.textContent).filter(t => t === "VS").join("")}`;
+    out.previewOk = psvg.dataset.layout === "split" && !!psvg.querySelector("text.cv-vs") && psvg.querySelector("text.cv-vs").textContent === "VS" &&
+      !psvg.querySelector("text.cv-score");
+    const lone = { slug: "verify-no-matchup", season: String(cur.season), date: `${cur.season}-11-02`, kicker: `${cur.season} · week 1`,
+      headline: "Nobody You Know Played", blocks: [{ type: "p", text: "A week of football, and nobody named." }] };
+    out.lone = ["card", "hero", "wide"].map(v => parse(D.coverSVG(lone, v)).dataset.layout);
+
+    // 4. season-correct people
+    out.peopleBad = []; out.peopleN = 0;
+    for (const s of seasons) {
+      const p = roster(s).find(p => p.avatar) || roster(s)[0];
+      if (!p) { out.peopleBad.push(`${s.season}: no managers`); continue; }
+      const m = D.coverMgr(String(s.season), p.name);
+      out.peopleN++;
+      if (!m || (m.avatar || null) !== p.avatar) out.peopleBad.push(`${s.season} ${p.name}: ${m && m.avatar} != ${p.avatar}`);
+    }
+    out.changed = null;
+    outer: for (let i = 0; i < seasons.length; i++) for (let j = i + 1; j < seasons.length; j++) {
+      const old = seasons[i], neu = seasons[j], nm = new Map(roster(neu).map(p => [p.uid, p]));
+      for (const p of roster(old)) {
+        const q = nm.get(p.uid);
+        if (!q || !p.avatar || p.avatar === q.avatar) continue;
+        const art = { slug: `verify-old-${p.uid}`, season: String(old.season), date: `${old.season}-10-01`, kicker: `${old.season} · column`,
+          headline: `${p.name} Was Here First`, blocks: [] };
+        const who = D.coverPeople(art), html = D.coverHTML(art, "card");
+        out.changed = { name: p.name, old: String(old.season), neu: String(neu.season),
+          ok: !!who && who.avatar === p.avatar && html.includes(p.avatar) && !(q.avatar && html.includes(q.avatar)) };
+        break outer;
+      }
+    }
+
+    // 8. deterministic
+    out.nondet = arts.filter(a => {
+      D.coverSVG.cache.clear();
+      const x = D.coverHTML(a, "card") + D.coverHTML(a, "hero") + D.coverHTML(a, "wide");
+      D.coverSVG.cache.clear();
+      return D.coverHTML(a, "card") + D.coverHTML(a, "hero") + D.coverHTML(a, "wide") !== x;
+    }).map(a => a.slug);
+    return out;
+  }, LAYOUTS);
+  check(`every article (${R.n}) draws a new-style cover at card, hero and wide with no throw`,
+    R.n > 0 && R.throws.length === 0 && R.badSvg.length === 0, R.throws.concat(R.badSvg).slice(0, 4).join(" ; ") || `${R.n * 3} drawn`);
+  check("every index card and every opened hero is a poster, split or headline cover of the right variant",
+    R.cards === R.n && R.badCards === 0 && R.badHeroes.length === 0, `${R.cards} cards, ${R.badCards} bad; heroes bad: ${R.badHeroes.slice(0, 4).join(" ")}`);
+  check(`all 5 seasons (2022-2026) draw a split recap, a poster and a headline cover from real games, at every size`,
+    R.seasons.length === 5 && R.synth.length === 45 && R.synthBad.length === 0,
+    `${R.seasons.join(",")}: ${R.synthBad.slice(0, 4).join(" ; ") || R.synth.length + " drawn"}`);
+  check("week-1-game-by-game draws the split with both scores", R.wk1ok, R.wk1);
+  check("a preview of a real matchup with nothing scored draws the split with VS", R.previewOk, R.preview);
+  check("a recap that names no findable matchup gets a poster or headline, never an empty split",
+    R.lone.every(l => l === "poster" || l === "headline"), R.lone.join(" "));
+  check("each of the 5 seasons draws a manager with that season's own avatar", R.peopleN === 5 && R.peopleBad.length === 0,
+    R.peopleBad.join(" ; ") || `${R.peopleN} seasons`);
+  check("a manager whose avatar changed is drawn with the older season's picture on an older piece",
+    !!R.changed && R.changed.ok, JSON.stringify(R.changed));
+  check("covers are deterministic: every article's coverHTML, redrawn from an empty cache, is identical",
+    R.nondet.length === 0, R.nondet.slice(0, 4).join(" "));
+
+  // 5. portraits load or fall back to the initials disc; 6. no overflow, no squeeze, nothing under 11px
+  const audit = vw => cp.evaluate(async ({ vw }) => {
+    const D = window.__DFFL, sleep = ms => new Promise(r => setTimeout(r, ms)), out = {};
+    const arts = ((await (await fetch("recaps.json", { cache: "no-cache" })).json()).articles || []);
+    (document.querySelector('#secNav button[data-sec="stories"]').offsetParent ? document.querySelector('#secNav button[data-sec="stories"]') : document.querySelector('#bottomNav button[data-sec="stories"]')).click();
+    for (let i = 0; i < 100 && !document.querySelector('[data-panel="recaps"]:not([hidden]) .teaser'); i++) await sleep(100);
+    await sleep(100);
+    out.pageOverflow = document.documentElement.scrollWidth - innerWidth;
+    out.antonLoaded = [...document.fonts].some(f => f.family.replace(/["']/g, "") === "Anton" && f.status === "loaded");
+    const cardW = document.querySelector('[data-panel="recaps"] .teaser .cover svg').getBoundingClientRect().width;
+    D.openArticle(arts[0], true);
+    const heroW = document.querySelector('[data-panel="article"] .cover.big svg').getBoundingClientRect().width;
+    const heroV = vw >= 760 ? "wide" : "hero";
+    // Every cover, drawn at the width it is shown at.
+    const host = document.createElement("div");
+    host.style.cssText = "position:absolute;left:0;top:0;";
+    document.body.appendChild(host);
+    const covers = [];
+    for (const a of arts) for (const [v, w] of [["card", cardW], [heroV, heroW]]) {
+      const box = document.createElement("div");
+      box.style.width = w + "px";
+      box.innerHTML = D.coverHTML(a, v);
+      host.appendChild(box);
+      covers.push({ tag: `${v}:${a.slug}`, el: box.firstElementChild });
+    }
+    out.covers = covers.length;
+    out.bad = []; out.small = []; out.squeezed = [];
+    for (const { tag, el } of covers) {
+      const svg = el.querySelector("svg"), vb = svg.viewBox.baseVal, k = svg.getBoundingClientRect().width / vb.width;
+      for (const t of svg.querySelectorAll("text")) {
+        if (!t.textContent.trim()) continue;
+        const b = t.getBBox(), tol = .5;
+        if (b.x < 1 - tol || b.y < 1 - tol || b.x + b.width > vb.width - 1 + tol || b.y + b.height > vb.height - 1 + tol)
+          out.bad.push(`${tag} "${t.textContent}" ${[b.x, b.y, b.x + b.width, b.y + b.height].map(n => n.toFixed(1)).join(",")} in ${vb.width}x${vb.height}`);
+        const px = parseFloat(t.getAttribute("font-size")) * k;
+        if (px < 11 - .05) out.small.push(`${tag} "${t.textContent}" ${px.toFixed(1)}px`);
+        if (t.hasAttribute("textLength")) out.squeezed.push(`${tag} "${t.textContent}"`);
+      }
+    }
+    // Portraits: made eager so all of them are tried now; each loads or removes itself.
+    const imgs = [...host.querySelectorAll(".cover img")].map(img => ({ img, cover: img.closest(".cover") }));
+    for (const { img } of imgs) img.loading = "eager";
+    const settled = () => imgs.every(({ img }) => !img.isConnected || (img.complete && img.naturalWidth > 0));
+    for (let i = 0; i < 100 && !settled(); i++) await sleep(100);
+    out.imgs = imgs.length;
+    out.loaded = imgs.filter(({ img }) => img.isConnected && img.naturalWidth > 0).length;
+    out.removed = imgs.filter(({ img }) => !img.isConnected);
+    out.stuck = imgs.filter(({ img }) => img.isConnected && !(img.complete && img.naturalWidth > 0)).map(({ img }) => img.src);
+    out.removedNoInitials = out.removed.filter(({ cover }) => !cover.querySelector("svg text.cv-ini")).length;
+    out.removed = out.removed.length;
+    host.remove();
+    return out;
+  }, { vw });
+  const A1280 = await audit(1280);
+  await cp.setViewportSize({ width: 390, height: 844 });
+  const A390 = await audit(390);
+  for (const [w, A] of [[1280, A1280], [390, A390]]) {
+    check(`${w}px: every cover's text sits inside its art with 1px to spare (getBBox, ${A.covers} covers)`, A.bad.length === 0, A.bad.slice(0, 4).join(" ; "));
+    check(`${w}px: no cover text under 11px as shown, and none squeezed with textLength`, A.small.length === 0 && A.squeezed.length === 0,
+      A.small.concat(A.squeezed).slice(0, 4).join(" ; "));
+    check(`${w}px: the News tab does not scroll sideways`, A.pageOverflow <= 0, `${A.pageOverflow}px over`);
+    check(`${w}px: every portrait loads or leaves its initials disc (stuck after 10s: ${A.stuck.length})`,
+      A.stuck.length === 0 && A.removedNoInitials === 0, `${A.imgs} imgs, ${A.loaded} loaded, ${A.removed} fell back; ${A.stuck.slice(0, 2).join(" ")}`);
+  }
+  // A manager with no team picture: initials, no img.
+  const bare = await cp.evaluate(() => {
+    const D = window.__DFFL, DB = D.DB;
+    for (const s of [...DB.seasons].reverse()) {
+      const byOwner = new Map((s.rosters || []).map(r => [String(r.owner_id), r]));
+      const users = Array.isArray(s.users) ? s.users : s.userById ? [...s.userById.values()] : [];
+      for (const u of users) {
+        const r = byOwner.get(String(u.user_id)) || {}, pic = (r.metadata && r.metadata.avatar) || (u.metadata && u.metadata.avatar);
+        if (/^https:\/\//.test(pic || "") || !u.display_name) continue;
+        const a = { slug: "verify-bare-" + u.user_id, season: String(s.season), date: `${s.season}-10-01`, kicker: `${s.season} · column`,
+          headline: `${u.display_name} Keeps It Simple`, blocks: [] };
+        const b = document.createElement("div");
+        b.innerHTML = D.coverHTML(a, "card");
+        return { who: `${u.display_name} (${s.season})`, imgs: b.querySelectorAll("img").length, ini: (b.querySelector("text.cv-ini") || {}).textContent || "" };
+      }
+    }
+    // Nobody in the data lacks a picture: a side the league doesn't know still gets initials.
+    const a = { slug: "verify-bare-unknown", season: "2026", date: "2026-10-01", kicker: "week 2 preview", headline: "Two Strangers",
+      cover: { matchup: { a: "Zz Verify", b: "Qq Verify" } }, blocks: [] };
+    const b = document.createElement("div");
+    b.innerHTML = D.coverHTML(a, "card");
+    return { who: "unknown names (no manager without a picture in the data)", imgs: b.querySelectorAll("img").length,
+      ini: [...b.querySelectorAll("text.cv-ini")].map(t => t.textContent).join("+") };
+  });
+  check("a manager with no team avatar is drawn as initials, with no img", bare.imgs === 0 && !!bare.ini, JSON.stringify(bare));
+  // 7. fonts
+  const anton = await cp.request.get(BASE + "/fonts/anton.woff2");
+  check("Anton is loaded on the News tab and fonts/anton.woff2 is served 200", A1280.antonLoaded && A390.antonLoaded && anton.status() === 200,
+    `loaded ${A1280.antonLoaded}/${A390.antonLoaded}, HTTP ${anton.status()}`);
+  // The poster's stat label (text.cv-sub): what the figure is, from a fixed vocabulary, or nothing.
+  const LABEL_VOCAB = ["FAAB", "TITLE ODDS", "PLAYOFF ODDS", "WON BY", "BENCH POINTS", "SEASON POINTS", "POINTS", "PCT POINTS",
+    "TEAMS", "MANAGERS", "GAMES", "WINS", "LOSSES", "WEEKS", "TRADES"];
+  const LABEL_WANT = { "jadencha-ended-the-streak-still-trails-by-a-game": "SEASON POINTS", "willie12w-has-the-leagues-biggest-title-climb": "TITLE ODDS",
+    "the-leagues-biggest-swing-still-isnt-a-lock": "PLAYOFF ODDS", "bradyrife-bought-the-backup-too": "FAAB" };
+  const labelAudit = async () => cp.evaluate(async ({ VOCAB, WANT }) => {
+    const D = window.__DFFL, out = { want: [], vocab: [], fn: [], overlap: [], small: [], posters: 0, labelled: 0 };
+    const arts = ((await (await fetch("recaps.json", { cache: "no-cache" })).json()).articles || []);
+    const plain = s => String(s || "").replace(/<[^>]+>/g, "").trim();
+    const synth = { slug: "verify-label-none", season: "2026", date: "2026-10-01", kicker: "2026 · week 6 · column", headline: "Something Happened Here",
+      blocks: [{ type: "stat", n: "42.5", text: "Something nobody can name, measured oddly" }] };
+    const host = document.createElement("div");
+    host.style.cssText = "position:absolute;left:0;top:0;width:100%";
+    document.body.appendChild(host);
+    for (const a of [...arts, synth]) for (const v of ["card", "hero", "wide"]) {
+      host.innerHTML = D.coverHTML(a, v);
+      const svg = host.querySelector("svg");
+      if (!svg || svg.dataset.layout !== "poster" && !host.querySelector('[data-layout="poster"]')) continue;
+      out.posters++;
+      const tag = `${v}:${a.slug}`, lab = svg.querySelector("text.cv-sub"), got = lab ? lab.textContent.trim() : "";
+      if (a.slug in WANT && got !== WANT[a.slug]) out.want.push(`${tag} "${got}"`);
+      if (a === synth && got) out.want.push(`${tag} synthetic drew "${got}"`);
+      if (!lab) continue;
+      out.labelled++;
+      if (!VOCAB.includes(got)) out.vocab.push(`${tag} "${got}"`);
+      const st = (a.blocks || []).find(b => b && b.type === "stat");
+      const fromStat = st && plain(st.n) && plain(st.n).length <= 10;
+      const fig = (svg.querySelector("text.cv-stat") || {}).textContent || "";
+      const exp = D.coverStatLabel(a, fromStat ? st : null, D.coverKind(a), fromStat ? st.n : fig);
+      if (exp !== got) out.fn.push(`${tag} drew "${got}", coverStatLabel "${exp}"`);
+      const k = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+      const px = parseFloat(lab.getAttribute("font-size")) * k;
+      // A wide cover forced into a 390px host shrinks everything; there the label must match the kicker,
+      // whose 11px floor as placed on the page the audit above holds.
+      const mark = svg.querySelector("text.cv-mark"), mpx = mark ? parseFloat(mark.getAttribute("font-size")) * k : 11;
+      if (px < Math.min(11, mpx) - .05) out.small.push(`${tag} ${px.toFixed(1)}px (kicker ${mpx.toFixed(1)}px)`);
+      const b = lab.getBBox(), cap = parseFloat(lab.getAttribute("font-size")) * .86, y1 = parseFloat(lab.getAttribute("y"));
+      // the label's ink: its caps, not the line box (Anton's line box runs well past its caps)
+      const L = { x0: b.x, x1: b.x + b.width, y0: y1 - cap, y1 };
+      const hit = (o, pad = 1) => L.x0 < o.x1 + pad && L.x1 > o.x0 - pad && L.y0 < o.y1 + pad && L.y1 > o.y0 - pad;
+      for (const t of svg.querySelectorAll("text")) {
+        if (t === lab || !t.textContent.trim() || t.classList.contains("cv-ini")) continue;
+        const o = t.getBBox(), fs = parseFloat(t.getAttribute("font-size")), y = parseFloat(t.getAttribute("y"));
+        const anton = /Anton/i.test(t.getAttribute("font-family") || "");
+        const ink = { x0: o.x, x1: o.x + o.width, y0: y - fs * (anton ? .86 : .72), y1: y + (anton ? 0 : fs * .22) };
+        if (hit(ink)) out.overlap.push(`${tag} "${got}" vs "${t.textContent.slice(0, 20)}"`);
+      }
+      for (const c of svg.querySelectorAll("circle")) {
+        if (c.getAttribute("fill") === "none") continue;
+        const cx = +c.getAttribute("cx"), cy = +c.getAttribute("cy"), r = +c.getAttribute("r");
+        const nx = Math.max(L.x0, Math.min(cx, L.x1)), ny = Math.max(L.y0, Math.min(cy, L.y1));
+        if (Math.hypot(nx - cx, ny - cy) < r) out.overlap.push(`${tag} "${got}" vs the portrait`);
+      }
+      for (const r of svg.querySelectorAll("rect[rx]")) {
+        const o = r.getBBox();
+        if (hit({ x0: o.x, x1: o.x + o.width, y0: o.y, y1: o.y + o.height }, 0)) out.overlap.push(`${tag} "${got}" vs the name pill`);
+      }
+    }
+    host.remove();
+    return out;
+  }, { VOCAB: LABEL_VOCAB, WANT: LABEL_WANT });
+  for (const w of [1280, 390]) {
+    await cp.setViewportSize({ width: w, height: w === 390 ? 844 : 900 });
+    const L = await labelAudit();
+    check(`${w}px stat label: the four known pieces read SEASON POINTS / TITLE ODDS / PLAYOFF ODDS / FAAB at card, hero and wide; a stat naming nothing draws none`,
+      L.want.length === 0, L.want.slice(0, 4).join(" ; "));
+    check(`${w}px stat label: every drawn label (${L.labelled} of ${L.posters} posters) is a vocabulary word and is what coverStatLabel returns`,
+      L.vocab.length === 0 && L.fn.length === 0 && L.labelled > 0, L.vocab.concat(L.fn).slice(0, 4).join(" ; "));
+    check(`${w}px stat label: clear of every other text, the portrait and the name pill (getBBox)`, L.overlap.length === 0, L.overlap.slice(0, 4).join(" ; "));
+    check(`${w}px stat label: at least 11px as shown`, L.small.length === 0, L.small.slice(0, 4).join(" ; "));
+  }
+  await cp.close();
+  check("the cover group ran in under 60s", Date.now() - t0 < 60000, `${((Date.now() - t0) / 1000).toFixed(1)}s`);
+}
+
+/* The five-section nav: bottom bar on a phone, section nav on a wide screen,
+ * sub pills, view toggles, the "How ties break" expander and the Menu sheet. */
+group("Simplified nav");
+{
+  const t0 = Date.now();
+  const SECTIONS = ["Home", "Standings", "Games", "Stories", "League"];
+  const OLD_HASHES = ["home", "scores", "managers", "records", "stats", "matchups", "power", "odds", "injuries", "standings", "tiebreakers",
+    "picture", "toilet", "playoff-path", "toilet-path", "playoffs", "bowl", "draft", "trades", "rankings", "recaps"];
+  const ALIASES = [["race", "picture"], ["trade", "trades"]];
+  // Section aria-current (on the visible bar), sub aria-selected, view aria-pressed, expander and hash, for panel id.
+  const highlights = (p, id) => p.evaluate(([id, at]) => {
+    const shown = n => !!n && n.getClientRects().length > 0;
+    const bar = shown(document.querySelector("#bottomNav")) ? document.querySelector("#bottomNav") : document.querySelector("#secNav");
+    const cur = [...bar.querySelectorAll('button[aria-current="page"]')].map(b => b.dataset.sec);
+    const row = document.querySelector("#subTabs"), vn = document.querySelector("#viewNav");
+    const sel = row.hidden ? [] : [...row.querySelectorAll('button[aria-selected="true"]')].map(b => b.dataset.sub);
+    const pressed = vn.hidden ? [] : [...vn.querySelectorAll('button[aria-pressed="true"]')].map(b => b.dataset.go);
+    const tie = document.querySelector("#tbBtn")?.getAttribute("aria-expanded") === "true";
+    const tbBody = document.querySelector("#tbBody");
+    const panel = document.querySelector(`[data-panel="${id}"]`);
+    const ok = cur.join() === at.sec && (at.sub ? sel.join() === at.sub : row.hidden) && (at.view ? pressed.join() === at.view : vn.hidden)
+      && (at.sub === "standings" ? tie === !!at.tie && tbBody.hidden === !at.tie : true)
+      && !!panel && !panel.hidden && shown(panel) && location.hash === "#" + id && window.__navCurrent() === id;
+    return { ok, cur, sel, pressed, tie, hash: location.hash, nav: window.__navCurrent() };
+  }, [id, NAV_PATH[id]]);
+  const visibleAskText = p => p.evaluate(() => {
+    const vis = n => !!n && n.getClientRects().length > 0 && getComputedStyle(n).visibility !== "hidden";
+    return [...document.querySelectorAll("body *")].filter(n => vis(n) && [...n.childNodes].some(c => c.nodeType === 3 && /ask the league/i.test(c.textContent)))
+      .map(n => n.tagName + (n.id ? "#" + n.id : ""));
+  });
+  for (const [w, h] of [[390, 844], [1280, 900]]) {
+    const phone = w === 390;
+    const nctx = await browser.newContext(phone ? { viewport: { width: w, height: h }, isMobile: true, hasTouch: true } : { viewport: { width: w, height: h } });
+    const np = await nctx.newPage();
+    const nErr = [];
+    np.on("pageerror", e => nErr.push(String(e)));
+    await np.goto(BASE, { waitUntil: "domcontentloaded" });
+    await np.waitForFunction(() => document.body.dataset.ready === "1", null, { timeout: 90000 });
+    const bars = await np.evaluate(() => {
+      const shown = n => !!n && n.getClientRects().length > 0 && getComputedStyle(n).display !== "none";
+      const labels = sel => [...document.querySelectorAll(sel + " button")].map(b => b.textContent.trim());
+      return { bottom: shown(document.querySelector("#bottomNav")), sec: shown(document.querySelector("#secNav")),
+        bottomLabels: labels("#bottomNav"), secLabels: labels("#secNav") };
+    });
+    check(`${w}px: the ${phone ? "bottom bar is visible and the desktop section nav hidden" : "desktop section nav is visible and the bottom bar hidden"}`,
+      phone ? bars.bottom && !bars.sec : bars.sec && !bars.bottom, JSON.stringify(bars));
+    check(`${w}px: exactly 5 sections: Home, Standings, Games, Stories, League`,
+      JSON.stringify(bars.bottomLabels) === JSON.stringify(SECTIONS) && JSON.stringify(bars.secLabels) === JSON.stringify(SECTIONS), JSON.stringify(bars));
+    if (phone) {
+      const tall = await np.evaluate(() => [...document.querySelectorAll("#bottomNav button")].map(b => Math.round(b.getBoundingClientRect().height)));
+      check("390px: every bottom bar button is at least 44px tall", tall.length === 5 && tall.every(x => x >= 44), tall.join(","));
+    }
+
+    // Every panel through the visible UI, with the right highlights; the nav never overflows.
+    const bad = [], over = [];
+    for (const id of NAV_PANELS) {
+      await openTab(np, id);
+      const hl = await highlights(np, id);
+      if (!hl.ok) bad.push(id + " " + JSON.stringify(hl));
+      const o = await np.evaluate(() => {
+        const W = innerWidth, r = n => n && n.getClientRects().length ? n.getBoundingClientRect() : null;
+        const nav = r(document.querySelector("nav.tabs")), row = r(document.querySelector("#subTabs")), bot = r(document.querySelector("#bottomNav"));
+        return { doc: document.documentElement.scrollWidth, W, nav: nav ? Math.round(nav.right) : 0, row: row ? Math.round(row.right) : 0, bot: bot ? Math.round(bot.right) : 0 };
+      });
+      if (o.doc > o.W || o.nav > o.W || o.row > o.W || o.bot > o.W) over.push(id + " " + JSON.stringify(o));
+    }
+    check(`${w}px: every panel opens through the nav with the right section, sub and view highlighted`, bad.length === 0, bad.slice(0, 3).join(" | "));
+    check(`${w}px: the sticky nav and sub row never overflow the viewport (scrollWidth <= innerWidth on every panel)`, over.length === 0, over.slice(0, 3).join(" | "));
+
+    // The Records sub holds Stats as a view; Rankings is labelled Position Ranks.
+    await openTab(np, "stats");
+    const rec = await np.evaluate(() => ({ pill: document.querySelector('#subTabs button[aria-selected="true"]')?.textContent.trim(),
+      views: [...document.querySelectorAll("#viewNav button")].map(b => b.textContent.trim()),
+      rankLabel: document.querySelector('#subTabs button[data-sub="rankings"]')?.textContent.trim(),
+      rankings: [...document.querySelectorAll("#secNav button, #bottomNav button, #subTabs button, #viewNav button, #secGrid button b")].filter(b => /^\s*Rankings\s*$/.test(b.textContent)).length }));
+    check(`${w}px: Stats is a view inside Records`, rec.pill === "Records" && JSON.stringify(rec.views) === JSON.stringify(["Record book", "Stats"]), JSON.stringify(rec));
+    check(`${w}px: the nav says "Position Ranks", never "Rankings"`, rec.rankLabel === "Position Ranks" && rec.rankings === 0, JSON.stringify(rec));
+
+    // Sub pills on a phone: the row scrolls sideways when it overflows, with no scrollbar, and fades the hidden edge.
+    if (phone) {
+      for (const id of ["standings", "managers"]) {
+        await openTab(np, id);
+        const sr = await np.evaluate(async () => {
+          const row = document.querySelector("#subTabs"), cs = getComputedStyle(row);
+          const o = { overflowX: cs.overflowX, sbw: cs.scrollbarWidth, bar: row.offsetHeight - row.clientHeight, over: row.scrollWidth > row.clientWidth + 2 };
+          if (o.over) {
+            o.startMore = row.classList.contains("more");
+            row.scrollLeft = row.scrollWidth; row.dispatchEvent(new Event("scroll"));
+            await new Promise(r => setTimeout(r, 50));
+            o.scrolled = row.scrollLeft > 0; o.endLess = row.classList.contains("less") && !row.classList.contains("more");
+            row.scrollLeft = 0; row.dispatchEvent(new Event("scroll"));
+          }
+          o.pageW = document.documentElement.scrollWidth <= innerWidth;
+          return o;
+        });
+        check(`390px: the ${id === "standings" ? "Standings" : "League"} sub row scrolls sideways without a scrollbar${sr.over ? " (it overflows: fades, scrolls)" : " (it fits)"}`,
+          /auto|scroll/.test(sr.overflowX) && sr.sbw === "none" && sr.bar <= 0 && sr.pageW && (!sr.over || (sr.startMore && sr.scrolled && sr.endLess)), JSON.stringify(sr));
+      }
+      // The footer is never under the bottom bar.
+      await openTab(np, "home");
+      await np.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+      await np.waitForTimeout(150);
+      const foot = await np.evaluate(() => { const f = document.querySelector("footer").getBoundingClientRect(), b = document.querySelector("#bottomNav").getBoundingClientRect();
+        return { footBottom: Math.round(f.bottom), barTop: Math.round(b.top), H: innerHeight }; });
+      check("390px: scrolled to the bottom, the footer is not covered by the bottom bar", foot.footBottom <= foot.barTop + 1, JSON.stringify(foot));
+    }
+
+    // Every old hash and alias still opens its panel, with the right highlights.
+    const hashBad = [];
+    for (const [hash, id] of [...OLD_HASHES.map(x => [x, x]), ...ALIASES]) {
+      await np.evaluate(x => { location.hash = x; }, hash);
+      await np.waitForFunction(id => location.hash === "#" + id && window.__navCurrent() === id, id, { timeout: 5000 }).catch(() => {});
+      const hl = await highlights(np, id);
+      if (!hl.ok) hashBad.push("#" + hash + " " + JSON.stringify(hl));
+    }
+    check(`${w}px: every old #hash (and #race, #trade) opens its panel with the right highlights`, hashBad.length === 0, hashBad.slice(0, 3).join(" | "));
+    await np.evaluate(() => { location.hash = "tiebreakers"; });
+    await np.waitForFunction(() => location.hash === "#tiebreakers" && window.__navCurrent() === "tiebreakers", null, { timeout: 5000 }).catch(() => {});
+    const tbOpen = await highlights(np, "tiebreakers");
+    await np.evaluate(() => { location.hash = "standings"; });
+    await np.waitForFunction(() => location.hash === "#standings" && window.__navCurrent() === "standings", null, { timeout: 5000 }).catch(() => {});
+    const tbShut = await highlights(np, "standings");
+    check(`${w}px: #tiebreakers opens Standings with "How ties break" open; #standings with it closed`,
+      tbOpen.ok && tbOpen.tie && tbOpen.cur.join() === "standings" && tbShut.ok && !tbShut.tie, JSON.stringify({ tbOpen, tbShut }));
+    await np.evaluate(() => { location.hash = "ask"; });
+    await np.waitForFunction(() => location.hash === "#home", null, { timeout: 5000 }).catch(() => {});
+    const ask = await highlights(np, "home");
+    check(`${w}px: #ask lands on Home`, ask.ok, JSON.stringify(ask));
+
+    // Ask the League is gone from the UI.
+    const askUi = { text: await visibleAskText(np), hdr: await np.locator(".ask-hdr").isVisible().catch(() => false), fab: await np.locator("#askFab").isVisible().catch(() => false) };
+    check(`${w}px: no visible "Ask the League" anywhere; .ask-hdr and #askFab absent or hidden`, !askUi.text.length && !askUi.hdr && !askUi.fab, JSON.stringify(askUi));
+
+    // The Menu: every destination, search, Enter, Escape.
+    await np.click("#tabAll");
+    await np.waitForFunction(() => !document.querySelector("#secSheet").hidden, null, { timeout: 5000 }).catch(() => {});
+    const menu = await np.evaluate(() => ({ open: !document.querySelector("#secSheet").hidden && document.querySelector("#tabAll").getAttribute("aria-expanded") === "true",
+      gos: [...document.querySelectorAll("#secGrid button")].map(b => b.dataset.go),
+      names: [...document.querySelectorAll("#secGrid button b")].map(b => b.textContent.trim()) }));
+    const missing = NAV_PANELS.filter(id => !menu.gos.includes(id));
+    const names = ["Tiebreakers", "Stats", "Playoff Picture", "Path to Playoffs", "Toilet Bowl Odds"].filter(n => !menu.names.includes(n));
+    check(`${w}px: the Menu opens #secSheet and lists every destination (Tiebreakers, Stats, Playoff Picture, Path to Playoffs, Toilet Bowl Odds among them)`,
+      menu.open && !missing.length && !names.length, JSON.stringify({ open: menu.open, missing, names }));
+    for (const [q, want] of [["tiebreak", "tiebreakers"], ["rankings", "rankings"], ["stats", "stats"]]) {
+      await np.fill("#secQ", q);
+      const hits = await np.evaluate(() => [...document.querySelectorAll("#secGrid button")].filter(b => !b.hidden).map(b => b.dataset.go));
+      check(`${w}px: searching the Menu for "${q}" shows ${want}`, hits.includes(want), hits.join(","));
+    }
+    const first = await np.evaluate(() => [...document.querySelectorAll("#secGrid button")].find(b => !b.hidden)?.dataset.go);
+    await np.focus("#secQ");
+    await np.keyboard.press("Enter");
+    await np.waitForFunction(() => document.querySelector("#secSheet").hidden, null, { timeout: 3000 }).catch(() => {});
+    const entered = { first, nav: await currentTab(np), hash: await np.evaluate(() => location.hash),
+      closed: await np.evaluate(() => document.querySelector("#secSheet").hidden && document.querySelector("#tabAll").getAttribute("aria-expanded") === "false") };
+    check(`${w}px: Enter in the Menu search opens the first match and closes the sheet`, !!first && entered.nav === first && entered.hash === "#" + first && entered.closed, JSON.stringify(entered));
+    await np.click("#tabAll");
+    await np.waitForFunction(() => !document.querySelector("#secSheet").hidden, null, { timeout: 3000 }).catch(() => {});
+    await np.keyboard.press("Escape");
+    await np.waitForFunction(() => document.querySelector("#secSheet").hidden, null, { timeout: 3000 }).catch(() => {});
+    const esc = await np.evaluate(() => ({ hidden: document.querySelector("#secSheet").hidden, exp: document.querySelector("#tabAll").getAttribute("aria-expanded") }));
+    check(`${w}px: Escape closes the Menu`, esc.hidden && esc.exp === "false", JSON.stringify(esc));
+
+    check(`${w}px: no page errors while using the nav`, nErr.length === 0, nErr.slice(0, 2).join(" | "));
+    await nctx.close();
+  }
+  console.log(`  (Simplified nav took ${((Date.now() - t0) / 1000).toFixed(1)}s)`);
 }
 
 group("Toilet Bowl Picture: section and chip proofs");
@@ -4171,7 +5227,7 @@ check("the final is labelled Final and shows no punishment or lower-place distri
 check("chip helper maps only exact clinch/elimination and completed escape proofs",tbProof.fixture[0].label==="Safe from last"&&tbProof.fixture[0].provingSource==="exactClinch.clinchedPlayoff"&&tbProof.fixture[1].label==="Locked into the bowl"&&tbProof.fixture[1].provingSource==="exactClinch.eliminated"&&!tbProof.fixture[2].label&&tbProof.escaped[0].label==="Safe from last"&&tbProof.escaped[0].provingSource==="completed inverted bracket",JSON.stringify({fixture:tbProof.fixture,escaped:tbProof.escaped}));
 check("scored bowl winners escape without placements; placements-only and last-place teams do not",tbProof.escapeGate.length===1&&String(tbProof.escapeGate[0])==="40"&&!tbProof.escapeGate.includes(41)&&!tbProof.escapeGate.includes(42),JSON.stringify(tbProof.escapeGate));
 check("every live chip is backed by the exposed exact or completed-bracket proof",tbProof.liveChips,JSON.stringify(tbProof.liveChipDetails));
-await page.click('#tabs button[data-tab="picture"]');
+await openTab(page, "picture");
 
 group("Playoff Picture: the board renders");
 const ppDrawn = await page.evaluate(async () => {
@@ -4243,7 +5299,7 @@ check("the biggest swing of the week is called out", ppDrawn.swings);
 
 group("Trades: loading and shape");
 // The tab is lazy on purpose — nothing is fetched until it is opened.
-await page.click('#tabs button[data-tab="trades"]');
+await openTab(page, "trades");
 await page.waitForFunction(() => document.body.dataset.tradesReady, null, { timeout: 180000 });
 const tradesState = await page.evaluate(() => document.body.dataset.tradesReady);
 check("the trades tab loads its own data on first open", tradesState === "1", tradesState);
@@ -4702,7 +5758,7 @@ check("games still on record", split.games > 300, `${split.games}`);
 // The standings, the record book and every simulation read DB.games, so the
 // split above is the whole guarantee — but check the one place that is allowed
 // to show a live week shows it as scores rather than as results.
-await page.click('#tabs button[data-tab="scores"]');
+await openTab(page, "scores");
 await page.waitForTimeout(150);
 const sb = await page.evaluate(() => {
   const panel = document.querySelector('[data-panel="scores"]');
@@ -5821,7 +6877,7 @@ for (const [url, want] of [
 group("Futures markets");
 const fxErr0 = errors.length;
 const FX_MARKETS = ["title", "divWin", "playoff", "bye", "wins", "divLast", "last"];
-await page.click('#tabs button[data-tab="odds"]');
+await openTab(page, "odds");
 await page.waitForSelector('[data-panel="odds"] .fxm', { timeout: 30000 });
 await page.waitForFunction(() => document.body.dataset.liveReady, null, { timeout: 180000 });
 const fxLive = await page.evaluate(() => {
@@ -6160,7 +7216,7 @@ const mobile = await ctx.newPage();
 await mobile.goto(BASE, { waitUntil: "domcontentloaded" });
 await mobile.setViewportSize({ width: 390, height: 844 });
 await mobile.waitForFunction(() => document.body.dataset.ready === "1", null, { timeout: 90000 });
-await mobile.click('#tabs button[data-tab="odds"]');
+await openTab(mobile, "odds");
 await mobile.waitForTimeout(150);
 const narrow = await mobile.evaluate(() => {
   const de = document.documentElement;
@@ -6260,7 +7316,7 @@ check("game lines: no horizontal overflow at 390px", glNarrow.doc <= glNarrow.in
 check("game lines: cards render at 390px", glNarrow.cards > 0, `${glNarrow.cards}`);
 
 // the trade block, fully loaded, at phone width
-await mobile.click('#tabs button[data-tab="trades"]');
+await openTab(mobile, "trades");
 await mobile.waitForFunction(() => document.body.dataset.tradesReady, null, { timeout: 180000 });
 const tradeNarrow = await mobile.evaluate(() => {
   const panel = document.querySelector('[data-panel="trades"]');
@@ -6298,7 +7354,7 @@ check("trades: nothing outside a scroller overflows at 390px", tradeNarrow.overf
 check("trades: the whole board still renders at 390px", tradeNarrow.cards === 20 && tradeNarrow.tiles === 4, `${tradeNarrow.cards} cards, ${tradeNarrow.tiles} tiles`);
 
 // the playoff picture at phone width, with a season that actually has a race in it
-await mobile.click('#tabs button[data-tab="picture"]');
+await openTab(mobile, "picture");
 await mobile.waitForFunction(() => document.body.dataset.pictureReady, null, { timeout: 180000 });
 const ppNarrow = await mobile.evaluate(async () => {
   const D = window.__DFFL, M = window.__ODDS;
@@ -6326,10 +7382,10 @@ check("picture: nothing outside a scroller overflows at 390px", ppNarrow.over.le
 check("picture: the whole board renders at 390px", ppNarrow.rows >= 18, `${ppNarrow.rows} rows`);
 check("picture: the manager column stays pinned and compact at 390px",
   ppNarrow.sticky === "sticky" && ppNarrow.nameW > 60 && ppNarrow.nameW <= 170, `${ppNarrow.sticky}, ${Math.round(ppNarrow.nameW)}px`);
-await mobile.click('#tabs button[data-tab="toilet"]');
+await openTab(mobile, "toilet");
 const tbNarrow=await mobile.evaluate(()=>{const h=document.querySelector("#toiletHost"),l=h&&h.querySelector(".pp-lay"),over=[];for(const n of h?.querySelectorAll(".tbv *")||[]){const r=n.getBoundingClientRect();if(r.width&&r.right>innerWidth+1)over.push(n.className||n.tagName);}return {cols:l?getComputedStyle(l).gridTemplateColumns.split(" ").length:0,doc:document.documentElement.scrollWidth,W:innerWidth,host:h&&h.getBoundingClientRect().width,section:!!h?.querySelector(".tbv"),over:over.slice(0,5)};});
 check("toilet picture: one column and no overflow at 390px",tbNarrow.section&&tbNarrow.cols===1&&tbNarrow.doc<=tbNarrow.W&&tbNarrow.host<=tbNarrow.W&&!tbNarrow.over.length,JSON.stringify(tbNarrow));
-await mobile.click('#tabs button[data-tab="picture"]');
+await openTab(mobile, "picture");
 
 // Clinch badges at 390px, on a week late enough that somebody has clinched.
 const ppBadges = await mobile.evaluate(async () => {
@@ -6409,7 +7465,7 @@ check("v4: 2025 week 13 has somebody eliminated to show", ppV4Narrow.some(r => r
   await direct.waitForFunction(() => document.body.dataset.pictureReady, null, { timeout: 180000 });
   const d = await direct.evaluate(() => ({
     state: document.body.dataset.pictureReady,
-    selected: (document.querySelector('#tabs button[aria-selected="true"]') || {}).dataset?.tab || null,
+    selected: window.__navCurrent(),
     visible: !document.querySelector('[data-panel="picture"]').hidden,
     board: !!document.querySelector("#pictureHost .ppv .pp-seeds"),
     empty: !!document.querySelector("#pictureHost .empty"),
@@ -6426,8 +7482,10 @@ check("v4: 2025 week 13 has somebody eliminated to show", ppV4Narrow.some(r => r
   await direct.goto(BASE + "#toilet", { waitUntil: "domcontentloaded" });
   await direct.waitForFunction(() => document.body.dataset.pictureReady, null, { timeout: 180000 });
   const d = await direct.evaluate(() => {
-    const button=document.querySelector('#tabs button[data-tab="toilet"]'),panel=document.querySelector('[data-panel="toilet"]');
-    const pictureButton=document.querySelector('#tabs button[data-tab="picture"]');
+    // Toilet Bowl is a sub pill (role=tab in the tablist); its "Picture" view is pressed, the Playoffs pill is not selected.
+    const button=document.querySelector('#subTabs button[data-sub="bowl"]'),panel=document.querySelector('[data-panel="toilet"]');
+    const pictureButton=document.querySelector('#subTabs button[data-sub="playoffs"]');
+    if (window.__navCurrent() !== "toilet") return { notToilet: window.__navCurrent() };
     return {state:document.body.dataset.pictureReady,selected:button?.getAttribute("aria-selected"),pictureSelected:pictureButton?.getAttribute("aria-selected"),visible:panel&&!panel.hidden,host:!!document.querySelector("#toiletHost .tbv"),role:button?.getAttribute("role"),tablist:button?.parentElement?.getAttribute("role"),outside:!document.querySelector('[data-panel="picture"] #toiletHost')};
   });
   check("v4: direct #toilet opens and loads the separate bowl tab",d.state&&d.selected==="true"&&d.pictureSelected==="false"&&d.visible&&d.host&&d.role==="tab"&&d.tablist==="tablist"&&d.outside,JSON.stringify(d));
@@ -6435,7 +7493,7 @@ check("v4: 2025 week 13 has somebody eliminated to show", ppV4Narrow.some(r => r
 }
 
 // the power board at phone width, on a week with movement in it
-await mobile.click('#tabs button[data-tab="power"]');
+await openTab(mobile, "power");
 await mobile.waitForTimeout(150);
 const powerNarrow = await mobile.evaluate(() => {
   const panel = document.querySelector('[data-panel="power"]');
@@ -6456,7 +7514,7 @@ check("power: nothing overflows at 390px", powerNarrow.over.length === 0, powerN
 check("power: the whole board renders at 390px", powerNarrow.rows === 12 && powerNarrow.arrows > 0, `${powerNarrow.rows} rows, ${powerNarrow.arrows} arrows`);
 
 // the draft board at phone width: it may scroll inside its card, never the page
-await mobile.click('#tabs button[data-tab="draft"]');
+await openTab(mobile, "draft");
 await mobile.waitForFunction(() => document.querySelectorAll('[data-panel="draft"] .bc').length > 0, null, { timeout: 30000 });
 const draftNarrow = await mobile.evaluate(() => {
   const panel = document.querySelector('[data-panel="draft"]');
@@ -6474,8 +7532,8 @@ check("draft: nothing outside the board's scroller overflows at 390px", draftNar
 check("draft: the board still renders at 390px", draftNarrow.cells === 180, `${draftNarrow.cells}`);
 
 // every other tab too, so the new CSS didn't break anything narrow
-for (const id of EXPECT.filter(t => t !== "odds")) {
-  await mobile.click(`#tabs button[data-tab="${id}"]`);
+for (const id of NAV_PANELS.filter(t => t !== "odds")) {
+  await openTab(mobile, id);
   await mobile.waitForTimeout(80);
   const w = await mobile.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
   check(`${id}: no horizontal overflow at 390px`, w);
@@ -6519,7 +7577,7 @@ group("Wide tables as phone cards");
       headVisible: ths.every(th => th.getBoundingClientRect().width > 0 && th.getBoundingClientRect().right <= cr.right + 1) };
   };
   for (const s of PHONE_TABLES) {
-    await mobile.click(`#tabs button[data-tab="${s.tab}"]`);
+    await openTab(mobile, s.tab);
     await mobile.waitForTimeout(120);
     const m = await mobile.evaluate(measureTable, s.head);
     if (!m) { check(`${s.head}: table found at 390px`, false); continue; }
@@ -6529,13 +7587,13 @@ group("Wide tables as phone cards");
     check(`${s.head}: card text stays at 11px or larger`, m.minFont >= 11, `${m.minFont}px`);
   }
   // A playoff week keeps its PO tag in the card.
-  await mobile.click('#tabs button[data-tab="records"]');
+  await openTab(mobile, "records");
   const po = await mobile.evaluate(() => [...document.querySelectorAll('[data-panel="records"] table.phone-cards .badge')]
     .filter(b => b.textContent.trim() === "PO").map(b => b.getBoundingClientRect().width > 0));
   check("best/worst weeks: PO tags still show at 390px", po.every(Boolean), `${po.filter(x => !x).length} hidden`);
 
   // Desktop: the ledger names every column and nothing runs off the card.
-  await page.click('#tabs button[data-tab="trades"]');
+  await openTab(page, "trades");
   await page.waitForTimeout(150);
   const L1280 = await page.evaluate(measureTable, "All-time trade ledger");
   check("trade ledger at 1280: a header for every column", L1280 && L1280.heads.length === L1280.cols && L1280.heads.every(Boolean),
@@ -6628,7 +7686,7 @@ group("Jargon explainers");
     /40%/.test(JX.rating || "") && /25%/.test(JX.rating || "") && /20%/.test(JX.rating || "") && /15%/.test(JX.rating || ""), JX.rating);
 
   // Managers: Luck sits inside a row that is itself a button to the profile.
-  await page.click('#tabs button[data-tab="managers"]');
+  await openTab(page, "managers");
   await page.waitForTimeout(200);
   const luckL = await isLabel(page, '[data-panel="managers"] .rowc .cl .jx[data-jx="luck"]');
   check("Managers: every Luck chip label is a role=button with aria-expanded", luckL.ok && luckL.n >= 12, `${luckL.n} labels`);
@@ -6648,7 +7706,7 @@ group("Jargon explainers");
   check("clicking outside closes it", !st.open && st.expanded === 0);
 
   // Power: All-play, Form, Rating chips on a played week (not the projected board).
-  await page.click('#tabs button[data-tab="power"]');
+  await openTab(page, "power");
   await page.waitForTimeout(200);
   await page.evaluate(() => {
     const sel = document.querySelector('[data-panel="power"] select[aria-label="Season"]');
@@ -6672,7 +7730,7 @@ group("Jargon explainers");
   await page.keyboard.press("Escape");
 
   // Records: PO badges in the best/worst weeks tables, and the trophy cards.
-  await page.click('#tabs button[data-tab="records"]');
+  await openTab(page, "records");
   await page.waitForTimeout(200);
   const poL = await isLabel(page, '[data-panel="records"] td .badge button.jx[data-jx="po"]');
   check("Records: every PO badge is a <button> with aria-expanded", poL.ok, `${poL.n} labels`);
@@ -6711,7 +7769,7 @@ group("Jargon explainers");
   await page.evaluate(() => document.getElementById("jxOtbProbe")?.remove());
 
   // Draft: K on the board sits inside a pick button that opens the player card.
-  await page.click('#tabs button[data-tab="draft"]');
+  await openTab(page, "draft");
   await page.waitForFunction(() => document.querySelectorAll('[data-panel="draft"] .bc').length > 0, null, { timeout: 30000 });
   const kL = await isLabel(page, '[data-panel="draft"] .bc .k .jx[data-jx="keeper"]');
   const kLeg = await isLabel(page, '[data-panel="draft"] .legend .badge button.jx[data-jx="keeper"]');
@@ -6735,7 +7793,7 @@ group("Jargon explainers");
 
   // 390px: the popover is clamped inside a phone screen.
   await mobile.setViewportSize({ width: 390, height: 844 });
-  await mobile.click('#tabs button[data-tab="managers"]');
+  await openTab(mobile, "managers");
   await mobile.waitForTimeout(200);
   for (const nth of [0, 5]) {
     const b = mobile.locator('[data-panel="managers"] .rowc .jx[data-jx="luck"]').nth(nth);
@@ -6761,7 +7819,7 @@ group("Scoreboard: players left and deciding games");
   const realPage = await ctx.newPage();
   await realPage.goto(BASE, { waitUntil: "domcontentloaded" });
   await realPage.waitForFunction(() => document.body.dataset.ready, null, { timeout: 90000 });
-  await realPage.click('#tabs button[data-tab="scores"]');
+  await openTab(realPage, "scores");
   const realPls = await realPage.waitForFunction(
     () => document.querySelectorAll('[data-panel="scores"] .pl').length, null, { timeout: 8000 })
     .then(h => h.jsonValue()).catch(() => 0);
@@ -6778,7 +7836,7 @@ group("Scoreboard: players left and deciding games");
   await realPage.close();
 
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.click('#tabs button[data-tab="scores"]');
+  await openTab(page, "scores");
   await page.waitForTimeout(150);
   const pick = await page.evaluate(() => {
     const p = document.querySelector('[data-panel="scores"]');
@@ -6905,7 +7963,7 @@ group("Scoreboard: players left and deciding games");
 group("Position rooms");
 {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.click('#tabs button[data-tab="power"]');
+  await openTab(page, "power");
   await page.waitForTimeout(150);
   const pr = await page.evaluate(async () => {
     const D = window.__DFFL, s = D.DB.seasons[0];
@@ -7034,7 +8092,7 @@ group("Position rooms");
       pr.text.includes("Points only count weeks a player was on that roster, so a recent pickup or trade arrival is credited only from the week he joined."));
   }
 
-  await mobile.click('#tabs button[data-tab="power"]');
+  await openTab(mobile, "power");
   await mobile.waitForTimeout(150);
   const roomsNarrow = await mobile.evaluate(() => {
     const sec = document.querySelector('[data-panel="power"] [data-section="rooms"]');
@@ -7076,14 +8134,14 @@ const injRoute = async () => {
   }
   return injPage.evaluate(() => {
     const p = document.querySelector('[data-panel="injuries"]');
-    const b = document.querySelector('#tabs button[data-tab="injuries"]');
-    return { hash: location.hash, tab: !!b, label: b && b.textContent, selected: b && b.getAttribute("aria-selected"),
+    const b = document.querySelector('#subTabs button[data-sub="injuries"]');
+    return { hash: location.hash, tab: !!b, label: b && b.textContent, selected: b && window.__navCurrent() === "injuries" ? b.getAttribute("aria-selected") : "false",
       visible: !!p && !p.hidden, others: [...document.querySelectorAll("#app > .panel")].filter(x => x !== p && !x.hidden).length };
   });
 };
 await injPage.goto(BASE + "#injuries", { waitUntil: "domcontentloaded" });
 const injDirect = await injRoute();
-check("injuries: the tab is in the tab row", injDirect.tab && injDirect.label === "Injuries", `${injDirect.label}`);
+check("injuries: the tab is in the Games sub row", injDirect.tab && injDirect.label === "Injuries", `${injDirect.label}`);
 check("injuries: #injuries opens the tab on a direct load", injDirect.visible && injDirect.selected === "true"
   && injDirect.others === 0 && injDirect.hash === "#injuries", JSON.stringify(injDirect));
 await injPage.reload({ waitUntil: "domcontentloaded" });
@@ -7366,7 +8424,7 @@ const injData = await injPage.evaluate(async () => {
     const rowT = hostT.querySelector(`.injp[data-pid="${tagPid}"]`);
     pl.retTab = { pid: tagPid, src: rowT && (rowT.querySelector(".rsrc") || {}).textContent, est: !!(rowT && rowT.querySelector(".est")),
       title: rowT && rowT.title };
-    // An exact-week report (weeks_list / dated ret -> retEstimated false) reads "reported".
+    // A report with its own dated ret (retEstimated false) reads "reported".
     const m4 = new Map(map);
     m4.set(tagPid, { ...map.get(tagPid), ret: "2026-11-01", retWeeks: undefined, retWeeksList: undefined, retSource: "report", retEstimated: false, retNote: "synthetic" });
     const hostR = document.createElement("div");
@@ -7921,7 +8979,7 @@ check("injuries: stacked rows, not a sideways table", injNarrow.tables === 0, `$
 check("injuries: no text in the tab under 11px at 390px", injNarrow.small.length === 0, injNarrow.small.join(" | "));
 
 // The Odds tab's injury report lists the whole roster's injuries too.
-await injPage.click('#tabs button[data-tab="odds"]');
+await openTab(injPage, "odds");
 await injPage.waitForFunction(() => document.body.dataset.liveReady, null, { timeout: 180000 });
 const injBoard = await injPage.evaluate(() => {
   const D = window.__DFFL, inj = window.__INJ, avail = window.__AVAIL;
@@ -7979,126 +9037,6 @@ check("injuries: no uncaught page errors", injErrs.length === 0, injErrs.slice(0
 }
 await injCtx.close();
 
-/* The tab row's scroll hint at phone width: fades, chevron, first-visit nudge. */
-group("Tab bar scroll hint");
-{
-  const op = (pg, sel, pseudo) => pg.evaluate(([s, p]) => {
-    const n = document.querySelector(s); return n ? Number(getComputedStyle(n, p).opacity) : -1;
-  }, [sel, pseudo || null]);
-  const settle = pg => pg.waitForFunction(() => document.querySelector("#tabs button"), null, { timeout: 60000 });
-  // A first visit at 390: the row overflows, the right fade and chevron show, the nudge runs once.
-  const tctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
-  const tp = await tctx.newPage();
-  await tp.goto(BASE, { waitUntil: "domcontentloaded" });
-  await settle(tp);
-  await tp.waitForFunction(() => document.body.dataset.tabNudge, null, { timeout: 10000 }).catch(() => {});
-  await tp.waitForTimeout(1400);
-  const first = await tp.evaluate(() => {
-    const bar = document.querySelector("#tabs"), w = bar.parentElement, chev = w.querySelector(".tabarr-r");
-    return { over: bar.scrollWidth > bar.clientWidth, more: w.classList.contains("more"), nudge: document.body.dataset.tabNudge || "",
-      stored: localStorage.getItem("tabNudgeSeen"), left: bar.scrollLeft,
-      pe: [getComputedStyle(w, "::after").pointerEvents, getComputedStyle(w, "::before").pointerEvents],
-      arrow: chev ? { hidden: chev.hidden, label: chev.getAttribute("aria-label"), tag: chev.tagName, w: chev.getBoundingClientRect().width, h: chev.getBoundingClientRect().height } : null,
-      sticky: getComputedStyle(document.querySelector("nav.tabs")).position };
-  });
-  check("tab hint: at 390 the tab row overflows", first.over);
-  check("tab hint: the right fade shows when the row overflows", first.more && await op(tp, "nav.tabs .wrap", "::after") > 0.9);
-  check("tab hint: a right arrow button shows when the row overflows", first.arrow && !first.arrow.hidden && first.arrow.tag === "BUTTON" && first.arrow.label === "Scroll tabs right", JSON.stringify(first.arrow));
-  check("tab hint: the arrow is a 32px+ tap target", first.arrow && first.arrow.w >= 32 && first.arrow.h >= 32, JSON.stringify(first.arrow));
-  check("tab hint: no left arrow at the start", await tp.evaluate(() => document.querySelector(".tabarr-l").hidden));
-  check("tab hint: no left fade at the start", await op(tp, "nav.tabs .wrap", "::before") < 0.1);
-  check("tab hint: the fades never take taps", first.pe.every(v => v === "none"), first.pe.join(","));
-  check("tab hint: the tab bar is still sticky", first.sticky === "sticky", first.sticky);
-  check("tab hint: the first visit nudges once and remembers it", first.nudge === "ran" && first.stored === "1" && first.left < 2,
-    `${first.nudge} ${first.stored} left=${first.left}`);
-  // A tab still takes a tap where the fade sits.
-  const lastVisible = await tp.evaluate(() => {
-    const bar = document.querySelector("#tabs"), r = bar.getBoundingClientRect();
-    const b = [...bar.children].find(x => { const q = x.getBoundingClientRect(); return q.left < r.right - 10 && q.right > r.right - 30; });
-    return b ? b.dataset.tab : null;
-  });
-  if (lastVisible) {
-    const r = await tp.evaluate(t => { const q = document.querySelector(`#tabs button[data-tab="${t}"]`).getBoundingClientRect(); return { x: q.left + 8, y: q.top + q.height / 2 }; }, lastVisible);
-    await tp.mouse.click(r.x, r.y);
-    await tp.waitForTimeout(150);
-  }
-  const tapped = lastVisible ? await tp.evaluate(t => document.querySelector(`#tabs button[data-tab="${t}"]`).getAttribute("aria-selected"), lastVisible) : null;
-  check("tab hint: a tab under the right fade still takes a tap", tapped === "true", `${lastVisible} ${tapped}`);
-  const tapped0 = await tp.evaluate(() => document.querySelector('#tabs [aria-selected="true"]').dataset.tab);
-  // The right arrow pages the row; the left arrow pages it back.
-  await tp.evaluate(() => { const b = document.querySelector("#tabs"); b.scrollLeft = 0; b.dispatchEvent(new Event("scroll")); });
-  await tp.waitForTimeout(250);
-  await tp.click(".tabarr-r");
-  await tp.waitForTimeout(700);
-  const paged = await tp.evaluate(() => { const b = document.querySelector("#tabs"); return { left: b.scrollLeft, cw: b.clientWidth, sel: document.querySelector('#tabs [aria-selected="true"]').dataset.tab }; });
-  check("tab hint: tapping the right arrow pages the row and changes no tab", paged.left >= paged.cw * 0.5 && paged.sel === tapped0, JSON.stringify(paged));
-  await tp.click(".tabarr-l");
-  await tp.waitForTimeout(700);
-  check("tab hint: the left arrow pages it back", await tp.evaluate(l => document.querySelector("#tabs").scrollLeft < l, paged.left));
-  // Scrolled partway: the left fade shows. Scrolled to the end: right fade and chevron hide.
-  await tp.evaluate(() => { const b = document.querySelector("#tabs"); b.scrollLeft = 60; b.dispatchEvent(new Event("scroll")); });
-  await tp.waitForTimeout(300);
-  check("tab hint: scrolling past the start shows the left fade", await op(tp, "nav.tabs .wrap", "::before") > 0.9);
-  await tp.evaluate(() => { const b = document.querySelector("#tabs"); b.scrollLeft = b.scrollWidth; b.dispatchEvent(new Event("scroll")); });
-  await tp.waitForTimeout(300);
-  check("tab hint: at the end the right fade hides", await op(tp, "nav.tabs .wrap", "::after") < 0.1);
-  check("tab hint: at the end the right arrow hides and the left one shows", await tp.evaluate(() => document.querySelector(".tabarr-r").hidden && !document.querySelector(".tabarr-l").hidden));
-  // A direct load of the last tab scrolls the row so that tab is in view.
-  const lastId = await tp.evaluate(() => [...document.querySelectorAll("#tabs button")].pop().dataset.tab);
-  const rp0 = await tctx.newPage();
-  await rp0.goto(BASE + "#" + lastId, { waitUntil: "domcontentloaded" });
-  await settle(rp0);
-  await rp0.waitForTimeout(1500);
-  const vis = await rp0.evaluate(id => { const bar = document.querySelector("#tabs"), b = bar.querySelector(`[data-tab="${id}"]`), r = b.getBoundingClientRect(), q = bar.getBoundingClientRect();
-    return { sel: b.getAttribute("aria-selected"), inView: r.left >= q.left - 1 && r.right <= q.right + 1, left: bar.scrollLeft }; }, lastId);
-  check("tab hint: on load the selected tab is scrolled into view", vis.sel === "true" && vis.inView && vis.left > 0, JSON.stringify(vis));
-  // Switching tabs keeps the new one in view.
-  await rp0.evaluate(() => document.querySelector('#tabs button[data-tab="home"]').click());
-  await rp0.waitForTimeout(700);
-  check("tab hint: changing tab scrolls the new one into view", await rp0.evaluate(() => { const b = document.querySelector('#tabs [aria-selected="true"]'), r = b.getBoundingClientRect(), q = document.querySelector("#tabs").getBoundingClientRect(); return b.dataset.tab === "home" && r.left >= q.left - 1 && r.right <= q.right + 1; }));
-  await rp0.close();
-  // A second visit in the same browser: no nudge.
-  await tp.reload({ waitUntil: "domcontentloaded" });
-  await settle(tp);
-  await tp.waitForTimeout(1200);
-  const again = await tp.evaluate(() => document.body.dataset.tabNudge || "");
-  check("tab hint: the nudge does not run on a second visit", again === "seen", again);
-  await tctx.close();
-  // Reduced motion: no nudge, nothing stored.
-  const rctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
-  const rp = await rctx.newPage();
-  await rp.goto(BASE, { waitUntil: "domcontentloaded" });
-  await settle(rp);
-  await rp.waitForTimeout(1200);
-  const red = await rp.evaluate(() => ({ n: document.body.dataset.tabNudge || "", s: localStorage.getItem("tabNudgeSeen"), left: document.querySelector("#tabs").scrollLeft }));
-  check("tab hint: no nudge under prefers-reduced-motion", red.n === "reduced" && red.s === null && red.left === 0, JSON.stringify(red));
-  await rctx.close();
-  // Desktop, where the row fits: nothing at all.
-  const dctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
-  const dp = await dctx.newPage();
-  await dp.goto(BASE, { waitUntil: "domcontentloaded" });
-  await settle(dp);
-  await dp.waitForTimeout(1200);
-  const desk = await dp.evaluate(() => {
-    const bar = document.querySelector("#tabs"), w = bar.parentElement;
-    return { over: bar.scrollWidth > bar.clientWidth + 2, cls: ["more", "less"].filter(c => w.classList.contains(c)).join(","), nudge: document.body.dataset.tabNudge || "" };
-  });
-  check("tab hint: at 1280 the hint matches the row (fade only if it really overflows)",
-    desk.over ? desk.cls.includes("more") : !desk.cls && !desk.nudge, JSON.stringify(desk));
-  // Where the row fits, nothing shows: trim it to three tabs and let the resize handler re-check.
-  const fit = await dp.evaluate(async () => {
-    const bar = document.querySelector("#tabs"), w = bar.parentElement;
-    [...bar.children].slice(3).forEach(b => { b.style.display = "none"; });
-    bar.scrollLeft = 0; window.dispatchEvent(new Event("resize"));
-    await new Promise(r => setTimeout(r, 300));
-    const op = (n, p) => Number(getComputedStyle(n, p).opacity);
-    return { over: bar.scrollWidth > bar.clientWidth + 2, cls: ["over", "more", "less"].filter(c => w.classList.contains(c)).join(","),
-      after: op(w, "::after"), before: op(w, "::before"), chev: w.querySelector(".tabarr-r").hidden && w.querySelector(".tabarr-l").hidden ? 0 : 1 };
-  });
-  check("tab hint: on desktop with a row that fits, no fade or chevron", !fit.over && !fit.cls && fit.after < 0.1 && fit.before < 0.1 && fit.chev < 0.1, JSON.stringify(fit));
-  await dctx.close();
-}
-
 group("Injury odds: healthy optimal minus available remaining roster, weighted by status");
 {
   // injury-returns.mjs, in Node.
@@ -8131,8 +9069,8 @@ group("Injury odds: healthy optimal minus available remaining roster, weighted b
     check("approved corrections: 4 rest-of-season overrides (99, no date) stay in the audit and in resolveReturn",
       bad.length === 0, bad.join(" | "));
   }
-  // Its failure path: ESPN dead (a closed port) -> falls back to the cache, exit 0;
-  // no injuries.json at all -> warning, exit 0, files untouched.
+  // Its failure paths: ESPN dead (a closed port) -> falls back to the cache, exit 0
+  // (soft, documented); no or empty injuries.json -> ::error::, exit 1, files untouched.
   {
     const { spawnSync } = await import("node:child_process");
     const fs = await import("node:fs"), os = await import("node:os");
@@ -8141,16 +9079,31 @@ group("Injury odds: healthy optimal minus available remaining roster, weighted b
     const env = { ...process.env, ESPN_INJURIES_URL: "http://127.0.0.1:9/injuries" };
     const run = () => spawnSync(process.execPath, ["injury-returns.mjs"], { cwd: dir, env, encoding: "utf8", timeout: 60000 });
     const none = run();
+    const noneFiles = ["injuries.json", "injury-returns-cache.json"].filter(f => fs.existsSync(join(dir, f)));
+    // injuries.json present but empty (no map), with a cache: both left byte-for-byte.
+    const cacheText = JSON.stringify({ entries: { 9: { s: "Out", retWeeks: 3, retSource: "espn-outlook", retEstimated: true } } });
+    fs.writeFileSync(join(dir, "injuries.json"), "{}");
+    fs.writeFileSync(join(dir, "injury-returns-cache.json"), cacheText);
+    const empty = run();
+    const emptyKept = fs.readFileSync(join(dir, "injuries.json"), "utf8") === "{}"
+      && fs.readFileSync(join(dir, "injury-returns-cache.json"), "utf8") === cacheText;
     fs.writeFileSync(join(dir, "injuries.json"), JSON.stringify({ map: { 9: { n: "Cached Guy", s: "Out", p: "WR" } } }));
-    fs.writeFileSync(join(dir, "injury-returns-cache.json"), JSON.stringify({ entries: { 9: { s: "Out", retWeeks: 3, retSource: "espn-outlook", retEstimated: true } } }));
     const dead = run();
     const rec = JSON.parse(fs.readFileSync(join(dir, "injuries.json"), "utf8")).map[9];
     fs.rmSync(dir, { recursive: true, force: true });
-    check("returns CLI: no injuries.json -> warning, exit 0",
-      none.status === 0 && /skipped/.test(none.stderr), JSON.stringify([none.status, none.stderr.slice(0, 200)]));
+    check("returns CLI: no injuries.json -> ::error:: with the reason, exit 1, injuries.json / cache not created",
+      none.status === 1 && /^::error::injury-returns: injuries\.json missing or empty/m.test(none.stderr)
+        && !/skipped/.test(none.stderr) && noneFiles.length === 0,
+      JSON.stringify([none.status, none.stderr.slice(0, 200), noneFiles]));
+    check("returns CLI: empty injuries.json -> ::error::, exit 1, injuries.json and cache left byte-for-byte",
+      empty.status === 1 && /^::error::injury-returns: injuries\.json missing or empty .* left as they were\.$/m.test(empty.stderr) && emptyKept,
+      JSON.stringify([empty.status, empty.stderr.slice(0, 200), emptyKept]));
     check("returns CLI: ESPN unreachable -> warning, cached return reused, exit 0",
       dead.status === 0 && /ESPN feed unavailable/.test(dead.stderr) && rec.retWeeks === 3 && rec.retSource === "espn-outlook",
       JSON.stringify([dead.status, dead.stderr.slice(0, 200), rec]));
+    check("returns CLI: success (valid injuries.json, ESPN dead = soft) -> 'injury-returns: 1 rostered injured' line, no ::error::, exit 0",
+      dead.status === 0 && /^injury-returns: 1 rostered injured · 1 espn-outlook$/m.test(dead.stdout) && !/::error::/.test(dead.stdout + dead.stderr),
+      JSON.stringify([dead.status, dead.stdout.slice(0, 200)]));
   }
   const today = "2026-10-13";
   const ol = IR.resolveReturn({ rec: { s: "Out" }, notes: ["He is expected to miss 4-6 weeks with a sprained ankle."], week: 6, today });
@@ -8214,6 +9167,47 @@ group("Injury odds: healthy optimal minus available remaining roster, weighted b
       && prose.ret === sunOf(9) && prose.retDerived === true
       && espn.ret === "2026-10-26" && !espn.retDerived && rep.ret === "2026-10-26" && !rep.retDerived && team.ret === "2026-10-26" && !team.retDerived,
       JSON.stringify({ wl, empty, prose, espn, rep, team }));
+  }
+  // Season-ending: the rest of the season over a short undated report and the
+  // defaults; a date (ESPN's, a dated report) and the club's timetable still win.
+  const oneWk = { kind: "report", source: "consensus.mjs", weeks_list: [6], weeks: 1, checked: "2026-10-12" };
+  const seR = IR.resolveReturn({ rec: { s: "IR" }, notes: ["He suffered a season-ending knee injury."], report: oneWk, week: 6, today });
+  const seD = IR.resolveReturn({ rec: { s: "IR" }, notes: ["Out for the rest of the season."], week: 6, today, irSince: 6 });
+  const seT = IR.resolveReturn({ rec: { s: "IR" }, notes: ["season-ending surgery"], report: { kind: "team", weeks: 3, checked: "2026-10-12" }, week: 6, today });
+  const seE = IR.resolveReturn({ rec: { s: "IR", ret: "2026-11-20" }, notes: ["season-ending surgery"], report: oneWk, week: 6, today });
+  check("returns: season-ending outlook -> rest of season over a 1-week report and the IR default; team entry / ESPN's date still win",
+    seR.retWeeks === IR.SEASON && seR.retSource === "espn-outlook" && !seR.ret && seD.retWeeks === IR.SEASON
+      && seT.retSource === "team" && seT.retWeeks === 3
+      // ESPN's date (2026-11-20) now outranks the 1-week report too.
+      && seE.retSource === "espn-return-date" && seE.ret === "2026-11-20" && seE.retEstimated === false,
+    JSON.stringify([seR, seD, seT, seE]));
+  // A report checked before his status changed is ignored and the sources re-read;
+  // one checked on or after the change, or a team entry, still holds.
+  const stOld = IR.resolveReturn({ rec: { s: "IR" }, notes: [], report: oneWk, week: 6, today, irSince: 6, statusSince: "2026-10-13" });
+  const stNew = IR.resolveReturn({ rec: { s: "IR" }, notes: [], report: { ...oneWk, checked: "2026-10-13" }, week: 6, today, statusSince: "2026-10-13" });
+  const stTeam = IR.resolveReturn({ rec: { s: "IR" }, notes: [], report: { kind: "team", weeks: 2, checked: "2026-10-01" }, week: 6, today, statusSince: "2026-10-13" });
+  check("returns: a report checked before the status change is ignored (IR default, noted); a fresh one or a team entry holds",
+    stOld.retSource === "default" && stOld.retWeeks === 4 && /status changed 2026-10-13/.test(stOld.retNote) && !stOld.ret
+      && stNew.retSource === "report" && stTeam.retSource === "team" && stTeam.retWeeks === 2,
+    JSON.stringify([stOld, stNew, stTeam]));
+  {
+    // The CLI stamps statusSince when the status differs from the cached one and carries it after.
+    const { spawnSync } = await import("node:child_process");
+    const fs = await import("node:fs"), os = await import("node:os");
+    const dir = fs.mkdtempSync(join(os.tmpdir(), "inj-sts-"));
+    for (const f of ["injury-returns.mjs", "fetch-json.mjs"]) fs.copyFileSync(join(ROOT, f), join(dir, f));
+    fs.writeFileSync(join(dir, "injuries.json"), JSON.stringify({ map: { 1: { n: "Moved", s: "IR", p: "RB" }, 2: { n: "Same", s: "Out", p: "WR" },
+      3: { n: "Carried", s: "Out", p: "TE" }, 4: { n: "New", s: "Out", p: "QB" } } }));
+    fs.writeFileSync(join(dir, "injury-returns-cache.json"), JSON.stringify({ entries: { 1: { s: "Out" }, 2: { s: "Out" },
+      3: { s: "Out", statusSince: "2026-10-01" } } }));
+    const run = spawnSync(process.execPath, ["injury-returns.mjs"], { cwd: dir, encoding: "utf8", timeout: 60000,
+      env: { ...process.env, ESPN_INJURIES_URL: "http://127.0.0.1:9/injuries" } });
+    const ce = JSON.parse(fs.readFileSync(join(dir, "injury-returns-cache.json"), "utf8")).entries;
+    fs.rmSync(dir, { recursive: true, force: true });
+    const day = new Date().toISOString().slice(0, 10);
+    check("returns CLI: statusSince = today on a status change, carried while it holds, absent when unknown",
+      run.status === 0 && ce[1].statusSince === day && !ce[2].statusSince && ce[3].statusSince === "2026-10-01" && !ce[4].statusSince,
+      JSON.stringify([run.status, ce]));
   }
 
   const tm = IR.resolveReturn({ rec: { s: "Out", ret: "2026-11-20" }, notes: ["expected to miss 4-6 weeks"],
@@ -8664,14 +9658,69 @@ group("Injury odds: healthy optimal minus available remaining roster, weighted b
     const r67 = rr({ kind: "report", weeks: 5, unit: "games", weeks_list: [6, 7], checked: "2026-10-14" }, 6);
     const r68 = rr({ kind: "report", weeks: 2, weeks_list: [6, 8], checked: "2026-10-14" }, 6);
     const r0 = rr({ kind: "report", weeks: 3, weeks_list: [], checked: "2026-10-14" }, 6);
-    check("weeks_list: wins over weeks/unit; contiguous -> ret the Sunday after; a gap -> retWeeksList; [] -> not out",
-      r67.ret === "2026-11-01" && r67.retWeeks == null && JSON.stringify(r68.retWeeksList) === "[6,8]" && r0.ret === "2026-10-18",
-      JSON.stringify([r67, r68, r0]));
+    // A report's contiguous weeks_list is retWeeks (no made-up date); the same
+    // list on a kind "team" entry is still the Sunday after. Both charge the
+    // same out weeks: retWeeks from week 6 == (week of the team Sunday) - 6.
+    const r67T = rr({ kind: "team", weeks_list: [6, 7], checked: "2026-10-14" }, 6);
+    const wkOf = d => [6, 7, 8, 9, 10, 11].find(w => sundayOf(w) === d);
+    check("weeks_list (report): wins over weeks/unit; contiguous -> retWeeks, no ret (same out weeks as a team entry's Sunday-after date); a gap -> retWeeksList; [] -> not out",
+      r67.retWeeks === 2 && !r67.ret && r67T.ret === "2026-11-01" && r67T.retEstimated === false && r67.retWeeks === wkOf(r67T.ret) - 6
+        && JSON.stringify(r68.retWeeksList) === "[6,8]" && r0.ret === "2026-10-18",
+      JSON.stringify([r67, r67T, r68, r0]));
     const rRet = rr({ kind: "report", ret: "2026-10-25", checked: "2026-10-14" }, 6);
     const rWk = rr({ kind: "report", weeks: 2, checked: "2026-10-14" }, 6);
-    check("returns: a report with weeks_list or a dated ret is reported (retEstimated false); weeks alone stays estimated",
-      [r67, r68, r0, rRet].every(x => x.retSource === "report" && x.retEstimated === false) && rWk.retEstimated === true,
+    check("returns: only a report's own dated ret is reported (retEstimated false); weeks_list (contiguous, gapped, []) and weeks stay estimated",
+      [r67, r68, r0, rRet, rWk].every(x => x.retSource === "report") && rRet.retEstimated === false
+        && [r67, r68, r0, rWk].every(x => x.retEstimated === true),
       JSON.stringify([r67.retEstimated, r68.retEstimated, r0.retEstimated, rRet.retEstimated, rWk.retEstimated]));
+    // Probe B: week 9, consensus weeks_list [9,10] and no ESPN date -> no firm
+    // Sunday: retWeeks 2, estimated, no ret.
+    const pB = IR.resolveReturn({ rec: { s: "Out", t: "NYJ" }, week: 9, lastReg: 14, sundayOf, today: "2026-11-05",
+      report: { kind: "report", source: "consensus.mjs", flag: "consensus", weeks_list: [9, 10], weeks: 2, checked: "2026-11-05" } });
+    check("returns (probe B): a consensus weeks_list [9,10] at week 9 -> retWeeks 2, retEstimated true, no ret date",
+      pB.retSource === "report" && pB.retWeeks === 2 && pB.retEstimated === true && !("ret" in pB), JSON.stringify(pB));
+  }
+  {
+    // Probe A: ESPN's dated return outranks a report, undated or dated.
+    const t0 = "2026-10-13";
+    const pA = IR.resolveReturn({ rec: { s: "Out", ret: "2026-11-29" }, notes: [], week: 6, today: t0,
+      report: { kind: "report", weeks: 1, source: "beat", checked: "2026-10-12" } });
+    const pAd = IR.resolveReturn({ rec: { s: "Out", ret: "2026-11-29" }, notes: [], week: 6, today: t0,
+      report: { kind: "report", ret: "2026-12-06", source: "beat", checked: "2026-10-12" } });
+    check("returns (probe A): ESPN's dated return beats a one-week undated report and a dated report (espn-return-date, not estimated)",
+      [pA, pAd].every(x => x.ret === "2026-11-29" && x.retSource === "espn-return-date" && x.retEstimated === false && x.retWeeks == null),
+      JSON.stringify([pA, pAd]));
+    // An approved override (non-empty `override`) ranks with the club's
+    // timetable: it beats ESPN's dated return (probe A, without one, loses).
+    const pO = IR.resolveReturn({ rec: { s: "IR", ret: "2026-12-27" }, notes: [], week: 13, today: "2026-12-07",
+      report: { kind: "report", weeks: "season", override: "approved 2026-11-07: rest of season; https://example.com",
+        source: "https://example.com", checked: "2026-11-07" } });
+    check("returns: an approved override (weeks season) beats ESPN's dated return -> retWeeks 99, no ret, retSource report",
+      pO.retWeeks === IR.SEASON && pO.retWeeks === 99 && !("ret" in pO) && pO.retSource === "report", JSON.stringify(pO));
+    // The club's timetable still beats ESPN's date; season-ending prose still loses to it.
+    const tE = IR.resolveReturn({ rec: { s: "Out", ret: "2026-11-29" }, notes: [], week: 6, today: t0,
+      report: { kind: "team", weeks: 2, source: "club", checked: "2026-10-12" } });
+    const sE = IR.resolveReturn({ rec: { s: "IR", ret: "2026-11-29" }, notes: ["He suffered a season-ending injury."], week: 6, today: t0 });
+    check("returns: a team entry beats ESPN's date; season-ending prose loses to ESPN's date",
+      tE.retSource === "team" && tE.retEstimated === false && tE.retWeeks === 2
+        && sE.retSource === "espn-return-date" && sE.ret === "2026-11-29" && sE.retEstimated === false, JSON.stringify([tE, sE]));
+    // Guard: the pricing-estimate fallbacks stay estimated.
+    const fb = [
+      IR.resolveReturn({ rec: { s: "IR" }, notes: [], week: 6, lastReg: 14, today: t0 }),
+      IR.resolveReturn({ rec: { s: "PUP" }, notes: [], week: 6, lastReg: 14, today: t0 }),
+      IR.resolveReturn({ rec: { s: "Out" }, notes: ["He was placed on IR Tuesday."], week: 6, lastReg: 14, today: t0 }),
+      IR.resolveReturn({ rec: { s: "Out" }, notes: ["He is considered week-to-week."], week: 6, lastReg: 14, today: t0 }),
+      IR.resolveReturn({ rec: { s: "IR", bp: "Knee - ACL" }, notes: [], week: 6, lastReg: 14, today: t0 }),
+      IR.resolveReturn({ rec: { s: "IR", bp: "Achilles" }, notes: [], week: 6, lastReg: 14, today: t0 }),
+    ];
+    check("returns: fallbacks (IR 4-wk minimum, PUP, 'placed on IR', week-to-week, ACL/Achilles ROS) stay retEstimated true, no ret",
+      fb.every(x => x.retEstimated === true && !x.ret) && fb[0].retWeeks === 4 && fb[2].retWeeks === 4 && fb[3].retWeeks === 2
+        && fb[4].retWeeks === IR.SEASON && fb[5].retWeeks === IR.SEASON,
+      JSON.stringify(fb.map(x => [x.retSource, x.retWeeks, x.retEstimated])));
+  }
+  {
+    const sundayOf = w => ({ 6: "2026-10-18", 7: "2026-10-25", 8: "2026-11-01", 9: "2026-11-08", 10: "2026-11-15", 11: "2026-11-22" })[w] || null;
+    const rr = (report, week) => IR.resolveReturn({ rec: { s: "Out", t: "NYJ" }, report, week, lastReg: 14, sundayOf, today: "2026-10-14" });
     const old = rr({ kind: "report", weeks_list: [6, 7], checked: "2026-10-14", note: "audit" }, 10);
     const oldW = rr({ kind: "report", weeks: 2, checked: "2026-10-14" }, 10);
     const live = rr({ kind: "report", weeks_list: [6, 11], checked: "2026-10-14" }, 10);
@@ -8730,22 +9779,222 @@ group("Injury odds: healthy optimal minus available remaining roster, weighted b
     check("consensus CLI: a stale-only run writes neither injury-returns.json nor the report ('stale/no change, nothing written'), exit 0",
       wrun.status === 0 && /^consensus: stale\/no change, nothing written$/m.test(wrun.stdout) && wAfter === wBefore && !wReport,
       JSON.stringify([wrun.status, wrun.stdout.slice(-300), wReport]));
+    check("consensus CLI: the soft paths (stale cache, no cache, nothing written) print no ::error::",
+      ![run, wrun].some(r => /::error::/.test(r.stdout + r.stderr)), JSON.stringify([run.stderr.slice(0, 200), wrun.stderr.slice(0, 200)]));
+    // A real thrown error: --cache names an existing regular file, so
+    // fs.mkdirSync(CACHE, { recursive: true }) throws. Loud, exit 1, audit untouched.
+    const fdir = fs.mkdtempSync(join(os.tmpdir(), "consensus-f-"));
+    fs.copyFileSync(join(ROOT, "consensus.mjs"), join(fdir, "consensus.mjs"));
+    fs.copyFileSync(join(ROOT, "injury-returns.json"), join(fdir, "injury-returns.json"));
+    fs.writeFileSync(join(fdir, "not-a-dir"), "x");
+    const fBefore = fs.readFileSync(join(fdir, "injury-returns.json"), "utf8");
+    const frun = spawnSync(process.execPath, ["consensus.mjs", "--cache", "not-a-dir", "--from", "6", "--to", "7"],
+      { cwd: fdir, env, encoding: "utf8", timeout: 60000 });
+    const fAfter = fs.readFileSync(join(fdir, "injury-returns.json"), "utf8");
+    fs.rmSync(fdir, { recursive: true, force: true });
+    check("consensus CLI: a thrown error (--cache is a regular file) -> ::error::consensus: <reason>, exit 1, injury-returns.json untouched",
+      frun.status === 1 && /^::error::consensus: .*not-a-dir.* — injury-returns\.json left as it was\.$/m.test(frun.stderr)
+        && !/skipped/.test(frun.stderr) && fAfter === fBefore,
+      JSON.stringify([frun.status, frun.stdout.slice(-200), frun.stderr.slice(0, 300)]));
   }
   {
-    // injury-refresh.yml: ±30 min gate, its own concurrency group, Sunday skip
-    // while weekly-data runs, one regenerate-and-retry on a rebase failure, no force push.
+    // injury-refresh.yml: -10..+55 min gate with catch-up slots and a done-already
+    // check, the shared concurrency group, Sunday wait for weekly-data, publish-data.sh.
     const fs = await import("node:fs");
     const y = fs.readFileSync(join(ROOT, ".github", "workflows", "injury-refresh.yml"), "utf8");
     const script = (y.match(/name: Commit anything that changed[\s\S]*$/) || [""])[0];
-    check("injury-refresh.yml: gate within 30 min, shared sleeper-data concurrency group, actions: read + GH_TOKEN",
-      /\[ \$d -lt 30 \]/.test(y) && !/-le 7/.test(y) && /group: sleeper-data/.test(y) && !/group: (weekly-data|injury-refresh)\b/.test(y)
+    check("injury-refresh.yml: gate -10..+55 min, shared sleeper-data concurrency group, actions: read + GH_TOKEN",
+      /\[ \$d -ge -10 \] && \[ \$d -lt 55 \]/.test(y) && !/-le 7/.test(y) && /group: sleeper-data/.test(y) && !/group: (weekly-data|injury-refresh)\b/.test(y)
         && /^\s+actions: read$/m.test(y) && /GH_TOKEN: \$\{\{ github\.token \}\}/.test(y));
-    check("injury-refresh.yml: Sundays skip while a weekly-data.yml run is in progress or queued",
-      /"\$dow" = 7/.test(y) && /gh run list[^\n]*--workflow weekly-data\.yml[^\n]*--status "\$st"/.test(y) && /for st in in_progress queued/.test(y) && /go=false/.test(y));
-    check("injury-refresh.yml: pull --rebase; on failure abort, reset to origin, rerun the three scripts, retry once, then error; no force push",
-      (script.match(/git pull --rebase/g) || []).length === 2 && /git rebase --abort/.test(script) && /git reset --hard "origin\/\$branch"/.test(script)
+    // Every slot, EDT and EST: the on-time cron passes, the off-DST copy does not, and a catch-up 30 min later exists.
+    {
+      const crons = [...y.matchAll(/cron: "([^"]+)"/g)].map(m => m[1].split(" "));
+      const fires = (dowNY, utcMin) => crons.some(([mi, hr, , , dw]) => {
+        const ms = mi.split(",").map(Number), hs = hr.split(",").map(Number);
+        const dws = dw === "*" ? null : dw.split(",").map(Number);
+        return ms.includes(utcMin % 60) && hs.includes(Math.floor(utcMin / 60)) && (!dws || dws.includes(dowNY % 7));
+      });
+      const gate = (dow, ny) => { // the workflow's gate, in JS
+        const ts = [560, ...(dow === 1 || dow === 4 ? [1100] : []), ...(dow === 7 ? [710, 950] : [])];
+        return ts.some(t => ny - t >= -10 && ny - t < 55);
+      };
+      const slots = [[1, 560], [2, 560], [7, 560], [1, 1100], [4, 1100], [7, 710], [7, 950]];
+      const bad = [];
+      for (const off of [240, 300]) for (const [dow, t] of slots) { // EDT = UTC-4, EST = UTC-5
+        const utc = t + off;
+        if (!fires(dow, utc) || !gate(dow, t)) bad.push(`${dow}/${t}/${off} on-time`);
+        if (!fires(dow, utc + 30) || !gate(dow, t + 30)) bad.push(`${dow}/${t}/${off} catch-up`);
+        const twin = off === 240 ? utc + 60 : utc - 60; // the other DST's copy of the slot
+        if (fires(dow, twin) && gate(dow, twin - off)) bad.push(`${dow}/${t}/${off} twin passes`);
+      }
+      check("injury-refresh.yml: every slot (09:20 daily, 18:20 Mon/Thu, 11:50/15:50 Sun) fires on time and as a catch-up in EDT and EST; the off-DST twin is gated out",
+        bad.length === 0, bad.join(" "));
+    }
+    check("injury-refresh.yml: a run skips when an earlier scheduled run for the slot got its commit step through",
+      /gh run list[^\n]*--workflow injury-refresh\.yml[^\n]*--event schedule/.test(y) && /fromdateiso8601/.test(y)
+        && /select\(\.name == "Commit anything that changed" and \.conclusion == "success"\)/.test(y) && /github\.run_id/.test(y));
+    check("injury-refresh.yml: Sundays wait (bounded) while a weekly-data.yml run is in progress or queued, then go ahead",
+      /"\$dow" = 7/.test(y) && /gh run list[^\n]*--workflow weekly-data\.yml[^\n]*--status "\$st"/.test(y) && /for st in in_progress queued/.test(y)
+        && /for i in \$\(seq 1 10\)/.test(y) && /sleep 150/.test(y) && !/skipping this refresh/.test(y));
+    check("injury-refresh.yml: publishes through publish-data.sh, rebuilding with consensus, snapshot and return dates; no force push",
+      /bash publish-data\.sh "Data: injury refresh"/.test(script)
         && ["consensus.mjs", "build-injuries.mjs", "injury-returns.mjs"].every(f => script.includes(`node ${f}`))
-        && /::error::/.test(script) && /exit 1\s*$/.test(script) && !/--force|push -f\b/.test(y));
+        && !/--force|push -f\b/.test(y));
+  }
+  {
+    // publish-data.sh against a real bare remote: a push rejected twice (as by
+    // "fatal error in commit_refs_rules") still lands, once; a conflicting
+    // upstream commit is rebuilt on top of; nothing to commit exits 0.
+    const { spawnSync } = await import("node:child_process");
+    const fs = await import("node:fs"), os = await import("node:os");
+    const tmp = fs.mkdtempSync(join(os.tmpdir(), "publish-"));
+    const sh = (cwd, cmd, env = {}) => spawnSync("bash", ["-c", cmd], { cwd, encoding: "utf8", timeout: 60000, env: { ...process.env, ...env } });
+    const git = "git -c user.name=t -c user.email=t@t -c init.defaultBranch=main";
+    sh(tmp, `${git} init -q --bare remote.git && ${git} clone -q remote.git a 2>/dev/null && cd a && echo 1 > f.json && git add f.json && ${git} commit -qm init && git push -q origin HEAD:main`);
+    const a = join(tmp, "a");
+    fs.copyFileSync(join(ROOT, "publish-data.sh"), join(a, "publish-data.sh"));
+    const env = { GITHUB_REF_NAME: "main", PUBLISH_BACKOFF: "0", GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@t", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@t" };
+    // A pre-receive hook that refuses the first two pushes.
+    fs.writeFileSync(join(tmp, "remote.git", "hooks", "pre-receive"),
+      `#!/bin/sh\nn=$(cat "$GIT_DIR/rejects" 2>/dev/null || echo 0)\nif [ "$n" -lt 2 ]; then echo $((n+1)) > "$GIT_DIR/rejects"; echo "fatal error in commit_refs_rules" >&2; exit 1; fi\n`);
+    fs.chmodSync(join(tmp, "remote.git", "hooks", "pre-receive"), 0o755);
+    fs.writeFileSync(join(a, "f.json"), "2\n");
+    const flaky = sh(a, `bash publish-data.sh "Data: test" "false" f.json`, env);
+    const log1 = sh(join(tmp, "remote.git"), "git log --format=%s main").stdout.trim().split("\n");
+    // Upstream moves f.json meanwhile: the rebase conflicts, the rebuild reruns on top.
+    sh(tmp, `${git} clone -q remote.git b 2>/dev/null && cd b && echo 3 > f.json && ${git} commit -qam upstream && git push -q origin HEAD:main`);
+    fs.writeFileSync(join(a, "f.json"), "4\n");
+    const conflict = sh(a, `bash publish-data.sh "Data: test2" "echo 5 > f.json" f.json`, env);
+    const log2 = sh(join(tmp, "remote.git"), "git log --format=%s main").stdout.trim().split("\n");
+    const head = sh(join(tmp, "remote.git"), "git show main:f.json").stdout.trim();
+    const quiet = sh(a, `bash publish-data.sh "Data: none" "false" f.json`, env);
+    fs.rmSync(tmp, { recursive: true, force: true });
+    check("publish-data.sh: two rejected pushes, then published once (commit kept, not rebuilt)",
+      flaky.status === 0 && (flaky.stdout.match(/::warning::push to main failed/g) || []).length === 2 && /attempt 3 of 5/.test(flaky.stdout)
+        && log1[0] === "Data: test" && log1.filter(s => s === "Data: test").length === 1,
+      JSON.stringify([flaky.status, flaky.stdout.slice(-400), flaky.stderr.slice(-200), log1]));
+    check("publish-data.sh: a conflicting upstream commit -> reset to origin, rebuild, publish on top; nothing to commit -> exit 0",
+      conflict.status === 0 && /regenerating/.test(conflict.stdout) && log2[0] === "Data: test2" && log2[1] === "upstream" && head === "5"
+        && quiet.status === 0 && /Nothing changed\./.test(quiet.stdout),
+      JSON.stringify([conflict.status, conflict.stdout.slice(-400), log2, head, quiet.stdout]));
+    {
+      // Mocked git: a wrapper first on PATH that execs the real git but exits 1
+      // for the subcommand named in MOCK_GIT_FAIL (add|commit|reset). Each case
+      // gets its own bare remote, so "remote unchanged" means its log is ["init"].
+      const realGit = sh(ROOT, "command -v git").stdout.trim();
+      const t2 = fs.mkdtempSync(join(os.tmpdir(), "publish-mock-"));
+      const bin = join(t2, "bin");
+      fs.mkdirSync(bin);
+      fs.writeFileSync(join(bin, "git"), `#!/bin/sh\nfor a in "$@"; do case "$a" in -*) continue;; esac\n`
+        + `  if [ -n "$MOCK_GIT_FAIL" ] && [ "$a" = "$MOCK_GIT_FAIL" ]; then echo "mock git: $a fails" >&2; exit 1; fi; break; done\n`
+        + `exec "${realGit}" "$@"\n`);
+      fs.chmodSync(join(bin, "git"), 0o755);
+      const repo = name => {
+        sh(t2, `${git} init -q --bare ${name}.git && ${git} clone -q ${name}.git ${name} 2>/dev/null && cd ${name} && echo 1 > f.json && git add f.json && ${git} commit -qm init && git push -q origin HEAD:main`);
+        fs.copyFileSync(join(ROOT, "publish-data.sh"), join(t2, name, "publish-data.sh"));
+        return join(t2, name);
+      };
+      const upstream = name => sh(t2, `${git} clone -q ${name}.git ${name}-up 2>/dev/null && cd ${name}-up && echo 3 > f.json && ${git} commit -qam upstream && git push -q origin HEAD:main`);
+      const remoteLog = name => sh(join(t2, `${name}.git`), "git log --format=%s main").stdout.trim().split("\n").join(",");
+      const mock = (fail, extra = {}) => ({ ...env, PATH: `${bin}:${process.env.PATH}`, MOCK_GIT_FAIL: fail, ...extra });
+      const run = (name, fail, rebuild = "false", extra) => sh(join(t2, name), `bash publish-data.sh "Data: mock" "${rebuild}" f.json`, mock(fail, extra));
+      const show = r => JSON.stringify([r.status, r.stdout.slice(-300), r.stderr.slice(-200)]);
+      // (a) commit fails
+      fs.writeFileSync(join(repo("c"), "f.json"), "2\n");
+      const mc = run("c", "commit");
+      check("publish-data.sh (mock git): git commit fails -> ::error::, exit 1, never \"Nothing changed\", remote unchanged",
+        mc.status !== 0 && /::error::/.test(mc.stdout) && !/Nothing changed/.test(mc.stdout) && remoteLog("c") === "init", show(mc) + remoteLog("c"));
+      // (b) add fails while there are changes
+      fs.writeFileSync(join(repo("ad"), "f.json"), "2\n");
+      const ma = run("ad", "add");
+      check("publish-data.sh (mock git): git add fails with changes -> ::error::, exit 1, aborts before any push",
+        ma.status !== 0 && /::error::/.test(ma.stdout) && !/Published|Nothing changed/.test(ma.stdout) && remoteLog("ad") === "init",
+        show(ma) + remoteLog("ad"));
+      // (c) conflict path: upstream moved f.json, the rebase fails, then reset fails
+      fs.writeFileSync(join(repo("r"), "f.json"), "4\n");
+      upstream("r");
+      const mr = run("r", "reset", "echo 5 > f.json");
+      check("publish-data.sh (mock git): conflict, then git reset --hard fails -> ::error::, exit 1, nothing pushed",
+        mr.status !== 0 && /regenerating/.test(mr.stdout) && /::error::.*reset/.test(mr.stdout) && !/Published/.test(mr.stdout)
+          && remoteLog("r") === "upstream,init", show(mr) + remoteLog("r"));
+      // (d) genuinely nothing to commit, through the pass-through wrapper
+      repo("q");
+      const mq = run("q", "");
+      check("publish-data.sh (mock git, no failure): nothing to commit -> \"Nothing changed.\", exit 0",
+        mq.status === 0 && /Nothing changed\./.test(mq.stdout) && remoteLog("q") === "init", show(mq));
+      // A conflict rebuilt on the last (only) attempt still gets its push pass.
+      fs.writeFileSync(join(repo("x"), "f.json"), "4\n");
+      upstream("x");
+      const mx = run("x", "", "echo 5 > f.json", { PUBLISH_ATTEMPTS: "1" });
+      check("publish-data.sh: a rebuild on the last attempt gets one extra push pass (PUBLISH_ATTEMPTS=1 -> published)",
+        mx.status === 0 && /Published to main/.test(mx.stdout) && remoteLog("x") === "Data: mock,upstream,init", show(mx) + remoteLog("x"));
+      fs.rmSync(t2, { recursive: true, force: true });
+    }
+    {
+      // weekly-data.yml "Commit anything that changed": the step's own shell,
+      // extracted from the workflow (the `run: |` block, dedented) and run with
+      // bash -eo pipefail as Actions does, against a fake git and a fake node
+      // first on PATH (no repo, no network, no build). FAKE_GIT_<SUB>_RC sets a
+      // subcommand's exit code; every call is logged to FAKE_GIT_LOG.
+      const wf = fs.readFileSync(join(ROOT, ".github", "workflows", "weekly-data.yml"), "utf8").split("\n");
+      const at = wf.findIndex(l => /^\s*- name: Commit anything that changed\s*$/.test(l));
+      const runAt = wf.findIndex((l, i) => i > at && /^\s*run: \|\s*$/.test(l));
+      const keyIndent = runAt >= 0 ? wf[runAt].search(/\S/) : 0;
+      const body = [];
+      for (let i = runAt + 1; at >= 0 && runAt >= 0 && i < wf.length; i++) {
+        if (wf[i].trim() && wf[i].search(/\S/) <= keyIndent) break;
+        body.push(wf[i]);
+      }
+      const ind = Math.min(...body.filter(l => l.trim()).map(l => l.search(/\S/)));
+      const step = body.map(l => l.slice(ind)).join("\n").replace(/\$\{\{\s*inputs\.week\s*\}\}/g, "");
+      const t3 = fs.mkdtempSync(join(os.tmpdir(), "weekly-commit-"));
+      const bin3 = join(t3, "bin");
+      fs.mkdirSync(bin3);
+      fs.writeFileSync(join(bin3, "git"), `#!/bin/sh\necho "$*" >> "$FAKE_GIT_LOG"\ncase "$1" in\n`
+        + `  add) exit "\${FAKE_GIT_ADD_RC:-0}";;\n  diff) exit "\${FAKE_GIT_DIFF_RC:-1}";;\n`
+        + `  commit) exit "\${FAKE_GIT_COMMIT_RC:-0}";;\n  pull) exit "\${FAKE_GIT_PULL_RC:-0}";;\n  push) exit "\${FAKE_GIT_PUSH_RC:-0}";;\n`
+        + `  *) exit 0;;\nesac\n`);
+      fs.writeFileSync(join(bin3, "node"), "#!/bin/sh\nexit 0\n");
+      for (const f of ["git", "node"]) fs.chmodSync(join(bin3, f), 0o755);
+      fs.writeFileSync(join(t3, "step.sh"), step + "\n");
+      const runStep = (name, rcs) => {
+        const log = join(t3, `${name}.log`);
+        fs.writeFileSync(log, "");
+        const r = spawnSync("bash", ["--noprofile", "--norc", "-eo", "pipefail", join(t3, "step.sh")], { cwd: t3, encoding: "utf8", timeout: 60000,
+          env: { ...process.env, PATH: `${bin3}:${process.env.PATH}`, GITHUB_REF_NAME: "main", FAKE_GIT_LOG: log,
+            ...Object.fromEntries(Object.entries(rcs).map(([k, v]) => [`FAKE_GIT_${k}_RC`, String(v)])) } });
+        return { ...r, out: r.stdout + r.stderr, calls: fs.readFileSync(log, "utf8").trim().split("\n").filter(Boolean) };
+      };
+      const pushed = r => r.calls.some(c => /^push\b/.test(c));
+      const show3 = r => JSON.stringify([r.status, r.out.slice(-300), r.calls]);
+      const wc = runStep("commit-fails", { COMMIT: 1 });
+      const wa = runStep("add-fails", { ADD: 1 });
+      const wn = runStep("no-op", { DIFF: 0 });
+      const wd = runStep("diff-errors", { DIFF: 128 });
+      const wok = runStep("ok", {});
+      fs.rmSync(t3, { recursive: true, force: true });
+      check("weekly-data.yml commit step: extracted from the workflow (commit() + both callers)",
+        /commit\(\) \{/.test(step) && /echo "Nothing changed\."/.test(step) && /Nothing changed on top of origin/.test(step), step.slice(0, 200));
+      check("weekly-data.yml commit step (fake git): git commit fails -> ::error::, nonzero, never \"Nothing changed\", no push",
+        wc.status !== 0 && /::error::git commit failed/.test(wc.out) && !/Nothing changed/.test(wc.out) && !pushed(wc), show3(wc));
+      check("weekly-data.yml commit step (fake git): git add fails -> ::error::, nonzero, never \"Nothing changed\", no commit or push",
+        wa.status !== 0 && /::error::git add failed/.test(wa.out) && !/Nothing changed/.test(wa.out)
+          && !wa.calls.some(c => /^(commit|push)\b/.test(c)), show3(wa));
+      check("weekly-data.yml commit step (fake git): git diff --cached errors (128) -> ::error::, nonzero, never \"Nothing changed\"",
+        wd.status !== 0 && /::error::git diff --cached failed/.test(wd.out) && !/Nothing changed/.test(wd.out) && !pushed(wd), show3(wd));
+      check("weekly-data.yml commit step (fake git): nothing staged (diff --cached --quiet = 0) -> \"Nothing changed.\", exit 0, no commit",
+        wn.status === 0 && /^Nothing changed\.$/m.test(wn.out) && !/::error::/.test(wn.out) && !wn.calls.some(c => /^(commit|push)\b/.test(c)), show3(wn));
+      check("weekly-data.yml commit step (fake git): changes staged, commit + pull --rebase + push ok -> exit 0, pushed once",
+        wok.status === 0 && !/Nothing changed|::error::/.test(wok.out) && wok.calls.filter(c => /^push\b/.test(c)).length === 1
+          && wok.calls.some(c => /^commit -m Data: /.test(c)), show3(wok));
+      const cs = (step.match(/commit\(\) \{[\s\S]*?\n\}/) || [""])[0];
+      check("weekly-data.yml commit step (static): nothing-to-commit decided by git diff --cached --quiet; add/commit guarded by if !, with ::error:: + exit 1",
+        /git diff --cached --quiet/.test(cs) && !/git diff --staged/.test(cs) && /if ! git add -A data injuries\.json injury-returns-cache\.json rosters\.json; then/.test(cs)
+          && /if ! git commit -m "Data: /.test(cs) && (cs.match(/::error::/g) || []).length >= 3 && (cs.match(/exit 1/g) || []).length >= 3, cs.slice(0, 300));
+    }
+    const src = fs.readFileSync(join(ROOT, "publish-data.sh"), "utf8");
+    check("publish-data.sh: no force push; 5 attempts by default; ::error:: + exit 1 when all fail",
+      !/--force|push -f\b|push\s+\+/.test(src) && /PUBLISH_ATTEMPTS:-5/.test(src) && /::error::/.test(src) && /exit 1\s*$/.test(src));
   }
   {
     // sleeper-poll.yml and the concurrency groups. Static: files only.
@@ -8763,12 +10012,17 @@ group("Injury odds: healthy optimal minus available remaining roster, weighted b
       group("sleeper-poll.yml", "sleeper-data") && group("injury-refresh.yml", "sleeper-data"));
     check("weekly-data.yml keeps its own concurrency group weekly-data, no cancel-in-progress",
       group("weekly-data.yml", "weekly-data") && !/group: sleeper-data/.test(wfs["weekly-data.yml"]));
+    // weekly-data.yml keeps its inline one-retry step; the poll and the refresh
+    // publish through publish-data.sh (tested above against a real remote).
     const retry = w => { const s = (w.match(/name: Commit anything that changed[\s\S]*$/) || [""])[0];
       return (s.match(/git pull --rebase origin "\$branch" && git push origin "HEAD:\$branch"/g) || []).length === 2
         && /git rebase --abort/.test(s) && /git reset --hard "origin\/\$branch"/.test(s)
         && /::error::/.test(s) && /exit 1\s*$/.test(s) && !/--force|push -f\b|push\s+\+/.test(w); };
-    check("all three workflows: pull --rebase + push; on failure abort, reset to origin, regenerate, retry once; no force",
-      names.every(f => retry(wfs[f])), names.filter(f => !retry(wfs[f])).join(","));
+    const helper = w => /bash publish-data\.sh "Data: [^"]+" "\$rebuild"/.test(w) && /rebuild='[\s\S]*node sleeper-fingerprint\.mjs --write[\s\S]*'/.test(w)
+      && !/--force|push -f\b|push\s+\+/.test(w);
+    check("weekly-data.yml: pull --rebase + push, abort/reset/regenerate/retry once; poll + refresh: publish-data.sh with a rebuild; no force",
+      retry(wfs["weekly-data.yml"]) && helper(wfs["sleeper-poll.yml"]) && helper(wfs["injury-refresh.yml"]),
+      names.filter(f => !(f === "weekly-data.yml" ? retry : helper)(wfs[f])).join(","));
     // build-email.mjs only writes data/odds-snapshot.json; every other mail-ish script is the routine's.
     const mailish = s => s !== "build-email.mjs" && /compose-email|send|sent-emails|mail|blast|poll-tally/.test(s);
     const bad = names.filter(f => [...wfs[f].matchAll(/node\s+([\w.-]+\.mjs)/g)].some(m => mailish(m[1]))
@@ -8780,13 +10034,118 @@ group("Injury odds: healthy optimal minus available remaining roster, weighted b
       /permissions:\s*\n\s+contents: write\s*\n\s*\n/.test(poll) && !/actions: |pull-requests: |id-token: /.test(poll));
     let fp = null;
     try { fp = JSON.parse(fs.readFileSync(join(ROOT, "data", "sleeper-fingerprint.json"), "utf8")); } catch {}
-    check("data/sleeper-fingerprint.json present and parses (season, week, transactions, rosters; no injuries)",
+    check("data/sleeper-fingerprint.json present and parses (season, week, transactions, rosters; injuries a map if present)",
       !!fp && !!fp.season && Number.isFinite(fp.week) && Array.isArray(fp.transactions)
-        && Object.keys(fp.rosters || {}).length >= 12 && !("injuries" in fp));
-    // Sleeper asks that the 5MB player file be pulled about once a day; the poll runs 72 times.
+        && Object.keys(fp.rosters || {}).length >= 12 && (!("injuries" in fp) || (fp.injuries && typeof fp.injuries === "object")));
     const fpSrc = fs.existsSync(join(ROOT, "sleeper-fingerprint.mjs")) ? fs.readFileSync(join(ROOT, "sleeper-fingerprint.mjs"), "utf8") : "";
-    check("sleeper-fingerprint.mjs never fetches players/nfl (state, transactions and rosters only)",
-      !!fpSrc && !/players\/nfl/.test(fpSrc) && /state\/nfl/.test(fpSrc) && /\/transactions\//.test(fpSrc) && /\/rosters/.test(fpSrc));
+    check("sleeper-fingerprint.mjs reads state, transactions, rosters and the player file (injury tags)",
+      !!fpSrc && /players\/nfl/.test(fpSrc) && /state\/nfl/.test(fpSrc) && /\/transactions\//.test(fpSrc) && /\/rosters/.test(fpSrc));
+    {
+      // Injury tags: a status / body part / notes / practice change on a rostered
+      // player is an injury change; an unrostered one is not; no player file = no evidence.
+      const FP = await import(new URL("./sleeper-fingerprint.mjs", import.meta.url));
+      const pl = { 1: { injury_status: "Questionable", injury_body_part: "Ankle", status: "Active" }, 2: { status: "Active" },
+        3: { injury_status: "Out" } };
+      const base = { season: "2026", week: 9, transactions: ["t"], rosters: { 1: "a" } };
+      const was = { ...base, injuries: FP.injuryTags(pl, ["1", "2"]) };
+      const edit = (id, o) => FP.injuryTags({ ...pl, [id]: { ...pl[id], ...o } }, ["1", "2"]);
+      const moved = [{ injury_status: "Out" }, { injury_body_part: "Knee" }, { injury_notes: "Sprain" },
+        { practice_participation: "DNP" }, { practice_description: "limited" }, { injury_status: null, injury_body_part: null }]
+        .map(o => FP.diff(was, { ...base, injuries: edit("1", o) }).injuries);
+      const hurt2 = FP.diff(was, { ...base, injuries: edit("2", { status: "Injured Reserve" }) });
+      const off = FP.diff(was, { ...base, injuries: FP.injuryTags({ ...pl, 3: { injury_status: "IR" } }, ["1", "2"]) });
+      const none = FP.diff(was, { ...base, injuries: null });
+      const first = FP.diff(base, { ...base, injuries: was.injuries });
+      check("fingerprint: injury_status, body part, notes, practice status, status changes on a rostered player -> injuries change",
+        moved.every(Boolean) && hurt2.injuries && hurt2.changes.length === 1 && Object.keys(was.injuries).join() === "1",
+        JSON.stringify([moved, hurt2, was.injuries]));
+      check("fingerprint: unrostered change, missing player file -> no change; no committed injury tags -> change",
+        !off.injuries && off.changes.length === 0 && !none.injuries && none.changes.length === 0 && first.injuries,
+        JSON.stringify([off, none, first]));
+      // The CLI, against dead endpoints: a fetch failure still reports changed=false, injuries=false.
+      const { spawnSync } = await import("node:child_process");
+      const os = await import("node:os");
+      const out = join(fs.mkdtempSync(join(os.tmpdir(), "fp-")), "out");
+      const r = spawnSync(process.execPath, [join(ROOT, "sleeper-fingerprint.mjs"), "--check"], { cwd: os.tmpdir(), encoding: "utf8", timeout: 60000,
+        env: { ...process.env, GITHUB_OUTPUT: out, SLEEPER_API: "http://127.0.0.1:9/v1", SLEEPER_PLAYERS_URL: "http://127.0.0.1:9/players" } });
+      const o = fs.existsSync(out) ? fs.readFileSync(out, "utf8") : "";
+      check("fingerprint CLI: Sleeper unreachable -> warning, changed=false and injuries=false, exit 0",
+        r.status === 0 && /^changed=false$/m.test(o) && /^injuries=false$/m.test(o) && /fetch failed/.test(r.stdout),
+        JSON.stringify([r.status, o, r.stdout.slice(-300)]));
+    }
+    {
+      // Fingerprint race: --write must commit the state captured BEFORE the
+      // build (--check/--snapshot's pending file), never re-fetch Sleeper. A
+      // local Sleeper with one rostered player whose status we move mid-run.
+      const http = await import("node:http");
+      const { execFile } = await import("node:child_process");
+      const os = await import("node:os");
+      const LG = "1318040218183417856";
+      const feed = { status: null };
+      const srv = http.createServer((req, res) => {
+        const u = req.url;
+        let body = null;
+        if (u === "/v1/state/nfl") body = { season: "2026", week: 9 };
+        else if (u === `/v1/league/${LG}/rosters`) body = [{ roster_id: 1, players: ["100"] }];
+        else if (u.startsWith(`/v1/league/${LG}/transactions/`)) body = [];
+        else if (u === "/players") body = { 100: feed.status ? { injury_status: feed.status, status: "Active" } : { status: "Active" } };
+        res.writeHead(body ? 200 : 404, { "content-type": "application/json" });
+        res.end(JSON.stringify(body || {}));
+      });
+      await new Promise(r => srv.listen(0, "127.0.0.1", r));
+      const base = `http://127.0.0.1:${srv.address().port}`;
+      const dir = fs.mkdtempSync(join(os.tmpdir(), "fp-race-"));
+      fs.mkdirSync(join(dir, "data"));
+      const pending = join(dir, "pending.json"), fpFile = join(dir, "data", "sleeper-fingerprint.json");
+      // Async on purpose: spawnSync would block this process's server.
+      const cli = (mode, out = "") => new Promise(done => execFile(process.execPath, [join(ROOT, "sleeper-fingerprint.mjs"), mode],
+        { cwd: dir, encoding: "utf8", timeout: 60000,
+          env: { ...process.env, GITHUB_OUTPUT: out, SLEEPER_API: `${base}/v1`, SLEEPER_PLAYERS_URL: `${base}/players`, SLEEPER_FP_PENDING: pending } },
+        (err, stdout) => done({ status: err ? (err.code ?? 1) : 0, stdout, out: out && fs.existsSync(out) ? fs.readFileSync(out, "utf8") : "" })));
+      const outAt = n => join(dir, `out${n}`);
+      const read = f => fs.existsSync(f) ? fs.readFileSync(f, "utf8") : null;
+      // Committed fingerprint: the player healthy (--snapshot then --write).
+      const s0 = await cli("--snapshot", outAt(0));
+      const snapPending = read(pending);
+      const w0 = await cli("--write");
+      const healthy = read(fpFile);
+      // Feed says Questionable; the check sees it and saves it as pending.
+      feed.status = "Questionable";
+      const c1 = await cli("--check", outAt(1));
+      // The feed moves to Out while "the build" runs; --write must not see it.
+      feed.status = "Out";
+      const w1 = await cli("--write");
+      const c2 = await cli("--check", outAt(2));
+      // No pending capture: warn, write nothing.
+      fs.rmSync(pending, { force: true });
+      const before = read(fpFile);
+      const w2 = await cli("--write");
+      const after = read(fpFile);
+      srv.close();
+      fs.rmSync(dir, { recursive: true, force: true });
+      check("fingerprint --snapshot: writes the pending file, no GITHUB_OUTPUT, exit 0; --write then commits it",
+        s0.status === 0 && !!snapPending && !s0.out && w0.status === 0 && !!healthy && JSON.parse(healthy).injuries
+          && Object.keys(JSON.parse(healthy).injuries).length === 0,
+        JSON.stringify([s0, w0.stdout.slice(-200), healthy]));
+      check("fingerprint race: Questionable checked, feed -> Out before --write; the next --check still reports changed=true, injuries=true",
+        w1.status === 0 && /^changed=true$/m.test(c1.out) && /^injuries=true$/m.test(c1.out)
+          && /^changed=true$/m.test(c2.out) && /^injuries=true$/m.test(c2.out),
+        JSON.stringify([c1.out, w1.stdout.slice(-200), c2.out, c2.stdout.slice(-200)]));
+      check("fingerprint --write with no pending file -> ::warning::, exit 0, data/sleeper-fingerprint.json unchanged",
+        w2.status === 0 && /::warning::/.test(w2.stdout) && before !== null && before === after, JSON.stringify([w2, before === after]));
+    }
+    // injury-refresh.yml and weekly-data.yml: --snapshot before the first build
+    // step (gated like the builds in the refresh), --write after the builds and
+    // before the commit.
+    {
+      const order = (f, first, last) => { const w = wfs[f];
+        const snap = w.indexOf("run: node sleeper-fingerprint.mjs --snapshot"), wr = w.indexOf("run: node sleeper-fingerprint.mjs --write");
+        return snap > 0 && snap < w.indexOf(first) && wr > w.indexOf(last) && w.indexOf(last) > 0 && wr < w.indexOf("name: Commit anything that changed"); };
+      check("injury-refresh.yml / weekly-data.yml: fingerprint --snapshot before the first build, --write after the builds",
+        order("injury-refresh.yml", "run: node consensus.mjs", "run: node injury-returns.mjs")
+          && order("weekly-data.yml", "node build-week.mjs", "run: node injury-returns.mjs")
+          && /if: steps\.gate\.outputs\.go == 'true'\s*\n\s+run: node sleeper-fingerprint\.mjs --snapshot/.test(wfs["injury-refresh.yml"]));
+    }
     const ir = wfs["injury-refresh.yml"];
     check("injury-refresh.yml runs build-email.mjs and build-odds-history.mjs (|| warning) and stages the odds files",
       /run: node build-email\.mjs/.test(ir) && /node build-odds-history\.mjs \|\| echo "::warning::/.test(ir)
@@ -8799,11 +10158,16 @@ group("Injury odds: healthy optimal minus available remaining roster, weighted b
     const afterCheck = steps.slice(steps.findIndex(s => s.includes("--check")) + 1);
     check("sleeper-poll.yml: every step after the check is gated on changed == 'true'",
       afterCheck.length >= 9 && afterCheck.every(s => /if: steps\.fp\.outputs\.changed == 'true'/.test(s)));
-    check("all three workflows write the fingerprint before committing; the poll rebases, retries once, never forces",
+    check("all three workflows write the fingerprint before committing; the poll publishes through publish-data.sh, never forces",
       names.every(f => { const w = wfs[f]; const at = w.indexOf("sleeper-fingerprint.mjs --write");
         return at > 0 && at < w.indexOf("name: Commit anything that changed"); })
-        && (poll.match(/git pull --rebase/g) || []).length === 2 && /git reset --hard "origin\/\$branch"/.test(poll)
-        && !/--force|push -f\b/.test(poll));
+        && /bash publish-data\.sh "Data: Sleeper change"/.test(poll) && !/--force|push -f\b/.test(poll));
+    // An injury-tag change runs the consensus before the snapshot and return dates, in the steps and the rebuild.
+    const consAt = poll.indexOf("run: node consensus.mjs"), snapAt = poll.indexOf("run: node build-injuries.mjs");
+    check("sleeper-poll.yml: injuries == 'true' runs consensus.mjs before build-injuries/injury-returns (and in the rebuild)",
+      consAt > 0 && consAt < snapAt && snapAt < poll.indexOf("run: node injury-returns.mjs")
+        && /if: steps\.fp\.outputs\.changed == 'true' && steps\.fp\.outputs\.injuries == 'true'\s*\n\s*run: node consensus\.mjs/.test(poll)
+        && /INJURIES: \$\{\{ steps\.fp\.outputs\.injuries \}\}/.test(poll) && /if \[ "\$INJURIES" = true \]; then node consensus\.mjs; fi/.test(poll));
     check("no Claude/AI steps in the three workflows",
       names.every(f => !/anthropic|claude-code|claude_code|ANTHROPIC/i.test(wfs[f])));
   }
@@ -8819,7 +10183,7 @@ group("Injury odds: healthy optimal minus available remaining roster, weighted b
 
   for (const [w, h] of [[390, 844], [1280, 900]]) {
     await page.setViewportSize({ width: w, height: h });
-    await page.click('#tabs button[data-tab="odds"]');
+    await openTab(page, "odds");
     await page.waitForTimeout(400);
     const r = await page.evaluate(() => {
       const p = document.querySelector('[data-panel="odds"]');
@@ -8833,315 +10197,102 @@ group("Injury odds: healthy optimal minus available remaining roster, weighted b
 }
 
 /* --------------------------------------------- ask the league (chat) */
-// The chat Worker is always mocked here with page.route: no real Worker, no
-// Anthropic. The committed CHAT_WORKER_URL is the live Worker; the test hook
-// clears it first ("not set up"), then points it at a mock origin.
+// The chat is off: no tab, no header control, no floating launcher. Its code
+// stays dormant on the page; nothing a visitor can see or tap reaches it, and
+// it never contacts the Worker or Anthropic.
 group("Ask the league");
 {
-  const MOCK_URL = "https://chat-mock.test";
   const ap = await ctx.newPage();
   const workerHits = [];
   ap.on("request", r => { if (/chat-mock\.test|workers\.dev|api\.anthropic\.com/.test(r.url())) workerHits.push(r.method() + " " + r.url()); });
   await ap.goto(BASE, { waitUntil: "domcontentloaded" });
   await ap.waitForFunction(() => document.body.dataset.ready === "1", null, { timeout: 90000 });
-  const chatState = p => p.evaluate(() => document.querySelector("#askLeague").dataset.chatState);
-  const waitState = (p, s) => p.waitForFunction(s => document.querySelector("#askLeague").dataset.chatState === s, s, { timeout: 5000 }).then(() => true, () => false);
-  const bodyText = p => p.evaluate(() => document.querySelector("#askBody").textContent);
-
+  const chatState = p => p.evaluate(() => document.querySelector("#askLeague")?.dataset.chatState ?? "absent");
+  // Anything a visitor could see or tap that leads to the chat.
+  const entry = p => p.evaluate(() => {
+    const vis = n => !!n && n.getClientRects().length > 0 && getComputedStyle(n).visibility !== "hidden";
+    const txt = [...document.querySelectorAll("body *")].filter(n => vis(n) && [...n.childNodes].some(c => c.nodeType === 3 && /ask the league/i.test(c.textContent)))
+      .map(n => n.tagName + "." + n.className);
+    return { hdr: vis(document.querySelector(".ask-hdr")), fab: vis(document.querySelector("#askFab")),
+      openers: [...document.querySelectorAll("[data-ask-open]")].filter(vis).length, panel: vis(document.querySelector("#askLeaguePanel")),
+      navAsk: [...document.querySelectorAll("#secNav button, #bottomNav button, #subTabs button, #viewNav button, #secGrid button")].filter(b => /\bask\b/i.test(b.textContent) || b.dataset.go === "ask" || b.dataset.sec === "ask" || b.dataset.sub === "ask").length,
+      txt };
+  });
+  const noEntry = e => !e.hdr && !e.fab && !e.openers && !e.panel && !e.navAsk && !e.txt.length;
   check("Ask the league: committed CHAT_WORKER_URL is the deployed DFFL Worker", await ap.evaluate(() => window.__DFFL_CHAT.getWorkerUrl()) === "https://dffl-ask-the-league.drewkim623.workers.dev");
-  // Clear it so the rest of this group runs against "not set up" and the mock, never the real Worker.
-  await ap.evaluate(() => window.__DFFL_CHAT.setWorkerUrl(""));
-  check("Ask the league: starts closed with the header control visible at 1280",
-    (await chatState(ap)) === "closed" && await ap.locator(".ask-hdr").isVisible() && await ap.locator("#askLeaguePanel").isHidden());
-  await ap.click(".ask-hdr");
-  check("Ask the league: opening with no Worker URL shows 'Chat not set up yet'",
-    (await chatState(ap)) === "not-set-up" && /Chat not set up yet/.test(await bodyText(ap)), await chatState(ap));
-  check("Ask the league: entry control reports aria-expanded", await ap.getAttribute(".ask-hdr", "aria-expanded") === "true");
-  const dialog = await ap.evaluate(() => {
-    const d = document.querySelector("#askLeaguePanel"), t = document.getElementById(d.getAttribute("aria-labelledby") || "");
-    return { role: d.getAttribute("role"), modal: d.getAttribute("aria-modal"), name: (t?.textContent || d.getAttribute("aria-label") || "").trim() };
-  });
-  check("Ask the league: the sheet is a modal dialog with an accessible name",
-    dialog.role === "dialog" && dialog.modal === "true" && /ask the league/i.test(dialog.name), JSON.stringify(dialog));
-  const nsu = await ap.evaluate(() => {
-    const vis = n => !!n && n.getClientRects().length > 0;
-    const usable = n => vis(n) && !n.disabled;
-    return { chips: [...document.querySelectorAll("#askChips button")].filter(vis).length, input: usable(document.querySelector("#askInput")),
-      send: usable(document.querySelector("#askSend")), inputDisabled: document.querySelector("#askInput").disabled, form: vis(document.querySelector("#askForm")) };
-  });
-  check("Ask the league: not-set-up hides the chips, text field and Ask button",
-    nsu.chips === 0 && !nsu.input && !nsu.send && !nsu.form && nsu.inputDisabled, JSON.stringify(nsu));
-  await ap.evaluate(() => window.__DFFL_CHAT.ask("Who leads the playoff odds?"));
-  await ap.waitForTimeout(150);
-  check("Ask the league: asking in not-set-up stays put and makes no request",
-    (await chatState(ap)) === "not-set-up" && workerHits.length === 0, workerHits.join(" | "));
+  const e0 = await entry(ap);
+  check("Ask the league: no visible entry point at 1280 (no tab, header control, floating launcher or label)", noEntry(e0), JSON.stringify(e0));
+  check("Ask the league: starts closed and stays closed", (await chatState(ap)) === "closed");
+  // The Menu lists no Ask destination, and searching for it finds nothing.
+  await ap.click("#tabAll");
+  await ap.fill("#secQ", "ask");
+  const menuAsk = await ap.evaluate(() => [...document.querySelectorAll("#secGrid button")].filter(b => !b.hidden).map(b => b.dataset.go));
+  check("Ask the league: the Menu has no Ask entry", !menuAsk.some(g => g === "ask"), menuAsk.join(","));
   await ap.keyboard.press("Escape");
-  check("Ask the league: Escape closes the panel", (await chatState(ap)) === "closed" && await ap.locator("#askLeaguePanel").isHidden());
-  check("Ask the league: Escape returns focus to the header entry button at 1280",
-    await ap.evaluate(() => document.activeElement?.classList.contains("ask-hdr")));
-
-  // Scroll lock: the page behind the sheet stays put and comes back to the same place.
-  await ap.evaluate(() => window.scrollTo({ top: 600, behavior: "instant" }));
-  const y0 = await ap.evaluate(() => Math.round(window.scrollY));
-  await ap.evaluate(() => window.__DFFL_CHAT.open());
-  const locked = await ap.evaluate(() => {
-    const b = document.body, cs = getComputedStyle(b);
-    window.scrollBy({ top: 400, behavior: "instant" });
-    return { position: cs.position, overflow: cs.overflow, scrollY: Math.round(window.scrollY), top: b.style.top };
-  });
-  check("Ask the league: body scroll is locked while the sheet is open",
-    locked.position === "fixed" && locked.overflow === "hidden" && locked.scrollY === 0 && locked.top === `-${y0}px`, JSON.stringify({ y0, ...locked }));
-  await ap.click("#askClose");
-  const unlocked = await ap.evaluate(() => ({ position: document.body.style.position, overflow: document.body.style.overflow, scrollY: Math.round(window.scrollY),
-    focus: document.activeElement?.classList.contains("ask-hdr") }));
-  check("Ask the league: closing restores the body styles and scroll position",
-    unlocked.position === "" && unlocked.overflow === "" && Math.abs(unlocked.scrollY - y0) <= 1, JSON.stringify({ y0, ...unlocked }));
-  check("Ask the league: the X returns focus to the visible entry button", unlocked.focus);
-  await ap.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-
-  // Mock Worker. Each POST takes the next handler off the queue.
-  const queue = [];
-  const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "content-type, x-dffl-session", "access-control-allow-methods": "POST, OPTIONS" };
-  const reply = (status, obj) => route => route.fulfill({ status, headers: { ...CORS, "content-type": "application/json" }, body: JSON.stringify(obj) });
-  await ap.route(MOCK_URL + "/**", async route => {
-    if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers: CORS });
-    const h = queue.shift() || reply(500, { ok: false, code: "ERROR", error: "unexpected" });
-    await h(route);
-  });
-  await ap.evaluate(u => window.__DFFL_CHAT.setWorkerUrl(u), MOCK_URL);
-  await ap.click(".ask-hdr");
-  check("Ask the league: with a Worker URL the panel opens with chips",
-    (await chatState(ap)) === "open" && await ap.locator("#askChips button").count() >= 4, await chatState(ap));
-  const chipText = await ap.evaluate(() => [...document.querySelectorAll("#askChips button")].map(b => b.textContent));
-  const MANAGERS = /drewkim|jadencha|domo112|moseslin|chassinator|sizzlemc2|wesley55|victorthompson|jskule23|saucebossandrew|bertalicious|willie12w|bradyrife|jakevickers5|\bI'?m\b|my roster/i;
-  check("Ask the league: no suggested chip names a manager", chipText.length >= 4 && chipText.length <= 6 && !chipText.some(t => MANAGERS.test(t)), chipText.join(" | "));
-  check("Ask the league: before the first question the chips wrap (not compact)",
-    await ap.evaluate(() => document.querySelector("#askLeague").dataset.chatChips !== "compact"));
-
-  // Loading, then an answer card. The answer carries markup that must be escaped.
-  let release;
-  const held = new Promise(r => { release = r; });
-  queue.push(async route => { await held; await reply(200, {
-    ok: true,
-    answer: "**jadencha leads the playoff odds** at 100% with a title line of -105.\njadencha is 8-1 through week 9. <img src=x onerror=\"window.__chatPwned=1\">",
-    sources: ["odds-snapshot", "week 10"], asOf: "2026-11-10T15:13:00Z",
-  })(route); });
-  await ap.click("#askChips button >> nth=1");
-  const sawLoading = await waitState(ap, "loading");
-  check("Ask the league: loading state shows 'Checking the league books…'",
-    sawLoading && /Checking the league books…/.test(await bodyText(ap)) && await ap.locator("#askBody .ask-pulse").count() === 1);
-  release();
-  const sawAnswer = await waitState(ap, "answer");
-  const lastCard = () => ap.evaluate(() => {
-    const all = document.querySelectorAll("#askBody .ask-card"), c = all[all.length - 1];
-    const src = c?.querySelector(".ask-src"), scs = src && getComputedStyle(src);
-    return { cards: all.length, res: c?.querySelector(".ask-res")?.textContent, text: c?.textContent || "", src: src?.textContent || "",
-      srcPx: scs ? parseFloat(scs.fontSize) : 0, srcColor: scs?.color || "",
-      imgs: c ? c.querySelectorAll("img").length : -1, pwned: !!window.__chatPwned,
-      nums: [...(c?.querySelectorAll(".num") || [])].map(n => ({ t: n.textContent, font: getComputedStyle(n).fontFamily, ws: getComputedStyle(n).whiteSpace, wt: getComputedStyle(n).fontWeight })),
-      mono: c ? c.querySelectorAll(".mono").length : -1 };
-  });
-  const card = await lastCard();
-  check("Ask the league: answer card shows the bold result line", sawAnswer && card.res === "jadencha leads the playoff odds at 100% with a title line of -105.", JSON.stringify(card));
-  check("Ask the league: model text is escaped, never parsed as HTML", card.imgs === 0 && !card.pwned && /<img src=x/.test(card.text), JSON.stringify(card));
-  check("Ask the league: source line is plain words with week and an ET as-of time",
-    card.src === "Playoff odds · week 10 · as of Nov 10, 10:13 AM ET", card.src);
-  check("Ask the league: source line never shows file names or slugs",
-    !/\.json|odds-snapshot|wrangler|\b[a-z]+-[a-z]+\b/i.test(card.src), card.src);
-  check("Ask the league: source line is at least 11px in --ink-2", card.srcPx >= 11 && card.srcColor === "rgb(212, 203, 224)", `${card.srcPx}px ${card.srcColor}`);
-  const numText = card.nums.map(n => n.t);
-  check("Ask the league: records, odds and percents are marked as numbers",
-    numText.includes("8-1") && numText.includes("-105") && numText.includes("100%") && card.mono === 0, numText.join(","));
-  check("Ask the league: answer numbers use Space Grotesk bold, not monospace, and never wrap",
-    card.nums.length && card.nums.every(n => /Space Grotesk/.test(n.font) && !/mono|Menlo|Consolas|Courier/i.test(n.font) && n.ws === "nowrap" && Number(n.wt) >= 700), JSON.stringify(card.nums[0]));
-  const compact = await ap.evaluate(() => {
-    const ch = document.querySelector("#askChips"), f = document.querySelector("#askForm"), cs = getComputedStyle(ch);
-    const a = ch.getBoundingClientRect(), b = f.getBoundingClientRect();
-    return { mode: document.querySelector("#askLeague").dataset.chatChips, wrap: cs.flexWrap, ox: cs.overflowX, next: ch.nextElementSibling === f,
-      gap: Math.round(b.top - a.bottom), rows: new Set([...ch.querySelectorAll("button")].map(x => Math.round(x.getBoundingClientRect().top))).size };
-  });
-  check("Ask the league: after an answer the chips fold into one sideways row",
-    compact.mode === "compact" && compact.wrap === "nowrap" && compact.ox === "auto" && compact.rows === 1, JSON.stringify(compact));
-  check("Ask the league: the compact chip row sits directly above the composer", compact.next && compact.gap >= -1 && compact.gap <= 2, JSON.stringify(compact));
-
-  // I don't know.
-  queue.push(reply(200, { ok: true, answer: "I don't know — that isn't in the league data.", sources: [], asOf: "2026-11-10T15:13:00Z" }));
-  await ap.fill("#askInput", "Who won the 1998 Super Bowl?");
-  await ap.press("#askInput", "Enter");
-  check("Ask the league: an 'I don't know' answer shows the unknown state",
-    await waitState(ap, "unknown") && /I don’t know — that isn’t in the league data\./.test(await bodyText(ap)));
-
-  // Error, then retry resends the last question.
-  queue.push(reply(500, { ok: false, code: "ERROR", error: "boom" }));
-  await ap.click("#askChips button >> nth=0");
-  const sawError = await waitState(ap, "error");
-  check("Ask the league: an error shows 'Couldn't reach the league books' and a retry control",
-    sawError && /Couldn’t reach the league books\. Try again\./.test(await bodyText(ap)) && await ap.locator("[data-ask-retry]").count() === 1);
-  let resent = null;
-  queue.push(async route => { resent = JSON.parse(route.request().postData() || "{}").question; await reply(200, { ok: true, answer: "jadencha has 1,443.12 points.", sources: ["Sleeper rosters"], asOf: "2026-11-10T16:00:00Z" })(route); });
-  await ap.click("[data-ask-retry]");
-  check("Ask the league: retry resends the last question and shows the answer",
-    await waitState(ap, "answer") && resent === "Who has the most points this season?", String(resent));
-  const stack = await ap.evaluate(() => ({ turns: document.querySelectorAll("#askBody [data-ask-turn]").length,
-    firstStill: /leads the playoff odds/.test(document.querySelector("#askBody [data-ask-turn]")?.textContent || ""), src: [...document.querySelectorAll("#askBody .ask-src")].pop()?.textContent }));
-  check("Ask the league: answers stack; earlier questions stay in the panel", stack.turns === 4 && stack.firstStill, JSON.stringify(stack));
-  check("Ask the league: Sleeper sources get a plain label", /^Sleeper standings · as of Nov 10, 11:00 AM ET$/.test(stack.src || ""), stack.src);
-
-  // Monthly cap.
-  queue.push(reply(402, { ok: false, code: "MONTHLY_CAP", error: "Out of questions this month" }));
-  await ap.click("#askChips button >> nth=2");
-  const sawCap = await waitState(ap, "monthly-cap");
-  const capInfo = await ap.evaluate(() => ({ chips: [...document.querySelectorAll("#askChips button")].map(b => b.disabled), input: document.querySelector("#askInput").disabled }));
-  check("Ask the league: MONTHLY_CAP shows 'Out of questions this month'",
-    sawCap && /Out of questions this month/.test(await bodyText(ap)) && /opens again on the 1st/.test(await bodyText(ap)));
-  check("Ask the league: MONTHLY_CAP disables the suggested chips", capInfo.chips.length >= 5 && capInfo.chips.every(Boolean) && capInfo.input, JSON.stringify(capInfo));
-  check("Ask the league: only the mock origin was ever contacted", workerHits.every(h => /chat-mock\.test/.test(h)), workerHits.join(" | "));
-  await ap.click("#askClose");
-  check("Ask the league: close button closes; tabs still switch",
-    (await chatState(ap)) === "closed" && await ap.locator("#tabs button").count() === EXPECT.length &&
-    await ap.click('#tabs button[data-tab="odds"]').then(() => ap.evaluate(() => !!document.querySelector('[data-panel="odds"]')?.offsetParent)));
-
-  // The X: a labelled, thumb-sized close that hands focus back to the opener.
-  await ap.evaluate(u => window.__DFFL_CHAT.setWorkerUrl(u), MOCK_URL);
-  await ap.click(".ask-hdr");
-  queue.push(reply(200, { ok: true, answer: "jadencha leads the playoff odds at 100%.", sources: ["odds-snapshot"], asOf: "2026-11-10T15:13:00Z" }));
-  await ap.click("#askChips button >> nth=1");
-  await waitState(ap, "answer");
-  const xInfo =await ap.evaluate(() => { const x = document.querySelector("#askClose"), r = x.getBoundingClientRect();
-    return { label: x.getAttribute("aria-label"), w: Math.round(r.width), h: Math.round(r.height), text: x.textContent.trim() }; });
-  check("Ask the league: the X is labelled 'Close Ask the league' with a 44px hit area",
-    xInfo.label === "Close Ask the league" && xInfo.w >= 44 && xInfo.h >= 44 && xInfo.text === "×", JSON.stringify(xInfo));
-  await ap.click("#askClose");
-  const xClosed = await ap.evaluate(() => ({ state: document.querySelector("#askLeague").dataset.chatState, hidden: document.querySelector("#askLeaguePanel").hidden,
-    expanded: [...document.querySelectorAll("[data-ask-open]")].map(b => b.getAttribute("aria-expanded")), focus: document.activeElement?.classList.contains("ask-hdr") }));
-  check("Ask the league: the X closes, sets aria-expanded false and returns focus to the opener",
-    xClosed.state === "closed" && xClosed.hidden && xClosed.expanded.every(v => v === "false") && xClosed.focus, JSON.stringify(xClosed));
-
-  // The tab: the same chat, full page, with the launchers out of the way.
-  const turnsBefore = await ap.evaluate(() => document.querySelectorAll("#askBody [data-ask-turn]").length);
-  await ap.click('#tabs button[data-tab="ask"]');
-  const tabInfo = () => ap.evaluate(() => {
-    const p = document.querySelector('[data-panel="ask"]'), s = document.querySelector("#askLeaguePanel"), b = document.querySelector('#tabs button[data-tab="ask"]');
-    const vis = n => !!n && n.getClientRects().length > 0;
-    const sr = s.getBoundingClientRect(), pr = p?.getBoundingClientRect();
-    return { hash: location.hash, label: b?.textContent, role: b?.getAttribute("role"), selected: b?.getAttribute("aria-selected"),
-      others: [...document.querySelectorAll("#app > [data-panel]")].filter(x => x !== p && !x.hidden).length,
-      inPanel: !!p?.contains(s), shown: vis(s), position: getComputedStyle(s).position, sheetRole: s.getAttribute("role"), modal: s.getAttribute("aria-modal"),
-      fill: pr ? Math.round(sr.width) >= Math.round(pr.width) - 2 : false, h: Math.round(sr.height),
-      state: document.querySelector("#askLeague").dataset.chatState, chips: document.querySelectorAll("#askChips button").length,
-      x: vis(document.querySelector("#askClose")), fab: vis(document.querySelector("#askFab")), hdr: vis(document.querySelector(".ask-hdr")),
-      turns: document.querySelectorAll("#askBody [data-ask-turn]").length };
-  });
-  const onTab = await tabInfo();
-  check("Ask the League tab: is the last tab, labelled 'Ask the League', role=tab, selected, with #ask in the hash",
-    onTab.label === "Ask the League" && onTab.role === "tab" && onTab.selected === "true" && onTab.hash === "#ask" && onTab.others === 0, JSON.stringify(onTab));
-  check("Ask the League tab: renders the chat full page inside the tab panel, not as a dialog",
-    onTab.inPanel && onTab.shown && onTab.position === "static" && onTab.sheetRole !== "dialog" && onTab.modal === null && onTab.fill && onTab.h >= 400 && !onTab.x, JSON.stringify(onTab));
-  check("Ask the League tab: same chat state (earlier turns and chips carry over)",
-    turnsBefore === 1 && onTab.turns === turnsBefore && onTab.chips >= 5 && onTab.state !== "closed", JSON.stringify({ turnsBefore, ...onTab }));
-  check("Ask the League tab: the floating launcher and header control are hidden", !onTab.fab && !onTab.hdr, JSON.stringify(onTab));
-  queue.push(reply(200, { ok: true, answer: "jadencha has 1,443.12 points.", sources: ["Sleeper rosters"], asOf: "2026-11-10T16:00:00Z" }));
-  await ap.fill("#askInput", "Who has the most points this season?");
-  await ap.press("#askInput", "Enter");
-  check("Ask the League tab: asking on the tab goes through the same mocked Worker and answers",
-    await waitState(ap, "answer") && (await tabInfo()).turns === turnsBefore + 1 && workerHits.every(h => /chat-mock\.test/.test(h)), workerHits.join(" | "));
-  await ap.keyboard.press("Escape");
-  check("Ask the League tab: Escape does not tear the chat off the page", (await tabInfo()).shown && (await chatState(ap)) === "answer");
-  await ap.click('#tabs button[data-tab="home"]');
-  const leftTab = await ap.evaluate(() => ({ state: document.querySelector("#askLeague").dataset.chatState, hidden: document.querySelector("#askLeaguePanel").hidden,
-    out: !document.querySelector('[data-panel="ask"]').contains(document.querySelector("#askLeague")), role: document.querySelector("#askLeaguePanel").getAttribute("role"),
-    hdr: !!document.querySelector(".ask-hdr").getClientRects().length }));
-  check("Ask the League tab: leaving it puts the chat back as a closed dialog and brings the launcher back",
-    leftTab.state === "closed" && leftTab.hidden && leftTab.out && leftTab.role === "dialog" && leftTab.hdr, JSON.stringify(leftTab));
-  await ap.click(".ask-hdr");
-  check("Ask the League tab: the floating sheet keeps the conversation from the tab",
-    await ap.evaluate(n => document.querySelectorAll("#askBody [data-ask-turn]").length === n, turnsBefore + 1));
-  await ap.keyboard.press("Escape");
+  // Old #ask links land on Home with the chat still closed.
+  await ap.evaluate(() => { location.hash = "ask"; });
+  await ap.waitForFunction(() => location.hash === "#home", null, { timeout: 5000 }).catch(() => {});
+  const viaHash = { tab: await currentTab(ap), hash: await ap.evaluate(() => location.hash), state: await chatState(ap) };
+  check("Ask the league: changing the hash to #ask lands on Home, chat closed", viaHash.tab === "home" && viaHash.hash === "#home" && viaHash.state === "closed", JSON.stringify(viaHash));
+  // Every section still switches and none of them reveals the chat.
+  for (const id of ["standings", "scores", "recaps", "managers", "home"]) await openTab(ap, id);
+  const e1 = await entry(ap);
+  check("Ask the league: after walking every section, still no entry point and the chat stays closed", noEntry(e1) && (await chatState(ap)) === "closed", JSON.stringify(e1));
   await ap.close();
 
-  // Deep link straight to the tab. The real Worker is blocked here, and nothing should even try it.
-  const dl = await ctx.newPage();
-  const dlHits = [];
-  dl.on("request", r => { if (/workers\.dev|chat-mock\.test|api\.anthropic\.com/.test(r.url())) dlHits.push(r.url()); });
-  await dl.route(/workers\.dev/, route => route.abort());
-  await dl.goto(BASE + "#ask", { waitUntil: "domcontentloaded" });
-  await dl.waitForFunction(() => document.body.dataset.ready === "1", null, { timeout: 90000 });
-  const deep = await dl.evaluate(() => {
-    const p = document.querySelector('[data-panel="ask"]'), s = document.querySelector("#askLeaguePanel");
-    return { hash: location.hash, selected: document.querySelector('#tabs button[aria-selected="true"]')?.dataset.tab, visible: !!p && !p.hidden,
-      inPanel: !!p?.contains(s), shown: s.getClientRects().length > 0, fab: !!document.querySelector("#askFab").getClientRects().length,
-      hdr: !!document.querySelector(".ask-hdr").getClientRects().length };
-  });
-  check("Ask the League tab: a direct load of #ask opens the tab with the chat on the page",
-    deep.hash === "#ask" && deep.selected === "ask" && deep.visible && deep.inPanel && deep.shown && !deep.fab && !deep.hdr && dlHits.length === 0, JSON.stringify({ ...deep, dlHits }));
-  await dl.close();
-
-  // Phone width: the floating launcher is absent; the Ask tab remains the entry point.
+  // A direct load of #ask, at phone width: Home, no launcher, no chat, no overflow.
   const ph = await ctx.newPage();
   await ph.setViewportSize({ width: 390, height: 844 });
-  await ph.goto(BASE, { waitUntil: "domcontentloaded" });
+  ph.on("request", r => { if (/chat-mock\.test|workers\.dev|api\.anthropic\.com/.test(r.url())) workerHits.push(r.method() + " " + r.url()); });
+  await ph.goto(BASE + "#ask", { waitUntil: "domcontentloaded" });
   await ph.waitForFunction(() => document.body.dataset.ready === "1", null, { timeout: 90000 });
-  const fit = () => ph.evaluate(() => {
-    const W = window.innerWidth, over = [];
-    for (const n of document.querySelectorAll("#askLeague *")) {
-      const r = n.getBoundingClientRect();
-      if (r.width && (r.right > W + 1 || r.left < -1)) over.push((n.id || n.className || n.tagName) + " → " + Math.round(r.left) + ".." + Math.round(r.right));
-    }
-    return { doc: document.documentElement.scrollWidth, body: document.body.scrollWidth, W, over };
-  });
-  const launcher = await ph.evaluate(() => {
-    const wrap = document.querySelector("#askFabWrap"), buttons = [document.querySelector("#askFab"), document.querySelector("#askFabHide")];
-    return { hidden: wrap.hidden, inert: wrap.inert, ariaHidden: wrap.getAttribute("aria-hidden"), shown: wrap.getClientRects().length > 0,
-      buttonsFocusable: buttons.some(b => b.tabIndex >= 0 && !b.closest("[hidden], [inert]")) };
-  });
-  check("Ask the league at 390px: floating launcher is hidden and unavailable to focus", launcher.hidden && launcher.inert && launcher.ariaHidden === "true" && !launcher.shown && !launcher.buttonsFocusable, JSON.stringify(launcher));
-  const closed = await fit();
-  check("Ask the league at 390px: no horizontal overflow", closed.doc <= closed.W && closed.body <= closed.W && !closed.over.length, JSON.stringify(closed));
-  await ph.click('#tabs button[data-tab="records"]');
+  const deep = { tab: await currentTab(ph), hash: await ph.evaluate(() => location.hash), state: await chatState(ph),
+    home: await ph.evaluate(() => !document.querySelector('[data-panel="home"]').hidden), ask: await ph.evaluate(() => !!document.querySelector('[data-panel="ask"]:not([hidden])')),
+    doc: await ph.evaluate(() => document.documentElement.scrollWidth - innerWidth) };
+  check("Ask the league: a direct load of #ask at 390px opens Home with the chat closed",
+    deep.tab === "home" && deep.hash === "#home" && deep.home && !deep.ask && deep.state === "closed" && deep.doc <= 0, JSON.stringify(deep));
+  const e2 = await entry(ph);
+  check("Ask the league at 390px: no visible entry point", noEntry(e2), JSON.stringify(e2));
+  await openTab(ph, "records");
   check("Ask the league at 390px: tabs remain tappable", await ph.evaluate(() => !!document.querySelector('[data-panel="records"]')?.offsetParent));
-  await ph.click('#tabs button[data-tab="ask"]');
-  const phTab = await fit();
-  const phSheet = await ph.evaluate(() => { const s = document.querySelector("#askLeaguePanel"), r = s.getBoundingClientRect();
-    return { shown: r.width > 0, inPanel: !!document.querySelector('[data-panel="ask"]').contains(s), left: Math.round(r.left), right: Math.round(r.right), W: innerWidth }; });
-  check("Ask the League tab at 390px: reachable, chat on the page, no overflow",
-    phSheet.shown && phSheet.inPanel && phSheet.left >= 0 && phSheet.right <= phSheet.W && phTab.doc <= phTab.W && phTab.body <= phTab.W && !phTab.over.length, JSON.stringify({ phSheet, over: phTab.over }));
   await ph.close();
+  check("Ask the league: the Worker and Anthropic were never contacted", workerHits.length === 0, workerHits.join(" | "));
 }
 
 group("Screenshots");
-await page.click('#tabs button[data-tab="power"]');
+await openTab(page, "power");
 await page.waitForTimeout(200);
 await page.screenshot({ path: "power-desktop.png", fullPage: true });
-await mobile.click('#tabs button[data-tab="power"]');
+await openTab(mobile, "power");
 await mobile.waitForTimeout(200);
 await mobile.screenshot({ path: "power-mobile.png", fullPage: true });
-await page.click('#tabs button[data-tab="picture"]');
+await openTab(page, "picture");
 await page.waitForTimeout(200);
 await page.screenshot({ path: "picture-desktop.png", fullPage: true });
-await mobile.click('#tabs button[data-tab="picture"]');
+await openTab(mobile, "picture");
 await mobile.waitForTimeout(200);
 await mobile.screenshot({ path: "picture-mobile.png", fullPage: true });
-await page.click('#tabs button[data-tab="trades"]');
+await openTab(page, "trades");
 await page.waitForTimeout(200);
 await page.screenshot({ path: "trades-desktop.png", fullPage: true });
-await mobile.click('#tabs button[data-tab="trades"]');
+await openTab(mobile, "trades");
 await mobile.waitForTimeout(200);
 await mobile.screenshot({ path: "trades-mobile.png", fullPage: true });
-await page.click('#tabs button[data-tab="odds"]');
+await openTab(page, "odds");
 await page.waitForTimeout(200);
 await page.screenshot({ path: "odds-desktop.png", fullPage: true });
-await mobile.click('#tabs button[data-tab="odds"]');
+await openTab(mobile, "odds");
 await mobile.screenshot({ path: "odds-mobile.png", fullPage: true });
-await page.click('#tabs button[data-tab="scores"]');
+await openTab(page, "scores");
 await page.waitForTimeout(200);
 await page.screenshot({ path: "scores-desktop.png", fullPage: true });
-await mobile.click('#tabs button[data-tab="scores"]');
+await openTab(mobile, "scores");
 await mobile.waitForTimeout(200);
 await mobile.screenshot({ path: "scores-mobile.png", fullPage: true });
-await page.click('#tabs button[data-tab="home"]');
+await openTab(page, "home");
 await page.waitForTimeout(200);
 await page.screenshot({ path: "home-desktop.png", fullPage: true });
-await mobile.click('#tabs button[data-tab="home"]');
+await openTab(mobile, "home");
 await mobile.waitForTimeout(200);
 await mobile.screenshot({ path: "home-mobile.png", fullPage: true });
 check("screenshots written", true);
@@ -9615,11 +10766,11 @@ group("Rankings: tab, routing and live board");
   rp.on("pageerror", e => rErr.push(String(e)));
   await rp.goto(BASE + "?t=rankings", { waitUntil: "domcontentloaded" });
   await rp.waitForFunction(() => document.body.dataset.ready, null, { timeout: 90000 });
-  const routed = await rp.evaluate(() => ({ hash: location.hash, sel: document.querySelector('#tabs button[aria-selected="true"]')?.dataset.tab,
+  const routed = await rp.evaluate(() => ({ hash: location.hash, sel: window.__navCurrent(),
     vis: [...document.querySelectorAll("#app > [data-panel]")].filter(x => !x.hidden).map(x => x.dataset.panel).join(","),
-    label: document.querySelector('#tabs button[data-tab="rankings"]')?.textContent }));
+    label: document.querySelector('#subTabs button[data-sub="rankings"]')?.textContent }));
   check("?t=rankings opens the Rankings tab", routed.sel === "rankings" && routed.vis === "rankings" && routed.hash === "#rankings", JSON.stringify(routed));
-  check("the tab is labelled Rankings", routed.label === "Rankings", routed.label);
+  check("the tab is labelled Position Ranks", routed.label === "Position Ranks", routed.label);
   await rp.waitForFunction(() => document.body.dataset.rankingsReady === "1" || document.body.dataset.rankingsReady === "error", null, { timeout: 90000 });
   const rReady = await rp.evaluate(() => document.body.dataset.rankingsReady);
   check("rankings load from Sleeper", rReady === "1", rReady);
@@ -9731,7 +10882,7 @@ group("Rankings: tab, routing and live board");
   const hp = await rctx.newPage();
   await hp.goto(BASE + "#rankings", { waitUntil: "domcontentloaded" });
   await hp.waitForFunction(() => document.body.dataset.ready, null, { timeout: 90000 });
-  check("#rankings opens the Rankings tab", await hp.evaluate(() => !document.querySelector('[data-panel="rankings"]').hidden && document.querySelector('#tabs button[data-tab="rankings"]').getAttribute("aria-selected") === "true"));
+  check("#rankings opens the Rankings tab", await hp.evaluate(() => !document.querySelector('[data-panel="rankings"]').hidden && document.querySelector('#subTabs button[data-sub="rankings"]').getAttribute("aria-selected") === "true" && window.__navCurrent() === "rankings"));
   await hp.close();
   check("Rankings raised no page errors", rErr.length === 0, rErr.slice(0, 2).join(" | "));
 
