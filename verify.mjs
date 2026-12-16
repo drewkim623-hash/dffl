@@ -9442,7 +9442,6 @@ group("Injury odds: healthy optimal minus available remaining roster, weighted b
     const P = await fetch("data/projections.json", { cache: "no-cache" }).then(r => r.json());
     const inj = await fetch("injuries.json", { cache: "no-cache" }).then(r => r.json());
     const rec = (inj.map || {})["7021"] || null;
-    if (!rec) return { missing: true };
     const lastReg = (Number(P.playoff_week_start) || 15) - 1, weeks = [];
     for (let w = Math.min(13, Number(P.current_week) || 13); w <= lastReg + D.INJ_ODDS.playoffWeeks; w++) weeks.push(w);
     const ks = Object.keys(P.sundays || {}).map(Number).sort((a, b) => a - b);
@@ -9451,8 +9450,8 @@ group("Injury odds: healthy optimal minus available remaining roster, weighted b
       const k = ks.filter(x => x < w).pop(); if (k == null) return null;
       const d = new Date(P.sundays[k] + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + 7 * (w - k)); return d.toISOString().slice(0, 10);
     };
-    const x = D.injuryImpact("7021", rec, P, { weeks, lastReg, sun, pos: "RB", statusWeights: SW });
-    const o = { ret: rec.ret, t: rec.t, s: rec.s, gd14: (P.gameDates && P.gameDates[14] || {}).PIT || null,
+    const x = rec ? D.injuryImpact("7021", rec, P, { weeks, lastReg, sun, pos: "RB", statusWeights: SW }) : { outWeeks: [], gameDayWeeks: [], weekWeight: {} };
+    const o = { ret: rec?.ret, t: rec?.t, s: rec?.s, gd14: (P.gameDates && P.gameDates[14] || {}).PIT || null,
       out: x.outWeeks, gd: x.gameDayWeeks, ww14: x.weekWeight[14], weight: x.weight };
     // The live loss plan: his row's week-14 lineup drop (full weight) and what is charged.
     const plan = window.__PLAN;
@@ -9465,11 +9464,11 @@ group("Injury odds: healthy optimal minus available remaining roster, weighted b
     }
     // His real projections and record in a lineup he anchors (one RB slot, no backup):
     // the week-14 lineup drop is his projection, charged × 0.25.
-    const TI = D.teamInjuryImpact({ roster_id: 0, starters: ["7021"], players: ["7021"], reserve: [], taxi: [] }, { 7021: rec }, P,
-      { weeks, lastReg, sun, statusWeights: SW, slots: ["RB", "BN"], player: pid => ({ n: "Rico Dowdle", p: "RB", t: "PIT" }) });
-    const s = TI.rows[0];
+    const TI = rec ? D.teamInjuryImpact({ roster_id: 0, starters: ["7021"], players: ["7021"], reserve: [], taxi: [] }, { 7021: rec }, P,
+      { weeks, lastReg, sun, statusWeights: SW, slots: ["RB", "BN"], player: pid => ({ n: "Rico Dowdle", p: "RB", t: "PIT" }) }) : null;
+    const s = TI ? TI.rows[0] : { weekWeight: {} };
     o.solo = { raw14: (s.perWeek || {})[14] ?? null, raw13: (s.perWeek || {})[13] ?? null, ww14: s.weekWeight[14], ww13: s.weekWeight[13],
-      byWeek14: TI.byWeek[14] ?? null, byWeek13: TI.byWeek[13] ?? null, pricing: s.pricing, totalROS: TI.totalROS };
+      byWeek14: TI ? TI.byWeek[14] ?? null : null, byWeek13: TI ? TI.byWeek[13] ?? null : null, pricing: s.pricing, totalROS: TI ? TI.totalROS : null };
     // Every rostered injured player with a derived date: no game-day week (file records and the live plan).
     const rost = await fetch("rosters.json", { cache: "no-cache" }).then(r => r.json()).catch(() => ({ map: {} }));
     const rm = rost.map || {};
@@ -9480,6 +9479,9 @@ group("Injury odds: healthy optimal minus available remaining roster, weighted b
     o.planDerivedGd = plan && plan.loss ? [...plan.loss.byTeam.values()].flatMap(T => T.rows)
       .filter(r => r.retDerived && (r.gameDayWeeks || []).length).map(r => r.name) : null;
     o.planDerived = plan && plan.loss ? [...plan.loss.byTeam.values()].flatMap(T => T.rows).filter(r => r.retDerived).length : null;
+    // Rico not on the injury list: the Rico checks below see { missing: true }, but the
+    // derived-date scan above has still run (it does not depend on Rico).
+    if (!rec) return { ...o, missing: true };
     return o;
   });
   {
