@@ -9554,7 +9554,9 @@ group("Injury odds: healthy optimal minus available remaining roster, weighted b
       sundayOf: w => sun[w] || null, today: S[C] || "2026-12-06" });
     const plus = (iso, n) => { const d = day(iso); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
     const early = { kind: "report", weeks: 2, checked: "2026-10-20" };
-    const oldShape = { [C]: S[C], [C + 1]: S[C + 1] };
+    // The old builder wrote sundays only for the projected weeks, current_week .. playoff_week_start - 1:
+    // none at all once the playoffs start (current_week >= playoff_week_start).
+    const oldShape = Object.fromEntries(Object.entries(S).filter(([w]) => Number(w) >= C && Number(w) <= pws - 1));
     const e1 = rr(S, early), e2 = rr(S, { kind: "report", weeks: 2, checked: S[C] });
     const e3 = rr(S, { kind: "report", ret: S[C - 3], checked: S[C - 5] });
     const e4 = rr(S, { kind: "report", ret: plus(S[C], 1), checked: S[C - 1] });
@@ -9579,7 +9581,7 @@ group("Injury odds: healthy optimal minus available remaining roster, weighted b
     // irSince from an injury start date: its real week, not the first published one.
     check("week dates: weekOfStart maps an early-October IR start to its week (2026-10-05 -> wk 5), not current_week; past the last Sunday -> null",
       IR.weekOfStart(S, "2026-10-05") === 5 && IR.weekOfStart(S, S[pws + 2]) === pws + 2 && IR.weekOfStart(S, plus(S[pws + 2], 1)) === null
-        && IR.weekOfStart(oldShape, "2026-10-05") === C
+        && IR.weekOfStart(oldShape, "2026-10-05") === (oldShape[C] ? C : null)
         && (await readFile(join(ROOT, "injury-returns.mjs"), "utf8")).includes("weekOfStart(proj.sundays, start)"),
       JSON.stringify({ full: IR.weekOfStart(S, "2026-10-05"), old: IR.weekOfStart(oldShape, "2026-10-05") }));
   }
