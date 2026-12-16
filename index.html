@@ -655,6 +655,19 @@
   .fxm-tm{min-width:0}
   .fxm .fxm-inj{display:block;margin-top:2px;font-size:11.5px;line-height:1.35;color:var(--red);
     white-space:normal;overflow-wrap:anywhere}
+  /* Playoffs: settled results in place of a price; knocked-out teams faded. */
+  .fxm .fxm-res{justify-self:end;align-self:center;padding:4px 10px;border-radius:8px;font-size:12px;font-weight:700;
+    letter-spacing:.02em;text-transform:uppercase;border:1px solid var(--card-line);color:var(--muted);white-space:nowrap}
+  .fxm .fxm-out{opacity:.5}
+  .fxm .fxm-out .fxm-res{border-style:dashed}
+  .fxm .fxm-won .fxm-res{color:var(--ink);border-color:var(--card-line)}
+  .fxm .fxm-champ{border-color:rgba(255,194,61,.45);background:rgba(255,194,61,.07)}
+  .fxm .fxm-champ .fxm-res{color:var(--gold);border-color:rgba(255,194,61,.5)}
+  .pobox{display:grid;gap:6px;margin:6px 0 12px}
+  .porow{display:grid;grid-template-columns:1fr auto 1fr auto;gap:10px;align-items:center;padding:8px 12px;
+    border:1px solid var(--card-line);border-radius:10px;font-size:13.5px}
+  .porow .pob{text-align:right}.porow .pov,.porow .pot{color:var(--muted);font-size:12px}
+  .porow .fav b{color:var(--gold)}
   .fxm-links{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:2px 0 0;font-size:12px;color:var(--muted)}
   .fxm-links button{font:inherit;font-size:12.5px;font-weight:700;color:var(--ink-2);cursor:pointer;
     background:var(--surface);border:1px solid var(--ring);border-radius:999px;padding:6px 12px}
@@ -2017,9 +2030,10 @@
   .botnav{position:fixed;left:0;right:0;bottom:0;z-index:50;padding-bottom:env(safe-area-inset-bottom);
     background:rgba(11,7,16,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--edge)}
   .botnav:empty{display:none}
-  .botnav .in{display:grid;grid-template-columns:repeat(5,1fr);max-width:640px;margin:0 auto;height:64px}
+  .botnav .in{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));max-width:640px;margin:0 auto;height:64px}
   .botnav button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:44px;min-width:44px;
     padding:0;border:0;background:none;color:var(--muted);font:650 11px var(--body);cursor:pointer;transition:color .15s}
+  .botnav button span{white-space:nowrap;letter-spacing:-.01em}
   .botnav button svg{width:23px;height:23px}
   .botnav button:hover{color:var(--ink-2)}
   .botnav button[aria-current="page"]{color:var(--a)}
@@ -3236,6 +3250,9 @@ const NAV = [
       { id: "toilet", label: "Picture", menu: "Toilet Bowl Picture", was: ["Toilet Bowl"] },
       { id: "toilet-path", label: "Every path", menu: "Path to Toilet Bowl", was: ["Path to Toilet Bowl"] },
     ] },
+  ] },
+  // Its own section: the board people open on purpose. One view, so (like Home) no sub-tab row.
+  { id: "odds", label: "Odds", long: "Odds", icon: "odds", subs: [
     { id: "odds", label: "Odds", views: [{ id: "odds", label: "Odds", was: ["futures", "lines"] }] },
   ] },
   { id: "games", label: "Games", long: "Games & Teams", icon: "scores", subs: [
@@ -4010,9 +4027,17 @@ function liveOnce(opts) {
     const lsim = live ? simulateSeason(model, ODDS_SIMS, live) : null;
     // Each injury's own playoff/title effect, off the main thread; not awaited.
     if (live && plan && plan.loss) computeInjuryDeltas(model, live, plan).catch(e => console.warn("injury deltas failed", e));
-    window.__INJ = inj; window.__AVAIL = avail; window.__LIVE = live;
-    window.__LSIM = lsim; window.__BOARD = board; window.__PLAN = plan;
-    return { R, inj, avail, plan, live, lsim, model, sim, season, board };
+    // No regular season left to simulate: once Sleeper has drawn the bracket the
+    // title is priced off it instead (the Playoffs tab's engine). `live` stays
+    // null for the regular-season consumers; the playoff board rides on `po`.
+    let po = null;
+    if (!live && model && model.ok && sim) {
+      window.__PLAN = plan;
+      po = playoffLiveState(model, season, R, board);
+    }
+    window.__INJ = inj; window.__AVAIL = avail; window.__LIVE = live || (po && po.live);
+    window.__LSIM = lsim || (po && po.lsim); window.__BOARD = board; window.__PLAN = plan;
+    return { R, inj, avail, plan, live, lsim, model, sim, season, board, po };
   })());
 }
 
@@ -4240,7 +4265,8 @@ async function ensureHomeWeek() {
     // Odds tab — which somebody opened on purpose — is what pays.
     const model = window.__ODDS, sim = window.__SIM;
     const lsim = window.__LSIM, live = window.__LIVE;
-    if (model && model.ok && sim && lsim && live) {
+    // (Not in the playoffs: the season line is settled, so there is nothing to move.)
+    if (model && model.ok && sim && lsim && live && !live.playoffs) {
       const bm = boardMovers(model, sim, lsim);
       if (bm) {
         host.appendChild(sechead("Whose season has changed",
@@ -8759,6 +8785,35 @@ function renderLiveWaiting(host, R, inj, avail, board) {
   if (inj && inj.map.size) host.appendChild(injuryNote(inj, avail));
 }
 
+/**
+ * The live board in the playoffs: this round's bracket games at the chance the
+ * title board is pricing them, and where that chance comes from. The season
+ * markets are settled; the title is not.
+ */
+function renderPlayoffLive(host, model, L) {
+  host.innerHTML = "";
+  const name = rid => { const s = DB.seasons[0], u = s && s.uidOf.get(rid); return u ? nameOf(u) : `Team ${rid}`; };
+  const head = L.done
+    ? [`The ${L.season} playoffs are over`, "The final is in the book. Every market on this board is settled."]
+    : [`${L.season} playoffs · ${L.round}`,
+      `Priced off Sleeper's own bracket, exactly as the Playoffs tab prices it. A game under way is priced where it stands; one that hasn't started, off the pregame line.`];
+  host.appendChild(sechead(head[0], head[1]));
+  if (!L.done && L.games.length) {
+    const box = el("div", "pobox");
+    box.innerHTML = L.games.map(g => {
+      const pa = g.pA, a = name(g.a), b = name(g.b);
+      const tag = g.final ? "final" : g.live ? "in progress" : "pregame";
+      return `<div class="porow" data-m="${g.m}"><span class="poa${pa >= 0.5 ? " fav" : ""}">${esc(a)} <b>${ptPct(pa)}</b></span>
+        <span class="pov">vs</span><span class="pob${pa < 0.5 ? " fav" : ""}"><b>${ptPct(1 - pa)}</b> ${esc(b)}</span>
+        <span class="pot">${tag}</span></div>`;
+    }).join("");
+    host.appendChild(box);
+  }
+  host.appendChild(el("div", "livenote",
+    `<b>Regular season settled.</b> Division titles, playoff spots, byes and win totals are results now, not prices;
+     teams knocked out of the winners bracket carry no title price.`));
+}
+
 /** A one-line provenance note on the injury feed. */
 function injuryNote(inj, avail) {
   const hurt = [...(avail || new Map()).values()].reduce((a, x) => a + x.hurt.length, 0);
@@ -9832,7 +9887,23 @@ async function ensureLiveOdds() {
   const model = window.__ODDS, sim = window.__SIM;
   if (!model || !model.ok || !sim) { host.remove(); return; }
   try {
-    const { R, inj, avail, live, lsim, board } = await liveOnce({ full: true });
+    const { R, inj, avail, live, lsim, board, po } = await liveOnce({ full: true });
+    if (po) {
+      LIVE_NOW = { live: po.live, lsim: po.lsim, po, inj, avail, board, R };
+      renderPlayoffLive(host, model, po.live);
+      document.body.dataset.liveReady = "1";
+      fxmLive("ready");
+      // Each poll reprices the bracket; carry it into LIVE_NOW and redraw.
+      onLive(() => {
+        const L = window.__LIVE, S = window.__LSIM;
+        if (!L || !L.playoffs || !S || !LIVE_NOW || !LIVE_NOW.po) return;
+        LIVE_NOW = { ...LIVE_NOW, live: L, lsim: S, po: { live: L, lsim: S }, board: window.__BOARD };
+        if (host.isConnected) renderPlayoffLive(host, model, L);
+        fxmLive("ready");
+      });
+      startLivePolling();
+      return;
+    }
     if (!live || !lsim) {
       renderLiveWaiting(host, R, inj, avail, board);
       document.body.dataset.liveReady = "waiting";
@@ -10240,6 +10311,7 @@ function futuresMarkets(model, sim, hero) {
       });
       return { title, sub, hold: twoWayHold(rows), rows };
     };
+    if (kind === "live" && LV && LV.playoffs) return playoffBoards(S, LV);
     const lineSub = kind === "live" ? `live line · ${stamp}` : `opening line · ${n.toLocaleString()} simulations`;
     return {
       title: [race("To win the DFFL championship", `${model.season} season · ${lineSub}`,
@@ -10262,12 +10334,78 @@ function futuresMarkets(model, sim, hero) {
     };
   };
 
+  // After the regular season: the title priced off the real bracket, live teams
+  // only, everyone knocked out listed below with no price; the season markets
+  // shown as the results they now are. Same row shape as every other board
+  // (prices [] and a `res` label where there is nothing left to price).
+  const settledRow = (i, res, cls, key, tier, note) => ({ i, key, tier, prices: [], labels: [], res, cls, note });
+  function playoffBoards(S, LV) {
+    const n = S.sims, R = LV.rows, W = i => S.wins[i] / n;
+    const stateTxt = LV.done ? "settled" : `${LV.round} · live`;
+    const liveIds = R.filter(r => r.status === "live").map(r => r.i);
+    const priced = liveIds.length ? priceMarket(liveIds.map(i => ({ uid: T[i].uid, i, p: S.title[i] / n }))) : [];
+    const title = {
+      title: "To win the DFFL championship", sub: `${model.season} playoffs · ${stateTxt}`,
+      hold: priced.length ? `Hold ${(marketHold(priced) * 100).toFixed(1)}%` : "Settled",
+      rows: [
+        ...R.filter(r => r.status === "champ").map(r => settledRow(r.i, "Champion", "champ", 2, -1, r.note)),
+        ...priced.map(p => ({ i: p.i, key: p.p, tier: 0, prices: [p], labels: [null], note: R[p.i].note })),
+        // Out: the deepest run first, then the non-qualifiers by record.
+        ...R.filter(r => r.status === "out").map(r => settledRow(r.i, "Out", "out",
+          r.inWb ? -0.5 + r.outR / 100 : -1 + W(r.i) / 100, 1, r.note)),
+      ],
+    };
+    const settled = `settled · ${model.season} regular season`;
+    const rec = i => R[i].rec, sd = i => (R[i].seed ? `#${R[i].seed} seed · ` : "");
+    const yes = (key, i) => S[key][i] > 0;
+    const grid = (key, word, other, ttl) => divs.map(d => ({
+      title: `${model.divNames.get(d)} — ${ttl}`, sub: settled, div: d, hold: "Settled",
+      rows: byDiv(d).map(i => settledRow(i, yes(key, i) ? word : other, yes(key, i) ? "won" : "out",
+        W(i), yes(key, i) ? 0 : 1, rec(i))),
+    }));
+    const list = (key, word, other, ttl, note) => [{
+      title: ttl, sub: settled, hold: "Settled",
+      rows: all.map(i => settledRow(i, yes(key, i) ? word : other, yes(key, i) ? "won" : "out", W(i), yes(key, i) ? 0 : 1, note(i))),
+    }];
+    // Last place is the toilet bowl's to decide, and that is still being played.
+    const bowl = LV.bowl;
+    const lastIds = all.filter(i => S.last[i] > 0 && S.last[i] < n);
+    const lastPriced = bowl && !bowl.done && lastIds.length ? priceMarket(lastIds.map(i => ({ uid: T[i].uid, i, p: S.last[i] / n }))) : [];
+    const lastSettled = i => S.last[i] >= n ? settledRow(i, "12th", "champ", 2, -1, rec(i))
+      : settledRow(i, "Safe", "out", W(i), 1, R[i].inWb ? "in the playoffs" : rec(i));
+    const last = [{
+      title: "To finish 12th",
+      sub: bowl ? `toilet bowl · ${bowl.done ? "settled" : `${bowl.round} · live`}` : settled,
+      hold: lastPriced.length ? `Hold ${(marketHold(lastPriced) * 100).toFixed(1)}%` : "Settled",
+      rows: [...lastPriced.map(p => ({ i: p.i, key: p.p, tier: 0, prices: [p], labels: [null], note: `toilet bowl · ${rec(p.i)}` })),
+        ...all.filter(i => !lastPriced.some(p => p.i === i)).map(lastSettled)],
+    }];
+    return {
+      title: [title],
+      divWin: grid("divWin", "Won", "—", "to win"),
+      playoff: list("playoff", "In", "Out", "Playoff qualification", i => `${sd(i)}${rec(i)}`),
+      bye: list("bye", "Bye", "No", "First-round bye", i => `${sd(i)}${rec(i)}`),
+      wins: [{ title: "Regular-season wins", sub: settled, hold: "Settled",
+        rows: all.map(i => settledRow(i, rec(i), "won", W(i), 0, `${f1(W(i))} wins · final regular-season record`)) }],
+      divLast: grid("divLast", "Last", "—", "to finish last"),
+      last,
+    };
+  }
+  const PO_BLURB = {
+    title: "The playoffs are on. Every live team is priced off Sleeper's real bracket with the same 6% hold; a game under way is priced where it stands. Teams knocked out carry no price.",
+    divWin: "Settled: the regular season is over.", playoff: "Settled: the six teams in Sleeper's winners bracket.",
+    bye: "Settled: the two teams Sleeper placed straight into round two.", wins: "Settled: final regular-season records.",
+    divLast: "Settled: last in each division on regular-season record.",
+    last: "Twelfth is settled in the toilet bowl, which is still being played: every team left in it is priced off Sleeper's own consolation bracket.",
+  };
+
   const st = { line: "opening", market: "title", sort: "odds", div: "", team: "" };
   const lines = { opening: null, live: null };
   let liveStatus = "pending", liveInfo = null;
   const root = el("div", "fxm");
   root.id = "fxmMarkets";
-  const tiles = r => r.prices.map((x, k) => priceTile(x, r.labels[k])).join("");
+  const tiles = r => r.res != null ? `<span class="fxm-res">${esc(r.res)}</span>`
+    : r.prices.map((x, k) => priceTile(x, r.labels[k])).join("");
 
   const src = el("div", "fxm-src");
   src.innerHTML = `<div class="fxm-seg fxm-lineseg" role="group" aria-label="Price line">
@@ -10319,9 +10457,10 @@ function futuresMarkets(model, sim, hero) {
           <span class="bt">${esc(bd.title)}<span class="bs">${esc(bd.sub)}</span></span>
           <span class="hold">${bd.hold}</span></div>`;
         bd.items = bd.rows.map(r => {
-          const uid = T[r.i].uid, row = el("button", `orow fxm-row${m.two ? " two" : ""}`);
+          const uid = T[r.i].uid, row = el("button", `orow fxm-row${m.two ? " two" : ""}${r.cls ? ` fxm-${r.cls}` : ""}`);
           row.type = "button";
-          Object.assign(row.dataset, { uid, div: T[r.i].div, key: r.key, name: nameOf(uid), price: r.prices[0].price });
+          Object.assign(row.dataset, { uid, div: T[r.i].div, key: r.key, name: nameOf(uid), price: r.prices[0] ? r.prices[0].price : "" });
+          if (r.res != null) row.dataset.res = r.res;
           const team = teamOf(uid);
           row.innerHTML = `<span class="rk"></span>${avatarHTML(uid, "sm avcell")}
             <span class="who"><span class="n">${esc(team || nameOf(uid))}</span>${team ? `<span class="h">${esc(nameOf(uid))}</span>` : ""}<span class="s">${esc(r.note)}</span>${r.inj ? `<span class="fxm-inj">${esc(r.inj.replace(/^ · /, ""))}</span>` : ""}</span>
@@ -10373,6 +10512,20 @@ function futuresMarkets(model, sim, hero) {
   const paintHero = () => {
     const L = lines[st.line];
     if (!hero || !L) return;
+    if (st.line === "live" && liveInfo && liveInfo.playoffs) {
+      const rows = L.secs.title.boards[0].rows;
+      const champ = rows.find(r => r.res === "Champion");
+      const top = champ || rows.filter(r => r.prices.length).reduce((a, r) => (!a || r.key > a.key ? r : a), null);
+      if (!top) { hero.innerHTML = ""; return; }
+      const uid = T[top.i].uid, team = teamOf(uid);
+      hero.dataset.uid = uid;
+      hero.innerHTML = `<div class="ohero-k">${champ ? `DFFL champion · ${esc(String(model.season))}` : `Title favorite · ${esc(String(model.season))} playoffs · ${esc(liveInfo.round)}`}</div>
+        <div class="ohero-b"><span class="ohero-o">${champ ? "Champion" : esc(fmtOdds(top.prices[0].price))}</span>
+          <span class="ohero-t"><span class="ohero-n">${esc(team || nameOf(uid))}</span>
+            ${team ? `<span class="ohero-h">${esc(nameOf(uid))}</span>` : ""}
+            <span class="ohero-l">${champ ? "" : `${(top.prices[0].p * 100).toFixed(1)}% to win it all · `}${esc(top.note)}</span></span></div>`;
+      return;
+    }
     const top = L.secs.title.boards[0].rows.reduce((a, r) => (r.key > a.key ? r : a));
     const uid = T[top.i].uid, team = teamOf(uid), x = top.prices[0];
     const wk = st.line === "live" && liveInfo ? (liveInfo.liveWeek ?? liveInfo.adjWeek) : null;
@@ -10393,7 +10546,8 @@ function futuresMarkets(model, sim, hero) {
     card.dataset.uid = uid;
     card.dataset.line = st.line;
     card.innerHTML = `<div class="bhead"><span class="bt fxm-th">${avatarHTML(uid, "sm")}
-      <span class="fxm-tn">${esc(teamOf(uid) || nameOf(uid))}${teamOf(uid) ? `<span class="fxm-th-h">${esc(nameOf(uid))}</span>` : ""}<span class="bs">${esc(model.divNames.get(T[i].div))} · projects ${f1(L.S.wins[i] / n)} wins · ${st.line === "live" ? "live" : "opening"} line</span></span></span>
+      <span class="fxm-tn">${esc(teamOf(uid) || nameOf(uid))}${teamOf(uid) ? `<span class="fxm-th-h">${esc(nameOf(uid))}</span>` : ""}<span class="bs">${esc(model.divNames.get(T[i].div))} · ${L.S.playoffs && liveInfo && liveInfo.rows
+        ? `${esc(liveInfo.rows[i].rec)} regular season · playoffs line` : `projects ${f1(L.S.wins[i] / n)} wins · ${st.line === "live" ? "live" : "opening"} line`}</span></span></span>
       <button type="button" class="fxm-prof">Profile</button></div>`;
     card.querySelector(".fxm-prof").onclick = () => openProfile(uid);
     for (const m of CHIPS) {
@@ -10411,6 +10565,11 @@ function futuresMarkets(model, sim, hero) {
   };
 
   const srcText = () => {
+    if (st.line === "live" && liveInfo && liveInfo.playoffs) {
+      return `<b>Live line</b> · the ${esc(String(liveInfo.season))} playoffs${liveInfo.done ? ", settled" : `, ${esc(liveInfo.round)}`} —
+        the title priced off Sleeper's own bracket, the same engine as the Playoffs tab, with ${liveInfo.remaining}
+        bracket game${liveInfo.remaining === 1 ? "" : "s"} left. ${esc(updatedAt(liveInfo.at || Date.now()))}.`;
+    }
     if (st.line === "live" && liveInfo) {
       const d = liveInfo.decided, left = liveInfo.remaining + (liveInfo.pending || []).length;
       return `<b>Live line</b> · repriced off ${d} finished game${d === 1 ? "" : "s"} with ${left} still to play —
@@ -10425,9 +10584,12 @@ function futuresMarkets(model, sim, hero) {
   };
 
   function apply() {
+    // tier: a settled champion above the priced field, knocked-out teams below
+    // it whatever the sort. Unset (0) on every pre-playoff board.
+    const tier = (a, b) => (a.r.tier || 0) - (b.r.tier || 0);
     const cmp = st.sort === "name"
-      ? (a, b) => a.name.localeCompare(b.name) || b.r.key - a.r.key
-      : (a, b) => b.r.key - a.r.key || a.name.localeCompare(b.name);
+      ? (a, b) => tier(a, b) || a.name.localeCompare(b.name) || b.r.key - a.r.key
+      : (a, b) => tier(a, b) || b.r.key - a.r.key || a.name.localeCompare(b.name);
     for (const L of Object.values(lines)) {
       if (!L) continue;
       L.view.hidden = L.kind !== st.line;
@@ -10441,7 +10603,7 @@ function futuresMarkets(model, sim, hero) {
             const show = !st.div || String(T[it.r.i].div) === st.div;
             it.row.hidden = !show;
             // A rank only means something when the list is in price order.
-            if (show) { k++; it.row.querySelector(".rk").textContent = st.sort === "odds" ? k : ""; }
+            if (show) { k++; it.row.querySelector(".rk").textContent = st.sort === "odds" && it.r.res == null ? k : ""; }
           }
           bd.el.hidden = k === 0;
         }
@@ -10464,7 +10626,7 @@ function futuresMarkets(model, sim, hero) {
     const m = CHIPS.find(x => x.id === st.market);
     blurb.textContent = st.team
       ? `Every market, one manager. Pick a market above or "All teams" to go back to the full lists.`
-      : m.blurb;
+      : (lines[st.line] && lines[st.line].S.playoffs && PO_BLURB[m.id]) || m.blurb;
     Object.assign(root.dataset, { line: st.line, market: st.market, sort: st.sort, div: st.div, team: st.team, live: liveStatus });
   }
 
@@ -14922,6 +15084,13 @@ async function ensurePlayoffTabs() {
     if ([...document.querySelectorAll(".pt details")].some(d => d.open)) return;
     try { ptPaint(); } catch (e) { console.error(e); }
   }).catch(() => {});
+  // A bracket game under way moves the title board; keep this tab on the same
+  // numbers (same rule: never under an open card).
+  onLive(() => {
+    if (!window.__LIVE || !window.__LIVE.playoffs) return;
+    if ([...document.querySelectorAll(".pt details")].some(d => d.open)) return;
+    try { ptPaint(); } catch (e) { console.error(e); }
+  });
 }
 
 const ptMain = g => !g.p || g.p === 1;   // the title (or last-place) path; 3rd/5th-place games are side games
@@ -15018,8 +15187,27 @@ function ptPricer(season, model, plan, throughWeek) {
   return { beat, pre };
 }
 
+/**
+ * The in-flight win chance for a bracket game, off the live board: P(a beats b)
+ * in week wk when the board is pricing that very pairing and the game has
+ * started (points on the board or a starter played / playing). null otherwise,
+ * and the caller falls back to the pregame ptPricer line.
+ */
+function ptLiveBeat(board, a, b, wk) {
+  if (!board || !board.ok || board.week !== wk) return null;
+  for (const g of board.games || []) {
+    const ab = g.a.rid === a && g.b.rid === b, ba = g.a.rid === b && g.b.rid === a;
+    if (!ab && !ba) continue;
+    const begun = (g.a.pts || 0) > 0 || (g.b.pts || 0) > 0
+      || [g.A, g.B].some(S => S && ((S.inPlay || 0) + (S.done || 0)) > 0);
+    if (!begun || !isFinite(g.pA)) return null;
+    return ab ? g.pA : 1 - g.pA;
+  }
+  return null;
+}
+
 /** Everything both tabs draw, off the current season. */
-function playoffData() {
+function playoffData(board = window.__BOARD) {
   const season = DB.seasons[0], model = window.__ODDS, plan = window.__PLAN || null;
   const wb = (season && season.wb) || [], lb = (season && season.lb) || [];
   const uid = rid => season && season.uidOf.get(rid);
@@ -15046,7 +15234,13 @@ function playoffData() {
     const pr = ptPricer(season, model, plan, out.week - 1);
     out.pre = rid => pr.pre(rid, out.week);
     // Sleeper's w: the winner on points in the winners bracket, the loser on points in the toilet bowl.
-    const pOf = (g, a, b) => { const p = pr.beat(a, b, season.pws + g.r - 1); return bowl ? 1 - p : p; };
+    // A game already under way is priced where it stands (the live board's own
+    // in-flight chance); everything else off the pregame line.
+    const pOf = (g, a, b) => {
+      const wk = season.pws + g.r - 1, lp = ptLiveBeat(board, a, b, wk);
+      const p = lp != null ? lp : pr.beat(a, b, wk);
+      return bowl ? 1 - p : p;
+    };
     out.beat = (a, b) => pr.beat(a, b, out.week);
     Object.assign(out, ptOdds(B, pOf, out.curR));
     const teams = new Set([...out.r1.flat(), ...out.byes]);
@@ -15069,6 +15263,130 @@ function playoffData() {
   };
   const P = season ? one(wb, false) : null, T = season ? one(lb, true) : null;
   return { season, uid, rec, P, T, plan: !!plan, hist: playoffHistory() };
+}
+
+/** A bracket round by name, off how many main-path rounds the bracket has. */
+function ptRoundName(r, maxR) {
+  return r >= maxR ? "final" : r === maxR - 1 ? "semifinals" : r === 1 ? "first round" : `round ${r}`;
+}
+
+/**
+ * Where a winners bracket stands, read straight off Sleeper's w / l: every
+ * team in it, who is out (lost a main-path game, by whom, in which round), who
+ * is still alive, the champion once the p:1 final has a winner, and the round
+ * being played. Pure — no pricing — so verify can run it on a made-up bracket.
+ */
+function ptPhase(B) {
+  B = B || [];
+  const main = B.filter(ptMain);
+  const teams = [...new Set(B.flatMap(g => [g.t1, g.t2]).filter(x => x != null))];
+  const final = B.find(g => g.p === 1);
+  const champ = final && final.w != null ? final.w : null;
+  const out = new Map();
+  for (const g of main) {
+    if (g.w == null) continue;
+    const l = g.l != null ? g.l : g.w === g.t1 ? g.t2 : g.t1;
+    if (l != null) out.set(l, { by: g.w, r: g.r, final: g === final });
+  }
+  const open = main.filter(g => g.w == null);
+  const maxR = main.length ? Math.max(...main.map(g => g.r)) : 0;
+  const curR = open.length ? Math.min(...open.map(g => g.r)) : maxR;
+  const alive = champ != null ? [] : teams.filter(t => !out.has(t));
+  return { teams, champ, out, alive, curR, maxR, round: ptRoundName(curR, maxR), done: champ != null };
+}
+
+/**
+ * The championship board once the regular season is over and Sleeper has drawn
+ * the bracket. Title chances are the Playoffs tab's own ptOdds over Sleeper's
+ * winners bracket (decided games fixed, a game under way at the live board's
+ * in-flight chance, the rest off the pregame line) — one engine for both tabs.
+ * Returned in the shape the live board has always exposed (window.__LSIM /
+ * __LIVE: counts out of `sims`, arrays aligned to model.teams), so the email
+ * snapshot reads it unchanged. null outside the playoff phase.
+ */
+function playoffLiveState(model, season, R, board) {
+  if (!model || !model.ok || !season || !R || R.why !== "regular-season-over" || !ptDrawn(season.wb)) return null;
+  const D = playoffData(board), P = D.P, Tb = D.T;
+  if (!P || !P.drawn) return null;
+  const ph = ptPhase(P.B);
+  const teams = model.teams, N = teams.length;
+  const idx = new Map(teams.map((t, i) => [t.rid, i]));
+  const W0 = new Array(N).fill(0), L0 = new Array(N).fill(0), T0 = new Array(N).fill(0), PF0 = new Array(N).fill(0);
+  for (const g of R.decided) {
+    const a = idx.get(g.a.rid), b = idx.get(g.b.rid);
+    if (a == null || b == null) continue;
+    PF0[a] += g.a.pts; PF0[b] += g.b.pts;
+    if (g.a.pts > g.b.pts) { W0[a]++; L0[b]++; }
+    else if (g.b.pts > g.a.pts) { W0[b]++; L0[a]++; }
+    else { W0[a] += 0.5; W0[b] += 0.5; T0[a]++; T0[b]++; }
+  }
+  const H2H0 = h2hFrom(R.decided, rid => idx.get(rid), N);
+  const all = teams.map((_, i) => i), divOf = i => teams[i].div;
+  const ord = list => tieOrder(list, W0, PF0, H2H0, divOf, all);
+  const sf = seedField(ord(all), divOf, leagueRules(season).playoffTeams, ord);
+  const inWb = new Set(ph.teams), alive = new Set(ph.alive), byes = new Set(P.byes);
+  // Seeds only when the standings reproduce Sleeper's own field exactly.
+  const seedsOk = sf.seeds.length === inWb.size && sf.seeds.every(i => inWb.has(teams[i].rid));
+  const seedOf = i => seedsOk && sf.seeds.includes(i) ? sf.seeds.indexOf(i) + 1 : 0;
+  const recOf = i => `${Math.floor(W0[i] - T0[i] / 2)}-${L0[i]}${T0[i] ? `-${T0[i]}` : ""}`;
+  const name = rid => { const u = season.uidOf.get(rid); return u ? nameOf(u) : `Team ${rid}`; };
+  const prob = rid => ph.champ != null ? (rid === ph.champ ? 1 : 0) : alive.has(rid) ? (P.top[rid] || 0) : 0;
+
+  // This round's games, each at the chance it is actually being priced at.
+  const games = P.games.map(G => {
+    const lp = ptLiveBeat(board, G.a, G.b, P.week);
+    return { a: G.a, b: G.b, m: G.g.m, final: G.final, w: G.g.w, live: lp != null, pA: G.final ? (G.g.w === G.a ? 1 : 0) : lp != null ? lp : P.beat(G.a, G.b) };
+  });
+  const rows = all.map(i => {
+    const rid = teams[i].rid, seed = seedOf(i), sd = seed ? `#${seed} seed · ` : "";
+    const status = ph.champ === rid ? "champ" : alive.has(rid) ? "live" : "out";
+    let note;
+    if (status === "champ") note = `${sd}won the ${season.season} final`;
+    else if (status === "live") {
+      const g = games.find(x => !x.final && (x.a === rid || x.b === rid));
+      const fin = P.fin[rid] || 0;
+      const inFinal = (P.B.find(x => x.p === 1) || {});
+      const next = g ? `${ph.curR === ph.maxR ? "final " : ""}vs ${name(g.a === rid ? g.b : g.a)}`
+        : byes.has(rid) && ph.curR === 1 ? "first-round bye" : "bye this round";
+      note = `${sd}${next}${fin < 0.9995 && inFinal.t1 !== rid && inFinal.t2 !== rid ? ` · reaches the final ${ptPct(fin)}` : ""}`;
+    } else {
+      const o = ph.out.get(rid);
+      note = !inWb.has(rid) ? `Missed the playoffs · ${recOf(i)}`
+        : o ? (o.final ? `${sd}runner-up · lost the final to ${name(o.by)}` : `${sd}lost to ${name(o.by)} in the ${ptRoundName(o.r, ph.maxR)}`)
+        : `${sd}eliminated`;
+    }
+    return { i, rid, status, p: prob(rid), fin: P.fin[rid] || 0, seed, rec: recOf(i), note,
+      outR: ph.out.has(rid) ? ph.out.get(rid).r : 0, inWb: inWb.has(rid) };
+  });
+
+  const sims = ODDS_SIMS;
+  const divs = [...sf.divRank.keys()];
+  const divWinner = new Map(divs.map(d => [d, sf.divRank.get(d)[0]]));
+  const divLast = new Map(divs.map(d => { const r = sf.divRank.get(d); return [d, r[r.length - 1]]; }));
+  const lastOf = rid => (Tb && Tb.drawn ? (Tb.top[rid] || 0) : 0);
+  const lsim = {
+    sims, playoffs: true,
+    title: all.map(i => prob(teams[i].rid) * sims),
+    playoff: all.map(i => (inWb.has(teams[i].rid) ? sims : 0)),
+    bye: all.map(i => (byes.has(teams[i].rid) ? sims : 0)),
+    divWin: all.map(i => (divWinner.get(divOf(i)) === i ? sims : 0)),
+    divLast: all.map(i => (divLast.get(divOf(i)) === i ? sims : 0)),
+    wins: all.map(i => W0[i] * sims),
+    last: all.map(i => lastOf(teams[i].rid) * sims),
+  };
+  const bowl = Tb && Tb.drawn ? ptPhase(Tb.B) : null;
+  const live = {
+    playoffs: true, season: season.season, round: ph.round, curR: ph.curR, maxR: ph.maxR, week: P.week,
+    champ: ph.champ, done: ph.done, rows, games, seedsOk,
+    top: { ...P.top }, fin: { ...P.fin },
+    bowl: bowl && { round: bowl.round, done: bowl.done, last: bowl.champ, teams: bowl.teams },
+    teams, idx, W0, PF0, H2H0, weeks: [], pending: [], mult: teams.map(() => 1), plan: null,
+    liveWeek: board && board.ok ? board.week : null, adjWeek: null, pws: season.pws || 15, throughWeek: null,
+    played: R.decided.length, decided: R.decided.length,
+    remaining: P.B.filter(g => ptMain(g) && g.w == null).length,
+    at: Date.now(),
+  };
+  return { live, lsim };
 }
 
 /** Completed past seasons' brackets, by manager uid, for managers in the league now. */
@@ -16984,6 +17302,7 @@ async function boot() {
       POWER_W, FORM_WEEKS, JARGON,
       positionRooms: roomsOnce().rows, positionRoomsOf, roomsOnce, roomsSection, ROOMS,
       raceData, raceAsOf, seedField, tieOrder, h2hFrom, pairSchedule, standingsData, ensureStandings,
+      ptPhase, ptOdds, ptLiveBeat, playoffData, playoffLiveState,
       pathScenarios, pathFinal, finalClinch, renderPathsFinal, renderToiletEscape, pathPhrases, pathPhraseKey, PATH_TABS, PICTURE_TABS,
       makePathSeeder, pathDetail, pathDetails, pathCubes, pathKeyOf, riskBucket, fmtChance, rcChip, PATH_RISK_WORDS, pathLinesFor, pathChances, pathChancesFor, pathChancesNow, PATH_DRAWS, pathLongShots, longShotsFor, renderPaths, drawPaths, PATH_MAX_GAMES, PATH_KEYS, ppMagicHTML, bowlMagicHTML, tieReason,
       ensurePicture, renderPicture, pictureBoard, pictureEmpty, computePicture, exactClinch, magicNumbers, settledStandings, leagueRules, pictureJob, pictureRun, pictureSig, drawToiletPicture, settledToiletPicture, toiletChipMap, toiletEscapes,
