@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-12-16T19:26:41.257Z",
- "at": 1797449201257,
+ "generated": "2026-12-16T21:14:01.395Z",
+ "at": 1797455641395,
  "season": "2026",
  "week": null,
  "liveWeek": null,
@@ -235,6 +235,16 @@
    "players": [
     {
      "name": "Ollie Gordon II",
+     "status": "Questionable"
+    }
+   ]
+  },
+  {
+   "manager": "wesley55",
+   "cost": 0.01584902154180423,
+   "players": [
+    {
+     "name": "T.J. Hockenson",
      "status": "Questionable"
     }
    ]
