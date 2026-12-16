@@ -9171,7 +9171,7 @@ group("Injury odds: healthy optimal minus available remaining roster, weighted b
     const { spawnSync } = await import("node:child_process");
     const fs = await import("node:fs"), os = await import("node:os");
     const dir = fs.mkdtempSync(join(os.tmpdir(), "inj-sts-"));
-    for (const f of ["injury-returns.mjs", "fetch-json.mjs"]) fs.copyFileSync(join(ROOT, f), join(dir, f));
+    for (const f of ["injury-returns.mjs", "fetch-json.mjs", "week-dates.mjs"]) fs.copyFileSync(join(ROOT, f), join(dir, f));
     fs.writeFileSync(join(dir, "injuries.json"), JSON.stringify({ map: { 1: { n: "Moved", s: "IR", p: "RB" }, 2: { n: "Same", s: "Out", p: "WR" },
       3: { n: "Carried", s: "Out", p: "TE" }, 4: { n: "New", s: "Out", p: "QB" } } }));
     fs.writeFileSync(join(dir, "injury-returns-cache.json"), JSON.stringify({ entries: { 1: { s: "Out" }, 2: { s: "Out" },
