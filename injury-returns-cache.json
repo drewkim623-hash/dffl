@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-16T22:12:18.188Z",
+ "generated": "2026-12-16T22:29:32.181Z",
  "week": 15,
  "entries": {
   "2133": {
@@ -226,6 +226,16 @@
    "retChecked": "2026-12-16",
    "irSince": 10
   },
+  "9997": {
+   "n": "Zay Flowers",
+   "s": "Questionable",
+   "ret": null,
+   "retWeeks": 1,
+   "retSource": "default",
+   "retEstimated": true,
+   "retNote": "default: Questionable = coming week only",
+   "retChecked": "2026-12-16"
+  },
   "10222": {
    "n": "Jayden Reed",
    "s": "IR",
@@ -331,6 +341,16 @@
    "retNote": "https://www.espn.com/nfl/player/_/id/4432710/treveyon-henderson — High-ankle sprain (right). Expected to miss multiple weeks; no surgery. Exact length unknown (2 weeks assumed from 'multiple'). Consensus: matches audit; uncertain (audit tiebreak wk 15).",
    "retChecked": "2026-11-15",
    "irSince": 10
+  },
+  "12718": {
+   "n": "Konata Mumpfield",
+   "s": "Questionable",
+   "ret": null,
+   "retWeeks": 1,
+   "retSource": "default",
+   "retEstimated": true,
+   "retNote": "default: Questionable = coming week only",
+   "retChecked": "2026-12-16"
   },
   "13287": {
    "n": "Jeremiyah Love",

@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-12-16T22:12:40.497Z",
- "at": 1797459160498,
+ "generated": "2026-12-16T22:30:03.197Z",
+ "at": 1797460203197,
  "season": "2026",
  "week": null,
  "liveWeek": null,
@@ -168,6 +168,24 @@
  "games": [],
  "hurt": [
   {
+   "manager": "jskule23",
+   "cost": 0.08229288541983881,
+   "players": [
+    {
+     "name": "Patrick Mahomes",
+     "status": "Questionable"
+    },
+    {
+     "name": "Mike Evans",
+     "status": "Questionable"
+    },
+    {
+     "name": "Josh Jacobs",
+     "status": "Questionable"
+    }
+   ]
+  },
+  {
    "manager": "sizzlemc2",
    "cost": 0.07549800796812756,
    "players": [
@@ -177,20 +195,6 @@
     },
     {
      "name": "Denzel Boston",
-     "status": "Questionable"
-    }
-   ]
-  },
-  {
-   "manager": "jskule23",
-   "cost": 0.06945089994069842,
-   "players": [
-    {
-     "name": "Patrick Mahomes",
-     "status": "Questionable"
-    },
-    {
-     "name": "Mike Evans",
      "status": "Questionable"
     }
    ]
