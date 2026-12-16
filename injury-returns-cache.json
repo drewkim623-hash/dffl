@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-16T14:49:59.276Z",
+ "generated": "2026-12-16T16:50:25.490Z",
  "week": 15,
  "entries": {
   "2133": {
@@ -250,12 +250,12 @@
   },
   "12495": {
    "n": "Ollie Gordon II",
-   "s": "Doubtful",
+   "s": "Questionable",
    "ret": null,
    "retWeeks": 1,
    "retSource": "default",
    "retEstimated": true,
-   "retNote": "default: Doubtful = coming week only (report entry checked 2026-12-13 ignored: status changed 2026-12-16)",
+   "retNote": "default: Questionable = coming week only (report entry checked 2026-12-13 ignored: status changed 2026-12-16)",
    "retChecked": "2026-12-16",
    "statusSince": "2026-12-16"
   },
@@ -355,6 +355,16 @@
    "retNote": "ESPN return date",
    "retChecked": "2026-12-16",
    "irSince": 6
+  },
+  "13424": {
+   "n": "Seth McGowan",
+   "s": "Questionable",
+   "ret": null,
+   "retWeeks": 0,
+   "retSource": "report",
+   "retEstimated": true,
+   "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
+   "retChecked": "2026-12-02"
   }
  }
 }
