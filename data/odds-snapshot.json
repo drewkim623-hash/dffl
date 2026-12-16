@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-12-16T16:50:59.032Z",
- "at": 1797439859032,
+ "generated": "2026-12-16T19:26:41.257Z",
+ "at": 1797449201257,
  "season": "2026",
  "week": null,
  "liveWeek": null,
@@ -200,16 +200,6 @@
    ]
   },
   {
-   "manager": "victorthompson",
-   "cost": 0.06057599113859791,
-   "players": [
-    {
-     "name": "Ollie Gordon II",
-     "status": "Doubtful"
-    }
-   ]
-  },
-  {
    "manager": "Domo112",
    "cost": 0.05552191256039285,
    "players": [
@@ -225,6 +215,26 @@
    "players": [
     {
      "name": "Bucky Irving",
+     "status": "Questionable"
+    }
+   ]
+  },
+  {
+   "manager": "chassinator",
+   "cost": 0.02902326184711168,
+   "players": [
+    {
+     "name": "Parker Washington",
+     "status": "Questionable"
+    }
+   ]
+  },
+  {
+   "manager": "victorthompson",
+   "cost": 0.02019199704619934,
+   "players": [
+    {
+     "name": "Ollie Gordon II",
      "status": "Questionable"
     }
    ]

@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-16T19:17:13.542Z",
+ "generated": "2026-12-16T20:09:22.713Z",
  "week": 15,
  "entries": {
   "2133": {
@@ -187,10 +187,10 @@
    "n": "Parker Washington",
    "s": "Questionable",
    "ret": null,
-   "retWeeks": 1,
-   "retSource": "default",
+   "retWeeks": 3,
+   "retSource": "espn-outlook",
    "retEstimated": true,
-   "retNote": "default: Questionable = coming week only (report entry checked 2026-12-13 ignored: weeks_list [14] has passed)",
+   "retNote": "missing the Jaguars' last three games (report entry checked 2026-12-13 ignored: weeks_list [14] has passed)",
    "retChecked": "2026-12-16",
    "statusSince": "2026-12-16"
   },
@@ -306,9 +306,9 @@
    "s": "IR",
    "ret": null,
    "retWeeks": 1,
-   "retSource": "espn-outlook",
+   "retSource": "default",
    "retEstimated": true,
-   "retNote": "practice window opened (report entry checked 2026-11-23 ignored: weeks_list [11,12,13] has passed)",
+   "retNote": "default: IR minimum 4 weeks from wk 9 has run out; still IR, so the coming week only (report entry checked 2026-11-23 ignored: weeks_list [11,12,13] has passed)",
    "retChecked": "2026-12-16",
    "irSince": 9
   },

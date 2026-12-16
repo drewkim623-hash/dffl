@@ -44,6 +44,43 @@ if (useLocal) {
 }
 
 /* ------------------------------------------------------- read the site */
+// Open panel `id` without relying on the nav's buttons, so a nav redesign can't
+// break the snapshot. Panel ids ([data-panel="<id>"]) are the stable contract.
+// 1) The page's global show(id) — the real route.
+// 2) A cheap extra: the old #<id> hash route. Its hashchange handler calls the
+//    same show(), so it only helps if show() failed transiently; don't rely on it.
+// 3) Last resort: the Menu sheet (#tabAll → #secSheet), which has a
+//    #secGrid button[data-go="<id>"] for every panel, sub pills included.
+// Short timeouts throughout, so a total failure throws a clear error in ~20 s.
+async function openPanel(page, id) {
+  const visible = ms => page.waitForFunction(t => {
+    const el = document.querySelector(`[data-panel="${t}"]`);
+    return !!el && !el.hidden && el.getClientRects().length > 0;
+  }, id, { timeout: ms }).then(() => true, () => false);
+  const tap = async (sel, ms = 2000) => {
+    const c = page.locator(sel).first();
+    if (!(await c.isVisible().catch(() => false))) return false;
+    return c.click({ timeout: ms }).then(() => true, () => false);
+  };
+
+  await page.evaluate(t => { try { window.show(t); } catch {} }, id);
+  if (await visible(6000)) return;
+
+  // Setting the hash it already has fires nothing, so dispatch the event instead.
+  await page.evaluate(t => {
+    if (location.hash === "#" + t) window.dispatchEvent(new HashChangeEvent("hashchange"));
+    else location.hash = "#" + t;
+  }, id).catch(() => {});
+  if (await visible(3000)) return;
+
+  if (await tap("#tabAll")) {
+    await page.waitForFunction(() => { const s = document.querySelector("#secSheet"); return s && !s.hidden; },
+      null, { timeout: 2000 }).catch(() => {});
+    if (await tap(`#secGrid button[data-go="${id}"]`) && await visible(5000)) return;
+  }
+  throw new Error(`openPanel: could not open the "${id}" panel (show(), #${id} hash and Menu sheet all failed)`);
+}
+
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 // The page decides which week is live from Sleeper plus data/latest.json (see
@@ -60,7 +97,7 @@ if (!useLocal) {
 }
 await page.goto(base, { waitUntil: "domcontentloaded" });
 await page.waitForFunction(() => document.body.dataset.ready === "1", null, { timeout: 120000 });
-await page.click('#tabs button[data-tab="odds"]');
+await openPanel(page, "odds");
 await page.waitForFunction(() => document.body.dataset.liveReady, null, { timeout: 180000 });
 
 const D = await page.evaluate(() => {
