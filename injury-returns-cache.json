@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-16T21:29:30.683Z",
+ "generated": "2026-12-16T21:50:45.545Z",
  "week": 15,
  "entries": {
   "2133": {
@@ -128,16 +128,6 @@
    "retNote": "default: Questionable = coming week only",
    "retChecked": "2026-12-16"
   },
-  "7588": {
-   "n": "Javonte Williams",
-   "s": "Questionable",
-   "ret": null,
-   "retWeeks": 1,
-   "retSource": "default",
-   "retEstimated": true,
-   "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-16"
-  },
   "8142": {
    "n": "Alec Pierce",
    "s": "IR",
@@ -148,6 +138,16 @@
    "retNote": "ESPN return date",
    "retChecked": "2026-12-16",
    "irSince": 6
+  },
+  "8150": {
+   "n": "Kyren Williams",
+   "s": "Questionable",
+   "ret": null,
+   "retWeeks": 1,
+   "retSource": "default",
+   "retEstimated": true,
+   "retNote": "default: Questionable = coming week only",
+   "retChecked": "2026-12-16"
   },
   "8800": {
    "n": "Malik Davis",
@@ -268,6 +268,16 @@
    "retNote": "default: Questionable = coming week only (report entry checked 2026-12-13 ignored: status changed 2026-12-16)",
    "retChecked": "2026-12-16",
    "statusSince": "2026-12-16"
+  },
+  "12506": {
+   "n": "Harold Fannin Jr.",
+   "s": "Questionable",
+   "ret": null,
+   "retWeeks": 1,
+   "retSource": "default",
+   "retEstimated": true,
+   "retNote": "default: Questionable = coming week only",
+   "retChecked": "2026-12-16"
   },
   "12508": {
    "n": "Jaxson Dart",

@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-12-16T21:30:03.272Z",
- "at": 1797456603272,
+ "generated": "2026-12-16T21:51:15.111Z",
+ "at": 1797457875112,
  "season": "2026",
  "week": null,
  "liveWeek": null,
@@ -205,6 +205,16 @@
    "players": [
     {
      "name": "Jahmyr Gibbs",
+     "status": "Questionable"
+    }
+   ]
+  },
+  {
+   "manager": "saucebossandrew",
+   "cost": 0.04582964644327314,
+   "players": [
+    {
+     "name": "Tony Pollard",
      "status": "Questionable"
     }
    ]
