@@ -29,8 +29,10 @@
  * that cache and the run is marked stale ("stale: <key>"); no cache = the
  * signal is missing. Without Sleeper's player file the injured list and names
  * come from injuries.json / rosters.json. A run on stale data only, or one
- * that moves no weeks_list / weeks, writes nothing; both exit 0. Any other
- * error prints ::error:: and exits 1, leaving injury-returns.json as it was.
+ * that moves no weeks_list / weeks, writes nothing; both exit 0. A missing
+ * injury-returns.json is read as empty; one that exists but does not parse is
+ * an error. Any error prints ::error:: and exits 1, leaving injury-returns.json
+ * as it was.
  *
  * Options: --league ID  --audit path  --cache dir  --from W  --to W  --dry-run
  * URL overrides (verify.mjs points them at a dead port): CONSENSUS_SLEEPER_API,
@@ -92,6 +94,15 @@ async function main() {
 
   const LEAGUE = arg("--league", "1318040218183417856");
   const AUDIT = arg("--audit", "injury-returns.json");
+  // The audit carries the approved overrides. Missing = empty (a first run); present
+  // but unparseable = stop here, before any fetch, rather than rewrite it as empty.
+  const auditFile = (() => {
+    if (!fs.existsSync(AUDIT)) return { entries: {} };
+    let j;
+    try { j = JSON.parse(fs.readFileSync(AUDIT, "utf8")); } catch (e) { throw new Error(`${AUDIT} exists but is not valid JSON (${e.message})`); }
+    if (!j || typeof j !== "object" || Array.isArray(j)) throw new Error(`${AUDIT} exists but is not a JSON object`);
+    return j;
+  })();
   const CACHE = arg("--cache", path.join("data", "consensus-cache"));
   const DRY = argv.includes("--dry-run");
   const proj = read(path.join("data", "projections.json"), {});
@@ -220,7 +231,6 @@ async function main() {
   }
 
   // Decide.
-  const auditFile = read(AUDIT, { entries: {} });
   const audit = auditFile.entries || (auditFile.entries = {});
   // What counts as a change worth writing: an entry's weeks_list or weeks.
   const substance = () => JSON.stringify(Object.entries(audit).map(([p, e]) => [p, e.weeks_list ?? null, e.weeks ?? null]));

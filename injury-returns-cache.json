@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-16T19:25:54.085Z",
+ "generated": "2026-12-16T20:16:24.867Z",
  "week": 15,
  "entries": {
   "2133": {
@@ -197,12 +197,12 @@
   "9493": {
    "n": "Puka Nacua",
    "s": "IR",
-   "ret": "2027-02-15",
-   "retWeeks": null,
-   "retSource": "espn-return-date",
-   "retEstimated": false,
-   "retNote": "ESPN return date",
-   "retChecked": "2026-12-16",
+   "ret": null,
+   "retWeeks": 99,
+   "retSource": "report",
+   "retEstimated": true,
+   "retNote": "https://www.espn.com/nfl/story/_/id/50556613/sources-rams-puka-nacua-4-5-months-recovery — Complete MCL tear (plus PCL sprain, turf toe), surgery Nov 17; IR Nov 12. Schefter (Nov 21): 4-5 month recovery, misses the rest of the season including the playoffs. McVay (Nov 25): 'his season is over'. Rest of season.",
+   "retChecked": "2026-12-07",
    "irSince": 10
   },
   "10222": {
