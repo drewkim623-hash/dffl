@@ -2,8 +2,8 @@
  "_comment": "Written by build-week.mjs in GitHub Actions. The weekly writing job reads this instead of calling Sleeper, which it cannot reach. Everything is already resolved to manager and player names — no ids need looking up.",
  "season": "2026",
  "week": 14,
- "generated": "2026-12-15T11:03:30.537Z",
- "generated_at": "2026-12-15T11:03:30.537Z",
+ "generated": "2026-12-16T11:02:58.818Z",
+ "generated_at": "2026-12-16T11:02:58.818Z",
  "final": true,
  "standings_through_week": 14,
  "standings_folded": false,
@@ -1156,7 +1156,7 @@
    "ties": 0,
    "points_for": 1775.02,
    "points_against": 1680.84,
-   "waiver_budget_used": 66
+   "waiver_budget_used": 100
   },
   {
    "manager": "sizzlemc2",
@@ -1167,7 +1167,7 @@
    "ties": 0,
    "points_for": 1699.84,
    "points_against": 1834.78,
-   "waiver_budget_used": 70
+   "waiver_budget_used": 83
   },
   {
    "manager": "bradyrife",
@@ -1178,7 +1178,7 @@
    "ties": 0,
    "points_for": 1869.96,
    "points_against": 1713.66,
-   "waiver_budget_used": 91
+   "waiver_budget_used": 95
   },
   {
    "manager": "jskule23",
@@ -1248,6 +1248,167 @@
   }
  ],
  "transactions": [
+  {
+   "type": "waiver",
+   "managers": [
+    "wesley55"
+   ],
+   "adds": [
+    {
+     "name": "Sean Tucker",
+     "pos": "RB",
+     "team": "TB",
+     "to": "wesley55"
+    }
+   ],
+   "drops": [
+    {
+     "name": "Kyle Pitts Sr.",
+     "pos": "TE",
+     "team": "ATL",
+     "from": "wesley55"
+    }
+   ],
+   "faab": 34,
+   "picks": []
+  },
+  {
+   "type": "waiver",
+   "managers": [
+    "victorthompson"
+   ],
+   "adds": [
+    {
+     "name": "Pittsburgh Steelers",
+     "pos": "DEF",
+     "team": "PIT",
+     "to": "victorthompson"
+    }
+   ],
+   "drops": [
+    {
+     "name": "Las Vegas Raiders",
+     "pos": "DEF",
+     "team": "LV",
+     "from": "victorthompson"
+    }
+   ],
+   "faab": 0,
+   "picks": []
+  },
+  {
+   "type": "waiver",
+   "managers": [
+    "willie12w"
+   ],
+   "adds": [
+    {
+     "name": "Josh Williams",
+     "pos": "RB",
+     "team": "TB",
+     "to": "willie12w"
+    }
+   ],
+   "drops": [
+    {
+     "name": "Justin Tucker",
+     "pos": "K",
+     "team": "KC",
+     "from": "willie12w"
+    }
+   ],
+   "faab": 0,
+   "picks": []
+  },
+  {
+   "type": "waiver",
+   "managers": [
+    "Domo112"
+   ],
+   "adds": [
+    {
+     "name": "Quentin Johnston",
+     "pos": "WR",
+     "team": "LAC",
+     "to": "Domo112"
+    }
+   ],
+   "drops": [
+    {
+     "name": "Sione Vaki",
+     "pos": "RB",
+     "team": "DET",
+     "from": "Domo112"
+    }
+   ],
+   "faab": 0,
+   "picks": []
+  },
+  {
+   "type": "waiver",
+   "managers": [
+    "bradyrife"
+   ],
+   "adds": [
+    {
+     "name": "New York Jets",
+     "pos": "DEF",
+     "team": "NYJ",
+     "to": "bradyrife"
+    }
+   ],
+   "drops": [
+    {
+     "name": "Buffalo Bills",
+     "pos": "DEF",
+     "team": "BUF",
+     "from": "bradyrife"
+    }
+   ],
+   "faab": 4,
+   "picks": []
+  },
+  {
+   "type": "waiver",
+   "managers": [
+    "sizzlemc2"
+   ],
+   "adds": [
+    {
+     "name": "Ted Hurst III",
+     "pos": "WR",
+     "team": "TB",
+     "to": "sizzlemc2"
+    }
+   ],
+   "drops": [],
+   "faab": 12,
+   "picks": []
+  },
+  {
+   "type": "waiver",
+   "managers": [
+    "sizzlemc2"
+   ],
+   "adds": [
+    {
+     "name": "Jason Sanders",
+     "pos": "K",
+     "team": "NYJ",
+     "to": "sizzlemc2"
+    }
+   ],
+   "drops": [
+    {
+     "name": "Tyler Bass",
+     "pos": "K",
+     "team": "BUF",
+     "from": "sizzlemc2"
+    }
+   ],
+   "faab": 1,
+   "picks": []
+  },
   {
    "type": "free_agent",
    "managers": [
