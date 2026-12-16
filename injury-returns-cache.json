@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-16T22:29:32.181Z",
+ "generated": "2026-12-16T23:10:51.158Z",
  "week": 15,
  "entries": {
   "2133": {
@@ -117,16 +117,6 @@
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
    "retChecked": "2026-12-16"
-  },
-  "6786": {
-   "n": "CeeDee Lamb",
-   "s": "Questionable",
-   "ret": null,
-   "retWeeks": 0,
-   "retSource": "report",
-   "retEstimated": true,
-   "retNote": "https://www.espn.com/nfl/player/_/id/4241389/ceedee-lamb — Quad bruise. 'Not considered serious'; Q for Week 6. Consensus: matches audit; consensus.",
-   "retChecked": "2026-10-14"
   },
   "7523": {
    "n": "Trevor Lawrence",
@@ -277,6 +267,16 @@
    "retEstimated": true,
    "retNote": "consensus.mjs — Consensus: changed from audit []; consensus.",
    "retChecked": "2026-12-16"
+  },
+  "11604": {
+   "n": "Brock Bowers",
+   "s": "Questionable",
+   "ret": null,
+   "retWeeks": 0,
+   "retSource": "report",
+   "retEstimated": true,
+   "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
+   "retChecked": "2026-11-29"
   },
   "12495": {
    "n": "Ollie Gordon II",

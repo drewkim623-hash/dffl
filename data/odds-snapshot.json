@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-12-16T22:30:03.197Z",
- "at": 1797460203197,
+ "generated": "2026-12-16T23:11:31.598Z",
+ "at": 1797462691598,
  "season": "2026",
  "week": null,
  "liveWeek": null,
@@ -200,21 +200,29 @@
    ]
   },
   {
-   "manager": "Domo112",
-   "cost": 0.05552191256039285,
+   "manager": "chassinator",
+   "cost": 0.06615358007609828,
    "players": [
     {
-     "name": "Jahmyr Gibbs",
+     "name": "Zay Flowers",
+     "status": "Questionable"
+    },
+    {
+     "name": "Parker Washington",
      "status": "Questionable"
     }
    ]
   },
   {
    "manager": "saucebossandrew",
-   "cost": 0.04582964644327314,
+   "cost": 0.05580829454083791,
    "players": [
     {
      "name": "Tony Pollard",
+     "status": "Questionable"
+    },
+    {
+     "name": "Konata Mumpfield",
      "status": "Questionable"
     }
    ]
@@ -235,16 +243,6 @@
    "players": [
     {
      "name": "Harold Fannin Jr.",
-     "status": "Questionable"
-    }
-   ]
-  },
-  {
-   "manager": "chassinator",
-   "cost": 0.02902326184711168,
-   "players": [
-    {
-     "name": "Parker Washington",
      "status": "Questionable"
     }
    ]
