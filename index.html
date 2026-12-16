@@ -58,34 +58,6 @@
 
   /* ============ nav ============ */
   nav.tabs{position:sticky;top:0;z-index:40;background:rgba(11,7,16,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--grid)}
-  .tabrow{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:8px 0}
-  .tabrow::-webkit-scrollbar{display:none}
-  nav.tabs .wrap{position:relative}
-  /* Scroll hint: fades on whichever edge has more tabs past it. Purely decorative,
-     so they never take taps. Nothing shows unless the row overflows. */
-  nav.tabs .wrap::before,nav.tabs .wrap::after{content:"";position:absolute;top:0;bottom:0;width:48px;pointer-events:none;
-    opacity:0;transition:opacity .18s;z-index:1}
-  nav.tabs .wrap::before{left:var(--pad);background:linear-gradient(270deg,transparent,var(--plane) 80%)}
-  nav.tabs .wrap::after{right:var(--pad);background:linear-gradient(90deg,transparent,var(--plane) 70%)}
-  nav.tabs .wrap.more::after,nav.tabs .wrap.less::before{opacity:1}
-  /* Arrow buttons: real controls that page the row, right while there is more, left once scrolled. */
-  .tabarr{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:44px;height:44px;padding:0;
-    border-radius:999px;display:grid;place-items:center;font-family:inherit;font-weight:700;font-size:20px;line-height:1;color:var(--ink);cursor:pointer;
-    background:var(--raised);border:1px solid var(--ring);box-shadow:0 2px 10px rgba(0,0,0,.45);-webkit-tap-highlight-color:transparent}
-  .tabarr:focus-visible{background:var(--blue);border-color:var(--blue);color:var(--on-a)}
-  @media (hover:hover){.tabarr:hover{background:var(--blue);border-color:var(--blue);color:var(--on-a)}}
-  .tabarr[hidden]{display:none}
-  .tabarr-r{right:calc(var(--pad) - 6px)}
-  .tabarr-l{left:calc(var(--pad) - 6px)}
-  .tabrow button{
-    background:transparent;border:1px solid transparent;border-radius:999px;color:var(--muted);
-    font-weight:650;font-size:14.5px;padding:8px 15px;cursor:pointer;white-space:nowrap;transition:.14s;
-    box-sizing:border-box;min-height:44px;min-width:44px;flex:none}
-  .tabrow button:hover{color:var(--ink-2);background:var(--raised)}
-  .tabrow button[aria-selected="true"]{color:var(--on-a);background:var(--blue);border-color:var(--blue)}
-  /* Desktop: all thirteen tabs fit the row without scrolling from 1180px up. Narrower screens keep the scrolling row and its hint. */
-  @media (min-width:1024px){.tabrow button{padding:8px 7px}}
-  @media (min-width:1180px){.tabrow button{padding:8px 8px}}
 
   main{padding:22px 0 90px;min-height:60vh}
   .panel[hidden]{display:none}
@@ -1624,8 +1596,7 @@
   .sechead h2,.teaser h3,.artl h2,.ahead h3,.wkhead h3,.phead .nm,.mhead .n{letter-spacing:-.02em}
   .tile .v,.cscore .big,.rec .v,.astat .n,.acard .cb,.fleece .v,.gside .gp{letter-spacing:-.03em}
   nav.tabs{background:color-mix(in srgb,var(--plane) 90%,transparent);border-bottom-color:var(--edge)}
-  .tabrow button{font-weight:600}
-  .tabrow button[aria-selected="true"],.glnav button[aria-current="true"],.fxm-chip[aria-selected="true"]{
+  .glnav button[aria-current="true"],.fxm-chip[aria-selected="true"]{
     box-shadow:0 0 16px rgba(var(--a-rgb),.40);font-weight:700}
   .tile,.mcard,.rowc,.teaser,.acard{border-color:var(--edge)}
   .tile{background:linear-gradient(var(--raised),var(--surface));box-shadow:inset 0 1px 0 #ffffff12}
@@ -1894,7 +1865,6 @@
   @keyframes blendrise{from{opacity:0;transform:translateY(10px)}}
   @media (prefers-reduced-motion:no-preference){
     .panel:not([hidden]){animation:blendrise .4s cubic-bezier(.2,.9,.2,1)}
-    .tabrow button[aria-selected="true"]{transition:background .18s,box-shadow .25s,color .18s}
   }
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
@@ -1964,26 +1934,9 @@
     .rk-hero .rk-big{font-size:88px}
   }
   /* ============ ask the league (chat) ============ */
-  .ask-fabw{position:fixed;z-index:50;right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));
-    display:flex;align-items:center;gap:6px;max-width:calc(100vw - 32px)}
-  .ask-fab{display:inline-flex;align-items:center;gap:8px;min-height:44px;min-width:0;padding:0 18px;border:0;border-radius:999px;
-    background:var(--a);color:var(--on-a);font:700 14px/1 var(--disp);letter-spacing:.01em;cursor:pointer;
-    box-shadow:0 6px 22px rgba(0,0,0,.45),0 0 0 1px rgba(var(--a-rgb),.4)}
-  .ask-fab:hover{background:var(--a-lt)}
-  .ask-fab::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--on-a);opacity:.75}
-  .ask-hdr{display:none;position:absolute;right:var(--pad);top:4px;min-height:40px;padding:0 16px;border-radius:999px;cursor:pointer;
-    background:transparent;border:1px solid rgba(var(--a-rgb),.55);color:var(--a);font:700 13.5px/1 var(--disp)}
-  .ask-hdr:hover{background:rgba(var(--a-rgb),.1)}
-  /* The pill's own X: hides it for the session. The Ask the League tab still opens the chat. */
-  .ask-fab-x{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid rgba(var(--a-rgb),.55);background:var(--surface);color:var(--a);
-    font-size:20px;line-height:1;cursor:pointer;box-shadow:0 6px 22px rgba(0,0,0,.45)}
-  .ask-fab-x:hover{background:var(--raised)}
-  @media (min-width:900px){ .ask-fabw{display:none} .ask-hdr{display:inline-flex;align-items:center} }
-  @media (max-width:899.98px){ .ask-fabw{display:none} }
-  /* On the Ask the League tab the chat is the page, so the launchers step aside. */
-  body[data-ask-fab="hidden"] .ask-fabw,body[data-ask-tab] .ask-fabw,body[data-ask-tab] .ask-hdr{display:none}
-  #askLeague button:focus,#askLeague input:focus,.ask-fab-x:focus{outline:none}
-  .ask-fab:focus-visible,.ask-fab-x:focus-visible,.ask-hdr:focus-visible,#askLeague button:focus-visible,#askLeague input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  /* The chat is off and has no launcher in the page; the sheet stays for when it returns. */
+  #askLeague button:focus,#askLeague input:focus{outline:none}
+  #askLeague button:focus-visible,#askLeague input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
   .ask-back{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.55);backdrop-filter:blur(2px)}
   .ask-sheet{position:fixed;z-index:71;left:0;right:0;bottom:0;width:100%;max-height:86vh;max-height:86dvh;
     display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--edge);border-bottom:0;
@@ -2037,23 +1990,72 @@
   .ask-form button{flex:none;min-height:44px;padding:0 18px;border:0;border-radius:12px;background:var(--a);color:var(--on-a);font:700 14px var(--disp);cursor:pointer}
   .ask-form :disabled{opacity:.45;cursor:not-allowed}
 
-  /* ============ navigation: one-tap sections, a sliding pill ============ */
-  nav.tabs .wrap{display:flex;align-items:center;gap:6px}
-  nav.tabs .tabrow{flex:1 1 auto;min-width:0;position:relative}
-  nav.tabs .wrap::after{right:calc(var(--pad) + 50px)}
-  .tabarr-r{right:calc(var(--pad) + 44px)}
+  /* ============ navigation: five sections, their subs, their views ============ */
+  /* Phone: the sticky row is the section's sub pills (or its name) and Menu; the
+     sections live in the bottom bar. Desktop: sections + Menu on top, subs under. */
+  .navgrid{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"sub menu";align-items:center;column-gap:8px;min-height:60px}
+  .navgrid .taball{grid-area:menu}
+  .secnav{grid-area:sec;display:none;gap:4px;align-items:center}
+  .secnav button,.subrow button{flex:none;min-height:44px;min-width:44px;padding:0 14px;border-radius:999px;border:4px solid transparent;
+    background:transparent;background-clip:padding-box;color:var(--muted);font:650 14.5px var(--body);white-space:nowrap;cursor:pointer;
+    transition:color .15s,background-color .15s}
+  .secnav button:hover,.subrow button:hover{color:var(--ink);background-color:rgba(255,255,255,.05)}
+  .secnav button[aria-current="page"],.subrow button[aria-selected="true"]{color:var(--a);font-weight:700;
+    background-color:rgba(var(--a-rgb),.15);box-shadow:inset 0 0 0 1px rgba(var(--a-rgb),.4)}
+  .subwrap{grid-area:sub;min-width:0;display:flex;align-items:center}
+  .subrow{position:relative;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding:8px 0;min-width:0;flex:1 1 auto}
+  .subrow::-webkit-scrollbar{display:none}
+  .subrow button{padding:0 12px;font-size:14px}
+  .subrow.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent)}
+  .subrow.less{-webkit-mask-image:linear-gradient(270deg,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(270deg,#000 calc(100% - 48px),transparent)}
+  .subrow.more.less{-webkit-mask-image:linear-gradient(90deg,transparent,#000 48px,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(90deg,transparent,#000 48px,#000 calc(100% - 48px),transparent)}
+  .navttl{font:700 17px var(--disp);letter-spacing:-.01em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:8px 0}
+  .navttl[hidden],.subrow[hidden]{display:none}
+  .secnav button:focus-visible,.botnav button:focus-visible,.viewnav button:focus-visible,.tbx-btn:focus-visible,.taball:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .subrow button:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
+  /* Bottom bar: five sections under the thumb. */
+  .botnav{position:fixed;left:0;right:0;bottom:0;z-index:50;padding-bottom:env(safe-area-inset-bottom);
+    background:rgba(11,7,16,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--edge)}
+  .botnav:empty{display:none}
+  .botnav .in{display:grid;grid-template-columns:repeat(5,1fr);max-width:640px;margin:0 auto;height:64px}
+  .botnav button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:44px;min-width:44px;
+    padding:0;border:0;background:none;color:var(--muted);font:650 11px var(--body);cursor:pointer;transition:color .15s}
+  .botnav button svg{width:23px;height:23px}
+  .botnav button:hover{color:var(--ink-2)}
+  .botnav button[aria-current="page"]{color:var(--a)}
+  .botnav button[aria-current="page"]::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--a)}
+  @media (max-width:899.98px){ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))} }
+  /* View toggle (Playoffs, Toilet Bowl, Records): a compact segmented control above the panel. */
+  .viewnav{display:inline-flex;gap:2px;padding:3px;margin:14px 0 16px;border-radius:999px;background:var(--surface);border:1px solid var(--edge);max-width:100%;overflow-x:auto;scrollbar-width:none}
+  .viewnav[hidden]{display:none}
+  .viewnav button{flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:0;background:transparent;color:var(--muted);
+    font:650 13.5px var(--body);white-space:nowrap;cursor:pointer;transition:color .15s,background-color .15s}
+  .viewnav button:hover{color:var(--ink)}
+  .viewnav button[aria-pressed="true"]{background:var(--a);color:var(--on-a);font-weight:700}
+  /* Tiebreakers: its own panel, shown under Standings as a "How ties break" expander. */
+  .tbx{margin-top:26px}
+  .tbx-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:52px;padding:0 18px;
+    border-radius:var(--r,14px);border:1px solid var(--edge);background:var(--surface);color:var(--a);font:700 15px var(--disp);cursor:pointer;text-align:left}
+  .tbx-btn:hover{background:var(--raised)}
+  .tbx-btn i{width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .15s}
+  .tbx-btn[aria-expanded="true"] i{transform:rotate(-135deg)}
+  .tbx-body{padding-top:18px}
+  .tbx-body[hidden]{display:none}
+  @media (min-width:900px){
+    .botnav{display:none}
+    .navgrid{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"sec menu" "sub sub";min-height:0}
+    .secnav{display:flex;padding:8px 0}
+    .subwrap{border-top:1px solid var(--edge)}
+    body[data-nav-subs="0"] .subwrap{display:none}
+    .navttl{display:none}
+    .subrow{padding:4px 0}
+    .subrow button{min-height:40px;font-size:13.5px}
+  }
   .taball{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;cursor:pointer;
     background:var(--raised);border:1px solid var(--edge);color:var(--ink-2);transition:background .18s,color .18s,transform .12s}
   .taball svg{width:20px;height:20px}
   .taball:hover,.taball[aria-expanded="true"]{color:var(--on-a);background:var(--a);border-color:var(--a)}
   .taball:active{transform:scale(.93)}
-  /* The lit pill is one element that travels; the buttons it sits under go clear. */
-  .tabrow.has-ind button[aria-selected="true"]{background:transparent;border-color:transparent;box-shadow:none}
-  .tabrow button{position:relative;z-index:1}
-  .tabind{position:absolute;z-index:0;left:0;top:8px;height:44px;width:0;border-radius:999px;pointer-events:none;
-    background:var(--a);box-shadow:0 6px 18px -6px rgba(var(--a-rgb),.55);
-    transition:transform .45s cubic-bezier(.16,1,.3,1),width .45s cubic-bezier(.16,1,.3,1),opacity .2s}
-  .tabind.off{opacity:0}
 
   .secbg{position:fixed;inset:0;z-index:90;background:rgba(6,3,10,.6);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
     opacity:0;transition:opacity .25s}
@@ -2345,15 +2347,7 @@
       radial-gradient(900px 700px at 50% 110%,var(--glow-3),transparent 70%)}
 
   /* ---- nav: 36px pills inside 44px tap targets ---- */
-  .tabrow{gap:2px}
-  .tabrow button{border:4px solid transparent;background-clip:padding-box;padding:0 12px;font-size:14px;
-    color:var(--muted);transition:color var(--t-hover) var(--ease),background-color var(--t-hover) var(--ease),transform var(--t-press) var(--ease)}
-  .tabrow button:hover{background-color:rgba(255,255,255,.05);color:var(--ink)}
-  .tabrow button:active{transform:scale(.97)}
-  .tabrow button[aria-selected="true"]{color:var(--a);background-color:rgba(var(--a-rgb),.15);box-shadow:inset 0 0 0 1px rgba(var(--a-rgb),.4);font-weight:700}
-  .tabrow.has-ind button[aria-selected="true"]{color:var(--a);background-color:transparent;box-shadow:none}
-  .tabind{background:rgba(var(--a-rgb),.15);box-shadow:inset 0 0 0 1px rgba(var(--a-rgb),.4);
-    transition:transform .45s var(--ease),width .45s var(--ease),opacity .2s}
+  .secnav button:active,.subrow button:active,.viewnav button:active{transform:scale(.97)}
   .taball{width:auto;padding:0 14px 0 12px;gap:7px;display:flex;align-items:center;border-radius:var(--r-pill);
     font:600 14px var(--body);color:var(--ink-2);background:rgba(255,255,255,.04);border:1px solid var(--card-line);
     transition:background-color var(--t-hover) var(--ease),color var(--t-hover) var(--ease),border-color var(--t-hover) var(--ease),transform var(--t-press) var(--ease)}
@@ -2361,8 +2355,7 @@
   .taball:hover{background:rgba(var(--a-rgb),.12);color:var(--a);border-color:rgba(var(--a-rgb),.4)}
   .taball[aria-expanded="true"]{background:rgba(var(--a-rgb),.15);color:var(--a);border-color:rgba(var(--a-rgb),.4)}
   .taball:active{transform:scale(.97)}
-  nav.tabs .wrap::after{right:calc(var(--pad) + 96px)}
-  .tabarr-r{right:calc(var(--pad) + 90px)}
+  .taball{height:44px}
 
   /* ---- More: a searchable two-column sheet ---- */
   .secbg{transition:opacity 250ms var(--ease)}
@@ -2393,19 +2386,17 @@
   .sectx{display:flex;flex-direction:column;min-width:0}
   .sectx b{font:700 14.5px/1.2 var(--disp)}
   .sectx span{font-size:12px;line-height:1.35;color:var(--muted)}
+  .sectx .seccrumb{margin-top:2px;font-size:11px;font-weight:650;color:var(--a2)}
   .secgrid button[aria-current="true"]{background:rgba(var(--a-rgb),.10);border-color:rgba(var(--a-rgb),.4)}
   .secnone{margin:16px 4px 8px;color:var(--muted);font-size:13.5px;text-align:center}
   .secsheet.on .secgrid button{animation:secin var(--t-enter) var(--ease) both;animation-delay:calc(min(var(--i),10) * 20ms)}
   @media (max-width:640px){
-    .taball span{display:none}
-    .taball{padding:0;width:44px;justify-content:center}
-    nav.tabs .wrap::after{right:calc(var(--pad) + 50px)}
-    .tabarr-r{right:calc(var(--pad) + 44px)}
+    .taball{padding:0 12px 0 10px}
     .secsheet{left:0;right:0;top:auto;bottom:0;width:auto;transform:translateY(100%);opacity:1;
       border-radius:22px 22px 0 0;transition:transform 380ms var(--ease)}
     .secsheet.on{transform:none}
-    .secgrid{grid-template-columns:1fr 1fr}
-    .secgrid button{min-height:56px;gap:9px;padding:8px}
+    .secgrid{grid-template-columns:1fr}
+    .secgrid button{min-height:56px;gap:11px;padding:8px}
     .secic{width:34px;height:34px;border-radius:10px}
     .sectx b{font-size:13.5px}
     .sectx span{font-size:11px}
@@ -2462,7 +2453,7 @@
 
   @media (prefers-reduced-motion:reduce){
     [data-stg="wait"] > *{opacity:1}
-    .tabind,.secsheet,.secbg{transition:none}
+    .secsheet,.secbg{transition:none}
   }
   /* The More sheet always fits the window: it scrolls inside, search pinned at the top. */
   .secsheet{max-height:calc(100dvh - var(--top,76px) - 16px);overflow-y:auto;overscroll-behavior:contain;padding-top:0;scrollbar-width:thin}
@@ -2578,11 +2569,10 @@
     <div class="eyebrow" id="eyebrow">Fantasy Football</div>
     <h1 class="name" id="lgName">DFFL</h1>
     <p class="tagline" id="lgSub">Loading every season from Sleeper…</p>
-    <button type="button" class="ask-hdr" data-ask-open aria-controls="askLeaguePanel" aria-expanded="false" aria-haspopup="dialog">Ask the league</button>
   </div>
 </header>
 
-<nav class="tabs"><div class="wrap"><div class="tabrow" id="tabs" role="tablist"></div><button type="button" class="tabarr tabarr-l" aria-label="Scroll tabs left" aria-controls="tabs" hidden>‹</button><button type="button" class="tabarr tabarr-r" aria-label="Scroll tabs right" aria-controls="tabs" hidden>›</button><button type="button" class="taball" id="tabAll" aria-label="More pages" aria-haspopup="dialog" aria-expanded="false" aria-controls="secSheet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg><span>More</span></button></div></nav>
+<nav class="tabs" aria-label="Pages"><div class="wrap navgrid"><nav class="secnav" id="secNav" aria-label="Sections"></nav><div class="subwrap" id="subWrap"><div class="subrow" id="subTabs" role="tablist" hidden></div><span class="navttl" id="navTtl" hidden></span></div><button type="button" class="taball" id="tabAll" aria-label="Menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="secSheet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg><span>Menu</span></button></div></nav>
 <div class="secbg" id="secBg" hidden></div>
 <div class="secsheet" id="secSheet" role="dialog" aria-modal="true" aria-label="All pages" hidden>
   <div class="sechd"><span>All pages</span><button type="button" class="secx" id="secX" aria-label="Close">
@@ -2601,6 +2591,7 @@
     <div class="prog"><i id="progBar"></i></div>
     <div id="progTxt" style="font-size:12.5px;margin-top:9px"></div>
   </div>
+  <div class="viewnav" id="viewNav" role="group" hidden></div>
   <div id="app" hidden></div>
 </main>
 
@@ -2609,13 +2600,11 @@
   loads, so it can never be out of date.<span id="footNote"></span>
 </div></footer>
 
+<nav class="botnav" id="bottomNav" aria-label="Sections"></nav>
+
 <div class="tip" id="tip"></div>
 
-<!-- Ask the league: optional AI chat, backed by chat-worker/. Off until CHAT_WORKER_URL is set. -->
-<div class="ask-fabw" id="askFabWrap">
-  <button type="button" class="ask-fab-x" id="askFabHide" aria-label="Hide the Ask the league button">×</button>
-  <button type="button" class="ask-fab" id="askFab" data-ask-open aria-controls="askLeaguePanel" aria-expanded="false" aria-haspopup="dialog">Ask the league</button>
-</div>
+<!-- Ask the league: optional AI chat, backed by chat-worker/. Off, and no longer linked from the page. -->
 <div id="askLeague" data-chat-state="closed">
   <div class="ask-back" id="askBack" hidden></div>
   <section class="ask-sheet" id="askLeaguePanel" role="dialog" aria-modal="true" aria-labelledby="askTitle" hidden>
@@ -3221,111 +3210,212 @@ function glossary(items) {
 }
 
 /* ------------------------------------------------------------- routing */
-const TABS = [
-  { id: "home", label: "Home" },
-  { id: "scores", label: "Scoreboard" },
-  { id: "managers", label: "Managers" },
-  { id: "records", label: "Records" },
-  { id: "stats", label: "Stats" },
-  { id: "matchups", label: "Matchups" },
-  { id: "power", label: "Power" },
-  { id: "odds", label: "Odds" },
-  { id: "injuries", label: "Injuries" },
-  { id: "standings", label: "Standings" },
-  { id: "tiebreakers", label: "Tiebreakers" },
-  { id: "picture", label: "Playoff Picture" },
-  { id: "toilet", label: "Toilet Bowl" },
-  // The exact path walk, on its own two tabs: computed only when one is opened.
-  { id: "playoff-path", label: "Path to Playoffs" },
-  { id: "toilet-path", label: "Path to Toilet Bowl" },
-  // Sleeper's real brackets, priced game by game. Built only when one is opened.
-  { id: "playoffs", label: "Playoffs" },
-  { id: "bowl", label: "Toilet Bowl Odds" },
-  { id: "draft", label: "Draft" },
-  { id: "trades", label: "Trades" },
-  { id: "rankings", label: "Rankings" },
-  // The id stays "recaps" so links people have already shared keep working.
-  { id: "recaps", label: "News & Articles" },
-  { id: "ask", label: "Ask the League" },
+/*
+ * Five sections, each with its subs, each sub with one or more views. Every
+ * view is one existing panel; the panel ids (and so every #link) never change.
+ * "menu" is the name a view goes by in the Menu sheet; "was" lists old tab
+ * names so a search for what people remember still finds it.
+ */
+const NAV = [
+  { id: "home", label: "Home", long: "Home", icon: "home", subs: [
+    { id: "home", label: "Home", views: [{ id: "home", label: "Home" }] },
+  ] },
+  { id: "standings", label: "Standings", long: "Standings & Playoffs", icon: "standings", subs: [
+    // Tiebreakers is not a view of its own: it opens as the "How ties break" expander under Standings.
+    { id: "standings", label: "Standings", views: [{ id: "standings", label: "Standings" }],
+      extra: [{ id: "tiebreakers", menu: "Tiebreakers", crumb: "How ties break", was: ["Tiebreakers", "tiebreak", "ties"] }] },
+    { id: "playoffs", label: "Playoffs", views: [
+      // Sleeper's real brackets, priced game by game. Built only when one is opened.
+      { id: "playoffs", label: "Bracket & odds", menu: "Playoffs", was: ["Playoffs", "bracket"] },
+      { id: "picture", label: "Picture", menu: "Playoff Picture", was: ["Playoff Picture", "race"] },
+      // The exact path walk: computed only when opened.
+      { id: "playoff-path", label: "Every path", menu: "Path to Playoffs", was: ["Path to Playoffs"] },
+    ] },
+    { id: "bowl", label: "Toilet Bowl", views: [
+      { id: "bowl", label: "Bracket & odds", menu: "Toilet Bowl Odds", was: ["Toilet Bowl Odds", "bracket"] },
+      { id: "toilet", label: "Picture", menu: "Toilet Bowl Picture", was: ["Toilet Bowl"] },
+      { id: "toilet-path", label: "Every path", menu: "Path to Toilet Bowl", was: ["Path to Toilet Bowl"] },
+    ] },
+    { id: "odds", label: "Odds", views: [{ id: "odds", label: "Odds", was: ["futures", "lines"] }] },
+  ] },
+  { id: "games", label: "Games", long: "Games & Teams", icon: "scores", subs: [
+    { id: "scores", label: "Scoreboard", views: [{ id: "scores", label: "Scoreboard", was: ["scores"] }] },
+    { id: "matchups", label: "Matchups", views: [{ id: "matchups", label: "Matchups", was: ["rivalries", "head to head"] }] },
+    { id: "power", label: "Power", views: [{ id: "power", label: "Power", was: ["power board"] }] },
+    { id: "injuries", label: "Injuries", views: [{ id: "injuries", label: "Injuries" }] },
+  ] },
+  { id: "stories", label: "Stories", long: "Stories", icon: "recaps", subs: [
+    // The id stays "recaps" so links people have already shared keep working.
+    { id: "recaps", label: "News & Articles", views: [{ id: "recaps", label: "News & Articles", was: ["News", "recaps", "articles", "columns"] }] },
+  ] },
+  { id: "league", label: "League", long: "League & History", icon: "records", subs: [
+    { id: "managers", label: "Managers", views: [{ id: "managers", label: "Managers", was: ["profiles"] }] },
+    { id: "records", label: "Records", views: [
+      { id: "records", label: "Record book", menu: "Records", was: ["Records", "trophies", "awards"] },
+      { id: "stats", label: "Stats", menu: "Stats", was: ["Stats", "luck"] },
+    ] },
+    { id: "rankings", label: "Position Ranks", views: [{ id: "rankings", label: "Position Ranks", was: ["Rankings"] }] },
+    { id: "draft", label: "Draft", views: [{ id: "draft", label: "Draft" }] },
+    { id: "trades", label: "Trades", views: [{ id: "trades", label: "Trades" }] },
+  ] },
 ];
-// Old addresses that still land somewhere: the Playoff Picture replaced the
-// Race tab, and the Trade Machine is gone, so its links open Trades.
+/** panel id -> where it lives: { sec, sub, view }. Tiebreakers sits in Standings > Standings. */
+const NAV_AT = new Map();
+for (const sec of NAV) for (const sub of sec.subs) {
+  for (const view of sub.views) NAV_AT.set(view.id, { sec, sub, view });
+  for (const x of sub.extra || []) NAV_AT.set(x.id, { sec, sub, view: sub.views[0], extra: x });
+}
 const PATH_TABS = ["playoff-path", "toilet-path"];
 /** Every tab that shows the playoff-picture model (the board, the bowl, the two path tabs). */
 const PICTURE_TABS = ["picture", "toilet", ...PATH_TABS];
-const TAB_ALIAS = new Map([["race", "picture"], ["trade", "trades"], ["machine", "trades"], ["trade-machine", "trades"]]);
-function buildTabs() {
-  const bar = $("#tabs"); bar.innerHTML = "";
-  TABS.forEach(t => {
-    const b = el("button", null, t.label);
-    b.setAttribute("role", "tab"); b.dataset.tab = t.id;
-    b.onclick = () => show(t.id);
-    bar.appendChild(b);
-  });
-  bar.appendChild(el("span", "tabind off"));
-  bar.classList.add("has-ind");
-  buildSections();
-  tabHint();
-  if (!bar.dataset.hint) {
-    bar.dataset.hint = "1";
-    bar.addEventListener("scroll", tabHint, { passive: true });
-    window.addEventListener("resize", tabHint, { passive: true });
-    // Each arrow pages the row by most of its width.
-    const page = dir => bar.scrollBy({ left: dir * Math.max(120, bar.clientWidth * 0.8), behavior: "smooth" });
-    $(".tabarr-r").onclick = () => page(1);
-    $(".tabarr-l").onclick = () => page(-1);
-    setTimeout(tabNudge, 700);
+// Old addresses that still land somewhere: the Playoff Picture replaced the
+// Race tab, and the Trade Machine is gone, so its links open Trades. Ask the
+// League was cut, so its address opens Home.
+const TAB_ALIAS = new Map([["race", "picture"], ["trade", "trades"], ["machine", "trades"], ["trade-machine", "trades"], ["ask", "home"]]);
+/** The panel show() last opened (null while a profile or article covers the page). */
+let CUR_PANEL = null;
+// The last panel used in each section and in each sub, for this visit.
+const NAV_LAST = {}, SUB_LAST = {};
+let NAV_SEC = null;
+
+function buildNav() {
+  const secNav = $("#secNav"), bot = $("#bottomNav");
+  secNav.innerHTML = "";
+  bot.innerHTML = "";
+  const inner = el("div", "in");
+  for (const sec of NAV) {
+    const top = el("button", null, esc(sec.label));
+    top.type = "button"; top.dataset.sec = sec.id;
+    top.onclick = () => goSection(sec.id);
+    secNav.appendChild(top);
+    const b = el("button", null, `${icon24(TAB_ICONS[sec.icon])}<span>${esc(sec.label)}</span>`);
+    b.type = "button"; b.dataset.sec = sec.id;
+    b.onclick = () => goSection(sec.id);
+    inner.appendChild(b);
   }
+  bot.appendChild(inner);
+  const row = $("#subTabs");
+  row.addEventListener("scroll", subFade, { passive: true });
+  addEventListener("resize", subFade, { passive: true });
+  // Arrow keys move between the sub pills; Enter or Space opens one.
+  row.addEventListener("keydown", e => {
+    const bs = [...row.querySelectorAll("button")], i = bs.indexOf(document.activeElement);
+    if (i < 0) return;
+    const j = e.key === "ArrowRight" ? (i + 1) % bs.length : e.key === "ArrowLeft" ? (i - 1 + bs.length) % bs.length
+      : e.key === "Home" ? 0 : e.key === "End" ? bs.length - 1 : -1;
+    if (j < 0) return;
+    e.preventDefault();
+    bs[j].focus();
+    revealPill(bs[j]);
+  });
+  wireTieExpander();
+  buildSections();
+}
+/** A section button: its remembered sub/view, or its first one when it is already open. */
+function goSection(sid) {
+  const sec = NAV.find(s => s.id === sid); if (!sec) return;
+  const first = sec.subs[0].views[0].id;
+  const at = CUR_PANEL && NAV_AT.get(CUR_PANEL);
+  show(at && at.sec === sec ? first : (NAV_LAST[sid] || first));
+}
+/** Highlights where `id` lives: its section, sub pill and view toggle. null clears them all. */
+function markNav(id) {
+  const at = id ? NAV_AT.get(id) : null;
+  const sec = at ? at.sec : null, sub = at ? at.sub : null;
+  if (at) {
+    const v = at.extra ? at.view.id : id;
+    NAV_LAST[sec.id] = v; SUB_LAST[sec.id + "/" + sub.id] = v;
+  }
+  for (const b of document.querySelectorAll("#secNav button,#bottomNav button")) {
+    if (sec && b.dataset.sec === sec.id) b.setAttribute("aria-current", "page");
+    else b.removeAttribute("aria-current");
+  }
+  const row = $("#subTabs");
+  if (sec && sec !== NAV_SEC) {
+    NAV_SEC = sec;
+    const many = sec.subs.length > 1;
+    document.body.dataset.navSubs = many ? "1" : "0";
+    row.innerHTML = "";
+    row.hidden = !many;
+    row.setAttribute("aria-label", sec.long);
+    const ttl = $("#navTtl"); ttl.hidden = many; ttl.textContent = sec.long;
+    if (many) for (const s of sec.subs) {
+      const b = el("button", null, esc(s.label));
+      b.type = "button"; b.dataset.sub = s.id;
+      b.setAttribute("role", "tab");
+      b.onclick = () => show(SUB_LAST[sec.id + "/" + s.id] || s.views[0].id);
+      row.appendChild(b);
+    }
+    row.scrollLeft = 0;
+  }
+  const pills = [...row.querySelectorAll("button")];
+  for (const b of pills) {
+    const on = !!sub && b.dataset.sub === sub.id;
+    b.setAttribute("aria-selected", String(on));
+    b.tabIndex = on ? 0 : -1;
+  }
+  if (pills.length && !pills.some(b => b.tabIndex === 0)) pills[0].tabIndex = 0;
+  const cur = pills.find(b => b.getAttribute("aria-selected") === "true");
+  if (cur) revealPill(cur);
+  subFade();
+  // The view toggle: only for a sub with more than one view.
+  const vn = $("#viewNav");
+  if (!sub || sub.views.length < 2) { vn.hidden = true; vn.innerHTML = ""; vn._sub = null; return; }
+  if (vn._sub !== sub) {
+    vn._sub = sub;
+    vn.innerHTML = "";
+    vn.setAttribute("aria-label", sub.label + " views");
+    for (const v of sub.views) {
+      const b = el("button", null, esc(v.label));
+      b.type = "button"; b.dataset.go = v.id;
+      b.onclick = () => show(v.id);
+      vn.appendChild(b);
+    }
+  }
+  vn.hidden = false;
+  for (const b of vn.children) b.setAttribute("aria-pressed", String(b.dataset.go === at.view.id));
+}
+/** Scrolls the sub row (only the row, never the page) so a pill is in view. */
+function revealPill(b) {
+  const row = $("#subTabs");
+  if (!row || row.scrollWidth <= row.clientWidth + 2) return;
+  const br = b.getBoundingClientRect(), rr = row.getBoundingClientRect();
+  if (br.left >= rr.left + 8 && br.right <= rr.right - 8) return;
+  row.scrollTo({ left: Math.max(0, row.scrollLeft + (br.left - rr.left) - (rr.width - br.width) / 2) });
+}
+/** Fades whichever edge of the sub row has pills past it. */
+function subFade() {
+  const row = $("#subTabs"); if (!row) return;
+  const over = row.scrollWidth > row.clientWidth + 2;
+  row.classList.toggle("more", over && row.scrollLeft + row.clientWidth < row.scrollWidth - 2);
+  row.classList.toggle("less", over && row.scrollLeft > 2);
 }
 /**
- * Fades whichever edge of the tab row has tabs past it, with an arrow button
- * on that edge: the right until the row is scrolled to its end, the left once it's scrolled
- * past its start. A row that fits shows neither.
+ * Tiebreakers keeps its own panel (data-panel="tiebreakers"), shown under
+ * Standings behind a "How ties break" button that opens and closes its content.
  */
-function tabHint() {
-  const bar = $("#tabs"), w = bar.parentElement;
-  const over = bar.scrollWidth > bar.clientWidth + 2;
-  w.classList.toggle("over", over);
-  w.classList.toggle("more", over && bar.scrollLeft + bar.clientWidth < bar.scrollWidth - 2);
-  w.classList.toggle("less", over && bar.scrollLeft > 2);
-  const r = w.querySelector(".tabarr-r"), l = w.querySelector(".tabarr-l");
-  if (!r || !l) return;
-  // Hiding a focused arrow would drop keyboard focus to the page, so hand it to the other one.
-  const had = document.activeElement;
-  r.hidden = !w.classList.contains("more");
-  l.hidden = !w.classList.contains("less");
-  if (had === r && r.hidden && !l.hidden) l.focus();
-  else if (had === l && l.hidden && !r.hidden) r.focus();
+function wireTieExpander() {
+  const tb = $('[data-panel="tiebreakers"]');
+  if (!tb || tb.querySelector(".tbx-btn")) return;
+  tb.classList.add("tbx");
+  const body = el("div", "tbx-body"); body.id = "tbBody"; body.hidden = true;
+  while (tb.firstChild) body.appendChild(tb.firstChild);
+  const b = el("button", "tbx-btn", `<span>How ties break</span><i aria-hidden="true"></i>`);
+  b.type = "button"; b.id = "tbBtn";
+  b.setAttribute("aria-controls", "tbBody"); b.setAttribute("aria-expanded", "false");
+  b.onclick = () => {
+    const on = b.getAttribute("aria-expanded") !== "true";
+    setTieOpen(on);
+    CUR_PANEL = on ? "tiebreakers" : "standings";
+    history.replaceState(null, "", "#" + CUR_PANEL);
+  };
+  tb.append(b, body);
 }
-/** Scrolls the tab row (only the row, never the page) so the selected tab sits in the middle. */
-function revealTab(id, smooth) {
-  const bar = $("#tabs"), b = bar && bar.querySelector(`[data-tab="${id}"]`);
-  if (!b || bar.scrollWidth <= bar.clientWidth + 2) return;
-  const br = b.getBoundingClientRect(), rr = bar.getBoundingClientRect();
-  const left = Math.max(0, bar.scrollLeft + (br.left - rr.left) - (rr.width - br.width) / 2);
-  // Smooth scrolling takes longer the farther it goes, and the row is long now:
-  // a jump of more than a screen of tabs (end of the row back to Home) lands at
-  // once, so the new tab is in view straight away rather than a second later.
-  const far = Math.abs(left - bar.scrollLeft) > bar.clientWidth;
-  bar.scrollTo({ left, behavior: smooth && !far ? "smooth" : "auto" });
-}
-/**
- * The first time somebody sees a row that scrolls, slide it a little and back
- * so it's obvious there is more. Once per visitor, and never under reduced motion.
- */
-const TAB_NUDGE_KEY = "tabNudgeSeen";
-function tabNudge() {
-  const bar = $("#tabs");
-  if (bar.scrollWidth <= bar.clientWidth + 2) return;
-  let seen = false;
-  try { seen = localStorage.getItem(TAB_NUDGE_KEY) === "1"; } catch (e) { /* private mode: just nudge */ }
-  if (seen) { document.body.dataset.tabNudge = "seen"; return; }
-  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) { document.body.dataset.tabNudge = "reduced"; return; }
-  try { localStorage.setItem(TAB_NUDGE_KEY, "1"); } catch (e) { /* fine */ }
-  document.body.dataset.tabNudge = "ran";
-  const start = bar.scrollLeft;
-  bar.scrollTo({ left: start + 40, behavior: "smooth" });
-  setTimeout(() => bar.scrollTo({ left: start, behavior: "smooth" }), 550);
+function setTieOpen(on) {
+  const b = $("#tbBtn"), body = $("#tbBody");
+  if (!b || !body) return;
+  b.setAttribute("aria-expanded", String(!!on));
+  body.hidden = !on;
 }
 /* -------------------------------------------- every section, one tap away */
 // Line icons for the section sheet, on a 24-unit grid with a 1.8 stroke.
@@ -3347,38 +3437,47 @@ const TAB_ICONS = {
   trades: "M17 3l4 4-4 4M21 7H7M7 21l-4-4 4-4M3 17h14",
   rankings: "M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01",
   recaps: "M5 3h11l3 3v15H5zM9 8h6M9 12h6M9 16h4",
-  ask: "M4 5h16v11H9l-5 4z",
 };
+// Views with no icon of their own borrow their family's.
+const ICON_OF = { playoffs: "picture", "playoff-path": "picture", bowl: "toilet", "toilet-path": "toilet" };
+const iconFor = id => TAB_ICONS[id] || TAB_ICONS[ICON_OF[id]] || "M4 6h16M4 12h16M4 18h16";
 const TAB_DESC = {
   home: "This week at a glance", scores: "Every matchup, every week", managers: "Career profiles",
   records: "Trophies and the record book", stats: "Every game, drawn", matchups: "Head-to-head and rivalries", power: "This week's power board",
   odds: "Game lines, playoff and title prices", injuries: "Who's hurt, and what it costs",
   standings: "Every division, and the league table", tiebreakers: "How ties are broken, and every tie now", picture: "Seeds, byes and the bracket",
   toilet: "The race for last", playoffs: "Live bracket and title odds", bowl: "Toilet bowl bracket and last-place odds", draft: "Draft board and grades", trades: "Every trade, graded",
-  rankings: "DFFL position ranks", recaps: "Columns and weekly write-ups", ask: "Ask anything about the league",
+  rankings: "DFFL position ranks", recaps: "Columns and weekly write-ups",
+  "playoff-path": "What each team needs to get in or earn a bye", "toilet-path": "Bottom-two walk: last place and escaping it",
 };
 const icon24 = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const REDUCED = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
 
-// The More sheet groups its pages so the list reads like a menu, not a pile.
-const SEC_GROUPS = [
-  { name: "This week", ids: ["home", "scores", "standings", "tiebreakers", "power", "odds", "injuries", "picture", "toilet", "playoffs", "bowl"] },
-  { name: "League history", ids: ["managers", "records", "matchups", "draft", "trades"] },
-  { name: "Numbers", ids: ["stats", "rankings"] },
-  { name: "Reads", ids: ["recaps", "ask"] },
-];
+/** Every destination in the Menu, section by section: each view, plus the Tiebreakers expander. */
+function menuEntries() {
+  const out = [];
+  for (const sec of NAV) for (const sub of sec.subs) {
+    const base = [sec.label];
+    if (sub.label !== sec.label) base.push(sub.label);
+    for (const v of sub.views) {
+      const crumb = sub.views.length > 1 ? [...base, v.label] : base;
+      out.push({ sec, id: v.id, label: v.menu || v.label, crumb: crumb.join(" › "), was: v.was || [] });
+    }
+    for (const x of sub.extra || []) out.push({ sec, id: x.id, label: x.menu, crumb: [...base, x.crumb].join(" › "), was: x.was || [] });
+  }
+  return out;
+}
 function buildSections() {
   const grid = $("#secGrid"); if (!grid) return;
   grid.innerHTML = "";
-  const groupOf = id => SEC_GROUPS.find(g => g.ids.includes(id)) || SEC_GROUPS[SEC_GROUPS.length - 1];
-  const order = [...TABS].sort((a, b) => SEC_GROUPS.indexOf(groupOf(a.id)) - SEC_GROUPS.indexOf(groupOf(b.id)));
   let lastG = null;
-  order.forEach((t, i) => {
-    const g = groupOf(t.id);
-    if (g !== lastG) { const h = el("h3", "secgrp", esc(g.name)); h.dataset.grp = g.name; grid.appendChild(h); lastG = g; }
-    const b = el("button", null, `<i class="secic">${icon24(TAB_ICONS[t.id] || "M4 6h16M4 12h16M4 18h16")}</i><span class="sectx"><b>${esc(t.label)}</b><span>${esc(TAB_DESC[t.id] || "")}</span></span>`);
-    b.dataset.find = `${t.label} ${TAB_DESC[t.id] || ""} ${t.id}`.toLowerCase();
-    b.type = "button"; b.dataset.go = t.id; b.dataset.grp = g.name; b.style.setProperty("--i", i);
+  menuEntries().forEach((t, i) => {
+    const g = t.sec.long;
+    if (g !== lastG) { const h = el("h3", "secgrp", esc(g)); h.dataset.grp = g; grid.appendChild(h); lastG = g; }
+    const desc = TAB_DESC[t.id] || "";
+    const b = el("button", null, `<i class="secic">${icon24(iconFor(t.id))}</i><span class="sectx"><b>${esc(t.label)}</b><span>${esc(desc)}</span><span class="seccrumb">${esc(t.crumb)}</span></span>`);
+    b.dataset.find = `${t.label} ${desc} ${t.crumb} ${t.was.join(" ")} ${t.id} ${g}`.toLowerCase();
+    b.type = "button"; b.dataset.go = t.id; b.dataset.grp = g; b.style.setProperty("--i", i);
     b.onclick = () => { closeSections(true); show(t.id); };
     grid.appendChild(b);
   });
@@ -3410,16 +3509,12 @@ function buildSections() {
     if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
     else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
   });
-  addEventListener("resize", () => placeTabInd(false), { passive: true });
-  $("#tabs").addEventListener("scroll", () => placeTabInd(false), { passive: true });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => placeTabInd(false));
 }
 let SEC_T = 0;
 function openSections() {
   const sh = $("#secSheet"), bg = $("#secBg");
   clearTimeout(SEC_T);
-  const cur = $('#tabs button[aria-selected="true"]');
-  for (const b of $("#secGrid").children) b.setAttribute("aria-current", String(!!cur && b.dataset.go === cur.dataset.tab));
+  for (const b of $("#secGrid").querySelectorAll("button")) b.setAttribute("aria-current", String(!!CUR_PANEL && b.dataset.go === CUR_PANEL));
   const q = $("#secQ"); q.value = ""; q.dispatchEvent(new Event("input"));
   // On a wide screen the sheet drops from the More button; on a phone it rises from the bottom.
   const r = $("#tabAll").getBoundingClientRect();
@@ -3444,23 +3539,6 @@ function closeSections(quiet) {
   if (!quiet) $("#tabAll").focus({ preventScroll: true });
 }
 addEventListener("keydown", e => { if (e.key === "Escape") closeSections(); });
-
-/** Move the lit pill under whichever tab is open; hide it when none is. */
-function placeTabInd(animate = true) {
-  const ind = $("#tabs .tabind"); if (!ind) return;
-  const b = $('#tabs button[aria-selected="true"]');
-  if (!b || !b.offsetWidth) { ind.classList.add("off"); return; }
-  const was = ind.classList.contains("off");
-  if (!animate || was || REDUCED()) ind.style.transition = "none";
-  // The button is a 44px tap target; the pill drawn inside it is 36px.
-  const inset = Math.max(0, (b.offsetHeight - 36) / 2);
-  ind.style.width = b.offsetWidth + "px";
-  ind.style.top = (b.offsetTop + inset) + "px";
-  ind.style.height = (b.offsetHeight - inset * 2) + "px";
-  ind.style.transform = `translateX(${b.offsetLeft}px)`;
-  ind.classList.remove("off");
-  if (ind.style.transition === "none") { void ind.offsetWidth; ind.style.transition = ""; }
-}
 
 
 /* ============================================================ STATS LAB */
@@ -3855,6 +3933,7 @@ function show(id) {
   if (art) art.remove();
   document.body.classList.remove("art-open");
   id = TAB_ALIAS.get(id) || id;
+  if (!NAV_AT.has(id)) id = "home";
   // The trade block reads five seasons of transactions and a 5MB name file.
   // Nobody pays for that until they ask to see it.
   if (id === "trades") ensureTrades();
@@ -3876,12 +3955,21 @@ function show(id) {
   if (id === "draft" && dp && dp._draw && !dp.dataset.drawn) { dp.dataset.drawn = "1"; dp._draw(); }
   // The chat moves into its tab and back out to the floating sheet; one chat, one state.
   askChat.dock(id === "ask");
-  for (const b of $("#tabs").children) b.setAttribute("aria-selected", String(b.dataset.tab === id));
-  revealTab(id, document.body.dataset.ready === "1");
-  placeTabInd(document.body.dataset.ready === "1");
-  for (const p of $("#app").children) p.hidden = p.dataset.panel !== id;
+  CUR_PANEL = id;
+  markNav(id);
+  // Tiebreakers is the expander under Standings: both panels show, open or closed.
+  const pane = id === "tiebreakers" ? "standings" : id;
+  for (const p of $("#app").children) p.hidden = !(p.dataset.panel === pane || (pane === "standings" && p.dataset.panel === "tiebreakers"));
+  setTieOpen(id === "tiebreakers");
   history.replaceState(null, "", "#" + id);
   scrollTo(0, 0);
+  if (id === "tiebreakers") {
+    const tb = $('[data-panel="tiebreakers"]'), nav = $("nav.tabs");
+    if (tb) {
+      tb.style.scrollMarginTop = ((nav ? nav.offsetHeight : 0) + 12) + "px";
+      tb.scrollIntoView({ block: "start" });
+    }
+  }
 }
 
 /* =============================================== HOME =============== */
@@ -4314,14 +4402,14 @@ function managerGrid(AT) {
 let LAST_TAB = "home";
 function openProfile(uid) {
   const cur = [...$("#app").children].find(c => !c.hidden);
-  if (cur && cur.dataset.panel !== "profile") LAST_TAB = cur.dataset.panel;
+  if (cur && cur.dataset.panel !== "profile") LAST_TAB = CUR_PANEL || cur.dataset.panel;
   const old = $('[data-panel="profile"]');
   if (old) old.remove();
   const p = buildProfile(uid);
   $("#app").appendChild(p);
   for (const c of $("#app").children) c.hidden = c !== p;
-  for (const b of $("#tabs").children) b.setAttribute("aria-selected", "false");
-  placeTabInd();
+  CUR_PANEL = null;
+  markNav(null);
   scrollTo(0, 0);
 }
 
@@ -6091,7 +6179,7 @@ let LAST_TAB_ART = "recaps";
  */
 function openArticle(a, keepHash) {
   const cur = [...$("#app").children].find(c => !c.hidden);
-  if (cur && cur.dataset.panel !== "article") LAST_TAB_ART = cur.dataset.panel;
+  if (cur && cur.dataset.panel !== "article") LAST_TAB_ART = CUR_PANEL || cur.dataset.panel;
   const old = $('[data-panel="article"]');
   if (old) old.remove();
   const p = el("div", "panel"); p.dataset.panel = "article";
@@ -6105,8 +6193,8 @@ function openArticle(a, keepHash) {
   p.appendChild(articleCard(a, true));
   $("#app").appendChild(p);
   for (const c of $("#app").children) c.hidden = c !== p;
-  for (const b of $("#tabs").children) b.setAttribute("aria-selected", "false");
-  placeTabInd();
+  CUR_PANEL = null;
+  markNav(null);
   readingProgress(true);
   if (!keepHash && a.slug) history.replaceState(null, "", "#article/" + encodeURIComponent(a.slug));
   scrollTo(0, 0);
@@ -16719,7 +16807,7 @@ function panelRankings() {
   const p = el("div", "panel rk"); p.dataset.panel = "rankings";
   p.innerHTML = `
     <header class="rk-intro">
-      <p class="rk-eyebrow">DFFL / Rankings</p>
+      <p class="rk-eyebrow">DFFL / Position Ranks</p>
       <h2>The rank that counts.</h2>
       <p class="rk-sub">Every quarterback, running back, receiver and tight end, ranked on the points they've scored in DFFL's own settings. Rostered players and free agents alike.</p>
     </header>
@@ -16826,7 +16914,7 @@ async function boot() {
     // Empty until shown: askChat.dock() moves the chat in.
     app.appendChild(el("div", "panel")).dataset.panel = "ask";
 
-    buildTabs();
+    buildNav();
     {
       const app = $("#app");
       armReveals(app);
@@ -16866,7 +16954,7 @@ async function boot() {
       });
     } else {
       const tabId = TAB_ALIAS.get(want) || want;
-      show(TABS.some(t => t.id === tabId) ? tabId : "home");
+      show(NAV_AT.has(tabId) ? tabId : "home");
     }
     // An old address typed or pasted over the current one still redirects, and
     // an in-page link to a tab (href="#playoff-path") opens it the normal way.
@@ -16876,8 +16964,7 @@ async function boot() {
       // the address is rewritten to the real tab (#machine becomes #trades).
       // A plain tab hash skips the redundant re-show of the open tab.
       if (TAB_ALIAS.has(h)) { show(TAB_ALIAS.get(h)); return; }
-      const cur = (document.querySelector('#tabs button[aria-selected="true"]') || { dataset: {} }).dataset.tab;
-      if (TABS.some(t => t.id === h) && h !== cur) show(h);
+      if (NAV_AT.has(h) && h !== CUR_PANEL) show(h);
     });
     $("#footNote").textContent = DB.state ? ` Currently NFL ${DB.state.season}, week ${DB.state.week}.` : "";
     window.__DFFL = {
@@ -16957,7 +17044,6 @@ const askChat = (() => {
   const openers = () => document.querySelectorAll("[data-ask-open]");
   // Open as the floating dialog. Docked into its tab, the sheet shows but is not a dialog.
   const isOpen = () => !sheet.hidden && !docked;
-  const FAB_KEY = "dffl-ask-fab";
   const wide = () => matchMedia("(min-width:900px)").matches;
 
   const etTime = iso => {
@@ -17136,15 +17222,6 @@ const askChat = (() => {
   const shown = n => !!n && n.getClientRects().length > 0;
   const visibleOpener = () => [...openers()].find(shown);
 
-  const fabWrap = $("#askFabWrap"), fabMedia = matchMedia("(max-width: 899.98px)");
-  const syncFabAvailability = () => {
-    fabWrap.hidden = fabMedia.matches;
-    fabWrap.inert = fabMedia.matches;
-    if (fabMedia.matches) fabWrap.setAttribute("aria-hidden", "true");
-    else fabWrap.removeAttribute("aria-hidden");
-  };
-  syncFabAvailability();
-  fabMedia.addEventListener("change", syncFabAvailability);
 
   function open(from) {
     if (docked) { if (!input.disabled) input.focus({ preventScroll: true }); return; }
@@ -17198,15 +17275,8 @@ const askChat = (() => {
     }
   }
 
-  // The pill's X hides the pill for this session; the tab still reaches the chat.
-  const fabHidden = () => { try { return sessionStorage.getItem(FAB_KEY) === "hidden"; } catch { return false; } };
-  if (fabHidden()) document.body.dataset.askFab = "hidden";
-  $("#askFabHide").addEventListener("click", () => {
-    try { sessionStorage.setItem(FAB_KEY, "hidden"); } catch { /* private mode: hide for this page only */ }
-    document.body.dataset.askFab = "hidden";
-    $('#tabs [data-tab="ask"]')?.focus({ preventScroll: true });
-  });
-
+  // Ask the League has no launcher in the page any more (no tab, no header or
+  // floating button), so the chat cannot be opened; every lookup is guarded.
   for (const b of openers()) b.addEventListener("click", () => (isOpen() ? close() : open(b)));
   $("#askClose").addEventListener("click", close);
   back.addEventListener("click", close);
