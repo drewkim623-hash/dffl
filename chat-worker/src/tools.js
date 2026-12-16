@@ -174,10 +174,9 @@ const T = {
         wins: r.settings.wins, losses: r.settings.losses, ties: r.settings.ties,
         points_for: pts(r.settings.fpts, r.settings.fpts_decimal), points_against: pts(r.settings.fpts_against, r.settings.fpts_against_decimal) }));
       // League tiebreak: wins; two level go to head to head, then division record
-      // if they share a division, then points for; three or more: if all share
-      // a division, combined head to head among them, then division record,
-      // then points for — otherwise straight to points for (still-level
-      // subgroups start the rule over).
+      // if they share a division, then points for; three or more: straight to
+      // points for, one pass, even if all share a division (no head to head
+      // among them, no going back).
       // Head to head from every decided regular-season week the records cover.
       const [st, lg] = await Promise.all([state(c), leagueInfo(c)]);
       const lastReg = Number(lg.settings?.playoff_week_start || 15) - 1;

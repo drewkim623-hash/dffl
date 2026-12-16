@@ -29,7 +29,8 @@
  * that cache and the run is marked stale ("stale: <key>"); no cache = the
  * signal is missing. Without Sleeper's player file the injured list and names
  * come from injuries.json / rosters.json. A run on stale data only, or one
- * that moves no weeks_list / weeks, writes nothing. The script always exits 0.
+ * that moves no weeks_list / weeks, writes nothing; both exit 0. Any other
+ * error prints ::error:: and exits 1, leaving injury-returns.json as it was.
  *
  * Options: --league ID  --audit path  --cache dir  --from W  --to W  --dry-run
  * URL overrides (verify.mjs points them at a dead port): CONSENSUS_SLEEPER_API,
@@ -282,6 +283,9 @@ async function main() {
 
 const { pathToFileURL } = await import("node:url");
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  try { await main(); } catch (e) { console.warn(`consensus: skipped (${e.message}) — injury-returns.json left as it was.`); }
+  try { await main(); } catch (e) {
+    console.error(`::error::consensus: ${e.message} — injury-returns.json left as it was.`);
+    process.exit(1);
+  }
   process.exit(0);
 }
