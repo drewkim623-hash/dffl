@@ -29,6 +29,8 @@
  * included), retWeeksList (exact out weeks, from a weeks_list with a gap),
  * retSource, retEstimated, retNote, retChecked.
  */
+import { weekOfStart } from "./week-dates.mjs";
+export { weekOfStart };
 
 /** weeks from the coming one; "ros" = the rest of the regular season. */
 export const RETURN_DEFAULTS = {
@@ -331,8 +333,7 @@ async function main() {
     let irSince = null;
     if (onIR(rec.s)) {
       const start = rec.injury_start_date || rec.isd || null;
-      const fromDate = start ? Object.entries(proj.sundays || {}).filter(([, sun]) => sun >= String(start).slice(0, 10))
-        .map(([w]) => Number(w)).sort((a, b) => a - b)[0] : null;
+      const fromDate = weekOfStart(proj.sundays, start);
       irSince = fromDate || (c && onIR(c.s) ? Number(c.irSince) || Number(cache.week) || null : null) || week;
     }
     // The day his status last changed, as seen by this script: carried while it

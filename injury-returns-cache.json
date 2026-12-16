@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-16T19:25:54.085Z",
+ "generated": "2026-12-16T20:09:22.713Z",
  "week": 15,
  "entries": {
   "2133": {
@@ -18,11 +18,11 @@
    "n": "Mike Evans",
    "s": "Questionable",
    "ret": null,
-   "retWeeks": 0,
-   "retSource": "report",
+   "retWeeks": 1,
+   "retSource": "default",
    "retEstimated": true,
-   "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
-   "retChecked": "2026-11-12"
+   "retNote": "default: Questionable = coming week only (report entry checked 2026-11-12 ignored: weeks_list [10] has passed)",
+   "retChecked": "2026-12-16"
   },
   "2505": {
    "n": "Darren Waller",
@@ -60,11 +60,11 @@
    "n": "T.J. Hockenson",
    "s": "Questionable",
    "ret": null,
-   "retWeeks": 0,
-   "retSource": "report",
+   "retWeeks": 1,
+   "retSource": "default",
    "retEstimated": true,
-   "retNote": "https://www.espn.com/nfl/player/_/id/4036133/tj-hockenson — Concussion. In protocol; MIN on bye Week 6, next game Week 7 Oct 25. 0 games missed. Consensus: matches audit; consensus.",
-   "retChecked": "2026-11-14"
+   "retNote": "default: Questionable = coming week only (report entry checked 2026-11-14 ignored: weeks_list [10] has passed)",
+   "retChecked": "2026-12-16"
   },
   "5859": {
    "n": "A.J. Brown",
@@ -81,32 +81,32 @@
    "n": "Deebo Samuel Sr.",
    "s": "Questionable",
    "ret": null,
-   "retWeeks": 0,
-   "retSource": "report",
+   "retWeeks": 1,
+   "retSource": "default",
    "retEstimated": true,
-   "retNote": "https://www.espn.com/nfl/player/_/id/3126486/deebo-samuel-sr — Hamstring strain. Shanahan: miss at least a couple weeks; SF bye Week 8, return Week 9 likely. Consensus: matches audit; consensus.",
-   "retChecked": "2026-12-05"
+   "retNote": "default: Questionable = coming week only (report entry checked 2026-12-05 ignored: weeks_list [13] has passed)",
+   "retChecked": "2026-12-16"
   },
   "5892": {
    "n": "David Montgomery",
    "s": "IR",
    "ret": null,
-   "retWeeks": 0,
-   "retSource": "report",
+   "retWeeks": 3,
+   "retSource": "default",
    "retEstimated": true,
-   "retNote": "https://www.espn.com/nfl/player/_/id/4035538/david-montgomery — Groin. Ryans: week-to-week; trending to miss Week 6. HOU bye Week 8; could extend to Week 7. Consensus: matches audit; consensus.",
-   "retChecked": "2026-11-15",
+   "retNote": "default: IR minimum 4 weeks from wk 14 (3 left) (report entry checked 2026-11-15 ignored: weeks_list [10] has passed)",
+   "retChecked": "2026-12-16",
    "irSince": 14
   },
   "6786": {
    "n": "CeeDee Lamb",
    "s": "Questionable",
    "ret": null,
-   "retWeeks": 0,
-   "retSource": "report",
+   "retWeeks": 1,
+   "retSource": "default",
    "retEstimated": true,
-   "retNote": "https://www.espn.com/nfl/player/_/id/4241389/ceedee-lamb — Quad bruise. 'Not considered serious'; Q for Week 6. Consensus: matches audit; consensus.",
-   "retChecked": "2026-10-14"
+   "retNote": "default: Questionable = coming week only (report entry checked 2026-10-14 ignored: weeks_list [] has passed)",
+   "retChecked": "2026-12-16"
   },
   "7523": {
    "n": "Trevor Lawrence",
@@ -135,7 +135,7 @@
    "retWeeks": null,
    "retSource": "espn-return-date",
    "retEstimated": false,
-   "retNote": "ESPN return date",
+   "retNote": "ESPN return date (report entry checked 2026-11-15 ignored: weeks_list [10,11,12,14] has passed)",
    "retChecked": "2026-12-16",
    "irSince": 6
   },
@@ -157,7 +157,7 @@
    "retWeeks": 1,
    "retSource": "default",
    "retEstimated": true,
-   "retNote": "default: Questionable = coming week only (report entry checked 2026-12-13 ignored: status changed 2026-12-16)",
+   "retNote": "default: Questionable = coming week only (report entry checked 2026-12-13 ignored: weeks_list [14] has passed)",
    "retChecked": "2026-12-16",
    "statusSince": "2026-12-16"
   },
@@ -190,7 +190,7 @@
    "retWeeks": 3,
    "retSource": "espn-outlook",
    "retEstimated": true,
-   "retNote": "missing the Jaguars' last three games (report entry checked 2026-12-13 ignored: status changed 2026-12-16)",
+   "retNote": "missing the Jaguars' last three games (report entry checked 2026-12-13 ignored: weeks_list [14] has passed)",
    "retChecked": "2026-12-16",
    "statusSince": "2026-12-16"
   },
@@ -254,7 +254,7 @@
    "retWeeks": 1,
    "retSource": "default",
    "retEstimated": true,
-   "retNote": "default: Questionable = coming week only (report entry checked 2026-12-13 ignored: status changed 2026-12-16)",
+   "retNote": "default: Questionable = coming week only (report entry checked 2026-12-13 ignored: weeks_list [14] has passed)",
    "retChecked": "2026-12-16",
    "statusSince": "2026-12-16"
   },
@@ -276,7 +276,7 @@
    "retWeeks": 1,
    "retSource": "default",
    "retEstimated": true,
-   "retNote": "default: Questionable = coming week only (report entry checked 2026-12-11 ignored: status changed 2026-12-16)",
+   "retNote": "default: Questionable = coming week only (report entry checked 2026-12-11 ignored: weeks_list [14] has passed)",
    "retChecked": "2026-12-16",
    "statusSince": "2026-12-16"
   },
@@ -294,39 +294,39 @@
    "n": "TreVeyon Henderson",
    "s": "IR",
    "ret": null,
-   "retWeeks": 0,
-   "retSource": "report",
+   "retWeeks": 1,
+   "retSource": "espn-outlook",
    "retEstimated": true,
-   "retNote": "https://www.espn.com/nfl/player/_/id/4432710/treveyon-henderson — High-ankle sprain (right). Expected to miss multiple weeks; no surgery. Exact length unknown (2 weeks assumed from 'multiple'). Consensus: matches audit; uncertain (audit tiebreak wk 15).",
-   "retChecked": "2026-11-15",
+   "retNote": "designated to return (report entry checked 2026-11-15 ignored: weeks_list [10,12,13,14] has passed)",
+   "retChecked": "2026-12-16",
    "irSince": 10
   },
   "13287": {
    "n": "Jeremiyah Love",
    "s": "IR",
    "ret": null,
-   "retWeeks": 0,
-   "retSource": "report",
+   "retWeeks": 1,
+   "retSource": "default",
    "retEstimated": true,
-   "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
-   "retChecked": "2026-11-23",
+   "retNote": "default: IR minimum 4 weeks from wk 9 has run out; still IR, so the coming week only (report entry checked 2026-11-23 ignored: weeks_list [11,12,13] has passed)",
+   "retChecked": "2026-12-16",
    "irSince": 9
   },
   "13296": {
    "n": "Caleb Douglas",
    "s": "Questionable",
    "ret": null,
-   "retWeeks": 0,
-   "retSource": "report",
+   "retWeeks": 1,
+   "retSource": "default",
    "retEstimated": true,
-   "retNote": "https://www.nbcsports.com/fantasy/football/news/2026-nfl-week-6-injury-report-updates-on-lamar-jackson-david-montgomery-treveyon-henderson-and-more — Ankle. Missed 3 straight; MIA bye Week 6, ESPN return date Oct 25 (Week 7). 0 games missed. Consensus: matches audit; consensus.",
-   "retChecked": "2026-10-14"
+   "retNote": "default: Questionable = coming week only (report entry checked 2026-10-14 ignored: weeks_list [] has passed)",
+   "retChecked": "2026-12-16"
   },
   "13301": {
    "n": "Antonio Williams",
    "s": "Questionable",
-   "ret": null,
-   "retWeeks": 0,
+   "ret": "2026-12-20",
+   "retWeeks": null,
    "retSource": "report",
    "retEstimated": true,
    "retNote": "consensus.mjs — Consensus: changed from audit [15]; consensus.",
@@ -340,7 +340,7 @@
    "retWeeks": 1,
    "retSource": "default",
    "retEstimated": true,
-   "retNote": "default: Questionable = coming week only (report entry checked 2026-11-29 ignored: status changed 2026-12-16)",
+   "retNote": "default: Questionable = coming week only (report entry checked 2026-11-29 ignored: weeks_list [12] has passed)",
    "retChecked": "2026-12-16",
    "statusSince": "2026-12-16"
   },
@@ -359,11 +359,11 @@
    "n": "Seth McGowan",
    "s": "Questionable",
    "ret": null,
-   "retWeeks": 0,
-   "retSource": "report",
+   "retWeeks": 1,
+   "retSource": "default",
    "retEstimated": true,
-   "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
-   "retChecked": "2026-12-02"
+   "retNote": "default: Questionable = coming week only (report entry checked 2026-12-02 ignored: weeks_list [14] has passed)",
+   "retChecked": "2026-12-16"
   }
  }
 }
