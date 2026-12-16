@@ -34,6 +34,7 @@ import { writeFile, readFile } from "fs/promises";
 import { fetchJSON } from "./fetch-json.mjs";
 import { effectiveWeek } from "./effective-week.mjs";
 import { hurtFallback } from "./hurt-fallback.mjs";
+import { gameDatesFor } from "./game-dates.mjs";
 
 const SRC = "https://api.sleeper.app/v1/players/nfl";
 const ESPN = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/injuries";
@@ -284,12 +285,22 @@ try {
   // Hurt players Sleeper projects at 0: earlier projection above zero, else season PPG (byes stay 0).
   const { last_nonzero, ppg, byes } = await hurtFallback({ season, cur: current, pws, scoring, fetchJSON })
     .catch(e => { console.warn(`hurt fallback skipped (${e.message})`); return {}; });
+  // Each club's actual game date per week (Thu..Mon around the Sunday), so a
+  // return ON game day prices as Questionable that week. A failure leaves
+  // gameDates empty and the page falls back to the Sunday rule.
+  const schedule = await fetchJSON(`https://api.sleeper.app/schedule/nfl/regular/${season}`, { label: "schedule" })
+    .catch(e => { console.warn(`schedule unavailable (${e.message}): no game dates`); return []; });
+  const gameDates = gameDatesFor(schedule, sundays);
   const proj = {
     _comment:
       "Written by build-injuries.mjs. Sleeper's weekly projections (api.sleeper.app/projections) "
       + "for every DFFL-rostered player, from the effective current week through the last "
       + "regular-season week (playoff_week_start - 1), each scored with this league's "
       + "scoring_settings. weeks[w][pid] = projected points; sundays[w] = that week's Sunday. "
+      + "gameDates[w][TEAM] = that club's game date in week w from Sleeper's schedule, kept only "
+      + "inside the week's Thursday..Monday window (none on a bye): a return date before it = "
+      + "available, equal = returns on game day (priced as Questionable that week), after = out; "
+      + "with no game date the page counts the week out when its Sunday is before the date. "
       + "Read by the Injuries tab's projected points lost.",
     generated: new Date().toISOString(),
     season,
@@ -297,6 +308,7 @@ try {
     current_week: current,
     playoff_week_start: pws,
     sundays,
+    gameDates,
     weeks,
     // Injured rostered players only: last_nonzero[pid] = { week, pts } (latest
     // weekly projection above 0 before current_week), ppg[pid] = season points
