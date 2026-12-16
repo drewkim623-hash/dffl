@@ -5169,6 +5169,139 @@ group("Simplified nav");
   console.log(`  (Simplified nav took ${((Date.now() - t0) / 1000).toFixed(1)}s)`);
 }
 
+group("Injury follow-ups: schedule carry-forward, team alias source, atomic writes, audit guard");
+{
+  const fs = await import("node:fs"), os = await import("node:os"), vm = await import("node:vm");
+  const { spawnSync } = await import("node:child_process");
+  const GD = await import("./game-dates.mjs");
+  const listTmp = d => fs.readdirSync(d).filter(f => f.endsWith(".tmp"));
+
+  // (a) build-injuries.mjs: a failed schedule fetch carries the previous gameDates forward.
+  {
+    const sundays = { 6: "2026-10-18", 7: "2026-10-25" };
+    const prev = { 6: { PIT: "2026-10-18" }, 7: { PIT: "2026-10-26" } };
+    const sched = [{ week: 6, date: "2026-10-15", home: "PIT", away: "WSH" }];
+    const okRun = GD.scheduleGameDates(sched, sundays, prev);
+    const threw = GD.scheduleGameDates(null, sundays, prev);
+    const junk = [[], { error: "x" }, "oops"].map(s => GD.scheduleGameDates(s, sundays, prev));
+    const none = [null, {}, undefined, []].map(p => GD.scheduleGameDates(null, sundays, p));
+    check("injury follow-ups (a): schedule OK -> gameDatesFor as before (prev ignored); failed / empty / non-array -> previous gameDates carried; no previous -> empty weeks as before",
+      okRun.ok && !okRun.carried && JSON.stringify(okRun.gameDates) === JSON.stringify(GD.gameDatesFor(sched, sundays))
+        && okRun.gameDates[6].WAS === "2026-10-15"
+        && threw.carried && !threw.ok && JSON.stringify(threw.gameDates) === JSON.stringify(prev)
+        && junk.every(r => r.carried && JSON.stringify(r.gameDates) === JSON.stringify(prev))
+        && none.every(r => !r.carried && !r.ok && JSON.stringify(r.gameDates) === JSON.stringify(GD.gameDatesFor([], sundays))),
+      JSON.stringify({ okRun, threw, junk, none }));
+    const bi = fs.readFileSync(join(ROOT, "build-injuries.mjs"), "utf8");
+    check("injury follow-ups (a): build-injuries.mjs reads data/projections.json gameDates, uses scheduleGameDates and warns 'carrying forward'",
+      /scheduleGameDates\(schedule, sundays, prevGameDates\)/.test(bi) && /readFile\("data\/projections\.json"/.test(bi)
+        && /console\.warn\(carried[\s\S]{0,80}carrying forward/.test(bi) && !/gameDatesFor\(schedule/.test(bi));
+  }
+
+  // (b) the page's team alias is generated from game-dates.mjs TEAM_ALIAS.
+  {
+    const file = fs.readFileSync(join(ROOT, "team-alias.js"), "utf8");
+    const ctx = {}; ctx.globalThis = ctx; vm.runInNewContext(file, ctx);
+    const want = JSON.stringify(GD.TEAM_ALIAS);
+    check("injury follow-ups (b): team-alias.js is byte-identical to game-dates.mjs teamAliasScript() (regenerate: node game-dates.mjs)",
+      file === GD.teamAliasScript() && JSON.stringify(ctx.DFFLTeamAlias) === want, `${JSON.stringify(ctx.DFFLTeamAlias)} vs ${want}`);
+    const html = fs.readFileSync(join(ROOT, "index.html"), "utf8");
+    const pg = await page.evaluate(() => {
+      const D = window.__DFFL, gd = D.gameDateOf({ gameDates: { 3: { WAS: "2026-09-24", JAX: "2026-09-27", LAR: "2026-09-28", PIT: "2026-09-27" } } });
+      return { alias: JSON.stringify(globalThis.DFFLTeamAlias), got: ["WSH", "wsh", "JAC", "LA", "PIT", "KC"].map(t => gd(t, 3)) };
+    });
+    check("injury follow-ups (b): the page loads team-alias.js, has no inline alias literal, and gameDateOf reads WSH/JAC/LA through it",
+      /<script src="team-alias\.js"><\/script>/.test(html) && !/WSH:\s*"WAS"/.test(html) && pg.alias === want
+        && JSON.stringify(pg.got) === JSON.stringify(["2026-09-24", "2026-09-24", "2026-09-27", "2026-09-28", "2026-09-27", null]),
+      JSON.stringify(pg));
+  }
+
+  // (c) injury-returns.mjs writes both files via temp + rename, all temps before any rename.
+  {
+    const IR = await import("./injury-returns.mjs");
+    const dir = fs.mkdtempSync(join(os.tmpdir(), "inj-atomic-"));
+    const A = join(dir, "injuries.json"), B = join(dir, "injury-returns-cache.json");
+    fs.writeFileSync(A, "old-A"); fs.writeFileSync(B, "old-B");
+    let n = 0, err1 = null;
+    const failSecondWrite = { ...fs, writeFileSync: (f, t) => { if (++n === 2) throw new Error("disk full"); return fs.writeFileSync(f, t); } };
+    try { IR.writeFilesAtomic([[A, "new-A"], [B, "new-B"]], failSecondWrite); } catch (e) { err1 = e; }
+    const r1 = { err: err1 && err1.message, A: fs.readFileSync(A, "utf8"), B: fs.readFileSync(B, "utf8"), tmp: listTmp(dir) };
+    let m = 0, err2 = null;
+    const failSecondRename = { ...fs, renameSync: (a, b) => { if (++m === 2) throw new Error("EXDEV"); return fs.renameSync(a, b); } };
+    try { IR.writeFilesAtomic([[A, "mid-A"], [B, "mid-B"]], failSecondRename); } catch (e) { err2 = e; }
+    const r2 = { err: err2 && err2.message, replaced: err2 && err2.replaced, B: fs.readFileSync(B, "utf8"), tmp: listTmp(dir) };
+    IR.writeFilesAtomic([[A, "new-A"], [B, "new-B"]], fs);
+    const r3 = { A: fs.readFileSync(A, "utf8"), B: fs.readFileSync(B, "utf8"), tmp: listTmp(dir) };
+    fs.rmSync(dir, { recursive: true, force: true });
+    check("injury follow-ups (c): second temp write fails -> neither target replaced, no temp left; rename failure -> e.replaced names the first, no temp left; success -> both written",
+      r1.err === "disk full" && r1.A === "old-A" && r1.B === "old-B" && !r1.tmp.length
+        && r2.err === "EXDEV" && JSON.stringify(r2.replaced) === JSON.stringify([A]) && r2.B === "old-B" && !r2.tmp.length
+        && r3.A === "new-A" && r3.B === "new-B" && !r3.tmp.length,
+      JSON.stringify({ r1, r2, r3 }));
+
+    // The CLI's output is byte-identical to the pre-change version's (81e1518, the branch point) on the same input.
+    const src = join(ROOT, "injury-returns.mjs");
+    const old = spawnSync("git", ["show", "81e1518:injury-returns.mjs"], { cwd: ROOT, encoding: "utf8" });
+    const runIn = code => {
+      const d = fs.mkdtempSync(join(os.tmpdir(), "inj-bytes-"));
+      fs.writeFileSync(join(d, "injury-returns.mjs"), code);
+      fs.copyFileSync(join(ROOT, "fetch-json.mjs"), join(d, "fetch-json.mjs"));
+      fs.writeFileSync(join(d, "injuries.json"), JSON.stringify({ map: { 1: { n: "Moved", s: "IR", p: "RB" }, 2: { n: "Same", s: "Out", p: "WR", ret: "2026-12-30" },
+        3: { n: "Q", s: "Questionable", p: "TE" } } }));
+      fs.writeFileSync(join(d, "injury-returns-cache.json"), JSON.stringify({ entries: { 1: { s: "Out" }, 2: { s: "Out", statusSince: "2026-10-01" } } }));
+      const run = spawnSync(process.execPath, ["injury-returns.mjs"], { cwd: d, encoding: "utf8", timeout: 60000,
+        env: { ...process.env, ESPN_INJURIES_URL: "http://127.0.0.1:9/injuries" } });
+      const out = { status: run.status, inj: fs.readFileSync(join(d, "injuries.json"), "utf8"),
+        cache: fs.readFileSync(join(d, "injury-returns-cache.json"), "utf8").replace(/"generated": "[^"]*"/, '"generated": "X"'), tmp: listTmp(d) };
+      fs.rmSync(d, { recursive: true, force: true });
+      return out;
+    };
+    const now = runIn(fs.readFileSync(src, "utf8"));
+    const before = old.status === 0 ? runIn(old.stdout) : null;
+    check("injury follow-ups (c): CLI output byte-identical to the pre-change (81e1518) injury-returns.mjs (cache 'generated' aside), exit 0, no temp files left",
+      !!before && now.status === 0 && before.status === 0 && now.inj === before.inj && now.cache === before.cache && !now.tmp.length,
+      JSON.stringify({ now: { status: now.status, tmp: now.tmp }, before: before && before.status, injSame: before && now.inj === before.inj, cacheSame: before && now.cache === before.cache }));
+    const irSrc = fs.readFileSync(src, "utf8");
+    check("injury follow-ups (c): injury-returns.mjs main() writes only through writeFilesAtomic",
+      !/fs\.writeFileSync\("injur/.test(irSrc) && /writeFilesAtomic\(\[\s*\["injuries\.json"/.test(irSrc));
+  }
+
+  // (d) consensus.mjs: an existing but unparseable injury-returns.json stops the run untouched.
+  {
+    const DEAD = "http://127.0.0.1:9";
+    const env = { ...process.env, CONSENSUS_SLEEPER_API: DEAD, CONSENSUS_SLEEPER_PROJ: DEAD, CONSENSUS_ESPN_SITE: DEAD,
+      CONSENSUS_ESPN_CORE: DEAD, CONSENSUS_ESPN_FANTASY: DEAD, CONSENSUS_TIMEOUT_MS: "2000" };
+    const runC = setup => {
+      const d = fs.mkdtempSync(join(os.tmpdir(), "consensus-audit-"));
+      fs.copyFileSync(join(ROOT, "consensus.mjs"), join(d, "consensus.mjs"));
+      setup(d);
+      const r = spawnSync(process.execPath, ["consensus.mjs", "--audit", "injury-returns.json", "--cache", "cache", "--from", "15", "--to", "15"],
+        { cwd: d, encoding: "utf8", timeout: 120000, env });
+      const a = join(d, "injury-returns.json");
+      const out = { status: r.status, err: r.stderr, out: r.stdout, audit: fs.existsSync(a) ? fs.readFileSync(a, "utf8") : null,
+        wroteConsensus: fs.existsSync(join(d, "data", "consensus.json")) };
+      fs.rmSync(d, { recursive: true, force: true });
+      return out;
+    };
+    const CORRUPT = '{ "entries": { "123": { "override": "approved", "weeks_list": [15] }, ';
+    const bad = runC(d => fs.writeFileSync(join(d, "injury-returns.json"), CORRUPT));
+    check("injury follow-ups (d): consensus with a corrupt injury-returns.json exits 1 with ::error::consensus and leaves the file byte-identical",
+      bad.status === 1 && /::error::consensus: .*injury-returns\.json/.test(bad.err) && bad.audit === CORRUPT && !bad.wroteConsensus,
+      JSON.stringify({ status: bad.status, err: bad.err.slice(0, 200), same: bad.audit === CORRUPT }));
+    const notObj = runC(d => fs.writeFileSync(join(d, "injury-returns.json"), "null\n"));
+    check("injury follow-ups (d): an audit that parses to a non-object (null) is also an error, file untouched",
+      notObj.status === 1 && /::error::consensus/.test(notObj.err) && notObj.audit === "null\n", JSON.stringify({ status: notObj.status, err: notObj.err.slice(0, 200) }));
+    const missing = runC(() => {});
+    check("injury follow-ups (d): consensus with no injury-returns.json still runs as empty (exit 0, dead feeds -> nothing written)",
+      missing.status === 0 && missing.audit === null && /nothing written/.test(missing.out) && !/::error::/.test(missing.err),
+      JSON.stringify({ status: missing.status, out: missing.out.slice(-200), err: missing.err.slice(0, 200) }));
+    const GOOD = JSON.stringify({ entries: { 123: { override: "approved", weeks_list: [15] } } }, null, 2) + "\n";
+    const good = runC(d => fs.writeFileSync(join(d, "injury-returns.json"), GOOD));
+    check("injury follow-ups (d): a valid audit with dead feeds runs as before (exit 0, file untouched)",
+      good.status === 0 && good.audit === GOOD, JSON.stringify({ status: good.status, err: good.err.slice(0, 200) }));
+  }
+}
+
 group("Toilet Bowl Picture: section and chip proofs");
 const tbNameLines = await page.evaluate(() => {
   const host=document.querySelector("#toiletHost"), cells=[...(host?.querySelectorAll(".pp-tnm,.pp-nm .tb-name-text,.tb-slotname")||[])];

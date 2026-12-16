@@ -2619,6 +2619,7 @@
 </div>
 
 <script src="tiebreak.js"></script>
+<script src="team-alias.js"></script>
 <script>
 /* =========================================================================
    DFFL League Record Book — pure client-side, reads the public Sleeper API.
@@ -7679,8 +7680,9 @@ function injuryOutWeeks(rec, weeks, sun, gd) {
  * NFL week w from projections.gameDates (build-injuries.mjs keeps only games
  * Thursday..Monday around that week's Sunday). WSH is read as WAS, JAC as JAX,
  * LA as LAR (Sleeper's schedule spelling). Null on a bye / unknown week.
+ * The aliases come from team-alias.js, generated from game-dates.mjs TEAM_ALIAS.
  */
-const GAME_TEAM_ALIAS = { WSH: "WAS", JAC: "JAX", LA: "LAR" };
+const GAME_TEAM_ALIAS = globalThis.DFFLTeamAlias || {};
 function gameDateOf(P) {
   const G = (P && P.gameDates) || null;
   return (team, w) => {

@@ -34,7 +34,7 @@ import { writeFile, readFile } from "fs/promises";
 import { fetchJSON } from "./fetch-json.mjs";
 import { effectiveWeek } from "./effective-week.mjs";
 import { hurtFallback } from "./hurt-fallback.mjs";
-import { gameDatesFor } from "./game-dates.mjs";
+import { scheduleGameDates } from "./game-dates.mjs";
 
 const SRC = "https://api.sleeper.app/v1/players/nfl";
 const ESPN = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/injuries";
@@ -286,11 +286,22 @@ try {
   const { last_nonzero, ppg, byes } = await hurtFallback({ season, cur: current, pws, scoring, fetchJSON })
     .catch(e => { console.warn(`hurt fallback skipped (${e.message})`); return {}; });
   // Each club's actual game date per week (Thu..Mon around the Sunday), so a
-  // return ON game day prices as Questionable that week. A failure leaves
-  // gameDates empty and the page falls back to the Sunday rule.
+  // return ON game day prices as Questionable that week. A failed fetch (or a
+  // reply that is not a non-empty array) carries the existing file's gameDates
+  // forward; with none to carry, gameDates is empty and the page falls back to
+  // the Sunday rule.
+  let schedErr = null;
   const schedule = await fetchJSON(`https://api.sleeper.app/schedule/nfl/regular/${season}`, { label: "schedule" })
-    .catch(e => { console.warn(`schedule unavailable (${e.message}): no game dates`); return []; });
-  const gameDates = gameDatesFor(schedule, sundays);
+    .catch(e => { schedErr = e.message; return null; });
+  let prevGameDates = null;
+  try { prevGameDates = JSON.parse(await readFile("data/projections.json", "utf8")).gameDates; } catch (e) { /* none */ }
+  const { gameDates, ok: schedOk, carried } = scheduleGameDates(schedule, sundays, prevGameDates);
+  if (!schedOk) {
+    const why = schedErr || "not a non-empty array";
+    console.warn(carried
+      ? `schedule unavailable (${why}): carrying forward the previous gameDates from data/projections.json (weeks ${Object.keys(gameDates).join(",")})`
+      : `schedule unavailable (${why}): no game dates`);
+  }
   const proj = {
     _comment:
       "Written by build-injuries.mjs. Sleeper's weekly projections (api.sleeper.app/projections) "

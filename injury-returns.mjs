@@ -281,6 +281,22 @@ const SUFFIXES = new Set(["jr", "sr", "ii", "iii", "iv", "v"]);
 const normName = s => String(s || "").toLowerCase().replace(/[^a-z\s]/g, "").split(/\s+/)
   .filter(w => w && !SUFFIXES.has(w)).join("");
 
+/**
+ * writeFilesAtomic([[path, text], ...], fs): every file is written to a temp
+ * file beside its target (`<path>.<pid>.tmp`) first; only when ALL temps are
+ * written is each renamed into place. A failed write therefore replaces no
+ * target, and its temps are removed. A failed rename (rare: same directory)
+ * removes the remaining temps and throws with e.replaced = the targets already
+ * swapped in. `fs` is injectable so verify.mjs can make a write fail.
+ */
+export function writeFilesAtomic(files, fs) {
+  const tmps = files.map(([f]) => `${f}.${process.pid}.tmp`);
+  const cleanup = () => { for (const t of tmps) { try { fs.rmSync(t, { force: true }); } catch (e) { /* best effort */ } } };
+  try { files.forEach(([, text], i) => fs.writeFileSync(tmps[i], text)); } catch (e) { cleanup(); throw e; }
+  const replaced = [];
+  try { files.forEach(([f], i) => { fs.renameSync(tmps[i], f); replaced.push(f); }); } catch (e) { cleanup(); e.replaced = replaced; throw e; }
+}
+
 async function main() {
   const fs = await import("node:fs");
   const read = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch (e) { return d; } };
@@ -355,10 +371,12 @@ async function main() {
       ...(irSince ? { irSince } : {}), ...(statusSince ? { statusSince } : {}) };
     tally[rec.retSource] = (tally[rec.retSource] || 0) + 1;
   }
-  fs.writeFileSync("injuries.json", JSON.stringify(inj));
-  fs.writeFileSync("injury-returns-cache.json", JSON.stringify({
-    _comment: "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
-    generated: new Date().toISOString(), week, entries }, null, 1) + "\n");
+  writeFilesAtomic([
+    ["injuries.json", JSON.stringify(inj)],
+    ["injury-returns-cache.json", JSON.stringify({
+      _comment: "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
+      generated: new Date().toISOString(), week, entries }, null, 1) + "\n"],
+  ], fs);
   console.log(`injury-returns: ${Object.keys(entries).length} rostered injured · `
     + Object.entries(tally).map(([k, v]) => `${v} ${k}`).join(" · "));
 }
@@ -366,7 +384,12 @@ async function main() {
 const { pathToFileURL } = await import("node:url");
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try { await main(); } catch (e) {
-    console.error(`::error::injury-returns: ${e.message} — injuries.json and injury-returns-cache.json left as they were.`);
+    // Writes go through writeFilesAtomic: a failure replaces neither file, except a
+    // rename failing after the first rename, which e.replaced then names.
+    const done = (e && e.replaced) || [];
+    console.error(`::error::injury-returns: ${e.message} — ${done.length
+      ? `${done.join(", ")} already replaced; the rest left as they were.`
+      : "injuries.json and injury-returns-cache.json left as they were."}`);
     process.exit(1);
   }
   process.exit(0);
