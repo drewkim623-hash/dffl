@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-12-17T21:12:47.265Z",
- "at": 1797541967265,
+ "generated": "2026-12-17T21:30:11.963Z",
+ "at": 1797543011963,
  "season": "2026",
  "week": null,
  "liveWeek": null,
@@ -214,20 +214,6 @@
    ]
   },
   {
-   "manager": "saucebossandrew",
-   "cost": 0.05580829454083791,
-   "players": [
-    {
-     "name": "Tony Pollard",
-     "status": "Questionable"
-    },
-    {
-     "name": "Konata Mumpfield",
-     "status": "Questionable"
-    }
-   ]
-  },
-  {
    "manager": "willie12w",
    "cost": 0.03294620814353766,
    "players": [
@@ -273,6 +259,16 @@
    "players": [
     {
      "name": "T.J. Hockenson",
+     "status": "Questionable"
+    }
+   ]
+  },
+  {
+   "manager": "saucebossandrew",
+   "cost": 0.009978648097564768,
+   "players": [
+    {
+     "name": "Konata Mumpfield",
      "status": "Questionable"
     }
    ]
