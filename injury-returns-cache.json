@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-17T22:11:06.305Z",
+ "generated": "2026-12-17T22:49:56.849Z",
  "week": 15,
  "entries": {
   "2133": {
@@ -29,9 +29,9 @@
    "s": "Doubtful",
    "ret": null,
    "retWeeks": 1,
-   "retSource": "default",
+   "retSource": "report",
    "retEstimated": true,
-   "retNote": "default: Doubtful = coming week only",
+   "retNote": "consensus.mjs — Consensus: changed from audit []; consensus.",
    "retChecked": "2026-12-17",
    "statusSince": "2026-12-17"
   },
@@ -145,7 +145,7 @@
    "retWeeks": 0,
    "retSource": "report",
    "retEstimated": true,
-   "retNote": "consensus.mjs — Consensus: matches audit; uncertain (audit tiebreak wk 10).",
+   "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
    "retChecked": "2026-11-13"
   },
   "8142": {
@@ -324,7 +324,7 @@
    "retWeeks": 1,
    "retSource": "report",
    "retEstimated": true,
-   "retNote": "consensus.mjs — Consensus: changed from audit []; consensus.",
+   "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
    "retChecked": "2026-12-16"
   },
   "11604": {
@@ -336,16 +336,6 @@
    "retEstimated": true,
    "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
    "retChecked": "2026-11-29"
-  },
-  "11625": {
-   "n": "Adonai Mitchell",
-   "s": "Questionable",
-   "ret": null,
-   "retWeeks": 0,
-   "retSource": "report",
-   "retEstimated": true,
-   "retNote": "https://www.nbcsports.com/fantasy/football/news/2026-nfl-week-6-injury-report-updates-on-lamar-jackson-david-montgomery-treveyon-henderson-and-more — Finger. Ruled out Week 5; ESPN Q Week 6. Consensus: matches audit; consensus.",
-   "retChecked": "2026-10-15"
   },
   "12490": {
    "n": "Bhayshul Tuten",
@@ -449,7 +439,7 @@
    "retWeeks": 0,
    "retSource": "report",
    "retEstimated": true,
-   "retNote": "consensus.mjs — Consensus: changed from audit [15]; consensus.",
+   "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
    "retChecked": "2026-12-16",
    "statusSince": "2026-12-16"
   },
