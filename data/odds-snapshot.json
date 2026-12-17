@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-12-17T21:50:18.833Z",
- "at": 1797544218833,
+ "generated": "2026-12-17T22:12:06.396Z",
+ "at": 1797545526396,
  "season": "2026",
  "week": null,
  "liveWeek": null,
@@ -168,33 +168,19 @@
  "games": [],
  "hurt": [
   {
-   "manager": "jskule23",
-   "cost": 0.08229288541983881,
+   "manager": "chassinator",
+   "cost": 0.0879162361916872,
    "players": [
     {
-     "name": "Patrick Mahomes",
+     "name": "Zay Flowers",
      "status": "Questionable"
     },
     {
-     "name": "Mike Evans",
+     "name": "Rhamondre Stevenson",
      "status": "Questionable"
     },
     {
-     "name": "Josh Jacobs",
-     "status": "Questionable"
-    }
-   ]
-  },
-  {
-   "manager": "moseslin",
-   "cost": 0.08193563561452744,
-   "players": [
-    {
-     "name": "Christian Watson",
-     "status": "Questionable"
-    },
-    {
-     "name": "Harold Fannin Jr.",
+     "name": "Parker Washington",
      "status": "Questionable"
     }
    ]
@@ -214,15 +200,15 @@
    ]
   },
   {
-   "manager": "chassinator",
-   "cost": 0.06079631248509898,
+   "manager": "jskule23",
+   "cost": 0.039086916801564286,
    "players": [
     {
-     "name": "Zay Flowers",
+     "name": "Mike Evans",
      "status": "Questionable"
     },
     {
-     "name": "Parker Washington",
+     "name": "Josh Jacobs",
      "status": "Questionable"
     }
    ]
@@ -233,6 +219,16 @@
    "players": [
     {
      "name": "Bucky Irving",
+     "status": "Questionable"
+    }
+   ]
+  },
+  {
+   "manager": "moseslin",
+   "cost": 0.03181316809680612,
+   "players": [
+    {
+     "name": "Harold Fannin Jr.",
      "status": "Questionable"
     }
    ]
@@ -263,6 +259,16 @@
    "players": [
     {
      "name": "Bhayshul Tuten",
+     "status": "Questionable"
+    }
+   ]
+  },
+  {
+   "manager": "drewkim",
+   "cost": 0.014498334066763041,
+   "players": [
+    {
+     "name": "Zach Charbonnet",
      "status": "Questionable"
     }
    ]
