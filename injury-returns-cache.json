@@ -1,17 +1,17 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-16T23:49:53.011Z",
+ "generated": "2026-12-17T00:30:29.010Z",
  "week": 15,
  "entries": {
   "2133": {
    "n": "Davante Adams",
    "s": "IR",
-   "ret": "2026-12-25",
-   "retWeeks": null,
-   "retSource": "espn-return-date",
-   "retEstimated": false,
-   "retNote": "ESPN return date",
-   "retChecked": "2026-12-16",
+   "ret": null,
+   "retWeeks": 1,
+   "retSource": "report",
+   "retEstimated": true,
+   "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
+   "retChecked": "2026-12-14",
    "irSince": 7
   },
   "2216": {
@@ -32,7 +32,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-16",
+   "retChecked": "2026-12-17",
    "statusSince": "2026-12-16"
   },
   "4046": {
@@ -43,7 +43,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-16"
+   "retChecked": "2026-12-17"
   },
   "4881": {
    "n": "Lamar Jackson",
@@ -84,7 +84,7 @@
    "retSource": "espn-return-date",
    "retEstimated": false,
    "retNote": "ESPN return date",
-   "retChecked": "2026-12-16",
+   "retChecked": "2026-12-17",
    "irSince": 12
   },
   "5872": {
@@ -116,7 +116,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-16"
+   "retChecked": "2026-12-17"
   },
   "7523": {
    "n": "Trevor Lawrence",
@@ -126,7 +126,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-16"
+   "retChecked": "2026-12-17"
   },
   "8142": {
    "n": "Alec Pierce",
@@ -136,7 +136,7 @@
    "retSource": "espn-return-date",
    "retEstimated": false,
    "retNote": "ESPN return date",
-   "retChecked": "2026-12-16",
+   "retChecked": "2026-12-17",
    "irSince": 6
   },
   "8150": {
@@ -147,7 +147,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-16"
+   "retChecked": "2026-12-17"
   },
   "8800": {
    "n": "Malik Davis",
@@ -168,7 +168,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only (report entry checked 2026-12-13 ignored: status changed 2026-12-16)",
-   "retChecked": "2026-12-16",
+   "retChecked": "2026-12-17",
    "statusSince": "2026-12-16"
   },
   "9226": {
@@ -190,7 +190,7 @@
    "retSource": "espn-return-date",
    "retEstimated": false,
    "retNote": "ESPN return date (report entry checked 2026-12-14 ignored: status changed 2026-12-16)",
-   "retChecked": "2026-12-16",
+   "retChecked": "2026-12-17",
    "irSince": 15,
    "statusSince": "2026-12-16"
   },
@@ -202,7 +202,7 @@
    "retSource": "espn-outlook",
    "retEstimated": true,
    "retNote": "missing Jacksonville's last three games (report entry checked 2026-12-13 ignored: status changed 2026-12-16)",
-   "retChecked": "2026-12-16",
+   "retChecked": "2026-12-17",
    "statusSince": "2026-12-16"
   },
   "9493": {
@@ -213,7 +213,7 @@
    "retSource": "espn-return-date",
    "retEstimated": false,
    "retNote": "ESPN return date",
-   "retChecked": "2026-12-16",
+   "retChecked": "2026-12-17",
    "irSince": 10
   },
   "9502": {
@@ -234,7 +234,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-16"
+   "retChecked": "2026-12-17"
   },
   "10218": {
    "n": "Xavier Hutchinson",
@@ -244,7 +244,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-16"
+   "retChecked": "2026-12-17"
   },
   "10222": {
    "n": "Jayden Reed",
@@ -265,7 +265,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: IR minimum 4 weeks from wk 10 has run out; still IR, so the coming week only",
-   "retChecked": "2026-12-16",
+   "retChecked": "2026-12-17",
    "irSince": 10
   },
   "11564": {
@@ -276,7 +276,7 @@
    "retSource": "espn-return-date",
    "retEstimated": false,
    "retNote": "ESPN return date",
-   "retChecked": "2026-12-16"
+   "retChecked": "2026-12-17"
   },
   "11584": {
    "n": "Bucky Irving",
@@ -298,6 +298,16 @@
    "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
    "retChecked": "2026-11-29"
   },
+  "11625": {
+   "n": "Adonai Mitchell",
+   "s": "Questionable",
+   "ret": null,
+   "retWeeks": 0,
+   "retSource": "report",
+   "retEstimated": true,
+   "retNote": "https://www.nbcsports.com/fantasy/football/news/2026-nfl-week-6-injury-report-updates-on-lamar-jackson-david-montgomery-treveyon-henderson-and-more — Finger. Ruled out Week 5; ESPN Q Week 6. Consensus: matches audit; consensus.",
+   "retChecked": "2026-10-15"
+  },
   "12490": {
    "n": "Bhayshul Tuten",
    "s": "Questionable",
@@ -316,7 +326,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only (report entry checked 2026-12-13 ignored: status changed 2026-12-16)",
-   "retChecked": "2026-12-16",
+   "retChecked": "2026-12-17",
    "statusSince": "2026-12-16"
   },
   "12506": {
@@ -327,7 +337,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-16"
+   "retChecked": "2026-12-17"
   },
   "12508": {
    "n": "Jaxson Dart",
@@ -348,18 +358,18 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only (report entry checked 2026-12-11 ignored: status changed 2026-12-16)",
-   "retChecked": "2026-12-16",
+   "retChecked": "2026-12-17",
    "statusSince": "2026-12-16"
   },
   "12517": {
    "n": "Colston Loveland",
    "s": "Out",
-   "ret": "2026-12-25",
-   "retWeeks": null,
-   "retSource": "espn-return-date",
-   "retEstimated": false,
-   "retNote": "ESPN return date",
-   "retChecked": "2026-12-16"
+   "ret": null,
+   "retWeeks": 1,
+   "retSource": "report",
+   "retEstimated": true,
+   "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
+   "retChecked": "2026-12-06"
   },
   "12529": {
    "n": "TreVeyon Henderson",
@@ -380,7 +390,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-16"
+   "retChecked": "2026-12-17"
   },
   "13287": {
    "n": "Jeremiyah Love",
@@ -422,7 +432,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only (report entry checked 2026-11-29 ignored: status changed 2026-12-16)",
-   "retChecked": "2026-12-16",
+   "retChecked": "2026-12-17",
    "statusSince": "2026-12-16"
   },
   "13417": {
@@ -433,7 +443,7 @@
    "retSource": "espn-return-date",
    "retEstimated": false,
    "retNote": "ESPN return date",
-   "retChecked": "2026-12-16",
+   "retChecked": "2026-12-17",
    "irSince": 6
   },
   "13424": {
