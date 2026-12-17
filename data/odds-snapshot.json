@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-12-17T18:30:55.561Z",
- "at": 1797532255561,
+ "generated": "2026-12-17T20:30:07.592Z",
+ "at": 1797539407592,
  "season": "2026",
  "week": null,
  "liveWeek": null,
@@ -186,6 +186,20 @@
    ]
   },
   {
+   "manager": "moseslin",
+   "cost": 0.08193563561452744,
+   "players": [
+    {
+     "name": "Christian Watson",
+     "status": "Questionable"
+    },
+    {
+     "name": "Harold Fannin Jr.",
+     "status": "Questionable"
+    }
+   ]
+  },
+  {
    "manager": "chassinator",
    "cost": 0.06079631248509898,
    "players": [
@@ -224,32 +238,8 @@
    ]
   },
   {
-   "manager": "moseslin",
-   "cost": 0.03181316809680612,
-   "players": [
-    {
-     "name": "Harold Fannin Jr.",
-     "status": "Questionable"
-    }
-   ]
-  },
-  {
-   "manager": "wesley55",
-   "cost": 0.02705233214689029,
-   "players": [
-    {
-     "name": "T.J. Hockenson",
-     "status": "Questionable"
-    },
-    {
-     "name": "Tank Dell",
-     "status": "Questionable"
-    }
-   ]
-  },
-  {
    "manager": "sizzlemc2",
-   "cost": 0.021260412893879033,
+   "cost": 0.02379987025624397,
    "players": [
     {
      "name": "Denzel Boston",
@@ -273,6 +263,16 @@
    "players": [
     {
      "name": "Bhayshul Tuten",
+     "status": "Questionable"
+    }
+   ]
+  },
+  {
+   "manager": "wesley55",
+   "cost": 0.016592589267007907,
+   "players": [
+    {
+     "name": "T.J. Hockenson",
      "status": "Questionable"
     }
    ]
