@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-18T16:14:37.076Z",
+ "generated": "2026-12-18T16:50:01.644Z",
  "week": 15,
  "entries": {
   "2133": {
@@ -310,13 +310,14 @@
   },
   "11584": {
    "n": "Bucky Irving",
-   "s": "Questionable",
-   "ret": null,
-   "retWeeks": 1,
-   "retSource": "report",
-   "retEstimated": true,
-   "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
-   "retChecked": "2026-12-16"
+   "s": "Out",
+   "ret": "2026-12-27",
+   "retWeeks": null,
+   "retSource": "espn-return-date",
+   "retEstimated": false,
+   "retNote": "ESPN return date (report entry checked 2026-12-16 ignored: status changed 2026-12-18)",
+   "retChecked": "2026-12-18",
+   "statusSince": "2026-12-18"
   },
   "11604": {
    "n": "Brock Bowers",
