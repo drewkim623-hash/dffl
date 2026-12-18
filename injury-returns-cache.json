@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-17T23:50:03.097Z",
+ "generated": "2026-12-18T00:30:14.174Z",
  "week": 15,
  "entries": {
   "2133": {
@@ -13,16 +13,6 @@
    "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
    "retChecked": "2026-12-14",
    "irSince": 7
-  },
-  "2216": {
-   "n": "Mike Evans",
-   "s": "Questionable",
-   "ret": null,
-   "retWeeks": 0,
-   "retSource": "report",
-   "retEstimated": true,
-   "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
-   "retChecked": "2026-11-12"
   },
   "2505": {
    "n": "Darren Waller",
@@ -43,7 +33,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-17"
+   "retChecked": "2026-12-18"
   },
   "4881": {
    "n": "Lamar Jackson",
@@ -84,18 +74,8 @@
    "retSource": "espn-return-date",
    "retEstimated": false,
    "retNote": "ESPN return date",
-   "retChecked": "2026-12-17",
+   "retChecked": "2026-12-18",
    "irSince": 12
-  },
-  "5872": {
-   "n": "Deebo Samuel Sr.",
-   "s": "Questionable",
-   "ret": null,
-   "retWeeks": 0,
-   "retSource": "report",
-   "retEstimated": true,
-   "retNote": "https://www.espn.com/nfl/player/_/id/3126486/deebo-samuel-sr — Hamstring strain. Shanahan: miss at least a couple weeks; SF bye Week 8, return Week 9 likely. Consensus: matches audit; consensus.",
-   "retChecked": "2026-12-05"
   },
   "5892": {
    "n": "David Montgomery",
@@ -116,7 +96,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-17"
+   "retChecked": "2026-12-18"
   },
   "6803": {
    "n": "Brandon Aiyuk",
@@ -126,7 +106,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-17"
+   "retChecked": "2026-12-18"
   },
   "7523": {
    "n": "Trevor Lawrence",
@@ -136,7 +116,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-17"
+   "retChecked": "2026-12-18"
   },
   "7611": {
    "n": "Rhamondre Stevenson",
@@ -156,7 +136,7 @@
    "retSource": "espn-return-date",
    "retEstimated": false,
    "retNote": "ESPN return date",
-   "retChecked": "2026-12-17",
+   "retChecked": "2026-12-18",
    "irSince": 6
   },
   "8205": {
@@ -167,7 +147,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-17"
+   "retChecked": "2026-12-18"
   },
   "8800": {
    "n": "Malik Davis",
@@ -188,7 +168,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only (report entry checked 2026-12-13 ignored: status changed 2026-12-16)",
-   "retChecked": "2026-12-17",
+   "retChecked": "2026-12-18",
    "statusSince": "2026-12-16"
   },
   "9226": {
@@ -210,7 +190,7 @@
    "retSource": "espn-return-date",
    "retEstimated": false,
    "retNote": "ESPN return date (report entry checked 2026-12-14 ignored: status changed 2026-12-16)",
-   "retChecked": "2026-12-17",
+   "retChecked": "2026-12-18",
    "irSince": 15,
    "statusSince": "2026-12-16"
   },
@@ -222,7 +202,7 @@
    "retSource": "espn-return-date",
    "retEstimated": false,
    "retNote": "ESPN return date",
-   "retChecked": "2026-12-17",
+   "retChecked": "2026-12-18",
    "irSince": 10
   },
   "9501": {
@@ -233,7 +213,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-17"
+   "retChecked": "2026-12-18"
   },
   "9502": {
    "n": "Tank Dell",
@@ -263,7 +243,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-17"
+   "retChecked": "2026-12-18"
   },
   "10218": {
    "n": "Xavier Hutchinson",
@@ -273,7 +253,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-17"
+   "retChecked": "2026-12-18"
   },
   "10222": {
    "n": "Jayden Reed",
@@ -294,7 +274,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: IR minimum 4 weeks from wk 10 has run out; still IR, so the coming week only",
-   "retChecked": "2026-12-17",
+   "retChecked": "2026-12-18",
    "irSince": 10
   },
   "11564": {
@@ -305,7 +285,7 @@
    "retSource": "espn-return-date",
    "retEstimated": false,
    "retNote": "ESPN return date",
-   "retChecked": "2026-12-17"
+   "retChecked": "2026-12-18"
   },
   "11584": {
    "n": "Bucky Irving",
@@ -345,7 +325,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only (report entry checked 2026-12-13 ignored: status changed 2026-12-16)",
-   "retChecked": "2026-12-17",
+   "retChecked": "2026-12-18",
    "statusSince": "2026-12-16"
   },
   "12506": {
@@ -356,7 +336,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-17"
+   "retChecked": "2026-12-18"
   },
   "12508": {
    "n": "Jaxson Dart",
@@ -377,7 +357,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only (report entry checked 2026-12-11 ignored: status changed 2026-12-16)",
-   "retChecked": "2026-12-17",
+   "retChecked": "2026-12-18",
    "statusSince": "2026-12-16"
   },
   "12517": {
@@ -431,7 +411,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only (report entry checked 2026-11-29 ignored: status changed 2026-12-16)",
-   "retChecked": "2026-12-17",
+   "retChecked": "2026-12-18",
    "statusSince": "2026-12-16"
   },
   "13417": {
@@ -442,7 +422,7 @@
    "retSource": "espn-return-date",
    "retEstimated": false,
    "retNote": "ESPN return date",
-   "retChecked": "2026-12-17",
+   "retChecked": "2026-12-18",
    "irSince": 6
   }
  }
