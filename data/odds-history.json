@@ -1,6 +1,6 @@
 {
  "_comment": "Written by build-odds-history.mjs from data/odds-snapshot.json: every committed copy git can see plus the working-tree one. Rows are merged across runs and never removed or rewritten. One row per matchup per snapshot; pA is the chance manager a beats manager b as the site priced it at that moment. teams holds each finalized week's playoff and title chances (0..1) per team, from the newest snapshot read after that week went final; a newer reading of the same week replaces that week's team rows.",
- "generated": "2026-12-18T19:11:59.548Z",
+ "generated": "2026-12-18T20:50:34.930Z",
  "weeks": {
   "2026-1": [
    {
@@ -6632,6 +6632,24 @@
    },
    {
     "at": "2026-12-18T19:11:59.489Z",
+    "a": "wesley55",
+    "b": "bradyrife",
+    "pA": 0.29133338698423644,
+    "aPts": 0,
+    "bPts": 40.5,
+    "settled": false
+   },
+   {
+    "at": "2026-12-18T20:50:34.847Z",
+    "a": "jskule23",
+    "b": "victorthompson",
+    "pA": 0.630298665587372,
+    "aPts": 16.6,
+    "bPts": 4.3,
+    "settled": false
+   },
+   {
+    "at": "2026-12-18T20:50:34.847Z",
     "a": "wesley55",
     "b": "bradyrife",
     "pA": 0.29133338698423644,
