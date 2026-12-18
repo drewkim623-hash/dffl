@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-18T21:50:07.032Z",
+ "generated": "2026-12-18T22:29:37.166Z",
  "week": 15,
  "entries": {
   "2133": {
@@ -237,16 +237,6 @@
    "retNote": "ESPN return date (report entry checked 2026-12-16 ignored: status changed 2026-12-18)",
    "retChecked": "2026-12-18",
    "statusSince": "2026-12-18"
-  },
-  "11604": {
-   "n": "Brock Bowers",
-   "s": "Questionable",
-   "ret": null,
-   "retWeeks": 0,
-   "retSource": "report",
-   "retEstimated": true,
-   "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
-   "retChecked": "2026-11-29"
   },
   "12495": {
    "n": "Ollie Gordon II",
