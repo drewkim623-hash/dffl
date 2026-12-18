@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-18T20:50:02.492Z",
+ "generated": "2026-12-18T21:11:11.278Z",
  "week": 15,
  "entries": {
   "2133": {
@@ -151,17 +151,6 @@
    "retChecked": "2026-10-14",
    "irSince": 6
   },
-  "9221": {
-   "n": "Jahmyr Gibbs",
-   "s": "Questionable",
-   "ret": null,
-   "retWeeks": 1,
-   "retSource": "default",
-   "retEstimated": true,
-   "retNote": "default: Questionable = coming week only (report entry checked 2026-12-13 ignored: status changed 2026-12-16)",
-   "retChecked": "2026-12-18",
-   "statusSince": "2026-12-16"
-  },
   "9226": {
    "n": "De'Von Achane",
    "s": "IR",
@@ -206,16 +195,6 @@
    "retNote": "default: Questionable = coming week only",
    "retChecked": "2026-12-18"
   },
-  "9502": {
-   "n": "Tank Dell",
-   "s": "Questionable",
-   "ret": null,
-   "retWeeks": 0,
-   "retSource": "report",
-   "retEstimated": true,
-   "retNote": "https://www.rotowire.com/football/player/tank-dell-16935 — Knee (rehab of Dec 2024 ACL/MCL/LCL tear; IR-designated to return Oct 7). 21-day window opened Oct 7; RotoWire est. return Oct 18 (Week 6), SI suggests possibly Week 9 after HOU bye. Sleeper body part is the old injury. Counted Week 6 only. Consensus: matches audit; consensus.",
-   "retChecked": "2026-10-14"
-  },
   "9753": {
    "n": "Zach Charbonnet",
    "s": "Questionable",
@@ -225,16 +204,6 @@
    "retEstimated": true,
    "retNote": "https://www.espn.com/nfl/player/_/id/4426385/zach-charbonnet — Knee - ACL (Jan 2026 tear) rehab, PUP. Practice window open, limited; long shot for Week 6 TNF, Week 7 Oct 25 more likely. Consensus: matches audit; consensus.",
    "retChecked": "2026-10-24"
-  },
-  "10218": {
-   "n": "Xavier Hutchinson",
-   "s": "Questionable",
-   "ret": null,
-   "retWeeks": 1,
-   "retSource": "default",
-   "retEstimated": true,
-   "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-18"
   },
   "10222": {
    "n": "Jayden Reed",
@@ -288,16 +257,6 @@
    "retEstimated": true,
    "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
    "retChecked": "2026-11-29"
-  },
-  "12490": {
-   "n": "Bhayshul Tuten",
-   "s": "Questionable",
-   "ret": null,
-   "retWeeks": 0,
-   "retSource": "report",
-   "retEstimated": true,
-   "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
-   "retChecked": "2026-12-05"
   },
   "12495": {
    "n": "Ollie Gordon II",
