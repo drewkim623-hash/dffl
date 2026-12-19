@@ -1,23 +1,23 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-12-19T22:02:45.896Z",
- "at": 1797717765896,
+ "generated": "2026-12-19T23:30:01.860Z",
+ "at": 1797723001860,
  "season": "2026",
  "week": 15,
  "liveWeek": 15,
  "decided": 84,
- "remaining": 2,
+ "remaining": 3,
  "teams": [
   {
    "uid": "850931930408001536",
    "rid": 2,
    "manager": "jadencha",
    "titleWas": 0.31175,
-   "titleNow": 0.3304,
+   "titleNow": 0.45605,
    "playoffWas": 0.91215,
    "playoffNow": 1,
-   "wins": 10,
-   "titleOdds": 185,
+   "wins": 10.7912,
+   "titleOdds": 105,
    "titleOddsOpen": 200,
    "playoffOdds": -19900
   },
@@ -26,11 +26,11 @@
    "rid": 1,
    "manager": "Domo112",
    "titleWas": 0.19815,
-   "titleNow": 0.27545,
+   "titleNow": 0.16515,
    "playoffWas": 0.82515,
    "playoffNow": 1,
    "wins": 11,
-   "titleOdds": 240,
+   "titleOdds": 470,
    "titleOddsOpen": 380,
    "playoffOdds": -19900
   },
@@ -65,11 +65,11 @@
    "rid": 4,
    "manager": "willie12w",
    "titleWas": 0.13695,
-   "titleNow": 0.21695,
+   "titleNow": 0.21625,
    "playoffWas": 0.7291,
    "playoffNow": 1,
    "wins": 11,
-   "titleOdds": 330,
+   "titleOdds": 340,
    "titleOddsOpen": 590,
    "playoffOdds": -19900
   },
@@ -78,11 +78,11 @@
    "rid": 8,
    "manager": "bradyrife",
    "titleWas": 0.05315,
-   "titleNow": 0.0587,
+   "titleNow": 0.0643,
    "playoffWas": 0.46175,
    "playoffNow": 1,
-   "wins": 7.7077,
-   "titleOdds": 1510,
+   "wins": 7.7118,
+   "titleOdds": 1370,
    "titleOddsOpen": 1670,
    "playoffOdds": -19900
   },
@@ -104,24 +104,24 @@
    "rid": 5,
    "manager": "jskule23",
    "titleWas": 0.0275,
-   "titleNow": 0.00595,
+   "titleNow": 0.00345,
    "playoffWas": 0.3082,
-   "playoffNow": 0.19255,
-   "wins": 6.64785,
-   "titleOdds": 15760,
+   "playoffNow": 0.1292,
+   "wins": 6.6502,
+   "titleOdds": 27240,
    "titleOddsOpen": 3330,
-   "playoffOdds": 390
+   "playoffOdds": 630
   },
   {
    "uid": "980916620434440192",
    "rid": 6,
    "manager": "wesley55",
    "titleWas": 0.0698,
-   "titleNow": 0.0823,
+   "titleNow": 0.0632,
    "playoffWas": 0.56265,
    "playoffNow": 1,
-   "wins": 9.2923,
-   "titleOdds": 1050,
+   "wins": 9.2882,
+   "titleOdds": 1390,
    "titleOddsOpen": 1250,
    "playoffOdds": -19900
   },
@@ -146,7 +146,7 @@
    "titleNow": 0,
    "playoffWas": 0.3383,
    "playoffNow": 0,
-   "wins": 4.35215,
+   "wins": 4.3498,
    "titleOdds": null,
    "titleOddsOpen": 3320,
    "playoffOdds": null
@@ -156,13 +156,13 @@
    "rid": 11,
    "manager": "sizzlemc2",
    "titleWas": 0.02655,
-   "titleNow": 0.03025,
+   "titleNow": 0.0316,
    "playoffWas": 0.33015,
-   "playoffNow": 0.80745,
-   "wins": 7,
-   "titleOdds": 3020,
+   "playoffNow": 0.8708,
+   "wins": 7.2088,
+   "titleOdds": 2890,
    "titleOddsOpen": 3450,
-   "playoffOdds": -590
+   "playoffOdds": -1200
   }
  ],
  "games": [
@@ -191,6 +191,19 @@
    "bLeft": 8,
    "aFrac": 1,
    "bFrac": 0.796985784288404
+  },
+  {
+   "a": "jadencha",
+   "b": "sizzlemc2",
+   "aPts": 4.5,
+   "bPts": 0,
+   "pA": 0.7904879079025497,
+   "pB": 0.20951209209745025,
+   "settled": false,
+   "aLeft": 10,
+   "bLeft": 10,
+   "aFrac": 0.9481711676653074,
+   "bFrac": 1
   }
  ],
  "hurt": [
@@ -240,9 +253,17 @@
   "pre": 14,
   "live": 1,
   "post": 1,
-  "at": 1797717764706
+  "at": 1797722999928
  },
  "articles": [
+  {
+   "slug": "willie12w-and-domo112-gained-more-on-the-bye",
+   "kicker": "2026 · week 15",
+   "headline": "willie12w and Domo112 Gained More Title Ground on a Bye Than the Four Teams Playing Combined",
+   "dek": "willie12w's title price rose 8.0 points and Domo112's rose 7.7 points Saturday while both sat out Round 1 on a bye — a combined 15.7, more than jadencha, wesley55, bradyrife and sizzlemc2 gained actually playing their Round 1 games, a combined 4.0.",
+   "byline": "DFFL desk",
+   "date": "2026-12-19"
+  },
   {
    "slug": "jadencha-spent-41-half-the-league-spent-it-all",
    "kicker": "2026 · week 15",
@@ -258,14 +279,6 @@
    "dek": "jadencha's 211.74-122.58 win over Domo112 ended the league's longest active win streak at nine games and pushed its season total to a league-leading 2267.48 points — 348.6 more than anyone else in the league. jadencha closed the regular season 10-4, a game behind Domo112 and willie12w, who both finished 11-3.",
    "byline": "DFFL desk",
    "date": "2026-12-15"
-  },
-  {
-   "slug": "willie12w-has-the-leagues-biggest-title-climb",
-   "kicker": "2026 · week 14",
-   "headline": "willie12w's Title Price Has Moved Further Than Anyone's in the League",
-   "dek": "willie12w's title odds have gone from 580 to 210 since the draft — 13.785% to 30.645%, a 16.86-point gain more than three times jadencha's 5.44-point climb, the next-largest in the league. Domo112 still leads the standings at 11-2, a game ahead of willie12w's 10-3, but its own title price lengthened from 370 to 400 over the same stretch, and the board now has willie12w ahead of it, not behind.",
-   "byline": "DFFL desk",
-   "date": "2026-12-12"
   }
  ]
 }
