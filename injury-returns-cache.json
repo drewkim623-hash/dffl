@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-18T22:29:37.166Z",
+ "generated": "2026-12-19T11:02:23.216Z",
  "week": 15,
  "entries": {
   "2133": {
@@ -17,12 +17,12 @@
   "2216": {
    "n": "Mike Evans",
    "s": "Out",
-   "ret": "2026-12-27",
-   "retWeeks": null,
-   "retSource": "espn-return-date",
-   "retEstimated": false,
-   "retNote": "ESPN return date",
-   "retChecked": "2026-12-18"
+   "ret": null,
+   "retWeeks": 0,
+   "retSource": "report",
+   "retEstimated": true,
+   "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
+   "retChecked": "2026-11-12"
   },
   "2505": {
    "n": "Darren Waller",
@@ -43,7 +43,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-18"
+   "retChecked": "2026-12-19"
   },
   "4881": {
    "n": "Lamar Jackson",
@@ -74,18 +74,18 @@
    "retSource": "espn-return-date",
    "retEstimated": false,
    "retNote": "ESPN return date",
-   "retChecked": "2026-12-18",
+   "retChecked": "2026-12-19",
    "irSince": 12
   },
   "5872": {
    "n": "Deebo Samuel Sr.",
    "s": "Questionable",
-   "ret": "2026-12-27",
-   "retWeeks": null,
-   "retSource": "espn-return-date",
-   "retEstimated": false,
-   "retNote": "ESPN return date",
-   "retChecked": "2026-12-18"
+   "ret": null,
+   "retWeeks": 0,
+   "retSource": "report",
+   "retEstimated": true,
+   "retNote": "https://www.espn.com/nfl/player/_/id/3126486/deebo-samuel-sr — Hamstring strain. Shanahan: miss at least a couple weeks; SF bye Week 8, return Week 9 likely. Consensus: matches audit; consensus.",
+   "retChecked": "2026-12-05"
   },
   "5892": {
    "n": "David Montgomery",
@@ -101,11 +101,11 @@
   "7523": {
    "n": "Trevor Lawrence",
    "s": "Out",
-   "ret": "2026-12-27",
-   "retWeeks": null,
-   "retSource": "espn-return-date",
-   "retEstimated": false,
-   "retNote": "ESPN return date",
+   "ret": null,
+   "retWeeks": 1,
+   "retSource": "report",
+   "retEstimated": true,
+   "retNote": "consensus.mjs — Consensus: changed from audit []; consensus.",
    "retChecked": "2026-12-18",
    "statusSince": "2026-12-18"
   },
@@ -127,7 +127,7 @@
    "retSource": "espn-return-date",
    "retEstimated": false,
    "retNote": "ESPN return date",
-   "retChecked": "2026-12-18",
+   "retChecked": "2026-12-19",
    "irSince": 6
   },
   "8800": {
@@ -160,7 +160,7 @@
    "retSource": "espn-return-date",
    "retEstimated": false,
    "retNote": "ESPN return date (report entry checked 2026-12-14 ignored: status changed 2026-12-16)",
-   "retChecked": "2026-12-18",
+   "retChecked": "2026-12-19",
    "irSince": 15,
    "statusSince": "2026-12-16"
   },
@@ -172,7 +172,7 @@
    "retSource": "espn-return-date",
    "retEstimated": false,
    "retNote": "ESPN return date",
-   "retChecked": "2026-12-18",
+   "retChecked": "2026-12-19",
    "irSince": 10
   },
   "9501": {
@@ -183,7 +183,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-18"
+   "retChecked": "2026-12-19"
   },
   "9753": {
    "n": "Zach Charbonnet",
@@ -214,7 +214,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: IR minimum 4 weeks from wk 10 has run out; still IR, so the coming week only",
-   "retChecked": "2026-12-18",
+   "retChecked": "2026-12-19",
    "irSince": 10
   },
   "11564": {
@@ -225,17 +225,17 @@
    "retSource": "espn-return-date",
    "retEstimated": false,
    "retNote": "ESPN return date",
-   "retChecked": "2026-12-18"
+   "retChecked": "2026-12-19"
   },
   "11584": {
    "n": "Bucky Irving",
    "s": "Out",
-   "ret": "2026-12-27",
-   "retWeeks": null,
-   "retSource": "espn-return-date",
-   "retEstimated": false,
-   "retNote": "ESPN return date (report entry checked 2026-12-16 ignored: status changed 2026-12-18)",
-   "retChecked": "2026-12-18",
+   "ret": null,
+   "retWeeks": 1,
+   "retSource": "default",
+   "retEstimated": true,
+   "retNote": "default: Out = coming week only (report entry checked 2026-12-16 ignored: status changed 2026-12-18)",
+   "retChecked": "2026-12-19",
    "statusSince": "2026-12-18"
   },
   "12495": {
@@ -246,7 +246,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only (report entry checked 2026-12-13 ignored: status changed 2026-12-16)",
-   "retChecked": "2026-12-18",
+   "retChecked": "2026-12-19",
    "statusSince": "2026-12-16"
   },
   "12508": {
@@ -263,11 +263,11 @@
   "12512": {
    "n": "Quinshon Judkins",
    "s": "Out",
-   "ret": "2026-12-27",
-   "retWeeks": null,
-   "retSource": "espn-return-date",
-   "retEstimated": false,
-   "retNote": "ESPN return date",
+   "ret": null,
+   "retWeeks": 1,
+   "retSource": "report",
+   "retEstimated": true,
+   "retNote": "https://www.espn.com/nfl/player/_/id/4685702/quinshon-judkins — Ankle/foot tweak (walking boot). Monken: day-to-day, not ruled out for Week 6. Q = coming week only. Consensus: matches audit; consensus.",
    "retChecked": "2026-12-18",
    "statusSince": "2026-12-18"
   },
@@ -322,18 +322,18 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only (report entry checked 2026-11-29 ignored: status changed 2026-12-16)",
-   "retChecked": "2026-12-18",
+   "retChecked": "2026-12-19",
    "statusSince": "2026-12-16"
   },
   "13417": {
    "n": "De'Zhaun Stribling",
    "s": "IR",
-   "ret": "2026-12-27",
-   "retWeeks": null,
-   "retSource": "espn-return-date",
-   "retEstimated": false,
-   "retNote": "ESPN return date",
-   "retChecked": "2026-12-18",
+   "ret": null,
+   "retWeeks": 2,
+   "retSource": "report",
+   "retEstimated": true,
+   "retNote": "https://www.espn.com/nfl/story/_/id/49960208/49ers-dezhaun-stribling-surgery-miss-10-weeks — Ankle deltoid ligament surgery. ~10 weeks from Sep 16 => ~Nov 25, Week 12 (SF bye Week 8). Consensus: matches audit; consensus.",
+   "retChecked": "2026-12-10",
    "irSince": 6
   }
  }
