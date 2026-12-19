@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-12-19T20:50:39.341Z",
- "at": 1797713439341,
+ "generated": "2026-12-19T22:02:45.896Z",
+ "at": 1797717765896,
  "season": "2026",
  "week": 15,
  "liveWeek": 15,
@@ -233,24 +233,14 @@
      "status": "Questionable"
     }
    ]
-  },
-  {
-   "manager": "drewkim",
-   "cost": 0.014498334066763041,
-   "players": [
-    {
-     "name": "Zach Charbonnet",
-     "status": "Questionable"
-    }
-   ]
   }
  ],
  "settled": false,
  "nfl": {
-  "pre": 15,
-  "live": 0,
+  "pre": 14,
+  "live": 1,
   "post": 1,
-  "at": 1797713438176
+  "at": 1797717764706
  },
  "articles": [
   {
