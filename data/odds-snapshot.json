@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-12-20T15:35:13.058Z",
- "at": 1797780913058,
+ "generated": "2026-12-20T16:51:16.484Z",
+ "at": 1797785476484,
  "season": "2026",
  "week": 15,
  "liveWeek": 15,
@@ -78,9 +78,9 @@
    "rid": 8,
    "manager": "bradyrife",
    "titleWas": 0.05315,
-   "titleNow": 0.06035,
+   "titleNow": 0.06045,
    "playoffWas": 0.46175,
-   "playoffNow": 0.9924,
+   "playoffNow": 0.99205,
    "wins": 7.7439,
    "titleOdds": 1460,
    "titleOddsOpen": 1670,
@@ -106,11 +106,11 @@
    "titleWas": 0.0275,
    "titleNow": 0.00135,
    "playoffWas": 0.3082,
-   "playoffNow": 0.0438,
-   "wins": 6.82875,
+   "playoffNow": 0.04315,
+   "wins": 6.8108,
    "titleOdds": 69780,
    "titleOddsOpen": 3330,
-   "playoffOdds": 2050
+   "playoffOdds": 2090
   },
   {
    "uid": "980916620434440192",
@@ -132,7 +132,7 @@
    "titleWas": 0.03865,
    "titleNow": 0.04325,
    "playoffWas": 0.41,
-   "playoffNow": 0.6851,
+   "playoffNow": 0.68545,
    "wins": 6.7404,
    "titleOdds": 2080,
    "titleOddsOpen": 2340,
@@ -146,7 +146,7 @@
    "titleNow": 0,
    "playoffWas": 0.3383,
    "playoffNow": 0,
-   "wins": 4.17125,
+   "wins": 4.1892,
    "titleOdds": null,
    "titleOddsOpen": 3320,
    "playoffOdds": null
@@ -156,11 +156,11 @@
    "rid": 11,
    "manager": "sizzlemc2",
    "titleWas": 0.02655,
-   "titleNow": 0.0085,
+   "titleNow": 0.0084,
    "playoffWas": 0.33015,
-   "playoffNow": 0.2787,
+   "playoffNow": 0.27935,
    "wins": 7.08645,
-   "titleOdds": 11000,
+   "titleOdds": 11130,
    "titleOddsOpen": 3450,
    "playoffOdds": 240
   }
@@ -197,8 +197,8 @@
    "b": "victorthompson",
    "aPts": 37.8,
    "bPts": 5.9,
-   "pA": 0.8277095670174919,
-   "pB": 0.17229043298250812,
+   "pA": 0.8091480335348034,
+   "pB": 0.19085196646519664,
    "settled": false,
    "aLeft": 8,
    "bLeft": 8,
@@ -255,16 +255,6 @@
    ]
   },
   {
-   "manager": "victorthompson",
-   "cost": 0.01874973214668363,
-   "players": [
-    {
-     "name": "Ollie Gordon II",
-     "status": "Questionable"
-    }
-   ]
-  },
-  {
    "manager": "wesley55",
    "cost": 0.016592589267007907,
    "players": [
@@ -280,7 +270,7 @@
   "pre": 13,
   "live": 0,
   "post": 3,
-  "at": 1797780911611
+  "at": 1797785475686
  },
  "articles": [
   {

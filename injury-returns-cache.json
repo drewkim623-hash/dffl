@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-20T15:34:46.967Z",
+ "generated": "2026-12-20T16:50:52.445Z",
  "week": 15,
  "entries": {
   "2133": {
@@ -26,24 +26,14 @@
   },
   "2505": {
    "n": "Darren Waller",
-   "s": "Doubtful",
-   "ret": null,
-   "retWeeks": 1,
-   "retSource": "report",
-   "retEstimated": true,
-   "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
-   "retChecked": "2026-12-17",
-   "statusSince": "2026-12-17"
-  },
-  "4147": {
-   "n": "Samaje Perine",
-   "s": "Questionable",
+   "s": "Out",
    "ret": null,
    "retWeeks": 1,
    "retSource": "default",
    "retEstimated": true,
-   "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-20"
+   "retNote": "default: Out = coming week only (report entry checked 2026-12-17 ignored: status changed 2026-12-20)",
+   "retChecked": "2026-12-20",
+   "statusSince": "2026-12-20"
   },
   "4866": {
    "n": "Saquon Barkley",
@@ -250,14 +240,14 @@
   },
   "12495": {
    "n": "Ollie Gordon II",
-   "s": "Questionable",
+   "s": "Out",
    "ret": null,
    "retWeeks": 1,
    "retSource": "report",
    "retEstimated": true,
    "retNote": "https://www.espn.com/nfl/player/_/id/4711533/ollie-gordon-ii — Undisclosed (brief exit). ESPN lists Active; MIA bye Week 6. 0 games. Consensus: changed from audit []; consensus.",
    "retChecked": "2026-12-20",
-   "statusSince": "2026-12-16"
+   "statusSince": "2026-12-20"
   },
   "12508": {
    "n": "Jaxson Dart",
@@ -312,28 +302,6 @@
    "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
    "retChecked": "2026-12-20",
    "irSince": 9
-  },
-  "13301": {
-   "n": "Antonio Williams",
-   "s": "Questionable",
-   "ret": null,
-   "retWeeks": 0,
-   "retSource": "report",
-   "retEstimated": true,
-   "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
-   "retChecked": "2026-12-16",
-   "statusSince": "2026-12-16"
-  },
-  "13346": {
-   "n": "Denzel Boston",
-   "s": "Questionable",
-   "ret": null,
-   "retWeeks": 1,
-   "retSource": "default",
-   "retEstimated": true,
-   "retNote": "default: Questionable = coming week only (report entry checked 2026-11-29 ignored: status changed 2026-12-16)",
-   "retChecked": "2026-12-20",
-   "statusSince": "2026-12-16"
   },
   "13417": {
    "n": "De'Zhaun Stribling",
