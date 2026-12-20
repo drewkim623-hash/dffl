@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-20T14:27:41.063Z",
+ "generated": "2026-12-20T15:34:46.967Z",
  "week": 15,
  "entries": {
   "2133": {
@@ -241,10 +241,10 @@
    "n": "Bucky Irving",
    "s": "Out",
    "ret": null,
-   "retWeeks": 1,
-   "retSource": "default",
+   "retWeeks": 2,
+   "retSource": "espn-outlook",
    "retEstimated": true,
-   "retNote": "default: Out = coming week only (report entry checked 2026-12-16 ignored: status changed 2026-12-18)",
+   "retNote": "eligible to return from injured reserve in Week 17 (report entry checked 2026-12-16 ignored: status changed 2026-12-18)",
    "retChecked": "2026-12-20",
    "statusSince": "2026-12-18"
   },
