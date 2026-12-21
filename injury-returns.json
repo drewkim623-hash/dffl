@@ -311,6 +311,17 @@
       "flag": "consensus",
       "note": "Consensus: matches audit; consensus."
     },
+    "8135": {
+      "kind": "report",
+      "source": "consensus.mjs",
+      "weeks_list": [
+        16
+      ],
+      "weeks": 1,
+      "checked": "2026-12-21",
+      "flag": "consensus",
+      "note": "Consensus: changed from audit []; consensus."
+    },
     "8137": {
       "kind": "report",
       "source": "consensus.mjs",
@@ -794,7 +805,7 @@
       ],
       "source": "https://www.espn.com/nfl/player/_/id/4432710/treveyon-henderson",
       "checked": "2026-12-20",
-      "note": "High-ankle sprain (right). Expected to miss multiple weeks; no surgery. Exact length unknown (2 weeks assumed from 'multiple'). Consensus: changed from audit []; consensus.",
+      "note": "High-ankle sprain (right). Expected to miss multiple weeks; no surgery. Exact length unknown (2 weeks assumed from 'multiple'). Consensus: matches audit; consensus.",
       "flag": "consensus"
     },
     "12533": {
@@ -869,8 +880,8 @@
       ],
       "weeks": 1,
       "checked": "2026-12-20",
-      "flag": "consensus",
-      "note": "Consensus: matches audit; consensus."
+      "flag": "uncertain",
+      "note": "Consensus: matches audit; uncertain (audit tiebreak wk 15)."
     },
     "13296": {
       "kind": "report",
