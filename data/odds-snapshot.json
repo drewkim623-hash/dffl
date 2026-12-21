@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-12-21T20:51:04.665Z",
- "at": 1797886264665,
+ "generated": "2026-12-21T22:14:13.918Z",
+ "at": 1797891253918,
  "season": "2026",
  "week": 15,
  "liveWeek": 15,
@@ -299,6 +299,16 @@
      "status": "Questionable"
     }
    ]
+  },
+  {
+   "manager": "saucebossandrew",
+   "cost": 0.007646289385603855,
+   "players": [
+    {
+     "name": "Treylon Burks",
+     "status": "Doubtful"
+    }
+   ]
   }
  ],
  "settled": false,
@@ -306,7 +316,7 @@
   "pre": 1,
   "live": 0,
   "post": 15,
-  "at": 1797886263301
+  "at": 1797891252440
  },
  "articles": [
   {
