@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-12-21T20:14:12.313Z",
- "at": 1797884052313,
+ "generated": "2026-12-21T20:51:04.665Z",
+ "at": 1797886264665,
  "season": "2026",
  "week": 15,
  "liveWeek": 15,
@@ -13,11 +13,11 @@
    "rid": 2,
    "manager": "jadencha",
    "titleWas": 0.31175,
-   "titleNow": 0.34525,
+   "titleNow": 0.36335,
    "playoffWas": 0.91215,
    "playoffNow": 1,
    "wins": 11,
-   "titleOdds": 175,
+   "titleOdds": 160,
    "titleOddsOpen": 200,
    "playoffOdds": -19900
   },
@@ -26,11 +26,11 @@
    "rid": 1,
    "manager": "Domo112",
    "titleWas": 0.19815,
-   "titleNow": 0.17865,
+   "titleNow": 0.1762,
    "playoffWas": 0.82515,
    "playoffNow": 1,
    "wins": 11,
-   "titleOdds": 430,
+   "titleOdds": 440,
    "titleOddsOpen": 380,
    "playoffOdds": -19900
   },
@@ -65,7 +65,7 @@
    "rid": 4,
    "manager": "willie12w",
    "titleWas": 0.13695,
-   "titleNow": 0.23755,
+   "titleNow": 0.23425,
    "playoffWas": 0.7291,
    "playoffNow": 1,
    "wins": 11,
@@ -78,11 +78,11 @@
    "rid": 8,
    "manager": "bradyrife",
    "titleWas": 0.05315,
-   "titleNow": 0.0783,
+   "titleNow": 0.0772,
    "playoffWas": 0.46175,
    "playoffNow": 1,
    "wins": 8,
-   "titleOdds": 1100,
+   "titleOdds": 1120,
    "titleOddsOpen": 1670,
    "playoffOdds": -19900
   },
@@ -117,11 +117,11 @@
    "rid": 6,
    "manager": "wesley55",
    "titleWas": 0.0698,
-   "titleNow": 0.09695,
+   "titleNow": 0.0857,
    "playoffWas": 0.56265,
    "playoffNow": 1,
    "wins": 9,
-   "titleOdds": 870,
+   "titleOdds": 1000,
    "titleOddsOpen": 1250,
    "playoffOdds": -19900
   },
@@ -281,6 +281,16 @@
    ]
   },
   {
+   "manager": "wesley55",
+   "cost": 0.0366645715482925,
+   "players": [
+    {
+     "name": "Drew Stevens",
+     "status": "Out"
+    }
+   ]
+  },
+  {
    "manager": "chassinator",
    "cost": 0.019783043522695776,
    "players": [
@@ -296,7 +306,7 @@
   "pre": 1,
   "live": 0,
   "post": 15,
-  "at": 1797884050881
+  "at": 1797886263301
  },
  "articles": [
   {
