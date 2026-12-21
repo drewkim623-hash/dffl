@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-21T14:25:37.442Z",
+ "generated": "2026-12-21T20:13:44.729Z",
  "week": 15,
  "entries": {
   "2133": {
@@ -377,10 +377,10 @@
    "n": "Carnell Tate",
    "s": "Out",
    "ret": null,
-   "retWeeks": 1,
-   "retSource": "default",
+   "retWeeks": 2,
+   "retSource": "espn-outlook",
    "retEstimated": true,
-   "retNote": "default: Out = coming week only (report entry checked 2026-11-14 ignored: status changed 2026-12-20)",
+   "retNote": "week-to-week (report entry checked 2026-11-14 ignored: status changed 2026-12-20)",
    "retChecked": "2026-12-21",
    "statusSince": "2026-12-20"
   },
@@ -405,6 +405,16 @@
    "retNote": "https://www.espn.com/nfl/story/_/id/49960208/49ers-dezhaun-stribling-surgery-miss-10-weeks — Ankle deltoid ligament surgery. ~10 weeks from Sep 16 => ~Nov 25, Week 12 (SF bye Week 8). Consensus: matches audit; consensus.",
    "retChecked": "2026-12-10",
    "irSince": 6
+  },
+  "13968": {
+   "n": "Drew Stevens",
+   "s": "Out",
+   "ret": null,
+   "retWeeks": 1,
+   "retSource": "default",
+   "retEstimated": true,
+   "retNote": "default: Out = coming week only",
+   "retChecked": "2026-12-21"
   }
  }
 }
