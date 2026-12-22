@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-12-22T22:31:49.329Z",
- "at": 1797978709329,
+ "generated": "2026-12-22T23:12:58.219Z",
+ "at": 1797981178219,
  "season": "2026",
  "week": null,
  "liveWeek": null,
@@ -251,6 +251,16 @@
    "players": [
     {
      "name": "Christian Watson",
+     "status": "Questionable"
+    }
+   ]
+  },
+  {
+   "manager": "willie12w",
+   "cost": 0.021777504892743327,
+   "players": [
+    {
+     "name": "Aaron Jones Sr.",
      "status": "Questionable"
     }
    ]

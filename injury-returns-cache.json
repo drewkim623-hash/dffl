@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-22T22:29:54.422Z",
+ "generated": "2026-12-22T23:12:27.993Z",
  "week": 16,
  "entries": {
   "2133": {
@@ -23,6 +23,16 @@
    "retEstimated": true,
    "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
    "retChecked": "2026-11-12"
+  },
+  "2449": {
+   "n": "Stefon Diggs",
+   "s": "Questionable",
+   "ret": null,
+   "retWeeks": 0,
+   "retSource": "report",
+   "retEstimated": true,
+   "retNote": "https://www.nbcsports.com/fantasy/football/news/2026-nfl-week-6-injury-report-updates-on-lamar-jackson-david-montgomery-treveyon-henderson-and-more — Hamstring. Ruled out Week 5; ESPN lists Q for Week 6 (return Oct 19). Coming week only. Consensus: matches audit; consensus.",
+   "retChecked": "2026-10-14"
   },
   "2505": {
    "n": "Darren Waller",
@@ -464,6 +474,16 @@
    "retNote": "consensus.mjs — Consensus: matches audit; uncertain (audit tiebreak wk 15).",
    "retChecked": "2026-12-20",
    "irSince": 9
+  },
+  "13301": {
+   "n": "Antonio Williams",
+   "s": "Questionable",
+   "ret": null,
+   "retWeeks": 0,
+   "retSource": "report",
+   "retEstimated": true,
+   "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
+   "retChecked": "2026-12-16"
   },
   "13417": {
    "n": "De'Zhaun Stribling",
