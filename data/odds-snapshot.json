@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-12-22T11:03:53.201Z",
- "at": 1797937433201,
+ "generated": "2026-12-22T14:26:09.180Z",
+ "at": 1797949569180,
  "season": "2026",
  "week": null,
  "liveWeek": null,
@@ -246,21 +246,19 @@
      "status": "Questionable"
     }
    ]
-  },
-  {
-   "manager": "saucebossandrew",
-   "cost": 0.007646289385603855,
-   "players": [
-    {
-     "name": "Treylon Burks",
-     "status": "Doubtful"
-    }
-   ]
   }
  ],
  "settled": true,
  "nfl": null,
  "articles": [
+  {
+   "slug": "bradyrifes-bench-scored-nothing",
+   "kicker": "2026 · week 15",
+   "headline": "bradyrife's Bench Scored Nothing. He Still Posted Round 1's Best Score.",
+   "dek": "bradyrife's bench combined for zero points in a 169.4-133.78 win over wesley55 — the best score of Round 1 — while the other three winners left 160.54 behind them combined. Every game in full, below.",
+   "byline": "DFFL desk",
+   "date": "2026-12-22"
+  },
   {
    "slug": "willie12w-and-domo112-gained-more-on-the-bye",
    "kicker": "2026 · week 15",
@@ -276,14 +274,6 @@
    "dek": "Domo112, wesley55, jskule23, victorthompson, saucebossandrew and drewkim all closed the regular season having spent their full $100 FAAB allowance, six of twelve teams, against a league average of $85.00. jadencha spent $41, the second-least in the league behind only moseslin's $36, and enters the playoffs with the board's best title price at 31.97%.",
    "byline": "DFFL desk",
    "date": "2026-12-18"
-  },
-  {
-   "slug": "jadencha-ended-the-streak-still-trails-by-a-game",
-   "kicker": "2026 · week 14",
-   "headline": "jadencha Ended the League's Longest Win Streak, and Still Trails by a Game",
-   "dek": "jadencha's 211.74-122.58 win over Domo112 ended the league's longest active win streak at nine games and pushed its season total to a league-leading 2267.48 points — 348.6 more than anyone else in the league. jadencha closed the regular season 10-4, a game behind Domo112 and willie12w, who both finished 11-3.",
-   "byline": "DFFL desk",
-   "date": "2026-12-15"
   }
  ]
 }
