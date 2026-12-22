@@ -28,6 +28,18 @@ const SITE = "https://drewkim623-hash.github.io/dffl/";
 const linkTo = a => a && a.slug ? `${SITE}?a=${encodeURIComponent(a.slug)}` : `${SITE}?t=recaps`;
 
 const D = JSON.parse(await readFile("data/odds-snapshot.json", "utf8"));
+// Once the bracket goes single-elimination the site's odds engine has nothing
+// to price (no round-robin schedule left to project), so build-email.mjs can
+// commit a snapshot with week: null — correct for the board, but the email's
+// subject, header and file name all need a real week number. latest.json's
+// own sleeper_state is the same source recap-guard.mjs and effective-week.mjs
+// already trust for exactly this, so it is used here rather than inventing one.
+if (D.week == null) {
+  const latest = JSON.parse(await readFile("data/latest.json", "utf8").catch(() => "{}"));
+  const { effectiveWeek } = await import("./effective-week.mjs");
+  const w = effectiveWeek(latest.sleeper_state, latest);
+  if (w != null) { D.week = w; D.liveWeek = D.liveWeek ?? w; }
+}
 const recaps = JSON.parse(await readFile("recaps.json", "utf8").catch(() => "{}"));
 const sentLog = JSON.parse(await readFile("data/sent-emails.json", "utf8").catch(() => "{}"));
 const pollsFile = JSON.parse(await readFile("polls.json", "utf8").catch(() => '{"polls":[]}'));
