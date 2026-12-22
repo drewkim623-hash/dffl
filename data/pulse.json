@@ -1,9 +1,9 @@
 {
  "_comment": "Written by build-pulse.mjs. A current, factual picture of the league for the story watch to judge. It records what is true; it does not decide what is interesting.",
- "generated": "2026-12-22T04:35:48.713Z",
- "at": 1797914148713,
+ "generated": "2026-12-22T05:14:17.080Z",
+ "at": 1797916457080,
  "season": "2026",
- "nfl_week": 15,
+ "nfl_week": 16,
  "season_type": "regular",
  "week_in_progress": false,
  "standings": [
@@ -135,158 +135,8 @@
    ]
   }
  ],
- "this_week": [
-  {
-   "a": {
-    "manager": "jadencha",
-    "points": 118.74,
-    "startersLeftToPlay": 0
-   },
-   "b": {
-    "manager": "sizzlemc2",
-    "points": 74.82,
-    "startersLeftToPlay": 0
-   }
-  },
-  {
-   "a": {
-    "manager": "chassinator",
-    "points": 162.1,
-    "startersLeftToPlay": 0
-   },
-   "b": {
-    "manager": "moseslin",
-    "points": 160.56,
-    "startersLeftToPlay": 0
-   }
-  },
-  {
-   "a": {
-    "manager": "jskule23",
-    "points": 104.26,
-    "startersLeftToPlay": 0
-   },
-   "b": {
-    "manager": "victorthompson",
-    "points": 110.74,
-    "startersLeftToPlay": 0
-   }
-  },
-  {
-   "a": {
-    "manager": "wesley55",
-    "points": 133.78,
-    "startersLeftToPlay": 0
-   },
-   "b": {
-    "manager": "bradyrife",
-    "points": 169.4,
-    "startersLeftToPlay": 0
-   }
-  }
- ],
+ "this_week": [],
  "trades": [],
- "waivers": [
-  {
-   "week": 14,
-   "type": "waiver",
-   "managers": [
-    "wesley55"
-   ],
-   "adds": [
-    {
-     "name": "Sean Tucker",
-     "pos": "RB",
-     "team": "TB",
-     "status": null,
-     "to": "wesley55"
-    }
-   ],
-   "drops": [
-    {
-     "name": "Kyle Pitts Sr.",
-     "pos": "TE",
-     "team": "ATL",
-     "status": null,
-     "from": "wesley55"
-    }
-   ],
-   "faab": 34,
-   "picks": []
-  },
-  {
-   "week": 14,
-   "type": "waiver",
-   "managers": [
-    "sizzlemc2"
-   ],
-   "adds": [
-    {
-     "name": "Ted Hurst III",
-     "pos": "WR",
-     "team": "TB",
-     "status": null,
-     "to": "sizzlemc2"
-    }
-   ],
-   "drops": [],
-   "faab": 12,
-   "picks": []
-  },
-  {
-   "week": 14,
-   "type": "waiver",
-   "managers": [
-    "bradyrife"
-   ],
-   "adds": [
-    {
-     "name": "New York Jets",
-     "pos": "DEF",
-     "team": "NYJ",
-     "status": null,
-     "to": "bradyrife"
-    }
-   ],
-   "drops": [
-    {
-     "name": "Buffalo Bills",
-     "pos": "DEF",
-     "team": "BUF",
-     "status": null,
-     "from": "bradyrife"
-    }
-   ],
-   "faab": 4,
-   "picks": []
-  },
-  {
-   "week": 14,
-   "type": "waiver",
-   "managers": [
-    "sizzlemc2"
-   ],
-   "adds": [
-    {
-     "name": "Jason Sanders",
-     "pos": "K",
-     "team": "NYJ",
-     "status": null,
-     "to": "sizzlemc2"
-    }
-   ],
-   "drops": [
-    {
-     "name": "Tyler Bass",
-     "pos": "K",
-     "team": "BUF",
-     "status": null,
-     "from": "sizzlemc2"
-    }
-   ],
-   "faab": 1,
-   "picks": []
-  }
- ],
- "free_agent_moves": 29
+ "waivers": [],
+ "free_agent_moves": 10
 }
