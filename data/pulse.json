@@ -1,11 +1,11 @@
 {
  "_comment": "Written by build-pulse.mjs. A current, factual picture of the league for the story watch to judge. It records what is true; it does not decide what is interesting.",
- "generated": "2026-12-23T01:13:57.422Z",
- "at": 1797988437422,
+ "generated": "2026-12-23T08:17:36.915Z",
+ "at": 1798013856915,
  "season": "2026",
  "nfl_week": 16,
  "season_type": "regular",
- "week_in_progress": false,
+ "week_in_progress": true,
  "standings": [
   {
    "manager": "Domo112",
@@ -22,7 +22,7 @@
    "losses": 3,
    "points_for": 1898.4,
    "points_against": 1594.84,
-   "faab_spent": 88,
+   "faab_spent": 100,
    "starters_hurt": [
     "Aaron Jones Sr. (Questionable)"
    ]
@@ -35,7 +35,7 @@
    "points_against": 1829.06,
    "faab_spent": 41,
    "starters_hurt": [
-    "Amon-Ra St. Brown (Out)"
+    "Amon-Ra St. Brown (Questionable)"
    ]
   },
   {
@@ -88,9 +88,7 @@
    "points_for": 1837.84,
    "points_against": 1789.42,
    "faab_spent": 77,
-   "starters_hurt": [
-    "Tyler Warren (Questionable)"
-   ]
+   "starters_hurt": []
   },
   {
    "manager": "moseslin",
@@ -98,7 +96,7 @@
    "losses": 9,
    "points_for": 1665.16,
    "points_against": 1969.96,
-   "faab_spent": 36,
+   "faab_spent": 43,
    "starters_hurt": [
     "Christian Watson (Questionable)"
    ]
@@ -111,8 +109,7 @@
    "points_against": 1698.48,
    "faab_spent": 100,
    "starters_hurt": [
-    "Justice Hill (Questionable)",
-    "Drake London (Out)"
+    "Drake London (Questionable)"
    ]
   },
   {
@@ -131,13 +128,131 @@
    "points_for": 1547.54,
    "points_against": 1976.76,
    "faab_spent": 100,
-   "starters_hurt": [
-    "DeVonta Smith (Questionable)"
-   ]
+   "starters_hurt": []
   }
  ],
- "this_week": [],
+ "this_week": [
+  {
+   "a": {
+    "manager": "Domo112",
+    "points": 0,
+    "startersLeftToPlay": 10
+   },
+   "b": {
+    "manager": "jadencha",
+    "points": 0,
+    "startersLeftToPlay": 10
+   }
+  },
+  {
+   "a": {
+    "manager": "chassinator",
+    "points": 0,
+    "startersLeftToPlay": 10
+   },
+   "b": {
+    "manager": "victorthompson",
+    "points": 0,
+    "startersLeftToPlay": 9
+   }
+  },
+  {
+   "a": {
+    "manager": "willie12w",
+    "points": 0,
+    "startersLeftToPlay": 10
+   },
+   "b": {
+    "manager": "bradyrife",
+    "points": 0,
+    "startersLeftToPlay": 10
+   }
+  },
+  {
+   "a": {
+    "manager": "jskule23",
+    "points": 0,
+    "startersLeftToPlay": 8
+   },
+   "b": {
+    "manager": "saucebossandrew",
+    "points": 0,
+    "startersLeftToPlay": 10
+   }
+  },
+  {
+   "a": {
+    "manager": "wesley55",
+    "points": 0,
+    "startersLeftToPlay": 10
+   },
+   "b": {
+    "manager": "sizzlemc2",
+    "points": 0,
+    "startersLeftToPlay": 10
+   }
+  },
+  {
+   "a": {
+    "manager": "drewkim",
+    "points": 0,
+    "startersLeftToPlay": 9
+   },
+   "b": {
+    "manager": "moseslin",
+    "points": 0,
+    "startersLeftToPlay": 9
+   }
+  }
+ ],
  "trades": [],
- "waivers": [],
- "free_agent_moves": 10
+ "waivers": [
+  {
+   "week": 15,
+   "type": "waiver",
+   "managers": [
+    "willie12w"
+   ],
+   "adds": [
+    {
+     "name": "Tyrone Tracy Jr.",
+     "pos": "RB",
+     "team": "NYG",
+     "status": null,
+     "to": "willie12w"
+    }
+   ],
+   "drops": [],
+   "faab": 12,
+   "picks": []
+  },
+  {
+   "week": 15,
+   "type": "waiver",
+   "managers": [
+    "moseslin"
+   ],
+   "adds": [
+    {
+     "name": "New Orleans Saints",
+     "pos": "DEF",
+     "team": "NO",
+     "status": null,
+     "to": "moseslin"
+    }
+   ],
+   "drops": [
+    {
+     "name": "New York Giants",
+     "pos": "DEF",
+     "team": "NYG",
+     "status": null,
+     "from": "moseslin"
+    }
+   ],
+   "faab": 7,
+   "picks": []
+  }
+ ],
+ "free_agent_moves": 18
 }
