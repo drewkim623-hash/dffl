@@ -1,17 +1,17 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-23T22:12:34.423Z",
+ "generated": "2026-12-23T22:49:52.690Z",
  "week": 16,
  "entries": {
   "2133": {
    "n": "Davante Adams",
    "s": "IR",
-   "ret": null,
-   "retWeeks": 0,
-   "retSource": "report",
-   "retEstimated": true,
-   "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
-   "retChecked": "2026-12-14",
+   "ret": "2027-01-03",
+   "retWeeks": null,
+   "retSource": "espn-return-date",
+   "retEstimated": false,
+   "retNote": "ESPN return date",
+   "retChecked": "2026-12-23",
    "irSince": 7
   },
   "2216": {
@@ -88,16 +88,6 @@
    "retNote": "https://www.baltimoreravens.com/news/lamar-jackson-tyler-huntley-injured-reserve-austin-reed-adisa-isaac-jake-moody — Right thumb; IR, minimum 4 games, possible season absence. Rest of season is approved conservative pricing, uncertain, not a confirmed season-ending diagnosis.",
    "retChecked": "2026-11-07",
    "irSince": 9
-  },
-  "5844": {
-   "n": "T.J. Hockenson",
-   "s": "Questionable",
-   "ret": null,
-   "retWeeks": 0,
-   "retSource": "report",
-   "retEstimated": true,
-   "retNote": "https://www.espn.com/nfl/player/_/id/4036133/tj-hockenson — Concussion. In protocol; MIN on bye Week 6, next game Week 7 Oct 25. 0 games missed. Consensus: matches audit; consensus.",
-   "retChecked": "2026-11-14"
   },
   "5850": {
    "n": "Josh Jacobs",
@@ -373,6 +363,16 @@
    "retNote": "consensus.mjs — Consensus: changed from audit []; consensus.",
    "retChecked": "2026-12-23",
    "statusSince": "2026-12-23"
+  },
+  "11604": {
+   "n": "Brock Bowers",
+   "s": "Questionable",
+   "ret": null,
+   "retWeeks": 0,
+   "retSource": "report",
+   "retEstimated": true,
+   "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
+   "retChecked": "2026-11-29"
   },
   "12490": {
    "n": "Bhayshul Tuten",
