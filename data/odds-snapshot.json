@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-12-23T21:30:02.697Z",
- "at": 1798061402697,
+ "generated": "2026-12-23T21:50:20.878Z",
+ "at": 1798062620878,
  "season": "2026",
  "week": null,
  "liveWeek": null,
@@ -200,6 +200,20 @@
    ]
   },
   {
+   "manager": "jadencha",
+   "cost": 0.05072673716741516,
+   "players": [
+    {
+     "name": "Amon-Ra St. Brown",
+     "status": "Questionable"
+    },
+    {
+     "name": "Bhayshul Tuten",
+     "status": "Questionable"
+    }
+   ]
+  },
+  {
    "manager": "moseslin",
    "cost": 0.05040454130236205,
    "players": [
@@ -234,21 +248,11 @@
    ]
   },
   {
-   "manager": "jadencha",
-   "cost": 0.03138731952291274,
+   "manager": "saucebossandrew",
+   "cost": 0.01479637065234396,
    "players": [
     {
-     "name": "Amon-Ra St. Brown",
-     "status": "Questionable"
-    }
-   ]
-  },
-  {
-   "manager": "willie12w",
-   "cost": 0.021777504892743327,
-   "players": [
-    {
-     "name": "Aaron Jones Sr.",
+     "name": "DeMario Douglas",
      "status": "Questionable"
     }
    ]
