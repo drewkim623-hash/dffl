@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-12-23T20:14:09.725Z",
- "at": 1798056849725,
+ "generated": "2026-12-23T21:12:39.099Z",
+ "at": 1798060359099,
  "season": "2026",
  "week": null,
  "liveWeek": null,
@@ -220,6 +220,20 @@
    ]
   },
   {
+   "manager": "drewkim",
+   "cost": 0.03600745010787487,
+   "players": [
+    {
+     "name": "Kyle Pitts Sr.",
+     "status": "Questionable"
+    },
+    {
+     "name": "Zach Charbonnet",
+     "status": "Questionable"
+    }
+   ]
+  },
+  {
    "manager": "jadencha",
    "cost": 0.03138731952291274,
    "players": [
@@ -235,16 +249,6 @@
    "players": [
     {
      "name": "Aaron Jones Sr.",
-     "status": "Questionable"
-    }
-   ]
-  },
-  {
-   "manager": "drewkim",
-   "cost": 0.015549150485436924,
-   "players": [
-    {
-     "name": "Zach Charbonnet",
      "status": "Questionable"
     }
    ]
