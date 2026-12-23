@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-12-23T15:13:30.212Z",
- "at": 1798038810212,
+ "generated": "2026-12-23T15:50:57.612Z",
+ "at": 1798041057612,
  "season": "2026",
  "week": null,
  "liveWeek": null,
@@ -235,6 +235,16 @@
    "players": [
     {
      "name": "Aaron Jones Sr.",
+     "status": "Questionable"
+    }
+   ]
+  },
+  {
+   "manager": "drewkim",
+   "cost": 0.014101623406401864,
+   "players": [
+    {
+     "name": "Zach Charbonnet",
      "status": "Questionable"
     }
    ]
