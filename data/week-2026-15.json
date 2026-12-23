@@ -2,8 +2,8 @@
  "_comment": "Written by build-week.mjs in GitHub Actions. The weekly writing job reads this instead of calling Sleeper, which it cannot reach. Everything is already resolved to manager and player names — no ids need looking up.",
  "season": "2026",
  "week": 15,
- "generated": "2026-12-22T11:03:01.493Z",
- "generated_at": "2026-12-22T11:03:01.493Z",
+ "generated": "2026-12-23T11:02:40.953Z",
+ "generated_at": "2026-12-23T11:02:40.953Z",
  "final": true,
  "standings_through_week": 14,
  "standings_folded": false,
@@ -772,7 +772,7 @@
    "ties": 0,
    "points_for": 1898.4,
    "points_against": 1594.84,
-   "waiver_budget_used": 88
+   "waiver_budget_used": 100
   },
   {
    "manager": "jadencha",
@@ -849,7 +849,7 @@
    "ties": 0,
    "points_for": 1665.16,
    "points_against": 1969.96,
-   "waiver_budget_used": 36
+   "waiver_budget_used": 43
   },
   {
    "manager": "victorthompson",
@@ -886,6 +886,218 @@
   }
  ],
  "transactions": [
+  {
+   "type": "waiver",
+   "managers": [
+    "drewkim"
+   ],
+   "adds": [
+    {
+     "name": "Detroit Lions",
+     "pos": "DEF",
+     "team": "DET",
+     "to": "drewkim"
+    }
+   ],
+   "drops": [],
+   "faab": 0,
+   "picks": []
+  },
+  {
+   "type": "waiver",
+   "managers": [
+    "jskule23"
+   ],
+   "adds": [
+    {
+     "name": "Tommy Tremble",
+     "pos": "TE",
+     "team": "CAR",
+     "to": "jskule23"
+    }
+   ],
+   "drops": [],
+   "faab": 0,
+   "picks": []
+  },
+  {
+   "type": "waiver",
+   "managers": [
+    "jskule23"
+   ],
+   "adds": [
+    {
+     "name": "Xavier Restrepo",
+     "pos": "WR",
+     "team": "TEN",
+     "to": "jskule23"
+    }
+   ],
+   "drops": [],
+   "faab": 0,
+   "picks": []
+  },
+  {
+   "type": "waiver",
+   "managers": [
+    "victorthompson"
+   ],
+   "adds": [
+    {
+     "name": "Chris Bell",
+     "pos": "WR",
+     "team": "MIA",
+     "to": "victorthompson"
+    }
+   ],
+   "drops": [
+    {
+     "name": "Tre Tucker",
+     "pos": "WR",
+     "team": "LV",
+     "from": "victorthompson"
+    }
+   ],
+   "faab": 0,
+   "picks": []
+  },
+  {
+   "type": "waiver",
+   "managers": [
+    "victorthompson"
+   ],
+   "adds": [
+    {
+     "name": "Ja'Kobi Lane",
+     "pos": "WR",
+     "team": "BAL",
+     "to": "victorthompson"
+    }
+   ],
+   "drops": [
+    {
+     "name": "Xavier Hutchinson",
+     "pos": "WR",
+     "team": "HOU",
+     "from": "victorthompson"
+    }
+   ],
+   "faab": 0,
+   "picks": []
+  },
+  {
+   "type": "waiver",
+   "managers": [
+    "victorthompson"
+   ],
+   "adds": [
+    {
+     "name": "Reggie Virgil",
+     "pos": "WR",
+     "team": "ARI",
+     "to": "victorthompson"
+    }
+   ],
+   "drops": [
+    {
+     "name": "Devaughn Vele",
+     "pos": "WR",
+     "team": "NO",
+     "from": "victorthompson"
+    }
+   ],
+   "faab": 0,
+   "picks": []
+  },
+  {
+   "type": "waiver",
+   "managers": [
+    "moseslin"
+   ],
+   "adds": [
+    {
+     "name": "New Orleans Saints",
+     "pos": "DEF",
+     "team": "NO",
+     "to": "moseslin"
+    }
+   ],
+   "drops": [
+    {
+     "name": "New York Giants",
+     "pos": "DEF",
+     "team": "NYG",
+     "from": "moseslin"
+    }
+   ],
+   "faab": 7,
+   "picks": []
+  },
+  {
+   "type": "waiver",
+   "managers": [
+    "Domo112"
+   ],
+   "adds": [
+    {
+     "name": "Brian Robinson Jr.",
+     "pos": "RB",
+     "team": "ATL",
+     "to": "Domo112"
+    }
+   ],
+   "drops": [
+    {
+     "name": "C.J. Stroud",
+     "pos": "QB",
+     "team": "HOU",
+     "from": "Domo112"
+    }
+   ],
+   "faab": 0,
+   "picks": []
+  },
+  {
+   "type": "waiver",
+   "managers": [
+    "willie12w"
+   ],
+   "adds": [
+    {
+     "name": "Tyrone Tracy Jr.",
+     "pos": "RB",
+     "team": "NYG",
+     "to": "willie12w"
+    }
+   ],
+   "drops": [],
+   "faab": 12,
+   "picks": []
+  },
+  {
+   "type": "waiver",
+   "managers": [
+    "drewkim"
+   ],
+   "adds": [
+    {
+     "name": "Kyle Pitts Sr.",
+     "pos": "TE",
+     "team": "ATL",
+     "to": "drewkim"
+    }
+   ],
+   "drops": [
+    {
+     "name": "Mark Andrews",
+     "pos": "TE",
+     "team": "BAL",
+     "from": "drewkim"
+    }
+   ],
+   "faab": 0,
+   "picks": []
+  },
   {
    "type": "free_agent",
    "managers": [

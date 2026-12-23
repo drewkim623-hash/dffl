@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-12-23T08:18:01.622Z",
- "at": 1798013881622,
+ "generated": "2026-12-23T11:03:04.892Z",
+ "at": 1798023784892,
  "season": "2026",
  "week": null,
  "liveWeek": null,
@@ -168,30 +168,6 @@
  "games": [],
  "hurt": [
   {
-   "manager": "victorthompson",
-   "cost": 0.18283494625456254,
-   "players": [
-    {
-     "name": "Drake London",
-     "status": "Out"
-    },
-    {
-     "name": "Justice Hill",
-     "status": "Questionable"
-    }
-   ]
-  },
-  {
-   "manager": "jadencha",
-   "cost": 0.12554927809165095,
-   "players": [
-    {
-     "name": "Amon-Ra St. Brown",
-     "status": "Out"
-    }
-   ]
-  },
-  {
    "manager": "wesley55",
    "cost": 0.11110861692257035,
    "players": [
@@ -234,11 +210,21 @@
    ]
   },
   {
-   "manager": "drewkim",
-   "cost": 0.030051886949848172,
+   "manager": "victorthompson",
+   "cost": 0.04326005424773127,
    "players": [
     {
-     "name": "DeVonta Smith",
+     "name": "Drake London",
+     "status": "Questionable"
+    }
+   ]
+  },
+  {
+   "manager": "jadencha",
+   "cost": 0.03138731952291274,
+   "players": [
+    {
+     "name": "Amon-Ra St. Brown",
      "status": "Questionable"
     }
    ]
@@ -249,16 +235,6 @@
    "players": [
     {
      "name": "Aaron Jones Sr.",
-     "status": "Questionable"
-    }
-   ]
-  },
-  {
-   "manager": "chassinator",
-   "cost": 0.019783043522695776,
-   "players": [
-    {
-     "name": "Tyler Warren",
      "status": "Questionable"
     }
    ]
