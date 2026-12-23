@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-12-22T23:50:41.517Z",
- "at": 1797983441517,
+ "generated": "2026-12-23T00:31:51.290Z",
+ "at": 1797985911290,
  "season": "2026",
  "week": null,
  "liveWeek": null,
@@ -168,28 +168,6 @@
  "games": [],
  "hurt": [
   {
-   "manager": "jskule23",
-   "cost": 0.19999999999999996,
-   "players": [
-    {
-     "name": "Carnell Tate",
-     "status": "Out"
-    },
-    {
-     "name": "Mike Evans",
-     "status": "Out"
-    },
-    {
-     "name": "Chase Brown",
-     "status": "Questionable"
-    },
-    {
-     "name": "Josh Jacobs",
-     "status": "Questionable"
-    }
-   ]
-  },
-  {
    "manager": "victorthompson",
    "cost": 0.1627640070948414,
    "players": [
@@ -241,6 +219,20 @@
     },
     {
      "name": "DeVonta Smith",
+     "status": "Questionable"
+    }
+   ]
+  },
+  {
+   "manager": "jskule23",
+   "cost": 0.05494505494505497,
+   "players": [
+    {
+     "name": "Chase Brown",
+     "status": "Questionable"
+    },
+    {
+     "name": "Josh Jacobs",
      "status": "Questionable"
     }
    ]
