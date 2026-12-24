@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-24T11:03:07.925Z",
+ "generated": "2026-12-24T14:24:46.505Z",
  "week": 16,
  "entries": {
   "2133": {
@@ -360,7 +360,7 @@
    "retWeeks": 1,
    "retSource": "report",
    "retEstimated": true,
-   "retNote": "consensus.mjs — Consensus: changed from audit []; consensus.",
+   "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
    "retChecked": "2026-12-23",
    "statusSince": "2026-12-23"
   },
