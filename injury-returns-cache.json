@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-24T21:11:45.261Z",
+ "generated": "2026-12-24T21:29:37.375Z",
  "week": 16,
  "entries": {
   "2133": {
@@ -24,16 +24,6 @@
    "retNote": "default: Questionable = coming week only (report entry checked 2026-11-12 ignored: status changed 2026-12-23)",
    "retChecked": "2026-12-24",
    "statusSince": "2026-12-23"
-  },
-  "2449": {
-   "n": "Stefon Diggs",
-   "s": "Questionable",
-   "ret": null,
-   "retWeeks": 0,
-   "retSource": "report",
-   "retEstimated": true,
-   "retNote": "https://www.nbcsports.com/fantasy/football/news/2026-nfl-week-6-injury-report-updates-on-lamar-jackson-david-montgomery-treveyon-henderson-and-more — Hamstring. Ruled out Week 5; ESPN lists Q for Week 6 (return Oct 19). Coming week only. Consensus: matches audit; consensus.",
-   "retChecked": "2026-10-14"
   },
   "2505": {
    "n": "Darren Waller",
@@ -219,16 +209,6 @@
    "retChecked": "2026-12-24",
    "irSince": 10
   },
-  "9501": {
-   "n": "DeMario Douglas",
-   "s": "Questionable",
-   "ret": null,
-   "retWeeks": 1,
-   "retSource": "default",
-   "retEstimated": true,
-   "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-24"
-  },
   "9502": {
    "n": "Tank Dell",
    "s": "Questionable",
@@ -252,11 +232,11 @@
   "9753": {
    "n": "Zach Charbonnet",
    "s": "Out",
-   "ret": null,
-   "retWeeks": 1,
-   "retSource": "report",
-   "retEstimated": true,
-   "retNote": "https://www.espn.com/nfl/player/_/id/4426385/zach-charbonnet — Knee - ACL (Jan 2026 tear) rehab, PUP. Practice window open, limited; long shot for Week 6 TNF, Week 7 Oct 25 more likely. Consensus: changed from audit []; consensus.",
+   "ret": "2027-01-03",
+   "retWeeks": null,
+   "retSource": "espn-return-date",
+   "retEstimated": false,
+   "retNote": "ESPN return date",
    "retChecked": "2026-12-24",
    "statusSince": "2026-12-24"
   },
@@ -408,16 +388,6 @@
    "retEstimated": true,
    "retNote": "https://www.espn.com/nfl/player/_/id/4870653/kc-concepcion — Concussion. In protocol; Week 6 status pending. Consensus: matches audit; consensus.",
    "retChecked": "2026-10-14"
-  },
-  "13301": {
-   "n": "Antonio Williams",
-   "s": "Questionable",
-   "ret": null,
-   "retWeeks": 0,
-   "retSource": "report",
-   "retEstimated": true,
-   "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
-   "retChecked": "2026-12-16"
   },
   "13417": {
    "n": "De'Zhaun Stribling",
