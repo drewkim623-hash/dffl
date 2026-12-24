@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-24T20:49:53.977Z",
+ "generated": "2026-12-24T21:11:45.261Z",
  "week": 16,
  "entries": {
   "2133": {
@@ -45,16 +45,6 @@
    "retNote": "default: Questionable = coming week only (report entry checked 2026-12-17 ignored: status changed 2026-12-23)",
    "retChecked": "2026-12-24",
    "statusSince": "2026-12-23"
-  },
-  "4199": {
-   "n": "Aaron Jones Sr.",
-   "s": "Questionable",
-   "ret": null,
-   "retWeeks": 0,
-   "retSource": "report",
-   "retEstimated": true,
-   "retNote": "https://www.espn.com/nfl/player/_/id/3042519/aaron-jones-sr — Leg (brief exit). Finished game, ESPN Active; MIN bye Week 6. 0 games. Consensus: matches audit; consensus.",
-   "retChecked": "2026-10-14"
   },
   "4866": {
    "n": "Saquon Barkley",
@@ -261,14 +251,14 @@
   },
   "9753": {
    "n": "Zach Charbonnet",
-   "s": "Questionable",
+   "s": "Out",
    "ret": null,
    "retWeeks": 1,
-   "retSource": "default",
+   "retSource": "report",
    "retEstimated": true,
-   "retNote": "default: Questionable = coming week only (report entry checked 2026-10-24 ignored: status changed 2026-12-23)",
+   "retNote": "https://www.espn.com/nfl/player/_/id/4426385/zach-charbonnet — Knee - ACL (Jan 2026 tear) rehab, PUP. Practice window open, limited; long shot for Week 6 TNF, Week 7 Oct 25 more likely. Consensus: changed from audit []; consensus.",
    "retChecked": "2026-12-24",
-   "statusSince": "2026-12-23"
+   "statusSince": "2026-12-24"
   },
   "10222": {
    "n": "Jayden Reed",
