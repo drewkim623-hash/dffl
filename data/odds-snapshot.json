@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-12-24T20:14:30.973Z",
- "at": 1798143270973,
+ "generated": "2026-12-24T20:30:35.423Z",
+ "at": 1798144235423,
  "season": "2026",
  "week": null,
  "liveWeek": null,
@@ -229,16 +229,6 @@
    "players": [
     {
      "name": "Chase Brown",
-     "status": "Questionable"
-    }
-   ]
-  },
-  {
-   "manager": "bradyrife",
-   "cost": 0.03661849053743338,
-   "players": [
-    {
-     "name": "Trevor Lawrence",
      "status": "Questionable"
     }
    ]
