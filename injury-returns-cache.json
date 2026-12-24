@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-24T20:29:58.905Z",
+ "generated": "2026-12-24T20:49:53.977Z",
  "week": 16,
  "entries": {
   "2133": {
@@ -391,23 +391,23 @@
    "n": "Carnell Tate",
    "s": "Questionable",
    "ret": null,
-   "retWeeks": 2,
-   "retSource": "espn-outlook",
+   "retWeeks": 1,
+   "retSource": "default",
    "retEstimated": true,
-   "retNote": "week-to-week (report entry checked 2026-11-14 ignored: status changed 2026-12-23)",
+   "retNote": "default: Questionable = coming week only (report entry checked 2026-11-14 ignored: status changed 2026-12-23)",
    "retChecked": "2026-12-24",
    "statusSince": "2026-12-23"
   },
   "13287": {
    "n": "Jeremiyah Love",
-   "s": "IR",
+   "s": "Questionable",
    "ret": null,
-   "retWeeks": 0,
-   "retSource": "report",
+   "retWeeks": 1,
+   "retSource": "default",
    "retEstimated": true,
-   "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
-   "retChecked": "2026-12-20",
-   "irSince": 9
+   "retNote": "default: Questionable = coming week only (report entry checked 2026-12-20 ignored: status changed 2026-12-24)",
+   "retChecked": "2026-12-24",
+   "statusSince": "2026-12-24"
   },
   "13298": {
    "n": "KC Concepcion Jr.",
