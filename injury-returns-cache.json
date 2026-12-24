@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-24T19:29:32.970Z",
+ "generated": "2026-12-24T20:14:03.572Z",
  "week": 16,
  "entries": {
   "2133": {
@@ -140,17 +140,6 @@
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
    "retChecked": "2026-12-24"
-  },
-  "7523": {
-   "n": "Trevor Lawrence",
-   "s": "Questionable",
-   "ret": null,
-   "retWeeks": 1,
-   "retSource": "default",
-   "retEstimated": true,
-   "retNote": "default: Questionable = coming week only (report entry checked 2026-12-18 ignored: status changed 2026-12-23)",
-   "retChecked": "2026-12-24",
-   "statusSince": "2026-12-23"
   },
   "7547": {
    "n": "Amon-Ra St. Brown",
