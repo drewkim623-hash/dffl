@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-12-24T19:12:02.024Z",
- "at": 1798139522024,
+ "generated": "2026-12-24T19:30:09.537Z",
+ "at": 1798140609537,
  "season": "2026",
  "week": null,
  "liveWeek": null,
@@ -200,20 +200,6 @@
    ]
   },
   {
-   "manager": "jskule23",
-   "cost": 0.05494505494505497,
-   "players": [
-    {
-     "name": "Chase Brown",
-     "status": "Questionable"
-    },
-    {
-     "name": "Josh Jacobs",
-     "status": "Questionable"
-    }
-   ]
-  },
-  {
    "manager": "jadencha",
    "cost": 0.05072673716741516,
    "players": [
@@ -228,21 +214,21 @@
    ]
   },
   {
-   "manager": "moseslin",
-   "cost": 0.05040454130236205,
-   "players": [
-    {
-     "name": "Christian Watson",
-     "status": "Questionable"
-    }
-   ]
-  },
-  {
    "manager": "victorthompson",
    "cost": 0.04326005424773127,
    "players": [
     {
      "name": "Drake London",
+     "status": "Questionable"
+    }
+   ]
+  },
+  {
+   "manager": "jskule23",
+   "cost": 0.03794709151852005,
+   "players": [
+    {
+     "name": "Chase Brown",
      "status": "Questionable"
     }
    ]
