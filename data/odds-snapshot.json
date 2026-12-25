@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-12-25T03:16:21.231Z",
- "at": 1798168581231,
+ "generated": "2026-12-25T07:30:20.969Z",
+ "at": 1798183820969,
  "season": "2026",
  "week": 16,
  "liveWeek": 16,
@@ -42,7 +42,7 @@
    "titleNow": 0,
    "playoffWas": 0.42245,
    "playoffNow": 0,
-   "wins": 5.70695,
+   "wins": 5.736,
    "titleOdds": null,
    "titleOddsOpen": 2080,
    "playoffOdds": null
@@ -55,7 +55,7 @@
    "titleNow": 0,
    "playoffWas": 0.24485,
    "playoffNow": 0,
-   "wins": 4.29305,
+   "wins": 4.264,
    "titleOdds": null,
    "titleOddsOpen": 5930,
    "playoffOdds": null
@@ -169,23 +169,23 @@
   {
    "a": "drewkim",
    "b": "moseslin",
-   "aPts": 12.1,
+   "aPts": 20.3,
    "bPts": 4.3,
-   "pA": 0.292930916540032,
-   "pB": 0.707069083459968,
+   "pA": 0.265321955859172,
+   "pB": 0.734678044140828,
    "settled": false,
-   "aLeft": 10,
-   "bLeft": 10,
-   "aFrac": 0.8617048292389057,
-   "bFrac": 0.9481711676653074
+   "aLeft": 7,
+   "bLeft": 9,
+   "aFrac": 0.7234096584778115,
+   "bFrac": 0.8963423353306149
   },
   {
    "a": "Domo112",
    "b": "jadencha",
-   "aPts": 8,
+   "aPts": 10,
    "bPts": 0,
-   "pA": 2.653560926546561e-8,
-   "pB": 0.9999999734643907,
+   "pA": 4.175709444886877e-8,
+   "pB": 0.9999999582429056,
    "settled": false,
    "aLeft": 0,
    "bLeft": 10,
@@ -196,7 +196,7 @@
  "hurt": [
   {
    "manager": "drewkim",
-   "cost": 0.0816124798564617,
+   "cost": 0.10053079261708175,
    "players": [
     {
      "name": "KC Concepcion Jr.",
@@ -208,6 +208,10 @@
     },
     {
      "name": "Kyle Pitts Sr.",
+     "status": "Questionable"
+    },
+    {
+     "name": "Woody Marks",
      "status": "Questionable"
     }
    ]
@@ -250,9 +254,9 @@
  "settled": false,
  "nfl": {
   "pre": 15,
-  "live": 1,
-  "post": 0,
-  "at": 1798168579921
+  "live": 0,
+  "post": 1,
+  "at": 1798183819975
  },
  "articles": [
   {

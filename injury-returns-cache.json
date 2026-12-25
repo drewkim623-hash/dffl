@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-25T03:15:43.539Z",
+ "generated": "2026-12-25T07:29:43.871Z",
  "week": 16,
  "entries": {
   "2133": {
@@ -297,12 +297,12 @@
   "12474": {
    "n": "Woody Marks",
    "s": "Questionable",
-   "ret": "2027-01-04",
-   "retWeeks": null,
-   "retSource": "espn-return-date",
-   "retEstimated": false,
-   "retNote": "ESPN return date",
-   "retChecked": "2026-12-25"
+   "ret": null,
+   "retWeeks": 0,
+   "retSource": "report",
+   "retEstimated": true,
+   "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
+   "retChecked": "2026-11-16"
   },
   "12490": {
    "n": "Bhayshul Tuten",
