@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-12-25T15:30:31.201Z",
- "at": 1798212631201,
+ "generated": "2026-12-25T16:50:01.163Z",
+ "at": 1798217401164,
  "season": "2026",
  "week": 16,
  "liveWeek": 16,
@@ -217,6 +217,24 @@
    ]
   },
   {
+   "manager": "jskule23",
+   "cost": 0.09673993749244558,
+   "players": [
+    {
+     "name": "Carnell Tate",
+     "status": "Questionable"
+    },
+    {
+     "name": "Chase Brown",
+     "status": "Questionable"
+    },
+    {
+     "name": "Mike Evans",
+     "status": "Questionable"
+    }
+   ]
+  },
+  {
    "manager": "jadencha",
    "cost": 0.05072673716741516,
    "players": [
@@ -239,16 +257,6 @@
      "status": "Questionable"
     }
    ]
-  },
-  {
-   "manager": "jskule23",
-   "cost": 0.04069225169479962,
-   "players": [
-    {
-     "name": "Chase Brown",
-     "status": "Questionable"
-    }
-   ]
   }
  ],
  "settled": false,
@@ -256,9 +264,17 @@
   "pre": 15,
   "live": 0,
   "post": 1,
-  "at": 1798212629275
+  "at": 1798217399436
  },
  "articles": [
+  {
+   "slug": "jadencha-trails-10-0-still-gains-the-most",
+   "kicker": "2026 · week 16",
+   "headline": "jadencha Trails Its Semifinal 10-0. Its Title Price Still Had the Week's Best Day.",
+   "dek": "jadencha's title odds have climbed 10.32 points this week, to 41.495%, the largest gain of any team in the league, while it trails Domo112 10-0 in the semifinal with its entire lineup still to play. Domo112, ahead on the scoreboard, has watched its own price fall 2.11 points to 17.705%.",
+   "byline": "DFFL desk",
+   "date": "2026-12-25"
+  },
   {
    "slug": "bradyrifes-bench-scored-nothing",
    "kicker": "2026 · week 15",
@@ -274,14 +290,6 @@
    "dek": "willie12w's title price rose 8.0 points and Domo112's rose 7.7 points Saturday while both sat out Round 1 on a bye — a combined 15.7, more than jadencha, wesley55, bradyrife and sizzlemc2 gained actually playing their Round 1 games, a combined 4.0.",
    "byline": "DFFL desk",
    "date": "2026-12-19"
-  },
-  {
-   "slug": "jadencha-spent-41-half-the-league-spent-it-all",
-   "kicker": "2026 · week 15",
-   "headline": "Half the League Spent Every Waiver Dollar It Had. jadencha Spent $41.",
-   "dek": "Domo112, wesley55, jskule23, victorthompson, saucebossandrew and drewkim all closed the regular season having spent their full $100 FAAB allowance, six of twelve teams, against a league average of $85.00. jadencha spent $41, the second-least in the league behind only moseslin's $36, and enters the playoffs with the board's best title price at 31.97%.",
-   "byline": "DFFL desk",
-   "date": "2026-12-18"
   }
  ]
 }
