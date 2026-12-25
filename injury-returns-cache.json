@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-25T02:18:25.281Z",
+ "generated": "2026-12-25T03:15:43.539Z",
  "week": 16,
  "entries": {
   "2133": {
@@ -293,6 +293,16 @@
    "retEstimated": true,
    "retNote": "https://www.espn.com/nfl/player/_/id/4695883/jalen-coker — Quad strain. Canales: 'on track' to play Week 6; practiced Tuesday. Sleeper still says Out -> count 0 weeks. Consensus: matches audit; consensus.",
    "retChecked": "2026-10-14"
+  },
+  "12474": {
+   "n": "Woody Marks",
+   "s": "Questionable",
+   "ret": "2027-01-04",
+   "retWeeks": null,
+   "retSource": "espn-return-date",
+   "retEstimated": false,
+   "retNote": "ESPN return date",
+   "retChecked": "2026-12-25"
   },
   "12490": {
    "n": "Bhayshul Tuten",

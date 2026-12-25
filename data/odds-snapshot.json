@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-12-25T02:18:48.904Z",
- "at": 1798165128904,
+ "generated": "2026-12-25T03:16:21.231Z",
+ "at": 1798168581231,
  "season": "2026",
  "week": 16,
  "liveWeek": 16,
@@ -42,7 +42,7 @@
    "titleNow": 0,
    "playoffWas": 0.42245,
    "playoffNow": 0,
-   "wins": 5.76645,
+   "wins": 5.70695,
    "titleOdds": null,
    "titleOddsOpen": 2080,
    "playoffOdds": null
@@ -55,7 +55,7 @@
    "titleNow": 0,
    "playoffWas": 0.24485,
    "playoffNow": 0,
-   "wins": 4.23355,
+   "wins": 4.29305,
    "titleOdds": null,
    "titleOddsOpen": 5930,
    "playoffOdds": null
@@ -169,10 +169,10 @@
   {
    "a": "drewkim",
    "b": "moseslin",
-   "aPts": 6,
+   "aPts": 12.1,
    "bPts": 4.3,
-   "pA": 0.2329126430909486,
-   "pB": 0.7670873569090514,
+   "pA": 0.292930916540032,
+   "pB": 0.707069083459968,
    "settled": false,
    "aLeft": 10,
    "bLeft": 10,
@@ -182,10 +182,10 @@
   {
    "a": "Domo112",
    "b": "jadencha",
-   "aPts": 7,
+   "aPts": 8,
    "bPts": 0,
-   "pA": 2.110241753561226e-8,
-   "pB": 0.9999999788975824,
+   "pA": 2.653560926546561e-8,
+   "pB": 0.9999999734643907,
    "settled": false,
    "aLeft": 0,
    "bLeft": 10,
@@ -252,7 +252,7 @@
   "pre": 15,
   "live": 1,
   "post": 0,
-  "at": 1798165127452
+  "at": 1798168579921
  },
  "articles": [
   {
