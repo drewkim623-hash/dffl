@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-25T21:29:44.760Z",
+ "generated": "2026-12-25T21:49:48.749Z",
  "week": 16,
  "entries": {
   "2133": {
@@ -21,7 +21,7 @@
    "retWeeks": null,
    "retSource": "espn-return-date",
    "retEstimated": false,
-   "retNote": "ESPN return date (report entry checked 2026-11-12 ignored: status changed 2026-12-25)",
+   "retNote": "ESPN return date",
    "retChecked": "2026-12-25",
    "statusSince": "2026-12-25"
   },
@@ -77,7 +77,7 @@
    "retWeeks": null,
    "retSource": "espn-return-date",
    "retEstimated": false,
-   "retNote": "ESPN return date (report entry checked 2026-12-05 ignored: status changed 2026-12-25)",
+   "retNote": "ESPN return date",
    "retChecked": "2026-12-25",
    "statusSince": "2026-12-25"
   },
@@ -306,17 +306,6 @@
    "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
    "retChecked": "2026-12-05"
   },
-  "12495": {
-   "n": "Ollie Gordon II",
-   "s": "Questionable",
-   "ret": null,
-   "retWeeks": 1,
-   "retSource": "default",
-   "retEstimated": true,
-   "retNote": "default: Questionable = coming week only (report entry checked 2026-12-20 ignored: status changed 2026-12-23)",
-   "retChecked": "2026-12-25",
-   "statusSince": "2026-12-23"
-  },
   "12508": {
    "n": "Jaxson Dart",
    "s": "IR",
@@ -331,12 +320,12 @@
   "12529": {
    "n": "TreVeyon Henderson",
    "s": "IR",
-   "ret": null,
-   "retWeeks": 0,
-   "retSource": "report",
-   "retEstimated": true,
-   "retNote": "https://www.espn.com/nfl/player/_/id/4432710/treveyon-henderson — High-ankle sprain (right). Expected to miss multiple weeks; no surgery. Exact length unknown (2 weeks assumed from 'multiple'). Consensus: matches audit; uncertain (audit tiebreak wk 16).",
-   "retChecked": "2026-12-20",
+   "ret": "2027-01-03",
+   "retWeeks": null,
+   "retSource": "espn-return-date",
+   "retEstimated": false,
+   "retNote": "ESPN return date",
+   "retChecked": "2026-12-25",
    "irSince": 10
   },
   "12534": {

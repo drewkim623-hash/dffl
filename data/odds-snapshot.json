@@ -1,22 +1,22 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-12-25T21:33:08.601Z",
- "at": 1798234388601,
+ "generated": "2026-12-25T21:50:11.574Z",
+ "at": 1798235411574,
  "season": "2026",
  "week": 16,
  "liveWeek": 16,
  "decided": 84,
- "remaining": 5,
+ "remaining": 6,
  "teams": [
   {
    "uid": "850931930408001536",
    "rid": 2,
    "manager": "jadencha",
    "titleWas": 0.31175,
-   "titleNow": 0.3818,
+   "titleNow": 0.3847,
    "playoffWas": 0.91215,
    "playoffNow": 1,
-   "wins": 10.73095,
+   "wins": 10.69355,
    "titleOdds": 145,
    "titleOddsOpen": 200,
    "playoffOdds": -19900
@@ -26,11 +26,11 @@
    "rid": 1,
    "manager": "Domo112",
    "titleWas": 0.19815,
-   "titleNow": 0.18965,
+   "titleNow": 0.20055,
    "playoffWas": 0.82515,
    "playoffNow": 1,
-   "wins": 11.26905,
-   "titleOdds": 400,
+   "wins": 11.30645,
+   "titleOdds": 370,
    "titleOddsOpen": 380,
    "playoffOdds": -19900
   },
@@ -42,7 +42,7 @@
    "titleNow": 0,
    "playoffWas": 0.42245,
    "playoffNow": 0,
-   "wins": 5.61495,
+   "wins": 5.61585,
    "titleOdds": null,
    "titleOddsOpen": 2080,
    "playoffOdds": null
@@ -55,7 +55,7 @@
    "titleNow": 0,
    "playoffWas": 0.24485,
    "playoffNow": 0,
-   "wins": 4.38505,
+   "wins": 4.38415,
    "titleOdds": null,
    "titleOddsOpen": 5930,
    "playoffOdds": null
@@ -65,11 +65,11 @@
    "rid": 4,
    "manager": "willie12w",
    "titleWas": 0.13695,
-   "titleNow": 0.22865,
+   "titleNow": 0.2235,
    "playoffWas": 0.7291,
    "playoffNow": 1,
-   "wins": 11.53365,
-   "titleOdds": 310,
+   "wins": 11.5722,
+   "titleOdds": 320,
    "titleOddsOpen": 590,
    "playoffOdds": -19900
   },
@@ -78,13 +78,13 @@
    "rid": 8,
    "manager": "bradyrife",
    "titleWas": 0.05315,
-   "titleNow": 0.06665,
+   "titleNow": 0.05745,
    "playoffWas": 0.46175,
-   "playoffNow": 1,
-   "wins": 7.46635,
-   "titleOdds": 1320,
+   "playoffNow": 0.76655,
+   "wins": 7.4278,
+   "titleOdds": 1540,
    "titleOddsOpen": 1670,
-   "playoffOdds": -19900
+   "playoffOdds": -430
   },
   {
    "uid": "850946675743793152",
@@ -94,7 +94,7 @@
    "titleNow": 0,
    "playoffWas": 0.45525,
    "playoffNow": 0,
-   "wins": 4.7446,
+   "wins": 4.7377,
    "titleOdds": null,
    "titleOddsOpen": 1750,
    "playoffOdds": null
@@ -104,24 +104,24 @@
    "rid": 5,
    "manager": "jskule23",
    "titleWas": 0.0275,
-   "titleNow": 0.00105,
+   "titleNow": 0.00025,
    "playoffWas": 0.3082,
-   "playoffNow": 0.01525,
-   "wins": 6.2554,
-   "titleOdds": 89750,
+   "playoffNow": 0.00565,
+   "wins": 6.2623,
+   "titleOdds": 377260,
    "titleOddsOpen": 3330,
-   "playoffOdds": 6090
+   "playoffOdds": 16600
   },
   {
    "uid": "980916620434440192",
    "rid": 6,
    "manager": "wesley55",
    "titleWas": 0.0698,
-   "titleNow": 0.07215,
+   "titleNow": 0.0717,
    "playoffWas": 0.56265,
    "playoffNow": 1,
-   "wins": 9,
-   "titleOdds": 1210,
+   "wins": 9.44005,
+   "titleOdds": 1220,
    "titleOddsOpen": 1250,
    "playoffOdds": -19900
   },
@@ -130,13 +130,13 @@
    "rid": 3,
    "manager": "chassinator",
    "titleWas": 0.03865,
-   "titleNow": 0.0567,
+   "titleNow": 0.04025,
    "playoffWas": 0.41,
-   "playoffNow": 0.8983,
-   "wins": 6.8983,
-   "titleOdds": 1560,
+   "playoffNow": 0.62765,
+   "wins": 6.89315,
+   "titleOdds": 2240,
    "titleOddsOpen": 2340,
-   "playoffOdds": -1990
+   "playoffOdds": -200
   },
   {
    "uid": "851571292711804928",
@@ -146,7 +146,7 @@
    "titleNow": 0,
    "playoffWas": 0.3383,
    "playoffNow": 0,
-   "wins": 4.1017,
+   "wins": 4.10685,
    "titleOdds": null,
    "titleOddsOpen": 3320,
    "playoffOdds": null
@@ -156,28 +156,41 @@
    "rid": 11,
    "manager": "sizzlemc2",
    "titleWas": 0.02655,
-   "titleNow": 0.00335,
+   "titleNow": 0.0216,
    "playoffWas": 0.33015,
-   "playoffNow": 0.08645,
-   "wins": 7,
-   "titleOdds": 28060,
+   "playoffNow": 0.60015,
+   "wins": 7.55995,
+   "titleOdds": 4270,
    "titleOddsOpen": 3450,
-   "playoffOdds": 990
+   "playoffOdds": -175
   }
  ],
  "games": [
   {
+   "a": "wesley55",
+   "b": "sizzlemc2",
+   "aPts": 3.3,
+   "bPts": 0,
+   "pA": 0.44039239103110844,
+   "pB": 0.5596076089688915,
+   "settled": false,
+   "aLeft": 10,
+   "bLeft": 10,
+   "aFrac": 0.8882277818348053,
+   "bFrac": 1
+  },
+  {
    "a": "willie12w",
    "b": "bradyrife",
    "aPts": 9.6,
-   "bPts": 0,
-   "pA": 0.527957918242135,
-   "pB": 0.472042081757865,
+   "bPts": 0.4,
+   "pA": 0.5768932343363579,
+   "pB": 0.42310676566364214,
    "settled": false,
    "aLeft": 9,
    "bLeft": 10,
-   "aFrac": 0.9062733634097173,
-   "bFrac": 1
+   "aFrac": 0.862261357537901,
+   "bFrac": 0.9200956828911977
   },
   {
    "a": "drewkim",
@@ -197,13 +210,13 @@
    "b": "jadencha",
    "aPts": 17.4,
    "bPts": 16.5,
-   "pA": 0.27110543720428726,
-   "pB": 0.7288945627957127,
+   "pA": 0.3064881817008496,
+   "pB": 0.6935118182991504,
    "settled": false,
    "aLeft": 8,
    "bLeft": 9,
-   "aFrac": 0.7805670191201237,
-   "bFrac": 0.9062733634097173
+   "aFrac": 0.7287381867854311,
+   "bFrac": 0.8322464764396615
   },
   {
    "a": "jskule23",
@@ -223,13 +236,13 @@
    "b": "victorthompson",
    "aPts": 27,
    "bPts": 8,
-   "pA": 0.8995692261640229,
-   "pB": 0.1004307738359771,
+   "pA": 0.8966555229888495,
+   "pB": 0.10334447701115046,
    "settled": false,
    "aLeft": 8,
    "bLeft": 8,
-   "aFrac": 0.8087340213992309,
-   "bFrac": 0.8405967813166025
+   "aFrac": 0.7647220155274146,
+   "bFrac": 0.7990330592913066
   }
  ],
  "hurt": [
@@ -284,10 +297,10 @@
  ],
  "settled": false,
  "nfl": {
-  "pre": 14,
-  "live": 0,
+  "pre": 13,
+  "live": 1,
   "post": 2,
-  "at": 1798234386806
+  "at": 1798235410857
  },
  "articles": [
   {
