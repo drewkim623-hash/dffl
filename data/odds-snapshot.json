@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-12-26T14:25:13.684Z",
- "at": 1798295113685,
+ "generated": "2026-12-26T20:30:07.656Z",
+ "at": 1798317007656,
  "season": "2026",
  "week": 16,
  "liveWeek": 16,
@@ -13,7 +13,7 @@
    "rid": 2,
    "manager": "jadencha",
    "titleWas": 0.31175,
-   "titleNow": 0.42535,
+   "titleNow": 0.42545,
    "playoffWas": 0.91215,
    "playoffNow": 1,
    "wins": 10.81025,
@@ -26,7 +26,7 @@
    "rid": 1,
    "manager": "Domo112",
    "titleWas": 0.19815,
-   "titleNow": 0.17865,
+   "titleNow": 0.1778,
    "playoffWas": 0.82515,
    "playoffNow": 1,
    "wins": 11.18975,
@@ -42,7 +42,7 @@
    "titleNow": 0,
    "playoffWas": 0.42245,
    "playoffNow": 0,
-   "wins": 5.63435,
+   "wins": 5.6311,
    "titleOdds": null,
    "titleOddsOpen": 2080,
    "playoffOdds": null
@@ -55,7 +55,7 @@
    "titleNow": 0,
    "playoffWas": 0.24485,
    "playoffNow": 0,
-   "wins": 4.36565,
+   "wins": 4.3689,
    "titleOdds": null,
    "titleOddsOpen": 5930,
    "playoffOdds": null
@@ -65,7 +65,7 @@
    "rid": 4,
    "manager": "willie12w",
    "titleWas": 0.13695,
-   "titleNow": 0.21615,
+   "titleNow": 0.21605,
    "playoffWas": 0.7291,
    "playoffNow": 1,
    "wins": 11.74285,
@@ -78,13 +78,13 @@
    "rid": 8,
    "manager": "bradyrife",
    "titleWas": 0.05315,
-   "titleNow": 0.05535,
+   "titleNow": 0.0553,
    "playoffWas": 0.46175,
-   "playoffNow": 0.74015,
+   "playoffNow": 0.7503,
    "wins": 7.25715,
-   "titleOdds": 1600,
+   "titleOdds": 1610,
    "titleOddsOpen": 1670,
-   "playoffOdds": -360
+   "playoffOdds": -390
   },
   {
    "uid": "850946675743793152",
@@ -94,7 +94,7 @@
    "titleNow": 0,
    "playoffWas": 0.45525,
    "playoffNow": 0,
-   "wins": 4.66,
+   "wins": 4.60305,
    "titleOdds": null,
    "titleOddsOpen": 1750,
    "playoffOdds": null
@@ -104,13 +104,13 @@
    "rid": 5,
    "manager": "jskule23",
    "titleWas": 0.0275,
-   "titleNow": 0.0007,
+   "titleNow": 0.00065,
    "playoffWas": 0.3082,
-   "playoffNow": 0.01205,
-   "wins": 6.34,
-   "titleOdds": 134670,
+   "playoffNow": 0.0155,
+   "wins": 6.39695,
+   "titleOdds": 145040,
    "titleOddsOpen": 3330,
-   "playoffOdds": 7730
+   "playoffOdds": 5990
   },
   {
    "uid": "980916620434440192",
@@ -130,13 +130,13 @@
    "rid": 3,
    "manager": "chassinator",
    "titleWas": 0.03865,
-   "titleNow": 0.03755,
+   "titleNow": 0.03815,
    "playoffWas": 0.41,
-   "playoffNow": 0.68895,
+   "playoffNow": 0.6788,
    "wins": 6.87645,
-   "titleOdds": 2410,
+   "titleOdds": 2370,
    "titleOddsOpen": 2340,
-   "playoffOdds": -270
+   "playoffOdds": -260
   },
   {
    "uid": "851571292711804928",
@@ -156,11 +156,11 @@
    "rid": 11,
    "manager": "sizzlemc2",
    "titleWas": 0.02655,
-   "titleNow": 0.0195,
+   "titleNow": 0.01985,
    "playoffWas": 0.33015,
-   "playoffNow": 0.55885,
+   "playoffNow": 0.5554,
    "wins": 7.51205,
-   "titleOdds": 4740,
+   "titleOdds": 4650,
    "titleOddsOpen": 3450,
    "playoffOdds": -145
   }
@@ -180,6 +180,19 @@
    "bFrac": 1
   },
   {
+   "a": "jskule23",
+   "b": "saucebossandrew",
+   "aPts": 9.8,
+   "bPts": 41.7,
+   "pA": 0.40052457589002777,
+   "pB": 0.5994754241099722,
+   "settled": false,
+   "aLeft": 8,
+   "bLeft": 6,
+   "aFrac": 0.7764555636696107,
+   "bFrac": 0.5799897033043595
+  },
+  {
    "a": "drewkim",
    "b": "moseslin",
    "aPts": 20.3,
@@ -191,19 +204,6 @@
    "bLeft": 7,
    "aFrac": 0.7234096584778115,
    "bFrac": 0.6702798425527094
-  },
-  {
-   "a": "jskule23",
-   "b": "saucebossandrew",
-   "aPts": 9.8,
-   "bPts": 41.7,
-   "pA": 0.3410104144841858,
-   "pB": 0.6589895855158142,
-   "settled": false,
-   "aLeft": 8,
-   "bLeft": 6,
-   "aFrac": 0.7764555636696107,
-   "bFrac": 0.5799897033043595
   },
   {
    "a": "willie12w",
@@ -275,16 +275,6 @@
    ]
   },
   {
-   "manager": "jskule23",
-   "cost": 0.037020365081336104,
-   "players": [
-    {
-     "name": "Chase Brown",
-     "status": "Questionable"
-    }
-   ]
-  },
-  {
    "manager": "jadencha",
    "cost": 0.03138731952291274,
    "players": [
@@ -310,7 +300,7 @@
   "pre": 12,
   "live": 0,
   "post": 4,
-  "at": 1798295112383
+  "at": 1798317005695
  },
  "articles": [
   {
