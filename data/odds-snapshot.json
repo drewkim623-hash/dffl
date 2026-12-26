@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-12-26T06:20:29.244Z",
- "at": 1798266029244,
+ "generated": "2026-12-26T11:02:35.771Z",
+ "at": 1798282955771,
  "season": "2026",
  "week": 16,
  "liveWeek": 16,
@@ -248,11 +248,15 @@
  "hurt": [
   {
    "manager": "victorthompson",
-   "cost": 0.1730402169909253,
+   "cost": 0.19834326758865495,
    "players": [
     {
      "name": "Drake London",
      "status": "Out"
+    },
+    {
+     "name": "Dalton Kincaid",
+     "status": "Questionable"
     }
    ]
   },
@@ -306,7 +310,7 @@
   "pre": 12,
   "live": 0,
   "post": 4,
-  "at": 1798266028170
+  "at": 1798282954621
  },
  "articles": [
   {
