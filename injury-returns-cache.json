@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-26T04:15:15.089Z",
+ "generated": "2026-12-26T06:19:48.111Z",
  "week": 16,
  "entries": {
   "2133": {
@@ -264,6 +264,16 @@
    "retNote": "default: IR minimum 4 weeks from wk 10 has run out; still IR, so the coming week only",
    "retChecked": "2026-12-26",
    "irSince": 10
+  },
+  "10236": {
+   "n": "Dalton Kincaid",
+   "s": "Questionable",
+   "ret": null,
+   "retWeeks": 0,
+   "retSource": "report",
+   "retEstimated": true,
+   "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
+   "retChecked": "2026-11-22"
   },
   "11564": {
    "n": "Drake Maye",
