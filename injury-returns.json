@@ -9,8 +9,8 @@
       ],
       "weeks": 1,
       "checked": "2026-12-24",
-      "flag": "consensus",
-      "note": "Consensus: matches audit; consensus."
+      "flag": "uncertain",
+      "note": "Consensus: matches audit; uncertain (audit tiebreak wk 16)."
     },
     "2216": {
       "kind": "report",
@@ -21,7 +21,7 @@
       "weeks": 1,
       "checked": "2026-12-25",
       "flag": "consensus",
-      "note": "Consensus: changed from audit []; consensus."
+      "note": "Consensus: matches audit; consensus."
     },
     "2449": {
       "kind": "report",
@@ -36,12 +36,12 @@
       "kind": "report",
       "source": "consensus.mjs",
       "weeks_list": [
-        15
+        16
       ],
       "weeks": 1,
-      "checked": "2026-12-17",
-      "flag": "uncertain",
-      "note": "Consensus: matches audit; uncertain (audit tiebreak wk 16)."
+      "checked": "2026-12-27",
+      "flag": "consensus",
+      "note": "Consensus: changed from audit []; consensus."
     },
     "4199": {
       "kind": "report",
@@ -169,7 +169,7 @@
       ],
       "source": "https://www.espn.com/nfl/player/_/id/3126486/deebo-samuel-sr",
       "checked": "2026-12-25",
-      "note": "Hamstring strain. Shanahan: miss at least a couple weeks; SF bye Week 8, return Week 9 likely. Consensus: changed from audit []; consensus.",
+      "note": "Hamstring strain. Shanahan: miss at least a couple weeks; SF bye Week 8, return Week 9 likely. Consensus: matches audit; consensus.",
       "flag": "consensus"
     },
     "5892": {
@@ -305,7 +305,7 @@
       "weeks": 1,
       "checked": "2026-12-25",
       "flag": "consensus",
-      "note": "Consensus: changed from audit []; consensus."
+      "note": "Consensus: matches audit; consensus."
     },
     "8121": {
       "kind": "report",
@@ -543,7 +543,7 @@
       "weeks": 1,
       "checked": "2026-12-25",
       "flag": "consensus",
-      "note": "Consensus: changed from audit []; consensus."
+      "note": "Consensus: matches audit; consensus."
     },
     "9753": {
       "kind": "report",
@@ -553,8 +553,8 @@
       ],
       "source": "https://www.espn.com/nfl/player/_/id/4426385/zach-charbonnet",
       "checked": "2026-12-24",
-      "note": "Knee - ACL (Jan 2026 tear) rehab, PUP. Practice window open, limited; long shot for Week 6 TNF, Week 7 Oct 25 more likely. Consensus: matches audit; consensus.",
-      "flag": "consensus"
+      "note": "Knee - ACL (Jan 2026 tear) rehab, PUP. Practice window open, limited; long shot for Week 6 TNF, Week 7 Oct 25 more likely. Consensus: matches audit; uncertain (audit tiebreak wk 16).",
+      "flag": "uncertain"
     },
     "9756": {
       "kind": "report",

@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-12-27T15:35:08.200Z",
- "at": 1798385708200,
+ "generated": "2026-12-27T16:50:37.699Z",
+ "at": 1798390237699,
  "season": "2026",
  "week": 16,
  "liveWeek": 16,
@@ -42,7 +42,7 @@
    "titleNow": 0,
    "playoffWas": 0.42245,
    "playoffNow": 0,
-   "wins": 5.57505,
+   "wins": 5.52565,
    "titleOdds": null,
    "titleOddsOpen": 2080,
    "playoffOdds": null
@@ -55,7 +55,7 @@
    "titleNow": 0,
    "playoffWas": 0.24485,
    "playoffNow": 0,
-   "wins": 4.42495,
+   "wins": 4.47435,
    "titleOdds": null,
    "titleOddsOpen": 5930,
    "playoffOdds": null
@@ -171,8 +171,8 @@
    "b": "moseslin",
    "aPts": 20.3,
    "bPts": 35.56,
-   "pA": 0.4245894972272061,
-   "pB": 0.5754105027727938,
+   "pA": 0.4747938677725418,
+   "pB": 0.5252061322274582,
    "settled": false,
    "aLeft": 7,
    "bLeft": 6,
@@ -261,20 +261,6 @@
    ]
   },
   {
-   "manager": "drewkim",
-   "cost": 0.049278985928596364,
-   "players": [
-    {
-     "name": "Jalen Coker",
-     "status": "Questionable"
-    },
-    {
-     "name": "Woody Marks",
-     "status": "Questionable"
-    }
-   ]
-  },
-  {
    "manager": "jadencha",
    "cost": 0.03138731952291274,
    "players": [
@@ -293,6 +279,16 @@
      "status": "Questionable"
     }
    ]
+  },
+  {
+   "manager": "drewkim",
+   "cost": 0.01930968409272038,
+   "players": [
+    {
+     "name": "Woody Marks",
+     "status": "Questionable"
+    }
+   ]
   }
  ],
  "settled": false,
@@ -300,7 +296,7 @@
   "pre": 10,
   "live": 0,
   "post": 6,
-  "at": 1798385706518
+  "at": 1798390235905
  },
  "articles": [
   {
