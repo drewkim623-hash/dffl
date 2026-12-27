@@ -1,6 +1,6 @@
 {
  "_comment": "Written by build-odds-history.mjs from data/odds-snapshot.json: every committed copy git can see plus the working-tree one. Rows are merged across runs and never removed or rewritten. One row per matchup per snapshot; pA is the chance manager a beats manager b as the site priced it at that moment. teams holds each finalized week's playoff and title chances (0..1) per team, from the newest snapshot read after that week went final; a newer reading of the same week replaces that week's team rows.",
- "generated": "2026-12-27T16:54:35.371Z",
+ "generated": "2026-12-27T20:13:10.105Z",
  "weeks": {
   "2026-1": [
    {
@@ -9393,6 +9393,60 @@
     "pA": 0.935243252838464,
     "aPts": 78.64,
     "bPts": 26.1,
+    "settled": false
+   },
+   {
+    "at": "2026-12-27T20:13:10.041Z",
+    "a": "chassinator",
+    "b": "victorthompson",
+    "pA": 0.6455770664407323,
+    "aPts": 97.44,
+    "bPts": 76,
+    "settled": false
+   },
+   {
+    "at": "2026-12-27T20:13:10.041Z",
+    "a": "Domo112",
+    "b": "jadencha",
+    "pA": 0.3283496772791933,
+    "aPts": 68.6,
+    "bPts": 90.74,
+    "settled": false
+   },
+   {
+    "at": "2026-12-27T20:13:10.041Z",
+    "a": "jskule23",
+    "b": "saucebossandrew",
+    "pA": 0.29464259453073555,
+    "aPts": 44.4,
+    "bPts": 54.7,
+    "settled": false
+   },
+   {
+    "at": "2026-12-27T20:13:10.041Z",
+    "a": "willie12w",
+    "b": "bradyrife",
+    "pA": 0.2820171342741074,
+    "aPts": 88,
+    "bPts": 72.1,
+    "settled": false
+   },
+   {
+    "at": "2026-12-27T20:13:10.041Z",
+    "a": "drewkim",
+    "b": "moseslin",
+    "pA": 0.739707753093007,
+    "aPts": 61.1,
+    "bPts": 49.96,
+    "settled": false
+   },
+   {
+    "at": "2026-12-27T20:13:10.041Z",
+    "a": "wesley55",
+    "b": "sizzlemc2",
+    "pA": 0.10434945284707209,
+    "aPts": 85.28,
+    "bPts": 63.52,
     "settled": false
    }
   ],
