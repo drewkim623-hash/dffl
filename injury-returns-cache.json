@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-26T22:29:44.749Z",
+ "generated": "2026-12-27T00:33:39.275Z",
  "week": 16,
  "entries": {
   "2133": {
@@ -33,7 +33,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Doubtful = coming week only (report entry checked 2026-12-17 ignored: status changed 2026-12-25)",
-   "retChecked": "2026-12-26",
+   "retChecked": "2026-12-27",
    "statusSince": "2026-12-25"
   },
   "4866": {
@@ -44,7 +44,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: IR minimum 4 weeks from wk 16 (4 left) (report entry checked 2026-10-14 ignored: status changed 2026-12-23)",
-   "retChecked": "2026-12-26",
+   "retChecked": "2026-12-27",
    "irSince": 16,
    "statusSince": "2026-12-23"
   },
@@ -110,7 +110,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Out = coming week only",
-   "retChecked": "2026-12-26",
+   "retChecked": "2026-12-27",
    "statusSince": "2026-12-26"
   },
   "7547": {
@@ -121,7 +121,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-26",
+   "retChecked": "2026-12-27",
    "statusSince": "2026-12-23"
   },
   "7611": {
@@ -175,7 +175,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Out = coming week only",
-   "retChecked": "2026-12-26",
+   "retChecked": "2026-12-27",
    "statusSince": "2026-12-26"
   },
   "9226": {
@@ -189,6 +189,16 @@
    "retChecked": "2026-10-14",
    "irSince": 6
   },
+  "9229": {
+   "n": "Anthony Richardson Sr.",
+   "s": "Questionable",
+   "ret": null,
+   "retWeeks": 1,
+   "retSource": "default",
+   "retEstimated": true,
+   "retNote": "default: Questionable = coming week only",
+   "retChecked": "2026-12-27"
+  },
   "9484": {
    "n": "Tucker Kraft",
    "s": "IR",
@@ -197,7 +207,7 @@
    "retSource": "espn-return-date",
    "retEstimated": false,
    "retNote": "ESPN return date (report entry checked 2026-12-14 ignored: status changed 2026-12-16)",
-   "retChecked": "2026-12-26",
+   "retChecked": "2026-12-27",
    "irSince": 15,
    "statusSince": "2026-12-16"
   },
@@ -209,18 +219,18 @@
    "retSource": "espn-return-date",
    "retEstimated": false,
    "retNote": "ESPN return date",
-   "retChecked": "2026-12-26",
+   "retChecked": "2026-12-27",
    "irSince": 10
   },
   "9502": {
    "n": "Tank Dell",
    "s": "Out",
-   "ret": "2027-01-04",
-   "retWeeks": null,
-   "retSource": "espn-return-date",
-   "retEstimated": false,
-   "retNote": "ESPN return date",
-   "retChecked": "2026-12-26",
+   "ret": null,
+   "retWeeks": 1,
+   "retSource": "report",
+   "retEstimated": true,
+   "retNote": "https://www.rotowire.com/football/player/tank-dell-16935 — Knee (rehab of Dec 2024 ACL/MCL/LCL tear; IR-designated to return Oct 7). 21-day window opened Oct 7; RotoWire est. return Oct 18 (Week 6), SI suggests possibly Week 9 after HOU bye. Sleeper body part is the old injury. Counted Week 6 only. Consensus: matches audit; uncertain (audit tiebreak wk 16).",
+   "retChecked": "2026-12-25",
    "statusSince": "2026-12-25"
   },
   "9509": {
@@ -264,7 +274,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: IR minimum 4 weeks from wk 10 has run out; still IR, so the coming week only",
-   "retChecked": "2026-12-26",
+   "retChecked": "2026-12-27",
    "irSince": 10
   },
   "10236": {
@@ -285,7 +295,7 @@
    "retSource": "espn-return-date",
    "retEstimated": false,
    "retNote": "ESPN return date",
-   "retChecked": "2026-12-26"
+   "retChecked": "2026-12-27"
   },
   "11584": {
    "n": "Bucky Irving",
@@ -295,7 +305,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Out = coming week only (report entry checked 2026-12-23 ignored: status changed 2026-12-25)",
-   "retChecked": "2026-12-26",
+   "retChecked": "2026-12-27",
    "statusSince": "2026-12-25"
   },
   "11646": {
