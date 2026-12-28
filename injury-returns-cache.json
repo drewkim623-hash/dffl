@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-27T23:11:36.106Z",
+ "generated": "2026-12-28T04:49:53.435Z",
  "week": 16,
  "entries": {
   "2133": {
@@ -44,7 +44,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: IR minimum 4 weeks from wk 16 (4 left) (report entry checked 2026-10-14 ignored: status changed 2026-12-23)",
-   "retChecked": "2026-12-27",
+   "retChecked": "2026-12-28",
    "irSince": 16,
    "statusSince": "2026-12-23"
   },
@@ -102,6 +102,16 @@
    "retChecked": "2026-11-15",
    "irSince": 14
   },
+  "6786": {
+   "n": "CeeDee Lamb",
+   "s": "Questionable",
+   "ret": null,
+   "retWeeks": 0,
+   "retSource": "report",
+   "retEstimated": true,
+   "retNote": "https://www.espn.com/nfl/player/_/id/4241389/ceedee-lamb — Quad bruise. 'Not considered serious'; Q for Week 6. Consensus: matches audit; consensus.",
+   "retChecked": "2026-10-14"
+  },
   "6803": {
    "n": "Brandon Aiyuk",
    "s": "Out",
@@ -110,7 +120,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Out = coming week only",
-   "retChecked": "2026-12-27",
+   "retChecked": "2026-12-28",
    "statusSince": "2026-12-26"
   },
   "7547": {
@@ -121,7 +131,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-27",
+   "retChecked": "2026-12-28",
    "statusSince": "2026-12-23"
   },
   "8112": {
@@ -175,7 +185,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Out = coming week only",
-   "retChecked": "2026-12-27",
+   "retChecked": "2026-12-28",
    "statusSince": "2026-12-26"
   },
   "9226": {
@@ -197,7 +207,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-27"
+   "retChecked": "2026-12-28"
   },
   "9484": {
    "n": "Tucker Kraft",
@@ -207,7 +217,7 @@
    "retSource": "espn-return-date",
    "retEstimated": false,
    "retNote": "ESPN return date (report entry checked 2026-12-14 ignored: status changed 2026-12-16)",
-   "retChecked": "2026-12-27",
+   "retChecked": "2026-12-28",
    "irSince": 15,
    "statusSince": "2026-12-16"
   },
@@ -219,7 +229,7 @@
    "retSource": "espn-return-date",
    "retEstimated": false,
    "retNote": "ESPN return date",
-   "retChecked": "2026-12-27",
+   "retChecked": "2026-12-28",
    "irSince": 10
   },
   "9502": {
@@ -274,7 +284,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: IR minimum 4 weeks from wk 10 has run out; still IR, so the coming week only",
-   "retChecked": "2026-12-27",
+   "retChecked": "2026-12-28",
    "irSince": 10
   },
   "10236": {
@@ -295,7 +305,7 @@
    "retSource": "espn-return-date",
    "retEstimated": false,
    "retNote": "ESPN return date",
-   "retChecked": "2026-12-27"
+   "retChecked": "2026-12-28"
   },
   "11584": {
    "n": "Bucky Irving",
@@ -305,7 +315,7 @@
    "retSource": "espn-return-date",
    "retEstimated": false,
    "retNote": "ESPN return date (report entry checked 2026-12-23 ignored: status changed 2026-12-25)",
-   "retChecked": "2026-12-27",
+   "retChecked": "2026-12-28",
    "statusSince": "2026-12-25"
   },
   "12474": {
@@ -372,7 +382,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Out = coming week only",
-   "retChecked": "2026-12-27"
+   "retChecked": "2026-12-28"
   },
   "13346": {
    "n": "Denzel Boston",
