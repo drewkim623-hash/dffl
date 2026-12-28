@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-12-28T04:50:21.524Z",
- "at": 1798433421524,
+ "generated": "2026-12-28T11:03:34.966Z",
+ "at": 1798455814966,
  "season": "2026",
  "week": 16,
  "liveWeek": 16,
@@ -13,7 +13,7 @@
    "rid": 2,
    "manager": "jadencha",
    "titleWas": 0.31175,
-   "titleNow": 0.42845,
+   "titleNow": 0.42995,
    "playoffWas": 0.91215,
    "playoffNow": 1,
    "wins": 10.7932,
@@ -26,11 +26,11 @@
    "rid": 1,
    "manager": "Domo112",
    "titleWas": 0.19815,
-   "titleNow": 0.1868,
+   "titleNow": 0.187,
    "playoffWas": 0.82515,
    "playoffNow": 1,
    "wins": 11.2068,
-   "titleOdds": 410,
+   "titleOdds": 400,
    "titleOddsOpen": 380,
    "playoffOdds": -19900
   },
@@ -65,7 +65,7 @@
    "rid": 4,
    "manager": "willie12w",
    "titleWas": 0.13695,
-   "titleNow": 0.21425,
+   "titleNow": 0.2155,
    "playoffWas": 0.7291,
    "playoffNow": 1,
    "wins": 11.05805,
@@ -78,11 +78,11 @@
    "rid": 8,
    "manager": "bradyrife",
    "titleWas": 0.05315,
-   "titleNow": 0.0687,
+   "titleNow": 0.06985,
    "playoffWas": 0.46175,
    "playoffNow": 0.942,
    "wins": 7.94195,
-   "titleOdds": 1270,
+   "titleOdds": 1250,
    "titleOddsOpen": 1670,
    "playoffOdds": -19900
   },
@@ -117,11 +117,11 @@
    "rid": 6,
    "manager": "wesley55",
    "titleWas": 0.0698,
-   "titleNow": 0.0657,
+   "titleNow": 0.0668,
    "playoffWas": 0.56265,
    "playoffNow": 1,
    "wins": 9,
-   "titleOdds": 1340,
+   "titleOdds": 1310,
    "titleOddsOpen": 1250,
    "playoffOdds": -19900
   },
@@ -156,11 +156,11 @@
    "rid": 11,
    "manager": "sizzlemc2",
    "titleWas": 0.02655,
-   "titleNow": 0.0319,
+   "titleNow": 0.0267,
    "playoffWas": 0.33015,
    "playoffNow": 1,
    "wins": 8,
-   "titleOdds": 2860,
+   "titleOdds": 3430,
    "titleOddsOpen": 3450,
    "playoffOdds": -19900
   }
@@ -261,6 +261,20 @@
    ]
   },
   {
+   "manager": "sizzlemc2",
+   "cost": 0.07033295543498796,
+   "players": [
+    {
+     "name": "CeeDee Lamb",
+     "status": "Questionable"
+    },
+    {
+     "name": "Denzel Boston",
+     "status": "Questionable"
+    }
+   ]
+  },
+  {
    "manager": "jadencha",
    "cost": 0.03138731952291274,
    "players": [
@@ -291,16 +305,6 @@
    ]
   },
   {
-   "manager": "sizzlemc2",
-   "cost": 0.01980592220692634,
-   "players": [
-    {
-     "name": "Denzel Boston",
-     "status": "Questionable"
-    }
-   ]
-  },
-  {
    "manager": "drewkim",
    "cost": 0.01930968409272038,
    "players": [
@@ -316,7 +320,7 @@
   "pre": 1,
   "live": 0,
   "post": 15,
-  "at": 1798433419794
+  "at": 1798455813344
  },
  "articles": [
   {
