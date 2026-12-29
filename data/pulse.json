@@ -1,9 +1,9 @@
 {
  "_comment": "Written by build-pulse.mjs. A current, factual picture of the league for the story watch to judge. It records what is true; it does not decide what is interesting.",
- "generated": "2026-12-29T04:56:47.592Z",
- "at": 1798520207592,
+ "generated": "2026-12-29T05:23:01.007Z",
+ "at": 1798521781007,
  "season": "2026",
- "nfl_week": 16,
+ "nfl_week": 17,
  "season_type": "regular",
  "week_in_progress": false,
  "standings": [
@@ -14,7 +14,9 @@
    "points_for": 1918.88,
    "points_against": 1772.62,
    "faab_spent": 100,
-   "starters_hurt": []
+   "starters_hurt": [
+    "Jahmyr Gibbs (Questionable)"
+   ]
   },
   {
    "manager": "willie12w",
@@ -129,128 +131,8 @@
    ]
   }
  ],
- "this_week": [
-  {
-   "a": {
-    "manager": "Domo112",
-    "points": 139.1,
-    "startersLeftToPlay": 0
-   },
-   "b": {
-    "manager": "jadencha",
-    "points": 170.94,
-    "startersLeftToPlay": 0
-   }
-  },
-  {
-   "a": {
-    "manager": "chassinator",
-    "points": 119.74,
-    "startersLeftToPlay": 0
-   },
-   "b": {
-    "manager": "victorthompson",
-    "points": 117.28,
-    "startersLeftToPlay": 0
-   }
-  },
-  {
-   "a": {
-    "manager": "willie12w",
-    "points": 124,
-    "startersLeftToPlay": 0
-   },
-   "b": {
-    "manager": "bradyrife",
-    "points": 147.34,
-    "startersLeftToPlay": 0
-   }
-  },
-  {
-   "a": {
-    "manager": "jskule23",
-    "points": 87.14,
-    "startersLeftToPlay": 0
-   },
-   "b": {
-    "manager": "saucebossandrew",
-    "points": 106.8,
-    "startersLeftToPlay": 0
-   }
-  },
-  {
-   "a": {
-    "manager": "wesley55",
-    "points": 109.18,
-    "startersLeftToPlay": 0
-   },
-   "b": {
-    "manager": "sizzlemc2",
-    "points": 138.32,
-    "startersLeftToPlay": 0
-   }
-  },
-  {
-   "a": {
-    "manager": "drewkim",
-    "points": 85.74,
-    "startersLeftToPlay": 0
-   },
-   "b": {
-    "manager": "moseslin",
-    "points": 84.26,
-    "startersLeftToPlay": 0
-   }
-  }
- ],
+ "this_week": [],
  "trades": [],
- "waivers": [
-  {
-   "week": 15,
-   "type": "waiver",
-   "managers": [
-    "willie12w"
-   ],
-   "adds": [
-    {
-     "name": "Tyrone Tracy Jr.",
-     "pos": "RB",
-     "team": "NYG",
-     "status": null,
-     "to": "willie12w"
-    }
-   ],
-   "drops": [],
-   "faab": 12,
-   "picks": []
-  },
-  {
-   "week": 15,
-   "type": "waiver",
-   "managers": [
-    "moseslin"
-   ],
-   "adds": [
-    {
-     "name": "New Orleans Saints",
-     "pos": "DEF",
-     "team": "NO",
-     "status": null,
-     "to": "moseslin"
-    }
-   ],
-   "drops": [
-    {
-     "name": "New York Giants",
-     "pos": "DEF",
-     "team": "NYG",
-     "status": null,
-     "from": "moseslin"
-    }
-   ],
-   "faab": 7,
-   "picks": []
-  }
- ],
- "free_agent_moves": 41
+ "waivers": [],
+ "free_agent_moves": 23
 }
