@@ -1,10 +1,10 @@
 {
  "_comment": "Points at the most recently finished week written by build-week.mjs. sleeper_state is Sleeper's /state/nfl as read at generated_at; final is true only when every NFL game that week is complete and every league matchup has points.",
  "season": "2026",
- "week": 15,
- "file": "data/week-2026-15.json",
- "generated": "2026-12-28T11:02:58.376Z",
- "generated_at": "2026-12-28T11:02:58.376Z",
+ "week": 16,
+ "file": "data/week-2026-16.json",
+ "generated": "2026-12-29T04:47:23.518Z",
+ "generated_at": "2026-12-29T04:47:23.518Z",
  "final": true,
  "sleeper_state": {
   "week": 16,
@@ -17,7 +17,7 @@
   "nfl_games": 16,
   "nfl_complete": 16,
   "nfl_canceled": 0,
-  "league_entries": 8,
-  "league_scored": 8
+  "league_entries": 12,
+  "league_scored": 12
  }
 }
