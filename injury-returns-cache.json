@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-29T04:47:25.647Z",
+ "generated": "2026-12-29T04:56:45.236Z",
  "week": 17,
  "entries": {
   "2133": {
@@ -304,6 +304,16 @@
    "retSource": "espn-return-date",
    "retEstimated": false,
    "retNote": "ESPN return date",
+   "retChecked": "2026-12-29"
+  },
+  "11565": {
+   "n": "J.J. McCarthy",
+   "s": "Questionable",
+   "ret": null,
+   "retWeeks": 1,
+   "retSource": "default",
+   "retEstimated": true,
+   "retNote": "default: Questionable = coming week only",
    "retChecked": "2026-12-29"
   },
   "11584": {
