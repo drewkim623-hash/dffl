@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-30T22:29:44.137Z",
+ "generated": "2026-12-30T22:49:58.591Z",
  "week": 17,
  "entries": {
   "2133": {
@@ -153,6 +153,16 @@
    "retChecked": "2026-12-30",
    "statusSince": "2026-12-30"
   },
+  "8130": {
+   "n": "Trey McBride",
+   "s": "Questionable",
+   "ret": null,
+   "retWeeks": 1,
+   "retSource": "default",
+   "retEstimated": true,
+   "retNote": "default: Questionable = coming week only",
+   "retChecked": "2026-12-30"
+  },
   "8142": {
    "n": "Alec Pierce",
    "s": "IR",
@@ -271,6 +281,16 @@
    "retSource": "espn-return-date",
    "retEstimated": false,
    "retNote": "ESPN return date",
+   "retChecked": "2026-12-30"
+  },
+  "11579": {
+   "n": "Audric Estime",
+   "s": "Questionable",
+   "ret": null,
+   "retWeeks": 1,
+   "retSource": "default",
+   "retEstimated": true,
+   "retNote": "default: Questionable = coming week only",
    "retChecked": "2026-12-30"
   },
   "11584": {

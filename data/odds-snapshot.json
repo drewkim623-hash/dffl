@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-12-30T22:30:28.597Z",
- "at": 1798669828598,
+ "generated": "2026-12-30T22:50:33.194Z",
+ "at": 1798671033194,
  "season": "2026",
  "week": null,
  "liveWeek": null,
@@ -167,16 +167,6 @@
  ],
  "games": [],
  "hurt": [
-  {
-   "manager": "Domo112",
-   "cost": 0.07022027605267978,
-   "players": [
-    {
-     "name": "Jahmyr Gibbs",
-     "status": "Questionable"
-    }
-   ]
-  },
   {
    "manager": "victorthompson",
    "cost": 0.06856310484546091,
