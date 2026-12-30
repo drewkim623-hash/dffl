@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-12-30T08:18:26.427Z",
- "at": 1798618706427,
+ "generated": "2026-12-30T09:15:03.188Z",
+ "at": 1798622103189,
  "season": "2026",
  "week": null,
  "liveWeek": null,
@@ -168,38 +168,6 @@
  "games": [],
  "hurt": [
   {
-   "manager": "victorthompson",
-   "cost": 0.19834326758865495,
-   "players": [
-    {
-     "name": "Drake London",
-     "status": "Out"
-    },
-    {
-     "name": "Dalton Kincaid",
-     "status": "Questionable"
-    }
-   ]
-  },
-  {
-   "manager": "sizzlemc2",
-   "cost": 0.07536035306502553,
-   "players": [
-    {
-     "name": "CeeDee Lamb",
-     "status": "Questionable"
-    },
-    {
-     "name": "Denzel Boston",
-     "status": "Questionable"
-    },
-    {
-     "name": "Samaje Perine",
-     "status": "Questionable"
-    }
-   ]
-  },
-  {
    "manager": "Domo112",
    "cost": 0.07022027605267978,
    "players": [
@@ -210,31 +178,39 @@
    ]
   },
   {
+   "manager": "victorthompson",
+   "cost": 0.06856310484546091,
+   "players": [
+    {
+     "name": "Drake London",
+     "status": "Questionable"
+    },
+    {
+     "name": "Dalton Kincaid",
+     "status": "Questionable"
+    }
+   ]
+  },
+  {
+   "manager": "sizzlemc2",
+   "cost": 0.05555443085809919,
+   "players": [
+    {
+     "name": "CeeDee Lamb",
+     "status": "Questionable"
+    },
+    {
+     "name": "Samaje Perine",
+     "status": "Questionable"
+    }
+   ]
+  },
+  {
    "manager": "chassinator",
    "cost": 0.02765353724811237,
    "players": [
     {
      "name": "DJ Moore",
-     "status": "Questionable"
-    }
-   ]
-  },
-  {
-   "manager": "bradyrife",
-   "cost": 0.024183424816009103,
-   "players": [
-    {
-     "name": "Garrett Wilson",
-     "status": "Questionable"
-    }
-   ]
-  },
-  {
-   "manager": "drewkim",
-   "cost": 0.016924780405154327,
-   "players": [
-    {
-     "name": "Woody Marks",
      "status": "Questionable"
     }
    ]
