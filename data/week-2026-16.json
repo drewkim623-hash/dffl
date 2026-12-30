@@ -2,8 +2,8 @@
  "_comment": "Written by build-week.mjs in GitHub Actions. The weekly writing job reads this instead of calling Sleeper, which it cannot reach. Everything is already resolved to manager and player names — no ids need looking up.",
  "season": "2026",
  "week": 16,
- "generated": "2026-12-29T11:02:26.533Z",
- "generated_at": "2026-12-29T11:02:26.533Z",
+ "generated": "2026-12-30T11:02:37.096Z",
+ "generated_at": "2026-12-30T11:02:37.096Z",
  "final": true,
  "standings_through_week": 14,
  "standings_folded": false,
@@ -1145,7 +1145,7 @@
    "ties": 0,
    "points_for": 2267.48,
    "points_against": 1829.06,
-   "waiver_budget_used": 41
+   "waiver_budget_used": 59
   },
   {
    "manager": "wesley55",
@@ -1211,7 +1211,7 @@
    "ties": 0,
    "points_for": 1665.16,
    "points_against": 1969.96,
-   "waiver_budget_used": 43
+   "waiver_budget_used": 46
   },
   {
    "manager": "victorthompson",
@@ -1248,6 +1248,150 @@
   }
  ],
  "transactions": [
+  {
+   "type": "waiver",
+   "managers": [
+    "moseslin"
+   ],
+   "adds": [
+    {
+     "name": "Jameis Winston",
+     "pos": "QB",
+     "team": "NYG",
+     "to": "moseslin"
+    }
+   ],
+   "drops": [
+    {
+     "name": "J.J. McCarthy",
+     "pos": "QB",
+     "team": "NYG",
+     "from": "moseslin"
+    }
+   ],
+   "faab": 3,
+   "picks": []
+  },
+  {
+   "type": "waiver",
+   "managers": [
+    "jadencha"
+   ],
+   "adds": [
+    {
+     "name": "Cleveland Browns",
+     "pos": "DEF",
+     "team": "CLE",
+     "to": "jadencha"
+    }
+   ],
+   "drops": [
+    {
+     "name": "Rico Dowdle",
+     "pos": "RB",
+     "team": "PIT",
+     "from": "jadencha"
+    }
+   ],
+   "faab": 6,
+   "picks": []
+  },
+  {
+   "type": "waiver",
+   "managers": [
+    "jskule23"
+   ],
+   "adds": [
+    {
+     "name": "Marvin Harrison Jr.",
+     "pos": "WR",
+     "team": "HOU",
+     "to": "jskule23"
+    }
+   ],
+   "drops": [
+    {
+     "name": "Jordan Watkins",
+     "pos": "WR",
+     "team": "SF",
+     "from": "jskule23"
+    }
+   ],
+   "faab": 0,
+   "picks": []
+  },
+  {
+   "type": "waiver",
+   "managers": [
+    "jadencha"
+   ],
+   "adds": [
+    {
+     "name": "Denver Broncos",
+     "pos": "DEF",
+     "team": "DEN",
+     "to": "jadencha"
+    }
+   ],
+   "drops": [
+    {
+     "name": "Tampa Bay Buccaneers",
+     "pos": "DEF",
+     "team": "TB",
+     "from": "jadencha"
+    }
+   ],
+   "faab": 6,
+   "picks": []
+  },
+  {
+   "type": "waiver",
+   "managers": [
+    "jadencha"
+   ],
+   "adds": [
+    {
+     "name": "Los Angeles Rams",
+     "pos": "DEF",
+     "team": "LAR",
+     "to": "jadencha"
+    }
+   ],
+   "drops": [
+    {
+     "name": "Spencer Shrader",
+     "pos": "K",
+     "team": "IND",
+     "from": "jadencha"
+    }
+   ],
+   "faab": 6,
+   "picks": []
+  },
+  {
+   "type": "waiver",
+   "managers": [
+    "saucebossandrew"
+   ],
+   "adds": [
+    {
+     "name": "Jacory Croskey-Merritt",
+     "pos": "RB",
+     "team": "WAS",
+     "to": "saucebossandrew"
+    }
+   ],
+   "drops": [
+    {
+     "name": "DeMario Douglas",
+     "pos": "WR",
+     "team": "NE",
+     "from": "saucebossandrew"
+    }
+   ],
+   "faab": 0,
+   "picks": []
+  },
   {
    "type": "free_agent",
    "managers": [
