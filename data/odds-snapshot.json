@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-12-31T22:30:28.085Z",
- "at": 1798756228085,
+ "generated": "2026-12-31T22:50:11.874Z",
+ "at": 1798757411874,
  "season": "2026",
  "week": null,
  "liveWeek": null,
@@ -168,6 +168,24 @@
  "games": [],
  "hurt": [
   {
+   "manager": "jskule23",
+   "cost": 0.0783358511703699,
+   "players": [
+    {
+     "name": "Carnell Tate",
+     "status": "Questionable"
+    },
+    {
+     "name": "Mike Evans",
+     "status": "Questionable"
+    },
+    {
+     "name": "Josh Jacobs",
+     "status": "Questionable"
+    }
+   ]
+  },
+  {
    "manager": "drewkim",
    "cost": 0.07823698041089344,
    "players": [
@@ -204,6 +222,16 @@
    ]
   },
   {
+   "manager": "Domo112",
+   "cost": 0.07022027605267978,
+   "players": [
+    {
+     "name": "Jahmyr Gibbs",
+     "status": "Questionable"
+    }
+   ]
+  },
+  {
    "manager": "victorthompson",
    "cost": 0.06856310484546091,
    "players": [
@@ -213,20 +241,6 @@
     },
     {
      "name": "Dalton Kincaid",
-     "status": "Questionable"
-    }
-   ]
-  },
-  {
-   "manager": "jskule23",
-   "cost": 0.06473528762751857,
-   "players": [
-    {
-     "name": "Carnell Tate",
-     "status": "Questionable"
-    },
-    {
-     "name": "Mike Evans",
      "status": "Questionable"
     }
    ]
