@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-12-31T11:03:02.272Z",
- "at": 1798714982272,
+ "generated": "2026-12-31T14:26:17.375Z",
+ "at": 1798727177375,
  "season": "2026",
  "week": null,
  "liveWeek": null,
@@ -192,20 +192,6 @@
    ]
   },
   {
-   "manager": "willie12w",
-   "cost": 0.04504202003146707,
-   "players": [
-    {
-     "name": "Trey McBride",
-     "status": "Questionable"
-    },
-    {
-     "name": "Emanuel Wilson",
-     "status": "Questionable"
-    }
-   ]
-  },
-  {
    "manager": "drewkim",
    "cost": 0.04481072484877313,
    "players": [
@@ -215,6 +201,16 @@
     },
     {
      "name": "Kyle Pitts Sr.",
+     "status": "Questionable"
+    }
+   ]
+  },
+  {
+   "manager": "willie12w",
+   "cost": 0.03619633528678634,
+   "players": [
+    {
+     "name": "Trey McBride",
      "status": "Questionable"
     }
    ]
