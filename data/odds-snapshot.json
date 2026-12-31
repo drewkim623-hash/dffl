@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2026-12-31T19:30:16.339Z",
- "at": 1798745416339,
+ "generated": "2026-12-31T21:12:43.564Z",
+ "at": 1798751563564,
  "season": "2026",
  "week": null,
  "liveWeek": null,
@@ -168,6 +168,28 @@
  "games": [],
  "hurt": [
   {
+   "manager": "drewkim",
+   "cost": 0.07823698041089344,
+   "players": [
+    {
+     "name": "DeVonta Smith",
+     "status": "Questionable"
+    },
+    {
+     "name": "Kyle Pitts Sr.",
+     "status": "Questionable"
+    },
+    {
+     "name": "Woody Marks",
+     "status": "Questionable"
+    },
+    {
+     "name": "Zach Charbonnet",
+     "status": "Questionable"
+    }
+   ]
+  },
+  {
    "manager": "victorthompson",
    "cost": 0.06856310484546091,
    "players": [
@@ -191,24 +213,6 @@
     },
     {
      "name": "Mike Evans",
-     "status": "Questionable"
-    }
-   ]
-  },
-  {
-   "manager": "drewkim",
-   "cost": 0.060686158161613935,
-   "players": [
-    {
-     "name": "DeVonta Smith",
-     "status": "Questionable"
-    },
-    {
-     "name": "Kyle Pitts Sr.",
-     "status": "Questionable"
-    },
-    {
-     "name": "Zach Charbonnet",
      "status": "Questionable"
     }
    ]
