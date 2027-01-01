@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2027-01-01T21:50:16.675Z",
- "at": 1798840216675,
+ "generated": "2027-01-01T22:11:58.107Z",
+ "at": 1798841518107,
  "season": "2026",
  "week": 17,
  "liveWeek": 17,
@@ -13,7 +13,7 @@
    "rid": 2,
    "manager": "jadencha",
    "titleWas": 0.31175,
-   "titleNow": 0.35435,
+   "titleNow": 0.35295,
    "playoffWas": 0.91215,
    "playoffNow": 1,
    "wins": 10,
@@ -26,11 +26,11 @@
    "rid": 1,
    "manager": "Domo112",
    "titleWas": 0.19815,
-   "titleNow": 0.2116,
+   "titleNow": 0.21265,
    "playoffWas": 0.82515,
    "playoffNow": 1,
    "wins": 11.11935,
-   "titleOdds": 350,
+   "titleOdds": 340,
    "titleOddsOpen": 380,
    "playoffOdds": -19900
   },
@@ -42,7 +42,7 @@
    "titleNow": 0,
    "playoffWas": 0.42245,
    "playoffNow": 0,
-   "wins": 5.6054,
+   "wins": 5.51225,
    "titleOdds": null,
    "titleOddsOpen": 2080,
    "playoffOdds": null
@@ -55,7 +55,7 @@
    "titleNow": 0,
    "playoffWas": 0.24485,
    "playoffNow": 0,
-   "wins": 4.1931,
+   "wins": 4.2074,
    "titleOdds": null,
    "titleOddsOpen": 5930,
    "playoffOdds": null
@@ -65,7 +65,7 @@
    "rid": 4,
    "manager": "willie12w",
    "titleWas": 0.13695,
-   "titleNow": 0.2462,
+   "titleNow": 0.24715,
    "playoffWas": 0.7291,
    "playoffNow": 1,
    "wins": 11.88065,
@@ -78,11 +78,11 @@
    "rid": 8,
    "manager": "bradyrife",
    "titleWas": 0.05315,
-   "titleNow": 0.0859,
+   "titleNow": 0.0818,
    "playoffWas": 0.46175,
    "playoffNow": 1,
    "wins": 7,
-   "titleOdds": 1000,
+   "titleOdds": 1050,
    "titleOddsOpen": 1670,
    "playoffOdds": -19900
   },
@@ -94,7 +94,7 @@
    "titleNow": 0,
    "playoffWas": 0.45525,
    "playoffNow": 0,
-   "wins": 4.8069,
+   "wins": 4.7926,
    "titleOdds": null,
    "titleOddsOpen": 1750,
    "playoffOdds": null
@@ -104,24 +104,24 @@
    "rid": 5,
    "manager": "jskule23",
    "titleWas": 0.0275,
-   "titleNow": 0.01585,
+   "titleNow": 0.01985,
    "playoffWas": 0.3082,
-   "playoffNow": 0.3946,
-   "wins": 6.3946,
-   "titleOdds": 5850,
+   "playoffNow": 0.48775,
+   "wins": 6.48775,
+   "titleOdds": 4650,
    "titleOddsOpen": 3330,
-   "playoffOdds": 140
+   "playoffOdds": -105
   },
   {
    "uid": "980916620434440192",
    "rid": 6,
    "manager": "wesley55",
    "titleWas": 0.0698,
-   "titleNow": 0.07565,
+   "titleNow": 0.0764,
    "playoffWas": 0.56265,
    "playoffNow": 1,
    "wins": 9,
-   "titleOdds": 1150,
+   "titleOdds": 1130,
    "titleOddsOpen": 1250,
    "playoffOdds": -19900
   },
@@ -156,13 +156,13 @@
    "rid": 11,
    "manager": "sizzlemc2",
    "titleWas": 0.02655,
-   "titleNow": 0.01045,
+   "titleNow": 0.0092,
    "playoffWas": 0.33015,
-   "playoffNow": 0.6054,
+   "playoffNow": 0.51225,
    "wins": 7,
-   "titleOdds": 8930,
+   "titleOdds": 10150,
    "titleOddsOpen": 3450,
-   "playoffOdds": -180
+   "playoffOdds": -120
   }
  ],
  "games": [
@@ -171,21 +171,21 @@
    "b": "moseslin",
    "aPts": 7,
    "bPts": 0,
-   "pA": 0.3895312278201693,
-   "pB": 0.6104687721798308,
+   "pA": 0.4832774327383951,
+   "pB": 0.5167225672616049,
    "settled": false,
    "aLeft": 9,
-   "bLeft": 10,
+   "bLeft": 9,
    "aFrac": 0.9286207930602352,
-   "bFrac": 1
+   "bFrac": 0.9339180023726781
   },
   {
    "a": "drewkim",
    "b": "saucebossandrew",
    "aPts": 0,
    "bPts": 17,
-   "pA": 0.1988699799777276,
-   "pB": 0.8011300200222724,
+   "pA": 0.21274710523332063,
+   "pB": 0.7872528947666794,
    "settled": false,
    "aLeft": 10,
    "bLeft": 9,
@@ -219,7 +219,7 @@
   },
   {
    "manager": "drewkim",
-   "cost": 0.1428147588736649,
+   "cost": 0.1285968589615153,
    "players": [
     {
      "name": "DeVonta Smith",
@@ -227,10 +227,6 @@
     },
     {
      "name": "Woody Marks",
-     "status": "Questionable"
-    },
-    {
-     "name": "Zach Charbonnet",
      "status": "Questionable"
     }
    ]
@@ -295,7 +291,7 @@
   "pre": 15,
   "live": 0,
   "post": 1,
-  "at": 1798840215280
+  "at": 1798841516613
  },
  "articles": [
   {

@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2027-01-01T21:49:47.741Z",
+ "generated": "2027-01-01T22:11:33.589Z",
  "week": 17,
  "entries": {
   "2133": {
@@ -16,14 +16,14 @@
   },
   "2216": {
    "n": "Mike Evans",
-   "s": "Questionable",
-   "ret": null,
-   "retWeeks": 1,
-   "retSource": "default",
-   "retEstimated": true,
-   "retNote": "default: Questionable = coming week only (report entry checked 2026-12-25 ignored: status changed 2026-12-30)",
+   "s": "Out",
+   "ret": "2027-01-10",
+   "retWeeks": null,
+   "retSource": "espn-return-date",
+   "retEstimated": false,
+   "retNote": "ESPN return date (report entry checked 2026-12-25 ignored: status changed 2027-01-01)",
    "retChecked": "2027-01-01",
-   "statusSince": "2026-12-30"
+   "statusSince": "2027-01-01"
   },
   "2449": {
    "n": "Stefon Diggs",
@@ -48,14 +48,14 @@
   },
   "4034": {
    "n": "Christian McCaffrey",
-   "s": "Doubtful",
-   "ret": null,
-   "retWeeks": 1,
-   "retSource": "default",
-   "retEstimated": true,
-   "retNote": "default: Doubtful = coming week only",
+   "s": "Out",
+   "ret": "2027-01-10",
+   "retWeeks": null,
+   "retSource": "espn-return-date",
+   "retEstimated": false,
+   "retNote": "ESPN return date",
    "retChecked": "2027-01-01",
-   "statusSince": "2026-12-31"
+   "statusSince": "2027-01-01"
   },
   "4866": {
    "n": "Saquon Barkley",
@@ -114,14 +114,14 @@
   },
   "5872": {
    "n": "Deebo Samuel Sr.",
-   "s": "Questionable",
-   "ret": null,
-   "retWeeks": 1,
-   "retSource": "default",
-   "retEstimated": true,
-   "retNote": "default: Questionable = coming week only (report entry checked 2026-12-25 ignored: status changed 2026-12-30)",
+   "s": "Out",
+   "ret": "2027-01-10",
+   "retWeeks": null,
+   "retSource": "espn-return-date",
+   "retEstimated": false,
+   "retNote": "ESPN return date (report entry checked 2026-12-25 ignored: status changed 2027-01-01)",
    "retChecked": "2027-01-01",
-   "statusSince": "2026-12-30"
+   "statusSince": "2027-01-01"
   },
   "5892": {
    "n": "David Montgomery",
