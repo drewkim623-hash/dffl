@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2026-12-31T23:49:37.690Z",
+ "generated": "2027-01-01T00:35:18.081Z",
  "week": 17,
  "entries": {
   "2133": {
@@ -11,7 +11,7 @@
    "retSource": "espn-return-date",
    "retEstimated": false,
    "retNote": "ESPN return date",
-   "retChecked": "2026-12-31",
+   "retChecked": "2027-01-01",
    "irSince": 7
   },
   "2216": {
@@ -22,7 +22,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only (report entry checked 2026-12-25 ignored: status changed 2026-12-30)",
-   "retChecked": "2026-12-31",
+   "retChecked": "2027-01-01",
    "statusSince": "2026-12-30"
   },
   "2449": {
@@ -43,7 +43,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only (report entry checked 2026-12-27 ignored: status changed 2026-12-30)",
-   "retChecked": "2026-12-31",
+   "retChecked": "2027-01-01",
    "statusSince": "2026-12-30"
   },
   "4034": {
@@ -54,7 +54,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Doubtful = coming week only",
-   "retChecked": "2026-12-31",
+   "retChecked": "2027-01-01",
    "statusSince": "2026-12-31"
   },
   "4866": {
@@ -65,7 +65,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: IR minimum 4 weeks from wk 16 (3 left) (report entry checked 2026-10-14 ignored: status changed 2026-12-23)",
-   "retChecked": "2026-12-31",
+   "retChecked": "2027-01-01",
    "irSince": 16,
    "statusSince": "2026-12-23"
   },
@@ -119,7 +119,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only (report entry checked 2026-12-25 ignored: status changed 2026-12-30)",
-   "retChecked": "2026-12-31",
+   "retChecked": "2027-01-01",
    "statusSince": "2026-12-30"
   },
   "5892": {
@@ -151,7 +151,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Out = coming week only",
-   "retChecked": "2026-12-31"
+   "retChecked": "2027-01-01"
   },
   "7525": {
    "n": "DeVonta Smith",
@@ -171,7 +171,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-31"
+   "retChecked": "2027-01-01"
   },
   "7611": {
    "n": "Rhamondre Stevenson",
@@ -191,7 +191,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only (report entry checked 2026-12-25 ignored: status changed 2026-12-30)",
-   "retChecked": "2026-12-31",
+   "retChecked": "2027-01-01",
    "statusSince": "2026-12-30"
   },
   "8130": {
@@ -202,7 +202,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-31"
+   "retChecked": "2027-01-01"
   },
   "8142": {
    "n": "Alec Pierce",
@@ -255,7 +255,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: IR minimum 4 weeks from wk 15 (2 left) (report entry checked 2026-12-14 ignored: status changed 2026-12-16)",
-   "retChecked": "2026-12-31",
+   "retChecked": "2027-01-01",
    "irSince": 15,
    "statusSince": "2026-12-16"
   },
@@ -278,7 +278,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only (report entry checked 2026-12-25 ignored: status changed 2026-12-30)",
-   "retChecked": "2026-12-31",
+   "retChecked": "2027-01-01",
    "statusSince": "2026-12-30"
   },
   "9753": {
@@ -289,7 +289,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only (report entry checked 2026-12-24 ignored: status changed 2026-12-30)",
-   "retChecked": "2026-12-31",
+   "retChecked": "2027-01-01",
    "statusSince": "2026-12-30"
   },
   "10222": {
@@ -311,7 +311,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: IR minimum 4 weeks from wk 10 has run out; still IR, so the coming week only",
-   "retChecked": "2026-12-31",
+   "retChecked": "2027-01-01",
    "irSince": 10
   },
   "10236": {
@@ -324,16 +324,6 @@
    "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
    "retChecked": "2026-11-22"
   },
-  "11435": {
-   "n": "Emanuel Wilson",
-   "s": "Questionable",
-   "ret": null,
-   "retWeeks": 1,
-   "retSource": "default",
-   "retEstimated": true,
-   "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-31"
-  },
   "11564": {
    "n": "Drake Maye",
    "s": "Out",
@@ -342,7 +332,7 @@
    "retSource": "espn-return-date",
    "retEstimated": false,
    "retNote": "ESPN return date",
-   "retChecked": "2026-12-31"
+   "retChecked": "2027-01-01"
   },
   "11579": {
    "n": "Audric Estime",
@@ -352,7 +342,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-31"
+   "retChecked": "2027-01-01"
   },
   "11584": {
    "n": "Bucky Irving",
@@ -362,7 +352,7 @@
    "retSource": "espn-return-date",
    "retEstimated": false,
    "retNote": "ESPN return date (report entry checked 2026-12-23 ignored: status changed 2026-12-25)",
-   "retChecked": "2026-12-31",
+   "retChecked": "2027-01-01",
    "statusSince": "2026-12-25"
   },
   "12474": {
@@ -405,7 +395,7 @@
    "retSource": "espn-return-date",
    "retEstimated": false,
    "retNote": "ESPN return date",
-   "retChecked": "2026-12-31"
+   "retChecked": "2027-01-01"
   },
   "13279": {
    "n": "Carnell Tate",
@@ -415,7 +405,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only (report entry checked 2026-12-25 ignored: status changed 2026-12-30)",
-   "retChecked": "2026-12-31",
+   "retChecked": "2027-01-01",
    "statusSince": "2026-12-30"
   },
   "13305": {
@@ -426,7 +416,7 @@
    "retSource": "default",
    "retEstimated": true,
    "retNote": "default: Questionable = coming week only",
-   "retChecked": "2026-12-31",
+   "retChecked": "2027-01-01",
    "statusSince": "2026-12-30"
   },
   "13346": {
