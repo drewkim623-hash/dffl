@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2027-01-01T20:29:28.652Z",
+ "generated": "2027-01-01T21:29:28.101Z",
  "week": 17,
  "entries": {
   "2133": {
@@ -157,13 +157,14 @@
   },
   "7525": {
    "n": "DeVonta Smith",
-   "s": "Questionable",
-   "ret": null,
-   "retWeeks": 0,
-   "retSource": "report",
-   "retEstimated": true,
-   "retNote": "https://www.nbcsports.com/fantasy/football/news/2026-nfl-week-6-injury-report-updates-on-lamar-jackson-david-montgomery-treveyon-henderson-and-more — Hamstring. 'Has a shot' at Week 6; ESPN Q. Consensus: matches audit; consensus.",
-   "retChecked": "2026-11-06"
+   "s": "Out",
+   "ret": "2027-01-10",
+   "retWeeks": null,
+   "retSource": "espn-return-date",
+   "retEstimated": false,
+   "retNote": "ESPN return date (report entry checked 2026-11-06 ignored: status changed 2027-01-01)",
+   "retChecked": "2027-01-01",
+   "statusSince": "2027-01-01"
   },
   "7611": {
    "n": "Rhamondre Stevenson",
@@ -174,16 +175,6 @@
    "retEstimated": true,
    "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
    "retChecked": "2026-11-13"
-  },
-  "8130": {
-   "n": "Trey McBride",
-   "s": "Questionable",
-   "ret": null,
-   "retWeeks": 1,
-   "retSource": "default",
-   "retEstimated": true,
-   "retNote": "default: Questionable = coming week only",
-   "retChecked": "2027-01-01"
   },
   "8142": {
    "n": "Alec Pierce",
