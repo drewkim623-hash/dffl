@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2027-01-01T18:30:46.455Z",
- "at": 1798828246455,
+ "generated": "2027-01-01T18:50:11.166Z",
+ "at": 1798829411166,
  "season": "2026",
  "week": 17,
  "liveWeek": 17,
@@ -55,7 +55,7 @@
    "titleNow": 0,
    "playoffWas": 0.24485,
    "playoffNow": 0,
-   "wins": 4.25945,
+   "wins": 4.28075,
    "titleOdds": null,
    "titleOddsOpen": 5930,
    "playoffOdds": null
@@ -94,7 +94,7 @@
    "titleNow": 0,
    "playoffWas": 0.45525,
    "playoffNow": 0,
-   "wins": 4.74055,
+   "wins": 4.71925,
    "titleOdds": null,
    "titleOddsOpen": 1750,
    "playoffOdds": null
@@ -184,8 +184,8 @@
    "b": "saucebossandrew",
    "aPts": 0,
    "bPts": 17,
-   "pA": 0.26386789286403806,
-   "pB": 0.7361321071359619,
+   "pA": 0.2852417754541136,
+   "pB": 0.7147582245458863,
    "settled": false,
    "aLeft": 10,
    "bLeft": 9,
@@ -222,28 +222,6 @@
    ]
   },
   {
-   "manager": "drewkim",
-   "cost": 0.07823698041089344,
-   "players": [
-    {
-     "name": "DeVonta Smith",
-     "status": "Questionable"
-    },
-    {
-     "name": "Kyle Pitts Sr.",
-     "status": "Questionable"
-    },
-    {
-     "name": "Woody Marks",
-     "status": "Questionable"
-    },
-    {
-     "name": "Zach Charbonnet",
-     "status": "Questionable"
-    }
-   ]
-  },
-  {
    "manager": "Domo112",
    "cost": 0.07022027605267978,
    "players": [
@@ -254,15 +232,19 @@
    ]
   },
   {
-   "manager": "victorthompson",
-   "cost": 0.06856310484546091,
+   "manager": "drewkim",
+   "cost": 0.05953023133948798,
    "players": [
     {
-     "name": "Drake London",
+     "name": "DeVonta Smith",
      "status": "Questionable"
     },
     {
-     "name": "Dalton Kincaid",
+     "name": "Woody Marks",
+     "status": "Questionable"
+    },
+    {
+     "name": "Zach Charbonnet",
      "status": "Questionable"
     }
    ]
@@ -302,6 +284,16 @@
    ]
   },
   {
+   "manager": "victorthompson",
+   "cost": 0.025303050597729637,
+   "players": [
+    {
+     "name": "Dalton Kincaid",
+     "status": "Questionable"
+    }
+   ]
+  },
+  {
    "manager": "saucebossandrew",
    "cost": 0.0005244663554833107,
    "players": [
@@ -317,7 +309,7 @@
   "pre": 15,
   "live": 0,
   "post": 1,
-  "at": 1798828244867
+  "at": 1798829409959
  },
  "articles": [
   {

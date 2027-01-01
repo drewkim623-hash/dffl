@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2027-01-01T18:30:16.394Z",
+ "generated": "2027-01-01T18:49:43.805Z",
  "week": 17,
  "entries": {
   "2133": {
@@ -82,13 +82,14 @@
   },
   "4983": {
    "n": "DJ Moore",
-   "s": "Questionable",
-   "ret": null,
-   "retWeeks": 0,
-   "retSource": "report",
-   "retEstimated": true,
-   "retNote": "https://www.nbcsports.com/fantasy/football/news/2026-nfl-week-6-injury-report-updates-on-lamar-jackson-david-montgomery-treveyon-henderson-and-more — Shoulder AC joint sprain. Missed Week 5; Q for Week 6. Coming week only. Consensus: matches audit; consensus.",
-   "retChecked": "2026-10-18"
+   "s": "Out",
+   "ret": "2027-01-10",
+   "retWeeks": null,
+   "retSource": "espn-return-date",
+   "retEstimated": false,
+   "retNote": "ESPN return date (report entry checked 2026-10-18 ignored: status changed 2027-01-01)",
+   "retChecked": "2027-01-01",
+   "statusSince": "2027-01-01"
   },
   "5850": {
    "n": "Josh Jacobs",
@@ -398,16 +399,6 @@
    "retNote": "default: Questionable = coming week only",
    "retChecked": "2027-01-01",
    "statusSince": "2026-12-30"
-  },
-  "13346": {
-   "n": "Denzel Boston",
-   "s": "Questionable",
-   "ret": null,
-   "retWeeks": 0,
-   "retSource": "report",
-   "retEstimated": true,
-   "retNote": "consensus.mjs — Consensus: matches audit; consensus.",
-   "retChecked": "2026-11-29"
   },
   "13417": {
    "n": "De'Zhaun Stribling",
