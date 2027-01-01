@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2027-01-01T18:50:11.166Z",
- "at": 1798829411166,
+ "generated": "2027-01-01T20:33:59.124Z",
+ "at": 1798835639124,
  "season": "2026",
  "week": 17,
  "liveWeek": 17,
@@ -26,7 +26,7 @@
    "rid": 1,
    "manager": "Domo112",
    "titleWas": 0.19815,
-   "titleNow": 0.22465,
+   "titleNow": 0.2244,
    "playoffWas": 0.82515,
    "playoffNow": 1,
    "wins": 11.14965,
@@ -65,7 +65,7 @@
    "rid": 4,
    "manager": "willie12w",
    "titleWas": 0.13695,
-   "titleNow": 0.2216,
+   "titleNow": 0.22155,
    "playoffWas": 0.7291,
    "playoffNow": 1,
    "wins": 11.85035,
@@ -78,7 +78,7 @@
    "rid": 8,
    "manager": "bradyrife",
    "titleWas": 0.05315,
-   "titleNow": 0.08675,
+   "titleNow": 0.0867,
    "playoffWas": 0.46175,
    "playoffNow": 1,
    "wins": 7,
@@ -117,11 +117,11 @@
    "rid": 6,
    "manager": "wesley55",
    "titleWas": 0.0698,
-   "titleNow": 0.07985,
+   "titleNow": 0.0796,
    "playoffWas": 0.56265,
    "playoffNow": 1,
    "wins": 9,
-   "titleOdds": 1080,
+   "titleOdds": 1090,
    "titleOddsOpen": 1250,
    "playoffOdds": -19900
   },
@@ -156,11 +156,11 @@
    "rid": 11,
    "manager": "sizzlemc2",
    "titleWas": 0.02655,
-   "titleNow": 0.01005,
+   "titleNow": 0.01065,
    "playoffWas": 0.33015,
    "playoffNow": 0.6054,
    "wins": 7,
-   "titleOdds": 9290,
+   "titleOdds": 8760,
    "titleOddsOpen": 3450,
    "playoffOdds": -180
   }
@@ -209,15 +209,21 @@
  "hurt": [
   {
    "manager": "sizzlemc2",
-   "cost": 0.17138702189111132,
+   "cost": 0.15158109968418487,
    "players": [
     {
      "name": "CeeDee Lamb",
      "status": "Doubtful"
-    },
+    }
+   ]
+  },
+  {
+   "manager": "chassinator",
+   "cost": 0.11061414899244937,
+   "players": [
     {
-     "name": "Denzel Boston",
-     "status": "Questionable"
+     "name": "DJ Moore",
+     "status": "Out"
     }
    ]
   },
@@ -274,16 +280,6 @@
    ]
   },
   {
-   "manager": "chassinator",
-   "cost": 0.02765353724811237,
-   "players": [
-    {
-     "name": "DJ Moore",
-     "status": "Questionable"
-    }
-   ]
-  },
-  {
    "manager": "victorthompson",
    "cost": 0.025303050597729637,
    "players": [
@@ -309,7 +305,7 @@
   "pre": 15,
   "live": 0,
   "post": 1,
-  "at": 1798829409959
+  "at": 1798835637792
  },
  "articles": [
   {
