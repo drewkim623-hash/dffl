@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2027-01-01T14:24:49.001Z",
+ "generated": "2027-01-01T17:11:32.695Z",
  "week": 17,
  "entries": {
   "2133": {
@@ -135,13 +135,14 @@
   },
   "6786": {
    "n": "CeeDee Lamb",
-   "s": "Questionable",
+   "s": "Doubtful",
    "ret": null,
-   "retWeeks": 0,
-   "retSource": "report",
+   "retWeeks": 1,
+   "retSource": "default",
    "retEstimated": true,
-   "retNote": "https://www.espn.com/nfl/player/_/id/4241389/ceedee-lamb — Quad bruise. 'Not considered serious'; Q for Week 6. Consensus: matches audit; consensus.",
-   "retChecked": "2026-10-14"
+   "retNote": "default: Doubtful = coming week only (report entry checked 2026-10-14 ignored: status changed 2027-01-01)",
+   "retChecked": "2027-01-01",
+   "statusSince": "2027-01-01"
   },
   "6803": {
    "n": "Brandon Aiyuk",

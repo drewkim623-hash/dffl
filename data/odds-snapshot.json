@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2027-01-01T14:25:16.955Z",
- "at": 1798813516955,
+ "generated": "2027-01-01T17:11:56.931Z",
+ "at": 1798823516931,
  "season": "2026",
  "week": 17,
  "liveWeek": 17,
@@ -321,9 +321,17 @@
   "pre": 15,
   "live": 0,
   "post": 1,
-  "at": 1798813515406
+  "at": 1798823515716
  },
  "articles": [
+  {
+   "slug": "the-championship-game-has-zero-question-marks",
+   "kicker": "2026 · week 17",
+   "headline": "The Championship Game Has Zero Question Marks. drewkim's Has Four.",
+   "dek": "jadencha and bradyrife meet for the 2026 title with clean injury reports on both sides — one of only three games this week without a single Questionable tag. drewkim, in its own game against saucebossandrew, carries 4, the most of any team in the league.",
+   "byline": "DFFL desk",
+   "date": "2027-01-01"
+  },
   {
    "slug": "the-two-closest-games-decided-nothing",
    "kicker": "2026 · week 16",
@@ -339,14 +347,6 @@
    "dek": "moseslin, drewkim, saucebossandrew and victorthompson each still carried a share of the DFFL title market at the start of this week — as much as 5.095% for saucebossandrew — and are now priced at exactly 0%. jadencha's own price climbed 11.045 points to 42.22%, the week's largest gain, while willie12w's rose 7.885 points to 21.58%.",
    "byline": "DFFL desk",
    "date": "2026-12-26"
-  },
-  {
-   "slug": "jadencha-trails-10-0-still-gains-the-most",
-   "kicker": "2026 · week 16",
-   "headline": "jadencha Trails Its Semifinal 10-0. Its Title Price Still Had the Week's Best Day.",
-   "dek": "jadencha's title odds have climbed 10.32 points this week, to 41.495%, the largest gain of any team in the league, while it trails Domo112 10-0 in the semifinal with its entire lineup still to play. Domo112, ahead on the scoreboard, has watched its own price fall 2.11 points to 17.705%.",
-   "byline": "DFFL desk",
-   "date": "2026-12-25"
   }
  ]
 }
