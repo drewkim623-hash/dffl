@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2027-01-01T21:29:57.590Z",
- "at": 1798838997590,
+ "generated": "2027-01-01T21:50:16.675Z",
+ "at": 1798840216675,
  "season": "2026",
  "week": 17,
  "liveWeek": 17,
@@ -13,11 +13,11 @@
    "rid": 2,
    "manager": "jadencha",
    "titleWas": 0.31175,
-   "titleNow": 0.36125,
+   "titleNow": 0.35435,
    "playoffWas": 0.91215,
    "playoffNow": 1,
    "wins": 10,
-   "titleOdds": 160,
+   "titleOdds": 165,
    "titleOddsOpen": 200,
    "playoffOdds": -19900
   },
@@ -26,11 +26,11 @@
    "rid": 1,
    "manager": "Domo112",
    "titleWas": 0.19815,
-   "titleNow": 0.2244,
+   "titleNow": 0.2116,
    "playoffWas": 0.82515,
    "playoffNow": 1,
-   "wins": 11.14965,
-   "titleOdds": 320,
+   "wins": 11.11935,
+   "titleOdds": 350,
    "titleOddsOpen": 380,
    "playoffOdds": -19900
   },
@@ -55,7 +55,7 @@
    "titleNow": 0,
    "playoffWas": 0.24485,
    "playoffNow": 0,
-   "wins": 4.28075,
+   "wins": 4.1931,
    "titleOdds": null,
    "titleOddsOpen": 5930,
    "playoffOdds": null
@@ -65,11 +65,11 @@
    "rid": 4,
    "manager": "willie12w",
    "titleWas": 0.13695,
-   "titleNow": 0.22155,
+   "titleNow": 0.2462,
    "playoffWas": 0.7291,
    "playoffNow": 1,
-   "wins": 11.85035,
-   "titleOdds": 330,
+   "wins": 11.88065,
+   "titleOdds": 280,
    "titleOddsOpen": 590,
    "playoffOdds": -19900
   },
@@ -78,11 +78,11 @@
    "rid": 8,
    "manager": "bradyrife",
    "titleWas": 0.05315,
-   "titleNow": 0.0867,
+   "titleNow": 0.0859,
    "playoffWas": 0.46175,
    "playoffNow": 1,
    "wins": 7,
-   "titleOdds": 990,
+   "titleOdds": 1000,
    "titleOddsOpen": 1670,
    "playoffOdds": -19900
   },
@@ -94,7 +94,7 @@
    "titleNow": 0,
    "playoffWas": 0.45525,
    "playoffNow": 0,
-   "wins": 4.71925,
+   "wins": 4.8069,
    "titleOdds": null,
    "titleOddsOpen": 1750,
    "playoffOdds": null
@@ -117,11 +117,11 @@
    "rid": 6,
    "manager": "wesley55",
    "titleWas": 0.0698,
-   "titleNow": 0.0796,
+   "titleNow": 0.07565,
    "playoffWas": 0.56265,
    "playoffNow": 1,
    "wins": 9,
-   "titleOdds": 1090,
+   "titleOdds": 1150,
    "titleOddsOpen": 1250,
    "playoffOdds": -19900
   },
@@ -156,11 +156,11 @@
    "rid": 11,
    "manager": "sizzlemc2",
    "titleWas": 0.02655,
-   "titleNow": 0.01065,
+   "titleNow": 0.01045,
    "playoffWas": 0.33015,
    "playoffNow": 0.6054,
    "wins": 7,
-   "titleOdds": 8760,
+   "titleOdds": 8930,
    "titleOddsOpen": 3450,
    "playoffOdds": -180
   }
@@ -184,8 +184,8 @@
    "b": "saucebossandrew",
    "aPts": 0,
    "bPts": 17,
-   "pA": 0.2852417754541136,
-   "pB": 0.7147582245458863,
+   "pA": 0.1988699799777276,
+   "pB": 0.8011300200222724,
    "settled": false,
    "aLeft": 10,
    "bLeft": 9,
@@ -197,8 +197,8 @@
    "b": "willie12w",
    "aPts": 0,
    "bPts": 49.5,
-   "pA": 0.15103896743310907,
-   "pB": 0.8489610325668909,
+   "pA": 0.12121113303171466,
+   "pB": 0.8787888669682853,
    "settled": false,
    "aLeft": 10,
    "bLeft": 9,
@@ -214,6 +214,24 @@
     {
      "name": "CeeDee Lamb",
      "status": "Doubtful"
+    }
+   ]
+  },
+  {
+   "manager": "drewkim",
+   "cost": 0.1428147588736649,
+   "players": [
+    {
+     "name": "DeVonta Smith",
+     "status": "Out"
+    },
+    {
+     "name": "Woody Marks",
+     "status": "Questionable"
+    },
+    {
+     "name": "Zach Charbonnet",
+     "status": "Questionable"
     }
    ]
   },
@@ -238,24 +256,6 @@
    ]
   },
   {
-   "manager": "drewkim",
-   "cost": 0.05953023133948798,
-   "players": [
-    {
-     "name": "DeVonta Smith",
-     "status": "Questionable"
-    },
-    {
-     "name": "Woody Marks",
-     "status": "Questionable"
-    },
-    {
-     "name": "Zach Charbonnet",
-     "status": "Questionable"
-    }
-   ]
-  },
-  {
    "manager": "jskule23",
    "cost": 0.05083058901996751,
    "players": [
@@ -265,16 +265,6 @@
     },
     {
      "name": "Josh Jacobs",
-     "status": "Questionable"
-    }
-   ]
-  },
-  {
-   "manager": "willie12w",
-   "cost": 0.035329744279946174,
-   "players": [
-    {
-     "name": "Trey McBride",
      "status": "Questionable"
     }
    ]
@@ -305,7 +295,7 @@
   "pre": 15,
   "live": 0,
   "post": 1,
-  "at": 1798838996116
+  "at": 1798840215280
  },
  "articles": [
   {
