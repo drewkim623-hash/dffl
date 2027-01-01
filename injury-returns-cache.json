@@ -1,6 +1,6 @@
 {
  "_comment": "Written by injury-returns.mjs: every rostered injured player's derived return, with its source and the day it was looked up; irSince (IR / PUP: the week he went on the list) is carried forward run to run. A record, not an input — hand entries go in injury-returns.json.",
- "generated": "2027-01-01T22:11:33.589Z",
+ "generated": "2027-01-01T22:49:58.426Z",
  "week": 17,
  "entries": {
   "2133": {
@@ -37,14 +37,14 @@
   },
   "2505": {
    "n": "Darren Waller",
-   "s": "Questionable",
-   "ret": null,
-   "retWeeks": 1,
-   "retSource": "default",
-   "retEstimated": true,
-   "retNote": "default: Questionable = coming week only (report entry checked 2026-12-27 ignored: status changed 2026-12-30)",
+   "s": "Out",
+   "ret": "2027-01-10",
+   "retWeeks": null,
+   "retSource": "espn-return-date",
+   "retEstimated": false,
+   "retNote": "ESPN return date (report entry checked 2026-12-27 ignored: status changed 2027-01-01)",
    "retChecked": "2027-01-01",
-   "statusSince": "2026-12-30"
+   "statusSince": "2027-01-01"
   },
   "4034": {
    "n": "Christian McCaffrey",
