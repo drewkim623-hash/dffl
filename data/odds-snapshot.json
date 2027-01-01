@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2027-01-01T17:11:56.931Z",
- "at": 1798823516931,
+ "generated": "2027-01-01T17:29:48.389Z",
+ "at": 1798824588389,
  "season": "2026",
  "week": 17,
  "liveWeek": 17,
@@ -26,7 +26,7 @@
    "rid": 1,
    "manager": "Domo112",
    "titleWas": 0.19815,
-   "titleNow": 0.22385,
+   "titleNow": 0.2257,
    "playoffWas": 0.82515,
    "playoffNow": 1,
    "wins": 11.14965,
@@ -65,7 +65,7 @@
    "rid": 4,
    "manager": "willie12w",
    "titleWas": 0.13695,
-   "titleNow": 0.2201,
+   "titleNow": 0.22105,
    "playoffWas": 0.7291,
    "playoffNow": 1,
    "wins": 11.85035,
@@ -78,11 +78,11 @@
    "rid": 8,
    "manager": "bradyrife",
    "titleWas": 0.05315,
-   "titleNow": 0.0869,
+   "titleNow": 0.088,
    "playoffWas": 0.46175,
    "playoffNow": 1,
    "wins": 7,
-   "titleOdds": 990,
+   "titleOdds": 970,
    "titleOddsOpen": 1670,
    "playoffOdds": -19900
   },
@@ -117,11 +117,11 @@
    "rid": 6,
    "manager": "wesley55",
    "titleWas": 0.0698,
-   "titleNow": 0.0782,
+   "titleNow": 0.07945,
    "playoffWas": 0.56265,
    "playoffNow": 1,
    "wins": 9,
-   "titleOdds": 1110,
+   "titleOdds": 1090,
    "titleOddsOpen": 1250,
    "playoffOdds": -19900
   },
@@ -156,11 +156,11 @@
    "rid": 11,
    "manager": "sizzlemc2",
    "titleWas": 0.02655,
-   "titleNow": 0.0159,
+   "titleNow": 0.01075,
    "playoffWas": 0.33015,
    "playoffNow": 0.6506,
    "wins": 7,
-   "titleOdds": 5830,
+   "titleOdds": 8680,
    "titleOddsOpen": 3450,
    "playoffOdds": -220
   }
@@ -208,6 +208,20 @@
  ],
  "hurt": [
   {
+   "manager": "sizzlemc2",
+   "cost": 0.17138702189111132,
+   "players": [
+    {
+     "name": "CeeDee Lamb",
+     "status": "Doubtful"
+    },
+    {
+     "name": "Denzel Boston",
+     "status": "Questionable"
+    }
+   ]
+  },
+  {
    "manager": "jskule23",
    "cost": 0.08420303605313095,
    "players": [
@@ -243,20 +257,6 @@
     },
     {
      "name": "Zach Charbonnet",
-     "status": "Questionable"
-    }
-   ]
-  },
-  {
-   "manager": "sizzlemc2",
-   "cost": 0.07033295543498796,
-   "players": [
-    {
-     "name": "CeeDee Lamb",
-     "status": "Questionable"
-    },
-    {
-     "name": "Denzel Boston",
      "status": "Questionable"
     }
    ]
@@ -321,7 +321,7 @@
   "pre": 15,
   "live": 0,
   "post": 1,
-  "at": 1798823515716
+  "at": 1798824587321
  },
  "articles": [
   {
