@@ -1,7 +1,7 @@
 {
  "_comment": "Written by build-email.mjs, which drives the published site in a headless browser and reads the numbers the page itself computed. compose-email.mjs turns this into the weekly email. Nothing downstream recomputes a probability, so the email and the site cannot disagree.",
- "generated": "2027-01-02T16:50:06.058Z",
- "at": 1798908606058,
+ "generated": "2027-01-02T20:12:28.471Z",
+ "at": 1798920748471,
  "season": "2026",
  "week": 17,
  "liveWeek": 17,
@@ -26,11 +26,11 @@
    "rid": 1,
    "manager": "Domo112",
    "titleWas": 0.19815,
-   "titleNow": 0.2148,
+   "titleNow": 0.21155,
    "playoffWas": 0.82515,
    "playoffNow": 1,
    "wins": 11.11935,
-   "titleOdds": 340,
+   "titleOdds": 350,
    "titleOddsOpen": 380,
    "playoffOdds": -19900
   },
@@ -65,11 +65,11 @@
    "rid": 4,
    "manager": "willie12w",
    "titleWas": 0.13695,
-   "titleNow": 0.2461,
+   "titleNow": 0.244,
    "playoffWas": 0.7291,
    "playoffNow": 1,
    "wins": 11.88065,
-   "titleOdds": 280,
+   "titleOdds": 290,
    "titleOddsOpen": 590,
    "playoffOdds": -19900
   },
@@ -78,11 +78,11 @@
    "rid": 8,
    "manager": "bradyrife",
    "titleWas": 0.05315,
-   "titleNow": 0.08665,
+   "titleNow": 0.0844,
    "playoffWas": 0.46175,
    "playoffNow": 1,
    "wins": 7,
-   "titleOdds": 990,
+   "titleOdds": 1020,
    "titleOddsOpen": 1670,
    "playoffOdds": -19900
   },
@@ -117,11 +117,11 @@
    "rid": 6,
    "manager": "wesley55",
    "titleWas": 0.0698,
-   "titleNow": 0.074,
+   "titleNow": 0.07185,
    "playoffWas": 0.56265,
    "playoffNow": 1,
    "wins": 9,
-   "titleOdds": 1170,
+   "titleOdds": 1210,
    "titleOddsOpen": 1250,
    "playoffOdds": -19900
   },
@@ -156,11 +156,11 @@
    "rid": 11,
    "manager": "sizzlemc2",
    "titleWas": 0.02655,
-   "titleNow": 0.0121,
+   "titleNow": 0.02185,
    "playoffWas": 0.33015,
    "playoffNow": 0.7466,
    "wins": 7,
-   "titleOdds": 7700,
+   "titleOdds": 4220,
    "titleOddsOpen": 3450,
    "playoffOdds": -380
   }
@@ -222,16 +222,6 @@
    ]
   },
   {
-   "manager": "sizzlemc2",
-   "cost": 0.15158109968418487,
-   "players": [
-    {
-     "name": "CeeDee Lamb",
-     "status": "Doubtful"
-    }
-   ]
-  },
-  {
    "manager": "chassinator",
    "cost": 0.11061414899244937,
    "players": [
@@ -287,7 +277,7 @@
   "pre": 15,
   "live": 0,
   "post": 1,
-  "at": 1798908604717
+  "at": 1798920747638
  },
  "articles": [
   {
