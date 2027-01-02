@@ -42,7 +42,7 @@ const NAV_PATH = {
   bowl: { sec: "standings", sub: "bowl", view: "bowl" },
   toilet: { sec: "standings", sub: "bowl", view: "toilet" },
   "toilet-path": { sec: "standings", sub: "bowl", view: "toilet-path" },
-  odds: { sec: "standings", sub: "odds" },
+  odds: { sec: "odds" },
   scores: { sec: "games", sub: "scores" },
   matchups: { sec: "games", sub: "matchups" },
   power: { sec: "games", sub: "power" },
@@ -65,7 +65,7 @@ const NAV_CURRENT = () => {
   const row = document.querySelector("#subTabs");
   let id = vn && !vn.hidden ? vn.querySelector('button[aria-pressed="true"]')?.dataset.go
     : row && !row.hidden ? row.querySelector('button[aria-selected="true"]')?.dataset.sub
-    : ({ home: "home", stories: "recaps" })[sec];
+    : ({ home: "home", stories: "recaps", odds: "odds" })[sec];
   if (id === "standings" && document.querySelector("#tbBtn")?.getAttribute("aria-expanded") === "true") id = "tiebreakers";
   return id || null;
 };
@@ -154,10 +154,10 @@ check("twelve managers known", meta.managers >= 12, `${meta.managers}`);
 check("__DFFL internals exposed", await page.evaluate(() => !!window.__DFFL));
 
 group("Tabs");
-// The five sections, and per section its sub pills in order (one-sub sections show none).
-const EXPECT = ["home", "standings", "games", "stories", "league"];
+// The six sections, and per section its sub pills in order (one-sub sections show none).
+const EXPECT = ["home", "standings", "odds", "games", "stories", "league"];
 const EXPECT_SUBS = {
-  home: [], standings: ["Standings", "Playoffs", "Toilet Bowl", "Odds"], games: ["Scoreboard", "Matchups", "Power", "Injuries"],
+  home: [], standings: ["Standings", "Playoffs", "Toilet Bowl"], odds: [], games: ["Scoreboard", "Matchups", "Power", "Injuries"],
   stories: [], league: ["Managers", "Records", "Position Ranks", "Draft", "Trades"],
 };
 check("every section present and in order", JSON.stringify(meta.secs) === JSON.stringify(EXPECT), meta.secs.join(","));
@@ -540,7 +540,11 @@ const dom = await page.evaluate(() => {
     return t === "—" && tp && /^(0\.0|100\.0)%$/.test(tp.textContent.trim()) ? "+0" : t;
   });
   const truths = [...p.querySelectorAll(".price .tp")].map(e => e.textContent.trim());
-  const holds = [...p.querySelectorAll(".hold")].map(e => e.textContent.trim());
+  // A board with nothing left to price (a settled market in the playoffs) says "Settled"; every priced board states its hold.
+  const holds = [...p.querySelectorAll(".hold")].map(e => {
+    const t = e.textContent.trim(), bd = e.closest(".board");
+    return t === "Settled" && bd && !bd.querySelector(".price") ? "Hold 0.0%" : t;
+  });
   const text = p.textContent;
   return {
     boards: p.querySelectorAll(".board").length,
@@ -5006,7 +5010,7 @@ group("Article covers: every article, every season");
 group("Simplified nav");
 {
   const t0 = Date.now();
-  const SECTIONS = ["Home", "Standings", "Games", "Stories", "League"];
+  const SECTIONS = ["Home", "Standings", "Odds", "Games", "Stories", "League"];
   const OLD_HASHES = ["home", "scores", "managers", "records", "stats", "matchups", "power", "odds", "injuries", "standings", "tiebreakers",
     "picture", "toilet", "playoff-path", "toilet-path", "playoffs", "bowl", "draft", "trades", "rankings", "recaps"];
   const ALIASES = [["race", "picture"], ["trade", "trades"]];
@@ -5047,11 +5051,49 @@ group("Simplified nav");
     });
     check(`${w}px: the ${phone ? "bottom bar is visible and the desktop section nav hidden" : "desktop section nav is visible and the bottom bar hidden"}`,
       phone ? bars.bottom && !bars.sec : bars.sec && !bars.bottom, JSON.stringify(bars));
-    check(`${w}px: exactly 5 sections: Home, Standings, Games, Stories, League`,
+    check(`${w}px: exactly 6 sections: Home, Standings, Odds, Games, Stories, League`,
       JSON.stringify(bars.bottomLabels) === JSON.stringify(SECTIONS) && JSON.stringify(bars.secLabels) === JSON.stringify(SECTIONS), JSON.stringify(bars));
     if (phone) {
       const tall = await np.evaluate(() => [...document.querySelectorAll("#bottomNav button")].map(b => Math.round(b.getBoundingClientRect().height)));
-      check("390px: every bottom bar button is at least 44px tall", tall.length === 5 && tall.every(x => x >= 44), tall.join(","));
+      check("390px: every bottom bar button is at least 44px tall", tall.length === 6 && tall.every(x => x >= 44), tall.join(","));
+    }
+
+    // Odds is its own section: in the visible bar, opens [data-panel="odds"], marked current, no sub row.
+    {
+      const bar = phone ? "#bottomNav" : "#secNav";
+      const has = await np.locator(`${bar} button[data-sec="odds"]`).isVisible().catch(() => false);
+      check(`${w}px: an Odds button is in the ${phone ? "bottom bar" : "desktop top bar"}`, has);
+      if (has) {
+        await np.click(`${bar} button[data-sec="odds"]`);
+        await np.waitForFunction(() => { const p = document.querySelector('[data-panel="odds"]'); return p && !p.hidden && p.getClientRects().length > 0; }, null, { timeout: 5000 }).catch(() => {});
+        const o = await np.evaluate(bar => ({ panel: (() => { const p = document.querySelector('[data-panel="odds"]'); return !!p && !p.hidden && p.getClientRects().length > 0; })(),
+          cur: [...document.querySelectorAll(`${bar} button[aria-current="page"]`)].map(b => b.dataset.sec), subRow: !document.querySelector("#subTabs").hidden,
+          hash: location.hash }), bar);
+        check(`${w}px: clicking Odds shows [data-panel="odds"], marked current, with no sub-tab row`,
+          o.panel && o.cur.join() === "odds" && !o.subRow && o.hash === "#odds", JSON.stringify(o));
+      }
+      const dctx = await browser.newContext(phone ? { viewport: { width: w, height: h }, isMobile: true, hasTouch: true } : { viewport: { width: w, height: h } });
+      const dp = await dctx.newPage();
+      await dp.goto(BASE + "#odds", { waitUntil: "domcontentloaded" });
+      await dp.waitForFunction(() => document.body.dataset.ready === "1", null, { timeout: 90000 }).catch(() => {});
+      const dl = await highlights(dp, "odds");
+      check(`${w}px: loading #odds deep-links to the Odds section and highlights it`, dl.ok && dl.cur.join() === "odds", JSON.stringify(dl));
+      await dctx.close();
+    }
+    if (phone) {
+      for (const vw of [390, 360]) {
+        await np.setViewportSize({ width: vw, height: h });
+        const fit = await np.evaluate(() => [...document.querySelectorAll("#bottomNav button")].map(b => {
+          const s = b.querySelector("span"), r = b.getBoundingClientRect();
+          return { t: s.textContent, sw: s.scrollWidth, cw: b.clientWidth, w: Math.round(r.width), h: Math.round(r.height),
+            lines: Math.round(s.getBoundingClientRect().height / parseFloat(getComputedStyle(s).lineHeight || "13") ) || 1, fs: parseFloat(getComputedStyle(s).fontSize) };
+        }));
+        const ws = fit.map(f => f.w);
+        check(`${vw}px: every bottom-bar label fits its item (scrollWidth <= clientWidth), one line, >=10px, items >=44px tall and equal width`,
+          fit.length === 6 && fit.every(f => f.sw <= f.cw && f.h >= 44 && f.fs >= 10 && f.lines <= 1) && Math.max(...ws) - Math.min(...ws) <= 1,
+          JSON.stringify(fit));
+      }
+      await np.setViewportSize({ width: w, height: h });
     }
 
     // Every panel through the visible UI, with the right highlights; the nav never overflows.
@@ -5167,6 +5209,91 @@ group("Simplified nav");
     await nctx.close();
   }
   console.log(`  (Simplified nav took ${((Date.now() - t0) / 1000).toFixed(1)}s)`);
+}
+
+group("Playoff title board");
+{
+  // Pure: the phase logic on a made-up six-team bracket, Sleeper's shape.
+  const unit = await page.evaluate(() => {
+    const D = window.__DFFL;
+    const B0 = [
+      { m: 1, r: 1, t1: 3, t2: 6, w: null, l: null }, { m: 2, r: 1, t1: 4, t2: 5, w: null, l: null },
+      { m: 3, r: 2, t1: 1, t2: null, t2_from: { w: 1 }, w: null, l: null }, { m: 4, r: 2, t1: 2, t2: null, t2_from: { w: 2 }, w: null, l: null },
+      { m: 5, r: 2, p: 5, t1: null, t2: null, t1_from: { l: 1 }, t2_from: { l: 2 }, w: null, l: null },
+      { m: 6, r: 3, p: 1, t1: null, t2: null, t1_from: { w: 3 }, t2_from: { w: 4 }, w: null, l: null },
+      { m: 7, r: 3, p: 3, t1: null, t2: null, t1_from: { l: 3 }, t2_from: { l: 4 }, w: null, l: null },
+    ];
+    const clone = () => B0.map(g => ({ ...g }));
+    const a = D.ptPhase(clone());
+    const B1 = clone(); B1[0].w = 3; B1[0].l = 6; B1[2].t2 = 3;
+    const b = D.ptPhase(B1);
+    const half = () => 0.5;
+    const o1 = D.ptOdds(B1, half, b.curR);
+    const B2 = clone();
+    Object.assign(B2[0], { w: 3, l: 6 }); Object.assign(B2[1], { w: 4, l: 5 });
+    Object.assign(B2[2], { t2: 3, w: 1, l: 3 }); Object.assign(B2[3], { t2: 4, w: 4, l: 2 });
+    Object.assign(B2[5], { t1: 1, t2: 4, w: 4, l: 1 });
+    const c = D.ptPhase(B2);
+    return {
+      fresh: { round: a.round, alive: a.alive.length, out: a.out.size, champ: a.champ },
+      one: { out6: b.out.has(6) && b.out.get(6).by === 3, alive: b.alive.slice().sort().join(), top6: o1.top[6] || 0,
+        sum: Object.values(o1.top).reduce((x, y) => x + y, 0), round: b.round },
+      final: { champ: c.champ, done: c.done, alive: c.alive.length, runnerUp: c.out.get(1) && c.out.get(1).final, round: c.round },
+    };
+  });
+  check("unit: a fresh six-team bracket is the first round, all six alive, nobody out",
+    unit.fresh.round === "first round" && unit.fresh.alive === 6 && unit.fresh.out === 0 && unit.fresh.champ == null, JSON.stringify(unit.fresh));
+  check("unit: one decided game puts its loser Out with no title chance, the other five live (chances sum to 1)",
+    unit.one.out6 && unit.one.alive === "1,2,3,4,5" && unit.one.top6 === 0 && Math.abs(unit.one.sum - 1) < 1e-12, JSON.stringify(unit.one));
+  check("unit: a decided final names the champion, leaves nobody alive, and marks the loser runner-up",
+    unit.final.champ === 4 && unit.final.done && unit.final.alive === 0 && unit.final.runnerUp === true && unit.final.round === "final", JSON.stringify(unit.final));
+
+  const pctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const pp = await pctx.newPage();
+  const pErr = [];
+  pp.on("pageerror", e => pErr.push(String(e)));
+  await pp.goto(BASE + "#odds", { waitUntil: "domcontentloaded" });
+  await pp.waitForFunction(() => document.body.dataset.ready === "1", null, { timeout: 120000 });
+  await pp.waitForFunction(() => document.body.dataset.liveReady, null, { timeout: 180000 }).catch(() => {});
+  const po = await pp.evaluate(() => {
+    const D = window.__DFFL, L = window.__LIVE, S = window.__LSIM, M = D.ODDS, season = D.DB.seasons[0];
+    const R = window.__RACEDATA;
+    const inPlayoffs = !!(season && (season.wb || []).some(g => g.r === 1 && g.t1 != null && g.t2 != null)
+      && season.games.some(g => !g.playoff) && !(L && !L.playoffs));
+    if (!L || !L.playoffs) return { phase: false, inPlayoffs, liveReady: document.body.dataset.liveReady, why: R && R.why };
+    const bd = document.querySelector('[data-panel="odds"] .fxm-line-view[data-line="live"] .fxm-mkt[data-market="title"] .board');
+    const rows = [...bd.querySelectorAll(".fxm-row")].map(r => ({ uid: r.dataset.uid, res: r.dataset.res || "", prices: r.querySelectorAll(".price").length,
+      text: r.innerText, out: r.classList.contains("fxm-out") }));
+    const wbRids = new Set((season.wb || []).flatMap(g => [g.t1, g.t2]).filter(x => x != null));
+    const uidRid = new Map(M.teams.map(t => [t.uid, t.rid]));
+    const PD = D.playoffData();
+    const live = M.teams.map((t, i) => ({ rid: t.rid, p: S.title[i] / S.sims }));
+    return {
+      phase: true, liveReady: document.body.dataset.liveReady, sub: bd.querySelector(".bs").textContent, hold: bd.querySelector(".hold").textContent,
+      rows: rows.map(r => ({ ...r, rid: uidRid.get(r.uid), inWb: wbRids.has(uidRid.get(r.uid)) })),
+      sum: live.reduce((a, x) => a + x.p, 0),
+      engine: live.map(x => ({ rid: x.rid, board: x.p, pt: L.champ != null ? (x.rid === L.champ ? 1 : 0) : (L.rows.find(r => r.rid === x.rid).status === "live" ? (PD.P.top[x.rid] || 0) : 0) })),
+      champ: L.champ,
+    };
+  });
+  if (!po.phase) {
+    console.log(`  skipped: not in playoffs (liveReady=${po.liveReady}, raceData=${po.why || "?"})`);
+  } else {
+    const firstOut = po.rows.findIndex(r => r.res === "Out");
+    check("the title subtitle is the live playoff board, never the opening line", !/opening line/i.test(po.sub) && /playoffs/.test(po.sub), po.sub);
+    check("every team outside the winners bracket shows Out with no price and no percentage",
+      po.rows.filter(r => !r.inWb).every(r => r.res === "Out" && r.prices === 0 && !/%|[+-]\d{3}/.test(r.text.replace(/\d+-\d+(-\d+)?/g, ""))),
+      JSON.stringify(po.rows.filter(r => !r.inWb).map(r => [r.rid, r.res, r.prices])));
+    check("live teams' title chances sum to 1 before vig", po.sum >= 0.99 && po.sum <= 1.01, String(po.sum));
+    check("live teams are listed before Out teams", firstOut < 0 || po.rows.slice(firstOut).every(r => r.res === "Out") && po.rows.slice(0, firstOut).every(r => r.res !== "Out"),
+      po.rows.map(r => r.res || "p").join(","));
+    check('liveReady is "1"', po.liveReady === "1", po.liveReady);
+    check("the board's title chances are the Playoffs tab's ptOdds top (same engine)",
+      po.engine.every(e => Math.abs(e.board - e.pt) < 1e-9), JSON.stringify(po.engine.filter(e => Math.abs(e.board - e.pt) >= 1e-9)));
+    check("the hold label prices the live market", po.champ != null ? /Settled/.test(po.hold) : /^Hold \d/.test(po.hold), po.hold);
+  }
+  check("no page errors on the playoff board", pErr.length === 0, pErr.slice(0, 2).join(" | "));
+  await pctx.close();
 }
 
 group("Toilet Bowl Picture: section and chip proofs");
@@ -6882,9 +7009,12 @@ await page.waitForSelector('[data-panel="odds"] .fxm', { timeout: 30000 });
 await page.waitForFunction(() => document.body.dataset.liveReady, null, { timeout: 180000 });
 const fxLive = await page.evaluate(() => {
   const N = window.__DFFL.liveNow();
-  return { status: document.body.dataset.liveReady, ok: document.body.dataset.liveReady === "1" && !!(N && N.lsim) };
+  const po = !!(N && N.live && N.live.playoffs);
+  return { status: document.body.dataset.liveReady, po, ok: document.body.dataset.liveReady === "1" && !!(N && N.lsim) && !po };
 });
-const FX_SKIP = `skipped: no live sim on this run (liveReady=${fxLive.status}) — offseason or no live data`;
+// In the playoffs the live line is the bracket board (checked in "Playoff title board"), not a season simulation.
+const FX_SKIP = fxLive.po ? "skipped: playoff phase — the live line is the bracket board, checked under \"Playoff title board\""
+  : `skipped: no live sim on this run (liveReady=${fxLive.status}) — offseason or no live data`;
 const liveCheck = (name, fn) => fxLive.ok ? fn() : check(name, true, FX_SKIP);
 
 // Rows and prices of one line, against the simulation behind it.
